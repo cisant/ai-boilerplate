@@ -35,8 +35,9 @@ See [`modules/README.md`](modules/README.md). All planned.
 
 ## Known gaps
 
-- The Claude Code hooks are unit tested by feeding them the documented hook input; the hook
-  registration itself (`.claude/settings.json`, the auditor frontmatter) is only exercised inside a
-  real Claude Code session.
+- The Claude Code hooks are tested by feeding them the documented hook input, and the registered
+  command strings are run through `sh` (path fallback, blocking when the script cannot run). That
+  Claude Code itself loads them from `.claude/settings.json` and the auditor frontmatter is only
+  exercised inside a real session.
 - Project-level frontmatter hooks of a subagent run only after the workspace trust dialog is
   accepted; until then the auditor's read-only hook does not run (the project guard does).

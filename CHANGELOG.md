@@ -14,3 +14,14 @@ version.
   rules, Prettier, Renovate.
 - `apply.mjs`: installer that copies `core` into a target project, fills the placeholders and
   never overwrites existing files.
+
+### Security
+
+- Hook registrations resolve the script from the git root (in a worktree session
+  `CLAUDE_PROJECT_DIR` points to the main checkout) and end in `|| exit 2`, so a script that cannot
+  run blocks the call instead of letting it through.
+- The auditor's Bash allowlist shrinks to `git status`, `diff`, `show`, `log`, `ls-files`, `pnpm lint`
+  and `pnpm typecheck`, one literal command at a time. It refuses line breaks, unquoted shell
+  operators, globs and braces, zsh `=cmd`, `~`, paths outside the repository, `.env` files and the
+  git options `--output`, `--ext-diff` and `--no-index`. Reading and searching go through Read, Grep
+  and Glob.

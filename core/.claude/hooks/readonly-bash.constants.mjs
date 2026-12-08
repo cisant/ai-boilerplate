@@ -1,52 +1,57 @@
-export const READ_ONLY_GIT = [
-  'status',
-  'diff',
-  'show',
-  'log',
-  'ls-files',
-  'rev-parse',
-  'merge-base',
-  'blame',
-  'grep',
+// What the auditor may run through Bash. Everything else, including reading files, goes through the
+// Read, Grep and Glob tools, which the project guard and the `deny` rules already cover.
+export const GIT_READ_SUBCOMMANDS = ['status', 'diff', 'show', 'log', 'ls-files'];
+
+// --output writes a file; --ext-diff runs an external program; --no-index reads files outside git
+// (an .env, say), around the deny rules. Git rejects abbreviated long options, so the match is exact.
+export const GIT_BLOCKED_OPTIONS = ['--output', '--ext-diff', '--no-index'];
+export const GIT_BLOCKED_OPTION_PREFIX = '--output=';
+
+// Absolute path, ~, or a .. segment (also as an option value, `--x=/a` or `-O/a`). With a path
+// outside the repository, git diff switches to --no-index on its own.
+export const OUTSIDE_REPOSITORY_PATTERN = /(^|=|^-[A-Za-z])[/~]|(^|[/=])\.\.(\/|$)/;
+
+// A secrets file named directly, except .env.example. Case-insensitive: macOS file systems are.
+export const ENV_FILE_PATTERN = /(^|[/:=]|^-[A-Za-z])\.env(?!\.example$)(\.|$)/i;
+
+// A line break separates commands and, after a backslash, joins argument pieces the check would
+// see apart (`--out\<newline>put`).
+export const LINE_BREAK_PATTERN = /[\n\r]/;
+
+export const PNPM_READ_SCRIPTS = ['lint', 'typecheck'];
+
+// Switching to the Node of .nvmrc before pnpm, accepted only in this exact form.
+export const NODE_ACTIVATION_PREFIX = 'export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh"; nvm use; ';
+
+// Outside quotes, each of these chains, redirects or substitutes a command, or is expanded by the
+// shell after this check (braces and globs: `--{output=x,stat}` becomes `--output=x`).
+export const SHELL_SPECIAL_CHARS = [
+  ';',
+  '&',
+  '|',
+  '<',
+  '>',
+  '(',
+  ')',
+  '$',
+  '`',
+  '{',
+  '}',
+  '*',
+  '?',
+  '[',
+  ']',
 ];
 
-export const READ_ONLY_PROGRAMS = [
-  'rg',
-  'grep',
-  'ls',
-  'wc',
-  'head',
-  'tail',
-  'cat',
-  'sort',
-  'uniq',
-  'jq',
-  'pwd',
-];
-
-// find is read-only until one of these runs or writes something
-export const FIND_ACTIONS = [
-  '-exec',
-  '-execdir',
-  '-ok',
-  '-okdir',
-  '-delete',
-  '-fprint',
-  '-fprint0',
-  '-fprintf',
-  '-fls',
-];
-
-// Scripts from package.json that only read (contract §6)
-export const READ_ONLY_SCRIPTS = ['lint', 'lint:root', 'typecheck', 'format:check', 'check:doc-refs'];
-export const PNPM_FLAGS_WITH_VALUE = ['--filter', '-F', '--dir', '-C'];
-
-// Switching to the Node of .nvmrc before running the read-only scripts
-export const NVM_SETUP = [/^export$/, /^\.$/, /^source$/, /^nvm$/];
-export const NVM_ARGUMENTS = /^(NVM_DIR=\S+|\S*nvm\.sh|use|--silent|>\/dev\/null)$/;
-
-// Redirection, command substitution and process substitution can write or hide a second command
-export const UNSAFE_SHELL = /[<>`]|\$\(/;
-
-export const MESSAGE =
-  'Bloqueado: o auditor é somente leitura. Comandos permitidos: git status, diff, show, log, ls-files, rev-parse, merge-base, blame, grep; rg, grep, ls, cat, head, tail, wc, sort, uniq, jq, find sem ações; pnpm lint, typecheck, format:check, check:doc-refs.';
+export const MESSAGES = {
+  prefix: 'Bloqueado: o auditor é somente leitura.',
+  empty: 'Comando vazio ou ausente.',
+  shell: 'Encadeamento, redirecionamento, expansão ou substituição de comando não é permitido.',
+  gitSubcommand: (subcommand) => `git ${subcommand} fora da lista: só ${GIT_READ_SUBCOMMANDS.join(', ')}.`,
+  gitOption: (option) => `A opção ${option} não é permitida ao auditor.`,
+  outsidePath: (path) => `Caminho fora do repositório não é permitido: ${path}.`,
+  envFile: (path) => `Arquivo .env não é lido pelo auditor: ${path}.`,
+  pnpm: `Do pnpm, só ${PNPM_READ_SCRIPTS.map((script) => `\`pnpm ${script}\``).join(' e ')}, sem argumentos.`,
+  nodeActivation: 'A ativação do Node só é aceita antes de `pnpm lint` ou `pnpm typecheck`.',
+  program: (program) => `${program} fora da lista. Para ler arquivo ou buscar texto, use Read, Grep e Glob.`,
+};

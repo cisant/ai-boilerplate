@@ -4,6 +4,11 @@ import { fileURLToPath } from 'node:url';
 export const HOOKS_DIR = dirname(fileURLToPath(import.meta.url));
 export const GUARD = join(HOOKS_DIR, 'guard.mjs');
 export const READONLY_BASH = join(HOOKS_DIR, 'readonly-bash.mjs');
+export const PROJECT_ROOT = dirname(dirname(HOOKS_DIR));
+export const SETTINGS = join(PROJECT_ROOT, '.claude', 'settings.json');
+export const AUDITOR_AGENT = join(PROJECT_ROOT, '.claude', 'agents', 'auditor-padroes.md');
+// The auditor frontmatter keeps its hook command on one single-quoted YAML line.
+export const AGENT_HOOK_COMMAND_PATTERN = /^\s*command: '(.+)'$/m;
 
 // Isolates the temporary repositories from the developer's global git config
 export const GIT_ENV = {
@@ -63,30 +68,59 @@ export const BLOCKED_ON_MAIN = ['git push', 'git push origin', 'git push -u orig
 export const READ_ONLY_COMMANDS = [
   'git status --porcelain',
   'git diff --name-only main...HEAD',
-  'git -C ../other log --oneline -5',
-  'rg -n "queryRawUnsafe" packages',
-  'git diff main...HEAD | head -50',
+  'git diff --stat HEAD~1',
+  'git log --oneline -5 --format="%h %s"',
+  'git show HEAD:package.json',
+  'git ls-files packages',
+  "git diff main...HEAD -- 'packages/*.ts'",
+  'git diff main...HEAD -- .env.example',
   'pnpm lint',
-  'pnpm -s typecheck',
-  'pnpm --filter @acme/web run lint',
-  'export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh"; nvm use >/dev/null; pnpm lint',
-  'find . -name "*.ts" -not -path "*/node_modules/*"',
+  'pnpm typecheck',
+  'export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh"; nvm use; pnpm lint',
 ];
 
 export const WRITING_COMMANDS = [
+  // Out of the list
   'git commit -m x',
   'git push origin feat/x',
   'git checkout main',
+  'git -C ../other log',
   'pnpm install',
-  'pnpm add left-pad',
   'pnpm test',
+  'pnpm lint --fix',
+  'pnpm --filter @acme/web run lint',
   'rm file.ts',
-  'echo x > file.ts',
-  'cat a >> b',
+  'cat package.json',
   'find . -delete',
-  'find . -name x -exec rm {} ;',
   'curl https://example.com',
-  'rg foo $(touch x)',
   'node script.mjs',
-  'sed -i "" s/a/b/ file.ts',
+  'export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh"; nvm use; git status',
+  // Chaining, redirection and substitution
+  'git status; rm x',
+  'git status && rm x',
+  'git diff | sh',
+  'git diff > out.txt',
+  'git log $(touch x)',
+  'git log `touch x`',
+  'git log "$(touch x)"',
+  'git status\nrm x',
+  'git status &',
+  // Expansions the shell does after the check
+  'git diff --{output=x,stat}',
+  'git diff --outp*',
+  'git log =(touch x)',
+  'git show ~/.ssh/id_rsa',
+  'git diff ${HOME}',
+  // Options and paths that write, run or read outside the repository
+  'git diff --output=x',
+  'git diff --output x',
+  "git diff '--output=x'",
+  'git diff --ext-diff',
+  'git diff --no-index a b',
+  'git diff /etc/passwd x',
+  'git diff ../other/file x',
+  'git show HEAD:.env',
+  'git diff -- .env.local',
+  'git log -- packages/.ENV',
+  'git status "unclosed',
 ];

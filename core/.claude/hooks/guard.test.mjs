@@ -1,19 +1,23 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 
 import {
+  AGENT_HOOK_COMMAND_PATTERN,
   ALLOWED_ON_FEATURE_BRANCH,
   ASKED_ON_FEATURE_BRANCH,
+  AUDITOR_AGENT,
   BLOCKED_ON_FEATURE_BRANCH,
   BLOCKED_ON_MAIN,
   GIT_ENV,
   GUARD,
+  PROJECT_ROOT,
   READ_ONLY_COMMANDS,
   READONLY_BASH,
+  SETTINGS,
   WRITING_COMMANDS,
 } from './guard-test.constants.mjs';
 import { nvmrcMajor } from './guard.rules.mjs';
@@ -158,4 +162,48 @@ describe('readonly-bash.mjs (auditor)', () => {
     const result = spawnSync(process.execPath, [READONLY_BASH], { input: 'not json', encoding: 'utf8' });
     assert.equal(result.status, 2);
   });
+});
+
+// The registered command strings, run as Claude Code runs them. Outside a git repository the path
+// falls back to CLAUDE_PROJECT_DIR; a script that cannot run must block (exit 2), not let through.
+describe('hook registrations', () => {
+  let outsideGit;
+
+  before(() => {
+    outsideGit = mkdtempSync(join(tmpdir(), 'hook-registration-'));
+  });
+
+  after(() => {
+    rmSync(outsideGit, { recursive: true, force: true });
+  });
+
+  const registrations = () => {
+    const settings = JSON.parse(readFileSync(SETTINGS, 'utf8'));
+    const agentCommand = AGENT_HOOK_COMMAND_PATTERN.exec(readFileSync(AUDITOR_AGENT, 'utf8'))?.[1];
+    assert.ok(agentCommand, 'auditor hook command not found in the agent frontmatter');
+    return [
+      { name: 'guard (settings.json)', command: settings.hooks.PreToolUse[0].hooks[0].command },
+      { name: 'readonly-bash (auditor)', command: agentCommand },
+    ];
+  };
+
+  const runRegistered = ({ command, projectDir }) =>
+    spawnSync('sh', ['-c', command], {
+      cwd: outsideGit,
+      input: JSON.stringify(bash({ command: 'git status', cwd: outsideGit })),
+      env: { ...GIT_ENV, CLAUDE_PROJECT_DIR: projectDir },
+      encoding: 'utf8',
+    });
+
+  for (const { name, command } of registrations()) {
+    test(`${name} resolves the project outside a git repository`, () => {
+      const result = runRegistered({ command, projectDir: PROJECT_ROOT });
+      assert.notEqual(result.status, 2, result.stderr);
+    });
+
+    test(`${name} blocks when its script cannot run`, () => {
+      const result = runRegistered({ command, projectDir: join(outsideGit, 'missing') });
+      assert.equal(result.status, 2);
+    });
+  }
 });
