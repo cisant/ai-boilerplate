@@ -3,3 +3,6 @@ node_modules/
 
 # Maintainer's list of terms that must never be published (scripts/check-private-terms.mjs)
 .private-terms
+
+# Maintainer's working list; names private source projects, so it never ships
+TODO.md

@@ -1,4 +1,4 @@
-# boilerplate
+# ai-boilerplate
 
 **English** · [Português](README.pt-BR.md)
 
@@ -16,15 +16,14 @@ Requirements: Node 22, pnpm 12 (`corepack enable`), git. Docker is optional (Sem
 run in CI).
 
 ```bash
-npx github:OWNER/boilerplate --target ./my-app --owner my-github-user
+npx github:cisant/ai-boilerplate --target ./my-app --owner my-github-user
 cd my-app
 git init -b main
 pnpm install
 pnpm verify
 ```
 
-Replace `OWNER/boilerplate` with this repository's path. Or clone it and run
-`node boilerplate/apply.mjs --target ./my-app --owner my-github-user`.
+Or clone it and run `node ai-boilerplate/apply.mjs --target ./my-app --owner my-github-user`.
 
 Then fill `.sdd/PROJECT-BRIEF.md` and, in Claude Code, run `/bootstrap inicial`: it lists leftover
 placeholders, proposes the GitHub labels and turns on branch protection where your plan allows it.

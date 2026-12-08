@@ -15,6 +15,11 @@ version.
 - `apply.mjs`: installer that copies `core` into a target project, fills the placeholders and
   never overwrites existing files.
 
+### Changed
+
+- Published as `ai-boilerplate`: the READMEs install with `npx github:cisant/ai-boilerplate` and the
+  package is named `ai-boilerplate`.
+
 ### Security
 
 - Hook registrations resolve the script from the git root (in a worktree session
