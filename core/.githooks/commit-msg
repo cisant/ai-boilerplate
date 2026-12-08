@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+# Checks the commit message format (.sdd/EXECUTION-CONTRACT.md §5): Conventional Commits header and
+# a `Refs:` footer. The rules live in commit-msg.mjs so they can be tested.
+exec node "$(dirname "$0")/commit-msg.mjs" "$1"

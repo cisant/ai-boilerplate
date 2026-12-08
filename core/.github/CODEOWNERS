@@ -1,0 +1,10 @@
+# The gates of the repository need the owner's review (.sdd/EXECUTION-CONTRACT.md §2).
+# With branch protection set to require code owner review, no change here merges unseen.
+/.github/          @{{OWNER}}
+/.claude/          @{{OWNER}}
+/.githooks/        @{{OWNER}}
+/.sdd/EXECUTION-CONTRACT.md  @{{OWNER}}
+/.sdd/REVIEW-CONTRACT.md     @{{OWNER}}
+/.semgrep/         @{{OWNER}}
+/packages/eslint-config/     @{{OWNER}}
+/pnpm-workspace.yaml         @{{OWNER}}

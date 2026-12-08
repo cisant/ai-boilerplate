@@ -1,0 +1,15 @@
+#!/usr/bin/env sh
+# Refuses a push to main. Git resolves every refspec that targets main (main, HEAD:main,
+# feat/x:refs/heads/main, +main) to this remote ref, so one comparison covers them all.
+# This is the local lock; the GitHub branch protection (where the plan allows it) is the other.
+protected_ref="refs/heads/main"
+
+while read -r _ _ remote_ref _; do
+  if [ "$remote_ref" = "$protected_ref" ]; then
+    echo "Push direto na main recusado: a main só muda por merge de pull request." >&2
+    echo "Dê push na branch da demanda e abra um pull request (.sdd/EXECUTION-CONTRACT.md §2)." >&2
+    exit 1
+  fi
+done
+
+exit 0

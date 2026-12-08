@@ -1,0 +1,42 @@
+# Map of the boilerplate
+
+State of each piece. **Implemented** means it ships today and the smoke test proves it in a freshly
+applied project. **Planned** is the roadmap.
+
+## Installer and tooling of this repository
+
+| Path | What it does | Status |
+|---|---|---|
+| `apply.mjs`, `apply.rules.mjs`, `apply.constants.mjs` | Copies `core/` and modules, fills placeholders, never overwrites, writes `.boilerplate.json` | Implemented |
+| `apply.test.mjs` | Installer tests (`node:test`) | Implemented |
+| `scripts/smoke.mjs` | Applies to a throwaway project, installs, runs `pnpm verify` and `pnpm test:coverage` | Implemented |
+| `scripts/check-private-terms.mjs` | Pre-commit check against the maintainer's `.private-terms` list | Implemented |
+| `.github/workflows/ci.yml` | `test`, `smoke`, `semgrep rules`, `gitleaks`, aggregated in `ci-ok` | Implemented |
+
+## `core/` (applied to every project)
+
+| Area | Paths in the project | Status |
+|---|---|---|
+| Agent instructions | `AGENTS.md` (single source), `CLAUDE.md` (loader) | Implemented |
+| Process (spec-driven) | `.sdd/`: execution and review contracts, map, brief, ADRs, threat models, demand templates, `knowledge/` | Implemented |
+| Code standards | `.sdd/knowledge/contexts/code.md`, enforced by `packages/eslint-config` with a test per rule | Implemented |
+| Security requirements | `.sdd/knowledge/contexts/security.md`, PR checklist, `.semgrep/` rules with tests | Implemented |
+| TypeScript | `packages/tsconfig/base.json` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) | Implemented |
+| Formatting | Prettier (`.prettierrc.json`), checked in `pnpm verify` and CI | Implemented |
+| Claude Code | `.claude/settings.json`, `hooks/guard.mjs`, read-only auditor with its own hook, `/next`, `/review`, `/bootstrap`, `/auditar` | Implemented |
+| Git hooks | `.githooks/pre-push` (main), `.githooks/commit-msg` (Conventional Commits + `Refs:`), activated by `prepare` | Implemented |
+| CI | `.github/workflows/ci.yml` with bootstrap guards and `ci-ok`; `ai-review.yml` off by default | Implemented |
+| Supply chain | Exact versions, `minimumReleaseAge` 7 days, `allowBuilds`, `pnpm audit`, Renovate without automerge, Actions by SHA | Implemented |
+| Docs integrity | `scripts/check-doc-refs.mjs`: no markdown link to a missing file | Implemented |
+
+## Modules
+
+See [`modules/README.md`](modules/README.md). All planned.
+
+## Known gaps
+
+- The Claude Code hooks are unit tested by feeding them the documented hook input; the hook
+  registration itself (`.claude/settings.json`, the auditor frontmatter) is only exercised inside a
+  real Claude Code session.
+- Project-level frontmatter hooks of a subagent run only after the workspace trust dialog is
+  accepted; until then the auditor's read-only hook does not run (the project guard does).

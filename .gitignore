@@ -1,0 +1,5 @@
+node_modules/
+.DS_Store
+
+# Maintainer's list of terms that must never be published (scripts/check-private-terms.mjs)
+.private-terms

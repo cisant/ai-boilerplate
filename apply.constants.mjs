@@ -1,0 +1,45 @@
+export const PLACEHOLDER = /\{\{([A-Z_]+)\}\}/g;
+export const NPM_NAME = /^[a-z0-9][a-z0-9._-]*$/;
+// A user (`octocat`) or a team (`acme/platform`)
+export const GITHUB_OWNER = /^[A-Za-z0-9-]+(\/[A-Za-z0-9._-]+)?$/;
+export const MANIFEST_FILE = '.boilerplate.json';
+// npm drops .gitignore and .npmrc when it packs a package (npx github:...), so they ship without the dot
+export const DOTFILE_RENAMES = { gitignore: '.gitignore', npmrc: '.npmrc' };
+export const NO_MODULES = 'nenhum';
+
+export const USAGE = `Usage: apply.mjs --target <dir> [--owner <github-user-or-team>] [--name <project>] [--scope <npm-scope>] [--modules a,b] [--dry-run]
+
+Copies core/ (and the chosen modules/) into <dir>, filling the placeholders.
+Never overwrites a file that already exists: conflicts are listed, the rest is copied.
+
+  --target   project directory (created if missing)
+  --owner    GitHub user or team that owns the gates (CODEOWNERS, gate:human)
+  --name     project name, default: the target folder name
+  --scope    npm scope of the internal packages, default: the project name
+  --modules  comma-separated list from modules/, default: none
+  --dry-run  print what would be copied, write nothing
+`;
+
+export const MESSAGES = {
+  missingTarget: 'Missing --target.',
+  invalidName: (value) =>
+    `Invalid --name "${value}": use lowercase letters, digits, dot, dash or underscore.`,
+  invalidScope: (value) =>
+    `Invalid --scope "${value}": use lowercase letters, digits, dot, dash or underscore.`,
+  invalidOwner: (value) => `Invalid --owner "${value}": a GitHub user (octocat) or team (acme/platform).`,
+  unknownModule: (name, available) =>
+    `Unknown module "${name}". Available: ${available.length > 0 ? available.join(', ') : 'none yet'}.`,
+  unknownOption: (option) => `Unknown option ${option}.`,
+  missingOwner:
+    'No --owner given: {{OWNER}} stays in CODEOWNERS and the brief. Fill it in, or run /bootstrap inicial, which lists leftovers.',
+  done: ({ created, conflicts, dryRun }) =>
+    `${dryRun ? 'Would create' : 'Created'} ${created} files${conflicts > 0 ? `, skipped ${conflicts} that already exist` : ''}.`,
+  conflictsHeader: 'Already existed, left untouched (compare by hand):',
+  nextSteps: (target) => `Next steps:
+  cd ${target}
+  git init -b main            # if it is not a repository yet
+  nvm use && corepack enable
+  pnpm install                # also activates .githooks/
+  pnpm verify
+  Fill .sdd/PROJECT-BRIEF.md, then run /bootstrap inicial in Claude Code.`,
+};

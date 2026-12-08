@@ -1,0 +1,30 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests", "docker:pinDigests"],
+  "rangeStrategy": "pin",
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
+  "automerge": false,
+  "labels": ["type:chore", "status:draft"],
+  "dependencyDashboard": true,
+  "commitMessagePrefix": "chore(deps):",
+  "commitBody": "Refs: dependencies",
+  "packageRules": [
+    {
+      "description": "Lint and test tooling move together, so one PR proves the rules still fire",
+      "matchPackageNames": [
+        "eslint",
+        "@eslint/js",
+        "typescript-eslint",
+        "globals",
+        "vitest",
+        "@vitest/coverage-v8"
+      ],
+      "groupName": "lint and test tooling"
+    }
+  ],
+  "vulnerabilityAlerts": {
+    "labels": ["type:security", "status:draft"],
+    "minimumReleaseAge": null
+  }
+}

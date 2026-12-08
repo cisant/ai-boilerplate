@@ -1,0 +1,61 @@
+# Project SAST rules (.sdd/knowledge/contexts/code.md §7 and security.md §1 and §3).
+# Each rule is proven by annotated code in code.ts: `semgrep --test .semgrep/` runs in CI.
+rules:
+  - id: shell-command-with-interpolation
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Comando de shell montado com valor interpolado: um valor externo vira comando (security.md §1).
+      Use execFile/spawn com a lista de argumentos e sem shell.
+    patterns:
+      - pattern-either:
+          - pattern: '$CP.exec(`...${...}...`, ...)'
+          - pattern: '$CP.execSync(`...${...}...`, ...)'
+          - pattern: 'exec(`...${...}...`, ...)'
+          - pattern: 'execSync(`...${...}...`, ...)'
+          - pattern: '$CP.exec($A + $B, ...)'
+          - pattern: '$CP.execSync($A + $B, ...)'
+          - pattern: 'exec($A + $B, ...)'
+          - pattern: 'execSync($A + $B, ...)'
+
+  - id: spawn-with-shell
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      spawn/execFile com shell: true volta a interpretar os argumentos como shell (security.md §1).
+      Passe os argumentos em lista, sem shell.
+    pattern-either:
+      - pattern: '$CP.spawn($CMD, $ARGS, {..., shell: true, ...})'
+      - pattern: 'spawn($CMD, $ARGS, {..., shell: true, ...})'
+      - pattern: '$CP.execFile($CMD, $ARGS, {..., shell: true, ...})'
+      - pattern: 'execFile($CMD, $ARGS, {..., shell: true, ...})'
+
+  - id: insecure-random-secret
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Math.random não é criptográfico e não serve para token, segredo, senha ou nonce (security.md §3).
+      Use crypto.randomBytes(32) ou crypto.randomUUID().
+    patterns:
+      - pattern-either:
+          - pattern: 'const $NAME = <... Math.random() ...>;'
+          - pattern: 'let $NAME = <... Math.random() ...>;'
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: (?i).*(token|secret|password|nonce|salt|otp|code).*
+
+  - id: timing-unsafe-secret-comparison
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Comparação de segredo com === vaza o valor pelo tempo de resposta (security.md §3).
+      Use crypto.timingSafeEqual com Buffers do mesmo tamanho.
+    patterns:
+      - pattern-either:
+          - pattern: '$A === $B'
+          - pattern: '$A !== $B'
+          - pattern: '$A == $B'
+          - pattern: '$A != $B'
+      - metavariable-regex:
+          metavariable: $A
+          regex: (?i).*(signature|hmac|secret|apikey|api_key|digest).*

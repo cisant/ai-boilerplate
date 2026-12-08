@@ -1,0 +1,3 @@
+#!/usr/bin/env sh
+# The boilerplate is public: nothing from .private-terms reaches a commit (CONTRIBUTING.md).
+exec node "$(git rev-parse --show-toplevel)/scripts/check-private-terms.mjs"

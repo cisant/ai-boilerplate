@@ -1,0 +1,17 @@
+packages:
+  - apps/*
+  - packages/*
+
+# A release younger than a week is still where most hijacked packages get caught.
+# Value in minutes (7 days). An urgent security fix can be allowed through
+# minimumReleaseAgeExclude, with the reason next to it.
+minimumReleaseAge: 10080
+
+# Install scripts of dependencies do not run unless listed here with true.
+# Each entry says why the package needs its script; false documents a decision to block it.
+allowBuilds: {}
+
+# Exceptions to `pnpm audit --audit-level high`. Each entry: the advisory, why it does not
+# reach production, and what removes the exception. Mirror it in .sdd/MAP.md, "Dívidas conhecidas".
+auditConfig:
+  ignoreGhsas: []

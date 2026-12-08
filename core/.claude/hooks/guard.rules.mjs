@@ -1,0 +1,229 @@
+// Pure decisions for the PreToolUse guard. No I/O here: guard.mjs reads stdin, git and .nvmrc, and
+// passes the facts in. Each function returns a verdict or null (no opinion).
+import {
+  COMMAND_PREFIXES,
+  COMMIT_NO_VERIFY_SHORT,
+  ENV_ASSIGNMENT,
+  ENV_EXAMPLE_PATTERN,
+  ENV_FILE_IN_COMMAND,
+  ENV_FILE_PATTERN,
+  ENV_GLOB_PATTERN,
+  FILE_TOOLS,
+  FORCE_PUSH_FLAGS,
+  GATE_PATHS,
+  HIDDEN_CONTEXT_PATTERN,
+  HIDDEN_PUSH_PATTERN,
+  MESSAGES,
+  NO_VERIFY_FLAG,
+  NODE_RUNTIMES,
+  NVM_ACTIVATION,
+  PROTECTED_BRANCHES,
+  PUSH_ALL_FLAGS,
+  PUSH_FLAGS_WITH_VALUE,
+  WRITE_TOOLS,
+} from './guard.constants.mjs';
+
+const deny = (reason) => ({ decision: 'deny', reason });
+const ask = (reason) => ({ decision: 'ask', reason });
+
+/** Splits a command line into simple commands on unquoted ; & | and newlines, keeping quoted text whole. */
+export function splitShell(command) {
+  const segments = [];
+  let tokens = [];
+  let current = '';
+  let quote = null;
+  let hasToken = false;
+
+  const endToken = () => {
+    if (hasToken) tokens.push(current);
+    current = '';
+    hasToken = false;
+  };
+  const endSegment = () => {
+    endToken();
+    if (tokens.length > 0) segments.push(tokens);
+    tokens = [];
+  };
+
+  for (let index = 0; index < command.length; index += 1) {
+    const char = command[index];
+    if (quote && char === quote) {
+      quote = null;
+      continue;
+    }
+    if (quote) {
+      current += char;
+      continue;
+    }
+    if (char === "'" || char === '"') {
+      quote = char;
+      hasToken = true;
+      continue;
+    }
+    if (char === '\\' && index + 1 < command.length) {
+      index += 1;
+      current += command[index];
+      hasToken = true;
+      continue;
+    }
+    if (char === ';' || char === '&' || char === '|' || char === '\n') {
+      endSegment();
+      continue;
+    }
+    if (char === ' ' || char === '\t') {
+      endToken();
+      continue;
+    }
+    current += char;
+    hasToken = true;
+  }
+  endSegment();
+  return segments;
+}
+
+/** Drops `FOO=1`, `env`, `command`... so the first token is the program that runs. */
+export function stripPrefixes(tokens) {
+  let start = 0;
+  while (start < tokens.length) {
+    const token = tokens[start];
+    if (!ENV_ASSIGNMENT.test(token) && !COMMAND_PREFIXES.includes(token)) break;
+    start += 1;
+  }
+  return tokens.slice(start);
+}
+
+/** `git -C dir push ...` → { repoDir: 'dir', args: ['push', ...] }; anything else → null. */
+export function parseGit(tokens) {
+  const words = stripPrefixes(tokens);
+  if (words[0] !== 'git') return null;
+  let rest = words.slice(1);
+  let repoDir = null;
+  while (rest[0] === '-C' || rest[0] === '-c') {
+    if (rest[0] === '-C') repoDir = rest[1] ?? null;
+    rest = rest.slice(2);
+  }
+  return { repoDir, args: rest };
+}
+
+/** The git pushes in a command line, each with its flags, remote and refspecs. */
+export function findPushes(command) {
+  return splitShell(command)
+    .map(parseGit)
+    .filter((git) => git?.args[0] === 'push')
+    .map(({ repoDir, args }) => {
+      const flags = [];
+      const positional = [];
+      for (let index = 1; index < args.length; index += 1) {
+        const arg = args[index];
+        if (PUSH_FLAGS_WITH_VALUE.includes(arg)) {
+          index += 1;
+          continue;
+        }
+        if (arg.startsWith('-')) flags.push(arg);
+        if (!arg.startsWith('-')) positional.push(arg);
+      }
+      return { repoDir, flags, remote: positional[0] ?? null, refspecs: positional.slice(1) };
+    });
+}
+
+const branchName = ({ ref, currentBranch }) => {
+  const name = ref === 'HEAD' ? currentBranch : ref;
+  return (name ?? '').replace(/^refs\/heads\//, '');
+};
+
+/** Target branch of each refspec: `src:dst` goes to dst, `src` alone goes to src. */
+export function pushTargets({ refspecs, currentBranch }) {
+  return refspecs.map((spec) => {
+    const withoutForce = spec.replace(/^\+/, '');
+    const [source, destination] = withoutForce.split(':');
+    return branchName({ ref: destination || source, currentBranch });
+  });
+}
+
+/**
+ * @param {{ push: ReturnType<typeof findPushes>[number], currentBranch: string | null, upstreamBranch: string | null }} input
+ */
+export function judgePush({ push, currentBranch, upstreamBranch }) {
+  if (push.flags.some((flag) => PUSH_ALL_FLAGS.includes(flag))) return deny(MESSAGES.pushAll);
+  if (push.flags.some((flag) => FORCE_PUSH_FLAGS.includes(flag))) return deny(MESSAGES.forcePush);
+  if (push.refspecs.some((spec) => spec.startsWith('+'))) return deny(MESSAGES.forcePush);
+  if (push.flags.includes(NO_VERIFY_FLAG)) return deny(MESSAGES.noVerify);
+
+  const targets =
+    push.refspecs.length > 0
+      ? pushTargets({ refspecs: push.refspecs, currentBranch })
+      : [currentBranch ?? '', upstreamBranch ?? ''];
+  if (targets.some((target) => PROTECTED_BRANCHES.includes(target))) return deny(MESSAGES.pushMain);
+  return null;
+}
+
+/** `git commit --no-verify` / `-n`, and pointing core.hooksPath away from .githooks. */
+export function judgeGitBypass(command) {
+  for (const segment of splitShell(command)) {
+    const git = parseGit(segment);
+    if (!git) continue;
+    const [subcommand, ...args] = git.args;
+    if (
+      subcommand === 'commit' &&
+      args.some((arg) => arg === NO_VERIFY_FLAG || COMMIT_NO_VERIFY_SHORT.test(arg))
+    )
+      return deny(MESSAGES.noVerify);
+    const hooksPathIndex = args.indexOf('core.hooksPath');
+    const isConfigChange =
+      subcommand === 'config' && hooksPathIndex !== -1 && args.length > hooksPathIndex + 1;
+    if (isConfigChange && args[hooksPathIndex + 1] !== '.githooks') return deny(MESSAGES.hooksPath);
+  }
+  return null;
+}
+
+export const isEnvFile = (path) => ENV_FILE_PATTERN.test(path) && !ENV_EXAMPLE_PATTERN.test(path);
+
+export const mentionsEnvFile = (command) => ENV_FILE_IN_COMMAND.test(command);
+
+export const looksLikeHiddenPush = (command) =>
+  HIDDEN_CONTEXT_PATTERN.test(command) && HIDDEN_PUSH_PATTERN.test(command);
+
+/** Whether a command line starts a Node runtime anywhere (and does not switch Node itself first). */
+export function runsNode(command) {
+  if (NVM_ACTIVATION.test(command)) return false;
+  return splitShell(command).some((segment) => {
+    const program = stripPrefixes(segment)[0] ?? '';
+    return NODE_RUNTIMES.includes(program.split('/').at(-1) ?? '');
+  });
+}
+
+/** Major of an .nvmrc value: "22", "v22.11.0", "22.22" → "22"; "lts/*" → null. */
+export function nvmrcMajor(raw) {
+  const match = /^v?(\d+)/.exec(raw.trim());
+  return match?.[1] ?? null;
+}
+
+/**
+ * @param {{ toolName: string, toolInput: Record<string, unknown> }} input
+ */
+export function judgeFileTool({ toolName, toolInput }) {
+  const paths = [toolInput.file_path, toolInput.notebook_path, toolInput.path, toolInput.glob].filter(
+    (value) => typeof value === 'string',
+  );
+  const globReachesEnv = typeof toolInput.glob === 'string' && ENV_GLOB_PATTERN.test(toolInput.glob);
+  const touchesEnv = paths.some(isEnvFile) || globReachesEnv;
+  const isFileTool = FILE_TOOLS.includes(toolName) || toolName === 'Grep';
+  if (isFileTool && touchesEnv) return deny(MESSAGES.envFile);
+  const editsGate =
+    WRITE_TOOLS.includes(toolName) && paths.some((path) => GATE_PATHS.some((gate) => gate.test(path)));
+  if (editsGate) return ask(MESSAGES.gateEdit);
+  return null;
+}
+
+/**
+ * Everything about a Bash command except the push target, which needs git state.
+ * @param {{ command: string, nodeMajor: string, wantedNodeMajor: string | null }} input
+ */
+export function judgeBashCommand({ command, nodeMajor, wantedNodeMajor }) {
+  if (mentionsEnvFile(command)) return deny(MESSAGES.envFile);
+  const bypass = judgeGitBypass(command);
+  if (bypass) return bypass;
+  const isWrongNode = wantedNodeMajor !== null && wantedNodeMajor !== nodeMajor && runsNode(command);
+  if (isWrongNode) return deny(MESSAGES.nodeVersion(wantedNodeMajor, nodeMajor));
+  return null;
+}

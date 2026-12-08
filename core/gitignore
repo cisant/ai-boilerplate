@@ -1,0 +1,20 @@
+node_modules/
+.turbo/
+coverage/
+dist/
+.next/
+*.tsbuildinfo
+.DS_Store
+
+# Secrets: only the example is versioned.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Per-machine preferences (see .sdd/local/README.md) and Claude Code local settings.
+.sdd/local/*
+!.sdd/local/README.md
+.claude/settings.local.json

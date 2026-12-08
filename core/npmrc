@@ -1,0 +1,4 @@
+# A Node outside package.json "engines" fails the install instead of producing subtle bugs.
+engine-strict=true
+# Exact versions on `pnpm add`, so the lockfile is not the only thing pinning a dependency.
+save-exact=true

@@ -1,0 +1,116 @@
+# boilerplate
+
+**English** · [Português](README.pt-BR.md)
+
+Code, security and process standards you apply to a repository with one command, so a new project
+starts with the rules that older projects only learned the hard way: strict TypeScript, lint rules
+that prove they fire, a security CI that blocks merges, git and Claude Code hooks that refuse a
+push to `main`, and a spec-driven workflow that humans and coding agents follow the same way.
+
+It was extracted from real projects and keeps only what held up in them. Each rule is enforced by a
+tool where a tool can enforce it, and written down where it is judgment.
+
+## Quickstart
+
+Requirements: Node 22, pnpm 12 (`corepack enable`), git. Docker is optional (Semgrep and gitleaks
+run in CI).
+
+```bash
+npx github:OWNER/boilerplate --target ./my-app --owner my-github-user
+cd my-app
+git init -b main
+pnpm install
+pnpm verify
+```
+
+Replace `OWNER/boilerplate` with this repository's path. Or clone it and run
+`node boilerplate/apply.mjs --target ./my-app --owner my-github-user`.
+
+Then fill `.sdd/PROJECT-BRIEF.md` and, in Claude Code, run `/bootstrap inicial`: it lists leftover
+placeholders, proposes the GitHub labels and turns on branch protection where your plan allows it.
+
+### Options
+
+| Option | Default | |
+|---|---|---|
+| `--target <dir>` | required | Project folder, created if missing |
+| `--owner <user or org/team>` | left as `{{OWNER}}` | Owner of the gates: `CODEOWNERS`, `gate:human` |
+| `--name <name>` | folder name | Project name in `package.json` and the docs |
+| `--scope <scope>` | the name | npm scope of the internal packages (`@scope/eslint-config`) |
+| `--modules a,b` | none | Optional packs from `modules/` |
+| `--dry-run` | | Show what would be copied, write nothing |
+
+**Existing repository?** Run the same command with `--target` pointing at it. The installer never
+overwrites: files that already exist are listed for you to merge by hand, everything else is
+copied.
+
+## What you get
+
+| Area | What | Enforced by |
+|---|---|---|
+| Code | One responsibility per file, constants and types in their own files, error messages as constants, no `else` after `return`, no nested ternaries, no `any`, no floating promises, exhaustive `switch` | ESLint with type information, `eslint-disable` turned off (`noInlineConfig`), a fixture per rule proving it fires |
+| Types | `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax` | `tsc` in `pnpm verify` and CI |
+| Validation | Zod at every boundary, schemas declare their type (`satisfies z.ZodType<T>`) | Lint rule plus the auditor |
+| Security | Shell commands with interpolation, `shell: true`, `Math.random` for secrets, `===` on signatures | Semgrep rules with annotated tests; gitleaks; `pnpm audit` |
+| Supply chain | Exact versions, releases older than 7 days, install scripts blocked, Actions pinned by SHA, images by digest | `pnpm-workspace.yaml`, `.npmrc`, Renovate without automerge |
+| Git | No push to `main` by any refspec, Conventional Commits with a `Refs:` footer | `.githooks/` (tested), branch protection where available |
+| CI | Every job aggregated in one required check, `ci-ok`; jobs for pieces that do not exist yet are skipped by bootstrap guards, never by hand | `.github/workflows/ci.yml` |
+| Coding agents | Agents cannot read `.env*`, push to `main`, force push or skip hooks; the auditor agent is read-only in fact, not by promise | `.claude/settings.json` plus PreToolUse hooks (tested) |
+| Process | One folder per demand with plan, record and validation; ADRs; a threat model per milestone; an issue queue with `status:*` and `gate:human` labels; an independent review that never runs in the session that wrote the code | `.sdd/`, `/next`, `/review`, `/auditar` |
+| Docs | Docs never link to files that do not exist | `scripts/check-doc-refs.mjs` in `pnpm verify` |
+
+## Modules
+
+Optional packs on top of the core, applied with `--modules`. See [`modules/README.md`](modules/README.md).
+
+| Module | Status |
+|---|---|
+| `web-next` (Next.js) | Planned |
+| `api-nest` (NestJS) | Planned |
+| `prisma` (database) | Planned |
+| `llm` (evals and agent safety) | Planned |
+
+## Turning a piece off
+
+Everything copied belongs to your project. To drop a piece, delete or change it and record why in an
+ADR (`.sdd/DECISIONS/`): the next person, or agent, will otherwise propose it again. Two pieces ship
+off on purpose:
+
+- **AI review in CI** (`.github/workflows/ai-review.yml`): it puts pull request content, which is
+  untrusted input, in front of an agent with a token. Turn it on with the `AI_REVIEW_ENABLED`
+  repository variable once you accept that risk. The local `/review` works from day one.
+- **Jobs for pieces you do not have yet** (build, image scan): the `detect` job turns each one on
+  when the piece appears.
+
+## Updating
+
+`.boilerplate.json` records the version you applied. Read [`CHANGELOG.md`](CHANGELOG.md) from that
+version up, then re-run the installer on a clean branch: new files are added, and files you already
+have are listed so you can compare them by hand. A major version means re-applying would make an
+existing project fail its checks.
+
+## FAQ
+
+**Why are the copied docs in Portuguese?** They were written for Brazilian teams, and the agents
+read them as written. The structure is language-neutral: translate the `.sdd/` files and the
+`.claude/` prompts if your team works in another language.
+
+**Does it only work with Claude Code?** No. `AGENTS.md` is the single source of instructions for any
+agent; the slash commands are plain markdown any agent can follow by hand. The hooks are the only
+Claude Code specific protection, and `AGENTS.md` tells other agents what they block.
+
+**Why can't I use `eslint-disable`?** Because a rule that can be silenced one line at a time stops
+being a rule. A legitimate exception changes the rule and its doc in the same pull request, where a
+reviewer sees it.
+
+**Why Portuguese commit descriptions and English types?** `feat(api):` stays machine-readable for
+tools; the description is for the team. Change it in the contract if your team prefers otherwise.
+
+## Contributing and security
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md). Report vulnerabilities privately, as described in
+[`SECURITY.md`](SECURITY.md).
+
+## License
+
+[MIT](LICENSE)

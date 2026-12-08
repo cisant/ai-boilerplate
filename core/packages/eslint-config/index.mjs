@@ -1,0 +1,106 @@
+// Shared lint for every app and package. The project's root eslint.config.mjs calls codeStandards()
+// once; ESLint finds that root config walking up from each file. Each rule enforces a section of
+// `.sdd/knowledge/contexts/code.md`. A module (web, api, db) adds its own blocks after these.
+import js from '@eslint/js';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
+
+import {
+  CONSTANT_SELECTORS,
+  ERROR_MESSAGE_SELECTORS,
+  FUNCTION_SELECTORS,
+  TYPE_SELECTORS,
+  ZOD_OBJECT_SELECTORS,
+} from './selectors.mjs';
+
+const TS_FILES = ['**/*.{ts,tsx,mts,cts}'];
+const JS_FILES = ['**/*.{js,jsx,mjs,cjs}'];
+const CONSTANT_FILES = ['**/*.constants.ts', '**/*.content.ts'];
+const TYPE_FILES = ['**/*.types.ts', '**/*.d.ts'];
+// Files whose whole content is the tool's config object
+const CONFIG_FILES = ['**/*.config.{ts,mts,cts}'];
+
+/**
+ * @param {{ rootDir: string, ignores?: string[] }} options
+ *   rootDir: the repository root (pass `import.meta.dirname` from the root eslint.config.mjs).
+ *   ignores: extra paths to skip, on top of the build outputs.
+ */
+export function codeStandards({ rootDir, ignores = [] }) {
+  return defineConfig(
+    js.configs.recommended,
+    tseslint.configs.recommendedTypeChecked,
+    // No eslint-disable anywhere: a legitimate exception changes the rule and code.md in the same PR.
+    // Ignored inline config is reported as a warning, which --max-warnings 0 fails.
+    { linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: 'error' } },
+    {
+      languageOptions: {
+        parserOptions: { projectService: true, tsconfigRootDir: rootDir },
+      },
+    },
+    // §2 control flow, §7 security, §8 logs
+    {
+      rules: {
+        'no-else-return': ['error', { allowElseIf: false }],
+        'no-nested-ternary': 'error',
+        'no-console': 'error',
+        eqeqeq: ['error', 'always'],
+        'no-eval': 'error',
+        'no-new-func': 'error',
+        'no-param-reassign': 'error',
+      },
+    },
+    // §3 types and §2 async correctness
+    {
+      files: TS_FILES,
+      rules: {
+        '@typescript-eslint/no-explicit-any': 'error',
+        '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+        '@typescript-eslint/no-floating-promises': 'error',
+        '@typescript-eslint/no-misused-promises': 'error',
+        '@typescript-eslint/switch-exhaustiveness-check': 'error',
+        '@typescript-eslint/consistent-type-imports': 'error',
+        'no-restricted-syntax': [
+          'error',
+          ...CONSTANT_SELECTORS,
+          ...TYPE_SELECTORS,
+          ...ERROR_MESSAGE_SELECTORS,
+        ],
+      },
+    },
+    // Each block below redefines no-restricted-syntax for its files.
+    {
+      files: CONSTANT_FILES,
+      rules: {
+        'no-restricted-syntax': ['error', ...TYPE_SELECTORS, ...FUNCTION_SELECTORS, ...ZOD_OBJECT_SELECTORS],
+        '@typescript-eslint/naming-convention': [
+          'error',
+          { selector: 'variable', modifiers: ['const', 'global'], format: ['UPPER_CASE'] },
+        ],
+      },
+    },
+    {
+      files: TYPE_FILES,
+      rules: { 'no-restricted-syntax': ['error', ...CONSTANT_SELECTORS, ...FUNCTION_SELECTORS] },
+    },
+    {
+      files: CONFIG_FILES,
+      rules: { 'no-restricted-syntax': ['error', ...TYPE_SELECTORS] },
+    },
+    // Plain JS (tooling scripts, configs) has no type information
+    { files: JS_FILES, extends: [tseslint.configs.disableTypeChecked] },
+    { files: JS_FILES, languageOptions: { globals: globals.node } },
+    globalIgnores([
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/coverage/**',
+      '**/.turbo/**',
+      '**/.next/**',
+      // Deliberately broken files that prove each rule fires (the lint test lints them on purpose)
+      '**/lint-fixtures/**',
+      // Annotated test code of the Semgrep rules, violations on purpose
+      '.semgrep/**',
+      ...ignores,
+    ]),
+  );
+}

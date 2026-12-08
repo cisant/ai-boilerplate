@@ -1,0 +1,4 @@
+# The deliberate violations that prove the project rules (semgrep --test runs them on purpose)
+.semgrep/
+# Deliberately broken files that prove each lint rule fires
+**/lint-fixtures/

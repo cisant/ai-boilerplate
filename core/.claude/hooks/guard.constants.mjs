@@ -1,0 +1,64 @@
+export const PROTECTED_BRANCHES = ['main', 'master'];
+
+// `.env`, `.env.local`, `.env.production`... but not the versioned example.
+export const ENV_FILE_PATTERN = /(^|[/\\])\.env(\.[\w.-]+)?$/;
+export const ENV_EXAMPLE_PATTERN = /(^|[/\\])\.env\.example$/;
+// A Grep glob such as `.env*` or `**/.env.*` reaches the real files; `.env.example` alone does not
+export const ENV_GLOB_PATTERN = /(^|[/\\{,])\.env(?!\.example$)/;
+// The same file named inside a shell command (cat .env, cp ./.env.local /tmp, source .env)
+export const ENV_FILE_IN_COMMAND = /(^|[\s'"=<>/])\.env(\.(?!example\b)[\w.-]+)?(?=$|[\s'";|&)<>])/;
+
+// Editing these changes the gates themselves: the developer confirms each edit (contract §2).
+export const GATE_PATHS = [
+  /(^|\/)\.github\/workflows\//,
+  /(^|\/)\.claude\//,
+  /(^|\/)\.githooks\//,
+  /(^|\/)\.sdd\/EXECUTION-CONTRACT\.md$/,
+  /(^|\/)\.sdd\/REVIEW-CONTRACT\.md$/,
+];
+
+export const FILE_TOOLS = ['Read', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit'];
+export const WRITE_TOOLS = ['Edit', 'Write', 'MultiEdit', 'NotebookEdit'];
+
+// Words that may sit before the real command in a shell segment
+export const COMMAND_PREFIXES = ['env', 'command', 'exec', 'time', 'nohup', 'builtin'];
+export const ENV_ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/;
+
+export const FORCE_PUSH_FLAGS = ['--force', '-f', '--force-with-lease', '--force-if-includes', '--mirror'];
+export const PUSH_ALL_FLAGS = ['--all', '--mirror'];
+export const NO_VERIFY_FLAG = '--no-verify';
+export const COMMIT_NO_VERIFY_SHORT = /^-[a-zA-Z]*n[a-zA-Z]*$/;
+// Push flags whose next token is a value, not a refspec
+export const PUSH_FLAGS_WITH_VALUE = [
+  '--repo',
+  '--receive-pack',
+  '--exec',
+  '-o',
+  '--push-option',
+  '--signed',
+];
+
+// A push hidden where the parser cannot see it (subshell, `sh -c`, eval, xargs) is not judged: it asks.
+export const HIDDEN_CONTEXT_PATTERN = /\$\(|`|\b(?:ba|z|da)?sh\s+-c\b|\beval\b|\bxargs\b/;
+export const HIDDEN_PUSH_PATTERN = /\bgit\b[\s\S]*\bpush\b/;
+
+// Runtimes that must match the Node pinned in .nvmrc
+export const NODE_RUNTIMES = ['node', 'npm', 'npx', 'pnpm', 'tsx', 'corepack'];
+export const NVM_ACTIVATION = /nvm\.sh|\bnvm\s+(use|exec)\b|\bfnm\s+(use|exec)\b/;
+
+export const MESSAGES = {
+  envFile:
+    'Bloqueado: arquivos .env* (exceto .env.example) guardam segredos e não são lidos nem editados pelo agente (security.md §3).',
+  forcePush: 'Bloqueado: push forçado reescreve histórico publicado (contrato §2).',
+  pushAll: 'Bloqueado: --all e --mirror incluem a main (contrato §2).',
+  pushMain:
+    'Bloqueado: push na main. A main só muda por merge de pull request; dê push na branch da demanda (contrato §2).',
+  noVerify: 'Bloqueado: --no-verify pula os hooks de .githooks/ (contrato §2).',
+  hooksPath: 'Bloqueado: core.hooksPath só aponta para .githooks (contrato §2).',
+  hiddenPush:
+    'Push dentro de subshell, script ou aspas: o hook não consegue conferir o destino. Confirme que não é a main.',
+  gateEdit:
+    'Este arquivo é um portão do repositório (workflows, .claude, .githooks ou contratos do .sdd). Confirme a mudança (contrato §2).',
+  nodeVersion: (wanted, active) =>
+    `Bloqueado: o .nvmrc fixa o Node ${wanted}, e o ativo é o ${active}. Ative a versão certa antes, por exemplo: nvm use`,
+};

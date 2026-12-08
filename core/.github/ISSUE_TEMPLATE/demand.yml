@@ -1,0 +1,50 @@
+name: Demanda
+description: Uma spec para a fila. Com o rótulo `status:ready`, vira aprovação para o modo autônomo.
+labels: ['status:draft']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Só troque `status:draft` por `status:ready` quando todos os critérios forem verificáveis por máquina e, se houver interface, o design estiver aprovado.
+        Dependências: escreva "Blocked by #N" no corpo para cada issue que bloqueia esta.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Objetivo
+      description: O que passa a ser possível, e para quem.
+    validations:
+      required: true
+  - type: input
+    id: design
+    attributes:
+      label: Design de referência
+      description: Link do design aprovado. Obrigatório se houver interface.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Critérios de aceite
+      description: Um por linha, no formato Dado / Quando / Então. Cada um precisa poder virar um teste.
+      placeholder: |
+        1. Dado um usuário logado, quando abre a lista de pedidos, então vê só os pedidos da própria conta.
+        2. Dado um pedido de outra conta, quando o usuário pede o pedido pelo ID, então recebe 404.
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Fora do escopo
+  - type: textarea
+    id: blocked-by
+    attributes:
+      label: Bloqueada por
+      description: Uma linha "Blocked by #N" por issue.
+  - type: checkboxes
+    id: risk
+    attributes:
+      label: Risco (marque o que se aplica; qualquer um exige o rótulo `gate:human`)
+      options:
+        - label: Login, tokens ou sessão
+        - label: Pagamento
+        - label: Dado pessoal sensível
+        - label: Workflows, `.claude/`, `.githooks/` ou contratos do `.sdd/`
+        - label: Dependência nova

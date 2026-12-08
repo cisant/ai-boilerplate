@@ -1,0 +1,124 @@
+# boilerplate
+
+[English](README.md) · **Português**
+
+Padrões de código, segurança e processo que você aplica num repositório com um comando. Assim, um
+projeto novo já nasce com as regras que os projetos anteriores só aprenderam na prática:
+
+- TypeScript estrito;
+- regras de lint que provam que disparam;
+- CI de segurança que barra o merge;
+- hooks de git e do Claude Code que recusam push na `main`;
+- um fluxo guiado por especificação, seguido do mesmo jeito por pessoas e por agentes de código.
+
+Ele foi extraído de projetos reais e guarda só o que se sustentou neles. Onde uma ferramenta consegue
+garantir a regra, ela garante. Onde a regra é de julgamento, ela está escrita.
+
+## Começo rápido
+
+Requisitos: Node 22, pnpm 12 (`corepack enable`) e git. Docker é opcional; Semgrep e gitleaks rodam
+no CI.
+
+```bash
+npx github:OWNER/boilerplate --target ./meu-app --owner meu-usuario-github
+cd meu-app
+git init -b main
+pnpm install
+pnpm verify
+```
+
+Troque `OWNER/boilerplate` pelo caminho deste repositório. Ou clone e rode
+`node boilerplate/apply.mjs --target ./meu-app --owner meu-usuario-github`.
+
+Depois, preencha o `.sdd/PROJECT-BRIEF.md` e rode `/bootstrap inicial` no Claude Code. Ele lista os
+placeholders que sobraram, propõe os rótulos do GitHub e liga a proteção da `main` onde o seu plano
+permitir.
+
+### Opções
+
+| Opção | Padrão | |
+|---|---|---|
+| `--target <pasta>` | obrigatória | Pasta do projeto, criada se não existir |
+| `--owner <usuário ou org/time>` | fica `{{OWNER}}` | Dono dos portões: `CODEOWNERS`, `gate:human` |
+| `--name <nome>` | nome da pasta | Nome do projeto no `package.json` e nas docs |
+| `--scope <escopo>` | o nome | Escopo npm dos pacotes internos (`@escopo/eslint-config`) |
+| `--modules a,b` | nenhum | Pacotes opcionais de `modules/` |
+| `--dry-run` | | Mostra o que seria copiado, sem escrever nada |
+
+**Repositório que já existe?** Rode o mesmo comando com `--target` apontando para ele. O instalador
+nunca sobrescreve. Os arquivos que já existem saem numa lista para você juntar à mão, e todo o resto
+é copiado.
+
+## O que vem
+
+| Área | O quê | Quem garante |
+|---|---|---|
+| Código | Uma responsabilidade por arquivo, constantes e tipos em arquivos próprios, mensagem de erro em constante, sem `else` depois de `return`, sem ternário aninhado, sem `any`, sem promise solta, `switch` exaustivo | ESLint com tipos, `eslint-disable` desligado (`noInlineConfig`), um fixture por regra provando que ela dispara |
+| Tipos | `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax` | `tsc` no `pnpm verify` e no CI |
+| Validação | Zod em toda fronteira, schema declara o tipo (`satisfies z.ZodType<T>`) | Regra de lint e o auditor |
+| Segurança | Comando de shell com interpolação, `shell: true`, `Math.random` para segredo, `===` em assinatura | Regras de Semgrep com testes anotados; gitleaks; `pnpm audit` |
+| Supply chain | Versões exatas, releases com mais de 7 dias, scripts de instalação bloqueados, Actions fixadas por SHA, imagens por digest | `pnpm-workspace.yaml`, `.npmrc`, Renovate sem automerge |
+| Git | Nenhum push na `main` por qualquer refspec, Conventional Commits com rodapé `Refs:` | `.githooks/` (testados), proteção de branch onde houver |
+| CI | Todos os jobs agregados num check obrigatório, o `ci-ok`. Job de peça que ainda não existe é pulado pelas guardas de bootstrap, nunca à mão | `.github/workflows/ci.yml` |
+| Agentes de código | O agente não lê `.env*`, não dá push na `main`, não força push, não pula hook. O auditor é somente leitura de fato, não por promessa | `.claude/settings.json` e hooks PreToolUse (testados) |
+| Processo | Uma pasta por demanda com plano, registro e validação; ADRs; threat model por milestone; fila de issues com rótulos `status:*` e `gate:human`; revisão independente que nunca roda na sessão que escreveu o código | `.sdd/`, `/next`, `/review`, `/auditar` |
+| Docs | Doc nunca aponta para arquivo que não existe | `scripts/check-doc-refs.mjs` no `pnpm verify` |
+
+## Módulos
+
+Pacotes opcionais por cima do núcleo, aplicados com `--modules`. Veja [`modules/README.md`](modules/README.md).
+
+| Módulo | Estado |
+|---|---|
+| `web-next` (Next.js) | Planejado |
+| `api-nest` (NestJS) | Planejado |
+| `prisma` (banco) | Planejado |
+| `llm` (evals e segurança de agentes) | Planejado |
+
+## Desligando uma peça
+
+Tudo o que é copiado passa a ser do seu projeto. Para tirar uma peça, apague ou mude e registre o
+porquê num ADR (`.sdd/DECISIONS/`). Sem isso, a próxima pessoa, ou o próximo agente, vai propor a
+peça de novo. Duas peças já vêm desligadas de propósito:
+
+- **Revisão por IA no CI** (`.github/workflows/ai-review.yml`). Ela põe o conteúdo do PR, que é
+  entrada não confiável, diante de um agente com token. Ligue pela variável de repositório
+  `AI_REVIEW_ENABLED` quando aceitar esse risco. O `/review` local funciona desde o primeiro dia.
+- **Jobs de peças que você ainda não tem** (build, scan de imagens). O job `detect` liga cada um
+  quando a peça aparece.
+
+## Atualizando
+
+O `.boilerplate.json` registra a versão aplicada. Para atualizar:
+
+1. Leia o [`CHANGELOG.md`](CHANGELOG.md) a partir dessa versão.
+2. Rode o instalador de novo numa branch limpa. Arquivos novos entram, e os que você já tem saem
+   numa lista para comparar à mão.
+
+Versão major significa que reaplicar faria um projeto existente falhar nos próprios checks.
+
+## Perguntas frequentes
+
+**Por que as docs copiadas estão em português?** Foram escritas para times brasileiros, e os agentes
+leem como está escrito. A estrutura não depende do idioma: traduza os arquivos de `.sdd/` e os
+prompts de `.claude/` se o seu time trabalha em outra língua.
+
+**Só funciona com o Claude Code?** Não. O `AGENTS.md` é a fonte única de instruções para qualquer
+agente, e os slash commands são markdown que qualquer agente segue à mão. Os hooks são a única
+proteção específica do Claude Code, e o `AGENTS.md` diz aos outros agentes o que eles barram.
+
+**Por que não posso usar `eslint-disable`?** Porque regra que se cala uma linha por vez deixa de ser
+regra. Uma exceção legítima muda a regra e a doc dela no mesmo PR, onde alguém revisa.
+
+**Por que a descrição do commit em português e o tipo em inglês?** `feat(api):` continua legível
+para as ferramentas, e a descrição é para o time. Mude no contrato se o seu time preferir outro
+jeito.
+
+## Contribuindo e segurança
+
+Veja o [`CONTRIBUTING.md`](CONTRIBUTING.md). Vulnerabilidades devem ser reportadas em privado, como
+descrito no [`SECURITY.md`](SECURITY.md).
+
+## Licença
+
+[MIT](LICENSE)

@@ -1,0 +1,56 @@
+import type { ConformingLintCase, LintCase } from './lint-cases.types';
+
+const RESTRICTED_SYNTAX = 'no-restricted-syntax';
+
+// A cold ESLint loads typescript-eslint and builds the TS program; in CI that passes 5s
+export const ESLINT_WARM_UP_TIMEOUT_MS = 60_000;
+
+export const VIOLATION_CASES: LintCase[] = [
+  { fixture: 'else-return.ts', ruleId: 'no-else-return', messageIncludes: 'else' },
+  { fixture: 'nested-ternary.ts', ruleId: 'no-nested-ternary', messageIncludes: 'ternary' },
+  { fixture: 'module-constant.ts', ruleId: RESTRICTED_SYNTAX, messageIncludes: 'Module constant goes to' },
+  { fixture: 'loose-type.ts', ruleId: RESTRICTED_SYNTAX, messageIncludes: 'Type goes to' },
+  { fixture: 'error-message.ts', ruleId: RESTRICTED_SYNTAX, messageIncludes: 'Error message goes to' },
+  { fixture: 'explicit-any.ts', ruleId: '@typescript-eslint/no-explicit-any', messageIncludes: 'any' },
+  {
+    fixture: 'floating-promise.ts',
+    ruleId: '@typescript-eslint/no-floating-promises',
+    messageIncludes: 'Promise',
+  },
+  { fixture: 'console-log.ts', ruleId: 'no-console', messageIncludes: 'console' },
+  { fixture: 'eval-call.ts', ruleId: 'no-eval', messageIncludes: 'eval' },
+  { fixture: 'loose-equality.ts', ruleId: 'eqeqeq', messageIncludes: '===' },
+  {
+    fixture: 'non-exhaustive-switch.ts',
+    ruleId: '@typescript-eslint/switch-exhaustiveness-check',
+    messageIncludes: 'closed',
+  },
+  { fixture: 'eslint-disable.ts', ruleId: null, messageIncludes: 'noInlineConfig' },
+  {
+    // The disable comment is ignored, so the rule it tried to silence still fires
+    fixture: 'eslint-disable.ts',
+    ruleId: RESTRICTED_SYNTAX,
+    messageIncludes: 'Module constant goes to',
+  },
+  {
+    fixture: 'function-in-constants.constants.ts',
+    ruleId: RESTRICTED_SYNTAX,
+    messageIncludes: 'declare no function',
+  },
+  {
+    fixture: 'function-in-constants.constants.ts',
+    ruleId: '@typescript-eslint/naming-convention',
+    messageIncludes: 'UPPER_CASE',
+  },
+  {
+    fixture: 'zod-without-satisfies.constants.ts',
+    ruleId: RESTRICTED_SYNTAX,
+    messageIncludes: 'Object Zod schema declares its type',
+  },
+];
+
+export const CONFORMING_CASES: ConformingLintCase[] = [
+  { fixture: 'conforming.ts' },
+  { fixture: 'conforming.constants.ts' },
+  { fixture: 'conforming.types.ts' },
+];

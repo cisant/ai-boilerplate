@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+coverage/
+dist/
+.next/
+.turbo/
+# Docs are prose, wrapped by hand; Prettier would rewrap tables and lists.
+*.md
+# Deliberately broken files that prove each lint rule fires.
+**/lint-fixtures/**
+.semgrep/

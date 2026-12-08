@@ -1,0 +1,6 @@
+* text=auto eol=lf
+
+# Demand artifacts stay in the pull request but arrive collapsed in the GitHub diff.
+.sdd/features/** linguist-generated
+# A collapsed file can slip through unread; an ADR must be read.
+.sdd/features/*/DECISIONS/** -linguist-generated
