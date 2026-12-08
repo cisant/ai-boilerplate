@@ -1,5 +1,5 @@
 {
-  "name": "boilerplate",
+  "name": "ai-boilerplate",
   "version": "0.1.0",
   "description": "Code, security and process standards you apply to a repository with one command: strict TypeScript, tested lint rules, security CI, git and Claude Code guard hooks, and a spec-driven workflow for humans and agents.",
   "license": "MIT",
