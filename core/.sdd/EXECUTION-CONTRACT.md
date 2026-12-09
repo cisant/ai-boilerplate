@@ -165,6 +165,11 @@ Dívida que sobrevive à entrega vai para `MAP.md` → "Dívidas conhecidas".
 ## 5. Execução
 
 - **Uma demanda = uma branch = um PR.**
+- **PR que se revisa de uma vez:** até umas 400 linhas de código e 8 arquivos, sem contar
+  auxiliares de `.sdd/features/`, lockfile e código gerado. Maior que isso: divida a demanda em
+  entregas menores (contrato do provedor, depois implementação, depois consumidor), cada uma com
+  seu PR. Quando não dá para dividir, o PR diz por quê. Agente gera diff grande sem esforço; a
+  revisão humana é o gargalo.
 - Branch `<tipo>/<numero>-<slug>` (`feat/`, `fix/`, `chore/`, `docs/`), nunca direto na `main`.
 - **Commit:** Conventional Commits, tipo e escopo em inglês, descrição em pt-BR, rodapé
   `Refs: #<numero>`. Ex.: `feat(api): grava o evento de contato` + linha em branco +

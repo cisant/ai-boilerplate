@@ -23,6 +23,13 @@ version.
   `.sdd/NON-FUNCTIONAL-REQUIREMENTS.md`. `/bootstrap inicial` interviews the developer for what the
   repository cannot answer and never fills a target with a guess.
 
+- `core`: `security.md` gains authentication and session (§8), outbound calls and SSRF (§9),
+  uploads (§10), abuse and rate limiting (§11), cryptography (§12) and error disclosure (§13), and
+  stricter input (§1) and authorization (§2) rules. The contract caps a pull request at about 400
+  lines and 8 files of code, and the brief gets a glossary.
+- `modules/web-next/drafts/`: accessibility (WCAG 2.2 AA), design system and web security contexts,
+  waiting for the module to be built.
+
 ### Changed
 
 - Published as `ai-boilerplate`: the READMEs install with `npx github:cisant/ai-boilerplate` and the
