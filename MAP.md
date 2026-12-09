@@ -21,7 +21,7 @@ applied project. **Planned** is the roadmap.
 | Agent instructions | `AGENTS.md` (single source), `CLAUDE.md` (loader) | Implemented |
 | Process (spec-driven) | `.sdd/`: execution and review contracts, map, brief, ADRs, threat models, demand templates, `knowledge/` | Implemented |
 | Code standards | `.sdd/knowledge/contexts/code.md`, enforced by `packages/eslint-config` with a test per rule | Implemented |
-| Security requirements | `.sdd/knowledge/contexts/security.md` (including LGPD: classification, retention, data subject rights), PR checklist, `.semgrep/` rules with tests | Implemented |
+| Security requirements | `.sdd/knowledge/contexts/security.md` (input, authorization, secrets, LGPD, supply chain, gates, agents, authentication, outbound calls, uploads, rate limiting, cryptography, error disclosure), PR checklist, `.semgrep/` rules with tests | Implemented |
 | Engineering contexts read by trigger | `.sdd/knowledge/contexts/scalability.md`, `resilience.md`, `observability.md`, `release.md`, each with a checklist | Implemented |
 | Design and targets | `.sdd/features/template/DESIGN.md` (when a design doc is mandatory, and its template), `.sdd/NON-FUNCTIONAL-REQUIREMENTS.md` (targets as numbers) | Implemented |
 | TypeScript | `packages/tsconfig/base.json` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) | Implemented |
@@ -35,7 +35,8 @@ applied project. **Planned** is the roadmap.
 
 ## Modules
 
-See [`modules/README.md`](modules/README.md). All planned.
+See [`modules/README.md`](modules/README.md). All planned; `web-next` already has its accessibility,
+design system and web security contexts drafted in `modules/web-next/drafts/`.
 
 ## Known gaps
 

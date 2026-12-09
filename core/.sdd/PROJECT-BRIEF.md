@@ -17,6 +17,15 @@ O que é, para quem, e o problema que resolve. Duas a cinco frases.
 - Quem aprova o quê (`gate:human`): {{OWNER}}.
 - Cadência de milestones e como uma milestone fecha (contrato §3.2, passo 11).
 
+## Glossário
+
+Os termos do domínio como o time os usa, um por linha: termo, o que significa, e o nome em inglês
+que ele tem no código. Pessoas e agentes nomeiam as coisas por aqui, para o mesmo conceito não ter
+três nomes.
+
+| Termo | Significado | No código |
+|---|---|---|
+
 ## Decisões humanas
 
 Decisões tomadas por pessoas que ainda não viraram ADR. Uma linha cada, com a data.
