@@ -19,6 +19,8 @@ segurança, não documentar tudo.
      `.claude/settings.json`;
    - se os pré-requisitos do modo autônomo (contrato §3.2) existem;
    - divergências entre código, `MAP.md`, `knowledge/`, ADRs e `RECORD.md`;
+   - se a "Próxima restauração testada" do `NON-FUNCTIONAL-REQUIREMENTS.md` já passou
+     ([playbook](../../.sdd/knowledge/playbooks/teste-de-restauracao.md));
    - no modo `inicial`: placeholders que sobraram (`rg '\{\{[A-Z_]+\}\}'`), seções do brief vazias,
      metas vazias do `NON-FUNCTIONAL-REQUIREMENTS.md` e o inventário "Dados pessoais" do `MAP.md`.
 4. **No modo `inicial`, entreviste o dev** só sobre o que o repositório não responde, numa rodada
@@ -38,6 +40,8 @@ segurança, não documentar tudo.
      antes do merge e histórico linear. Se a API responder 403, registre em `MAP.md` → "Dívidas
      conhecidas" que a trava é só local.
    - Varredura de segredos e alertas de dependência do GitHub: confira se estão ligados.
+   - Reporte privado de vulnerabilidade, que o `SECURITY.md` manda usar:
+     `gh api repos/{owner}/{repo}/private-vulnerability-reporting` para ver, `-X PUT` para ligar.
 7. Antes de editar, entregue um relatório com **Evidências**, **Hipóteses**, **Lacunas para o dev**
    e **Plano de preenchimento** (arquivos que serão alterados).
 8. **Pare e espere aprovação.**

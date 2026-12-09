@@ -41,9 +41,12 @@ deixa de valer.
 | Janela de manutenção planejada |  |
 | **RPO** (perda máxima de dados aceitável) |  |
 | **RTO** (tempo máximo fora do ar aceitável) |  |
-| Frequência de backup e última restauração testada |  |
+| Frequência de backup |  |
+| Última restauração testada: data, RTO e RPO medidos |  |
+| Próxima restauração testada |  |
 
-Backup que nunca foi restaurado não é backup.
+Backup que nunca foi restaurado não é backup. O teste segue o playbook
+[`teste-de-restauracao.md`](knowledge/playbooks/teste-de-restauracao.md), que atualiza estas linhas.
 
 ## SLI e SLO
 

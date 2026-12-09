@@ -8,6 +8,9 @@ real. Se o código divergir do playbook, **atualize o playbook no mesmo PR**.
 
 | Playbook | Gatilho |
 |---|---|
+| [`incidente.md`](incidente.md) | Algo quebrou em produção, um dado pode ter vazado, chegou um reporte de vulnerabilidade ou um alerta de SLO disparou |
+| [`postmortem-template.md`](postmortem-template.md) | Um incidente encerrou o impacto (molde, copiado para a pasta da demanda) |
+| [`teste-de-restauracao.md`](teste-de-restauracao.md) | Chegou a data da próxima restauração testada, vai rodar migração irreversível ou mudou a forma de backup |
 
 ## Como manter
 

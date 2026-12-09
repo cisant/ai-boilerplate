@@ -31,7 +31,7 @@ export const MESSAGES = {
     `Unknown module "${name}". Available: ${available.length > 0 ? available.join(', ') : 'none yet'}.`,
   unknownOption: (option) => `Unknown option ${option}.`,
   missingOwner:
-    'No --owner given: {{OWNER}} stays in CODEOWNERS and the brief. Fill it in, or run /bootstrap inicial, which lists leftovers.',
+    'No --owner given: {{OWNER}} stays in CODEOWNERS, SECURITY.md and the brief. Fill it in, or run /bootstrap inicial, which lists leftovers.',
   done: ({ created, conflicts, dryRun }) =>
     `${dryRun ? 'Would create' : 'Created'} ${created} files${conflicts > 0 ? `, skipped ${conflicts} that already exist` : ''}.`,
   conflictsHeader: 'Already existed, left untouched (compare by hand):',
