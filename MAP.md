@@ -29,7 +29,7 @@ applied project. **Planned** is the roadmap.
 | Claude Code | `.claude/settings.json` (MCP servers only by explicit list), `hooks/guard.mjs`, read-only auditor with its own hook, `/next`, `/review`, `/bootstrap`, `/auditar` | Implemented |
 | Git hooks | `.githooks/pre-push` (main), `.githooks/commit-msg` (Conventional Commits + `Refs:`), activated by `prepare` | Implemented |
 | CI | `.github/workflows/ci.yml` with bootstrap guards and `ci-ok`; `ai-review.yml` off by default | Implemented |
-| Supply chain | Exact versions, `minimumReleaseAge` 7 days, `allowBuilds`, `pnpm audit`, Renovate without automerge, Actions by SHA | Implemented |
+| Supply chain | Exact versions, `minimumReleaseAge` 7 days, `allowBuilds`, `pnpm audit`, license allowlist (`.github/license-policy.json`, `scripts/check-licenses.mjs`), SBOM artifact per CI run, Trivy on images, Renovate without automerge, Actions by SHA | Implemented |
 | Docs integrity | `scripts/check-doc-refs.mjs`: no markdown link to a missing file | Implemented |
 | Hidden Unicode | `scripts/check-unicode.mjs`: no zero-width, tag or bidirectional character in a text file (`pnpm verify`, CI) | Implemented |
 

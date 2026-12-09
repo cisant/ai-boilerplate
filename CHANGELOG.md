@@ -66,3 +66,9 @@ version.
   in the brief; past it the agent stops and calls a human. The agent's `gh` uses a fine-grained
   token for the repository only, without Administration, and the loop runs in an isolated
   environment with restricted egress.
+- `core`: supply chain. `pnpm check:licenses` (in `pnpm verify` and the CI `audit` job) fails on
+  an installed package whose license is outside `.github/license-policy.json`, an allowlist under
+  `CODEOWNERS` with per-package exceptions that carry a reason. The `audit` job keeps a CycloneDX
+  SBOM of every run as an artifact. `code.md` §11 asks to vet a new package (repository,
+  maintainers, age, downloads, look-alike names) before installing it and to record that in the
+  pull request; `security.md` §5 asks for signed provenance on what the project publishes.
