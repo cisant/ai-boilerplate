@@ -111,11 +111,18 @@ em silêncio antes. Registre que dados, quantos titulares, a janela e a causa.
 
 ## §5 Dependências e cadeia de suprimentos
 
-- Versões exatas, lockfile, release com pelo menos 7 dias, scripts de instalação bloqueados
-  (`code.md` §11).
+- Versões exatas, lockfile, release com pelo menos 7 dias, scripts de instalação bloqueados, pacote
+  conferido antes de instalar (nome inventado ou parecido com um real) (`code.md` §11).
+- Licenças só da política em `.github/license-policy.json` (no `CODEOWNERS`), conferidas pelo
+  `pnpm check:licenses` no `pnpm verify` e no CI.
 - CI: `pnpm audit --audit-level high`, Semgrep, gitleaks; Actions fixadas por SHA e imagens por
-  digest; Renovate sem automerge.
-- Imagem mínima, processo sem root, filesystem somente leitura onde der.
+  digest; Renovate sem automerge. Cada execução guarda o SBOM (CycloneDX, `pnpm sbom`) como
+  artefato por 90 dias.
+- Imagem mínima, processo sem root, filesystem somente leitura onde der. Toda imagem com
+  `Dockerfile` passa pelo Trivy no CI (HIGH e CRITICAL reprovam).
+- O que o projeto publicar sai com proveniência assinada: pacote npm com `npm publish --provenance`
+  a partir do CI, imagem com atestado de build. O módulo ou a demanda que cria a publicação traz o
+  job.
 
 ## §6 Portões do repositório
 

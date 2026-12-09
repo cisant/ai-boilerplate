@@ -1,0 +1,5 @@
+{
+  "$comment": "Licenses accepted for any dependency (scripts/check-licenses.mjs, security.md §5). Lives under .github/ so a change needs the owner's review (CODEOWNERS). A license outside the list needs a decision: add it here, or add an exception for one package with the reason.",
+  "allowed": ["MIT", "ISC", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "0BSD", "BlueOak-1.0.0", "CC0-1.0"],
+  "exceptions": []
+}

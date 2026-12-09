@@ -22,6 +22,7 @@
     "//#format:check": {},
     "//#test:tooling": {},
     "//#check:doc-refs": {},
-    "//#check:unicode": {}
+    "//#check:unicode": {},
+    "//#check:licenses": {}
   }
 }

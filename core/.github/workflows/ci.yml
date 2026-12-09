@@ -123,8 +123,19 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
+          cache: pnpm
       # Reads the lockfile; exceptions only in pnpm-workspace.yaml auditConfig, with the reason
       - run: pnpm audit --audit-level high
+      - run: ${{ env.PNPM_INSTALL }}
+      # Every installed license against .github/license-policy.json (security.md §5)
+      - run: pnpm check:licenses
+      # What this commit ships, kept with the run for 90 days (security.md §5)
+      - run: pnpm sbom --sbom-format cyclonedx --out sbom.cdx.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: sbom.cdx.json
+          retention-days: 90
 
   semgrep:
     name: semgrep
