@@ -72,3 +72,8 @@ version.
   SBOM of every run as an artifact. `code.md` §11 asks to vet a new package (repository,
   maintainers, age, downloads, look-alike names) before installing it and to record that in the
   pull request; `security.md` §5 asks for signed provenance on what the project publishes.
+- `core`: LGPD formal obligations in `.sdd/lgpd/`: the record of processing activities (art. 37),
+  an impact assessment (RIPD) template with the triggers that require it (art. 38) and the data
+  protection officer contact (art. 41). `security.md` §4 adds automated decisions (art. 20): the
+  person is told, the criteria are explainable on request, and a person can review and change the
+  result. `/bootstrap inicial` asks whether the product makes automated decisions about people.

@@ -23,6 +23,7 @@ applied project. **Planned** is the roadmap.
 | Code standards | `.sdd/knowledge/contexts/code.md`, enforced by `packages/eslint-config` with a test per rule | Implemented |
 | Security requirements | `.sdd/knowledge/contexts/security.md` (input, authorization, secrets, LGPD, supply chain, gates, agents, authentication, outbound calls, uploads, rate limiting, cryptography, error disclosure), PR checklist, `.semgrep/` rules with tests | Implemented |
 | Engineering contexts read by trigger | `.sdd/knowledge/contexts/scalability.md`, `resilience.md`, `observability.md`, `release.md`, each with a checklist | Implemented |
+| LGPD formal documents | `.sdd/lgpd/`: record of processing (art. 37), impact assessment template and its triggers (art. 38), data protection officer contact (art. 41) | Implemented |
 | Design and targets | `.sdd/features/template/DESIGN.md` (when a design doc is mandatory, and its template), `.sdd/NON-FUNCTIONAL-REQUIREMENTS.md` (targets as numbers) | Implemented |
 | TypeScript | `packages/tsconfig/base.json` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) | Implemented |
 | Formatting | Prettier (`.prettierrc.json`), checked in `pnpm verify` and CI | Implemented |

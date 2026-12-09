@@ -23,7 +23,9 @@ segurança, não documentar tudo.
      metas vazias do `NON-FUNCTIONAL-REQUIREMENTS.md` e o inventário "Dados pessoais" do `MAP.md`.
 4. **No modo `inicial`, entreviste o dev** só sobre o que o repositório não responde, numa rodada
    agrupada (não uma pergunta por vez): o que o produto é e para quem; se trata dado pessoal ou
-   sensível, e quais; volume e tráfego de hoje e se já existem metas de latência e disponibilidade;
+   sensível, e quais; se toma decisão automatizada sobre pessoas (crédito, preço, aprovação,
+   moderação, perfil); quem é o encarregado (LGPD art. 41) e onde o contato dele aparece no
+   produto; volume e tráfego de hoje e se já existem metas de latência e disponibilidade;
    ambientes e quem promove deploy. **Nunca invente um valor:** o que o dev não souber fica vazio e
    entra em "Lacunas para o dev". Célula vazia é honesta; palpite vira premissa de toda demanda
    seguinte.
@@ -41,6 +43,7 @@ segurança, não documentar tudo.
 8. **Pare e espere aprovação.**
 9. Aprovado: atualize `MAP.md` (`PLANEJADO` → `IMPLEMENTADO` com caminho, ou correção), o §6 do
    contrato se os comandos mudaram, e `knowledge/` só onde o código provou que estava errado. No
-   modo `inicial`, também o brief, o `NON-FUNCTIONAL-REQUIREMENTS.md` e o inventário "Dados
-   pessoais" com as respostas da entrevista, e só com elas.
+   modo `inicial`, também o brief, o `NON-FUNCTIONAL-REQUIREMENTS.md`, o inventário "Dados
+   pessoais" e o cabeçalho do `.sdd/lgpd/REGISTRO.md` com as respostas da entrevista, e só com
+   elas.
 10. Se mudou mais que o `MAP.md`, registre como demanda em `.sdd/features/`.

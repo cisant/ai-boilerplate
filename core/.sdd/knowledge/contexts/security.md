@@ -106,6 +106,21 @@ LLM, monitoramento, marketing) é decisão registrada em ADR, com a projeção m
 destino, a base legal e o país. Nunca cole dado pessoal de produção numa ferramenta externa
 (inclusive assistente de IA) para depurar.
 
+**Decisões automatizadas (art. 20).** Quando o produto decide algo sobre uma pessoa sem
+intervenção humana (crédito, preço, aprovação, moderação, perfil), com regra fixa ou com IA:
+
+- A pessoa é avisada, no momento da decisão, de que ela foi automatizada.
+- Os critérios e o procedimento são explicáveis a pedido, em linguagem clara, sem expor segredo
+  comercial. Por isso o produto guarda, por decisão, as entradas usadas, a versão da regra ou do
+  modelo e o resultado, com a retenção da classe do dado.
+- Existe um caminho para pedir revisão, com prazo de resposta, e quem revisa é uma pessoa com poder
+  de mudar o resultado. Isso vai além do mínimo da lei, de propósito.
+- A decisão exige RIPD antes do código ([`../../lgpd/README.md`](../../lgpd/README.md)).
+
+**Obrigações formais.** Registro das operações de tratamento (art. 37), RIPD para tratamento de
+alto risco (art. 38) e contato do encarregado publicado no produto (art. 41): moldes e gatilhos em
+[`.sdd/lgpd/`](../../lgpd/README.md), preenchidos por pessoas.
+
 **Incidente.** Suspeita de exposição: contenha e avise o responsável **na hora**, sem investigar
 em silêncio antes. Registre que dados, quantos titulares, a janela e a causa.
 
@@ -227,5 +242,7 @@ Marque o que se aplica e explique em uma linha; "n/a" quando a mudança não toc
 - [ ] **Segredos**: nenhum no código, no log ou no `.env.example` (§3)
 - [ ] **Dados pessoais** fora de URL, log e analytics; campo novo classificado no inventário, com
       retenção e no fluxo de exclusão; fixture só com dado falso (§4)
+- [ ] **Atividade de tratamento** nova ou mudada no `.sdd/lgpd/REGISTRO.md`; decisão automatizada
+      sobre pessoa com aviso, explicação, revisão humana e RIPD (§4)
 - [ ] **Dependência nova**: versão exata, justificativa, sem script de instalação novo (§5)
 - [ ] **Portões** intactos: nenhum check, regra, `deny` ou hook afrouxado (§6)
