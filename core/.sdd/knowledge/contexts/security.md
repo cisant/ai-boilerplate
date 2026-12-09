@@ -122,8 +122,10 @@ em silêncio antes. Registre que dados, quantos titulares, a janela e a causa.
 - Push na `main` só por PR com `ci-ok` verde (hooks locais, `.claude/settings.json` e, onde o
   plano permitir, proteção de branch).
 - Check, teste, regra de lint, `deny` ou hook nunca é afrouxado para passar (contrato §2).
-- Mudança em `.github/workflows/`, `.claude/`, `.githooks/` ou nos contratos do `.sdd/` leva
-  `gate:human`.
+- Mudança num portão leva `gate:human` e revisão do dono pelo `.github/CODEOWNERS`. A lista está
+  no contrato §3.2: `.github/`, `.claude/`, `.githooks/`, `AGENTS.md`, `CLAUDE.md`, os contratos
+  do `.sdd/`, `.sdd/knowledge/`, `.semgrep/`, `eslint.config.mjs` e `packages/eslint-config/`.
+  Quem muda esses arquivos muda o que o agente faz e o que o lint barra.
 
 ## §7 Agentes de desenvolvimento
 
