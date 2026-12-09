@@ -29,6 +29,10 @@ version.
   lines and 8 files of code, and the brief gets a glossary.
 - `modules/web-next/drafts/`: accessibility (WCAG 2.2 AA), design system and web security contexts,
   waiting for the module to be built.
+- `core`: `code.md` §12 for dates, money and text, with lint for what a selector can see:
+  `new Date` from a string or local parts, `Date.parse`, local getters and setters; `number` or
+  `parseFloat` on a field named like money (`price`, `amount`, `valor`...), while `priceInCents`
+  passes; text compared through `toLowerCase`. Each rule has a failing fixture and a conforming one.
 
 ### Changed
 
