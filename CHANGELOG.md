@@ -55,6 +55,17 @@ version.
   Source"). The zero-width joiner inside an emoji sequence passes; other legitimate uses go in
   `ALLOWED_PATHS` with the reason. `security.md` §7 names the risk. This repository runs the same
   check in its pre-commit and CI.
+- `core`: MCP server policy in `security.md` §7. Servers come only from a versioned `.mcp.json`,
+  each approved by name in `enabledMcpjsonServers`, with a pinned version, a minimum-scope token
+  from the environment and the reason in its pull request. `.claude/settings.json` sets
+  `enableAllProjectMcpServers` to `false` and asks before `claude mcp add`, `add-json` and `remove`;
+  `.mcp.json` is a gate (contract §2 and §3.2, `CODEOWNERS`, the guard hook asks before editing it).
+- `core`: limits for the autonomous mode (contract §3.2). `/next` takes an issue only when its last
+  `status:ready` was set by an approver named in the brief and its text was not edited after that,
+  so a third party cannot approve their own issue. Each issue has a time and model cost budget set
+  in the brief; past it the agent stops and calls a human. The agent's `gh` uses a fine-grained
+  token for the repository only, without Administration, and the loop runs in an isolated
+  environment with restricted egress.
 - `core`: supply chain. `pnpm check:licenses` (in `pnpm verify` and the CI `audit` job) fails on
   an installed package whose license is outside `.github/license-policy.json`, an allowlist under
   `CODEOWNERS` with per-package exceptions that carry a reason. The `audit` job keeps a CycloneDX

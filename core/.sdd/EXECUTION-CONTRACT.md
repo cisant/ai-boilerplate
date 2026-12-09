@@ -63,6 +63,7 @@ Valem nos dois modos (§3).
   | Promover deploy, mudar domínio ou variável de ambiente de produção | Afeta usuários reais |
   | Abrir `.env`/`.env.*` (exceto `.env.example`) | Segredos |
   | Mudar `.github/workflows/`, `.claude/`, `.githooks/` ou este contrato | São os próprios portões |
+  | Adicionar ou mudar servidor MCP (`.mcp.json`, `claude mcp add`) | Código que roda com o acesso do agente (`security.md` §7) |
   | Adicionar dependência nova | Superfície de ataque (justificativa no PR, `code.md` §11) |
   | Migração destrutiva ou operação de dados em ambiente compartilhado | Perda de dados |
   | Publicar comentário ou review em PR **de outra demanda** | Ação externa |
@@ -90,8 +91,24 @@ Valem nos dois modos (§3).
 ### 3.2 Modo autônomo (`/next`)
 
 **Pré-requisitos.** O modo autônomo só existe quando o repositório tiver `pnpm verify`
-implementado e o CI rodando o check agregador `ci-ok` em todo PR. Enquanto faltar um deles,
-`/next` recusa e diz qual falta.
+implementado, o CI rodando o check agregador `ci-ok` em todo PR e o brief ("Forma de trabalho")
+com os aprovadores e o orçamento por issue. Enquanto faltar um deles, `/next` recusa e diz qual
+falta.
+
+**Limites.** O modo autônomo roda sem ninguém olhando e lê issues que terceiros escrevem:
+
+- **Quem aprova.** Só entra na fila a issue cujo último `status:ready` foi posto por um aprovador
+  do brief, e cujo texto não mudou depois disso. Um terceiro não aprova a própria issue. O `/next`
+  confere as duas coisas antes de pegar a issue e pula a que falhar, sem mexer nela.
+- **Orçamento por issue.** Tempo de relógio desde o passo 1 e custo de modelo (quando a ferramenta
+  o informa), com os tetos do brief. Estourou um deles: pare e chame um humano.
+- **Credenciais.** O `gh` do agente usa um token *fine-grained* só deste repositório e com prazo de
+  validade: escrita em Contents, Issues e Pull requests; leitura em Commit statuses e Actions.
+  Nunca Administration (apaga o repositório e mexe na proteção da `main`), nunca o token pessoal
+  do dev. Confira uma vez que `gh pr checks` responde com esse token: a API de Checks tem lacuna
+  conhecida com token *fine-grained*, e check ausente impede o merge do passo 10.
+- **Onde roda.** Em ambiente isolado (container, devcontainer ou sessão remota), sem credencial de
+  produção e com a saída de rede limitada ao GitHub, ao registro de pacotes e à API do modelo.
 
 **A fila.** Issues do GitHub com `status:ready`. Uma issue está **disponível** quando tem
 `status:ready`, não tem ninguém atribuído e todas as issues de "Blocked by #N" estão fechadas.
@@ -130,14 +147,15 @@ implementado e o CI rodando o check agregador `ci-ok` em todo PR. Enquanto falta
 - um critério de aceite não puder ser verificado por máquina;
 - a execução precisar sair do que a issue pede;
 - a mesma falha persistir depois de 3 tentativas;
+- o orçamento da issue estourar;
 - o `/auditar` apontar algo que exige decisão;
 - for preciso qualquer ação de alto risco do §2.
 
 **`gate:human`.** Obrigatório quando a demanda toca: login, tokens ou sessão; pagamento; dado
 pessoal sensível; baseline visual; dependência nova; ou um dos portões, os arquivos que mudam o que
 o agente faz e o que o CI e o lint barram: `.github/`, `.claude/`, `.githooks/`, `AGENTS.md`,
-`CLAUDE.md`, `.sdd/EXECUTION-CONTRACT.md`, `.sdd/REVIEW-CONTRACT.md`, `.sdd/knowledge/`,
-`.semgrep/`, `eslint.config.mjs`, `packages/eslint-config/`. Todo portão está no
+`CLAUDE.md`, `.mcp.json`, `.sdd/EXECUTION-CONTRACT.md`, `.sdd/REVIEW-CONTRACT.md`,
+`.sdd/knowledge/`, `.semgrep/`, `eslint.config.mjs`, `packages/eslint-config/`. Todo portão está no
 `.github/CODEOWNERS`, e um teste confere.
 
 **Rótulos.** `status:` draft, ready, in-progress, blocked, awaiting-approval · `gate:human` ·

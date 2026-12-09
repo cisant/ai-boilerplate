@@ -13,6 +13,7 @@ export const GATE_PATHS = [
   /(^|\/)\.github\/workflows\//,
   /(^|\/)\.claude\//,
   /(^|\/)\.githooks\//,
+  /(^|\/)\.mcp\.json$/,
   /(^|\/)\.sdd\/EXECUTION-CONTRACT\.md$/,
   /(^|\/)\.sdd\/REVIEW-CONTRACT\.md$/,
 ];
@@ -58,7 +59,7 @@ export const MESSAGES = {
   hiddenPush:
     'Push dentro de subshell, script ou aspas: o hook não consegue conferir o destino. Confirme que não é a main.',
   gateEdit:
-    'Este arquivo é um portão do repositório (workflows, .claude, .githooks ou contratos do .sdd). Confirme a mudança (contrato §2).',
+    'Este arquivo é um portão do repositório (workflows, .claude, .githooks, .mcp.json ou contratos do .sdd). Confirme a mudança (contrato §2).',
   nodeVersion: (wanted, active) =>
     `Bloqueado: o .nvmrc fixa o Node ${wanted}, e o ativo é o ${active}. Ative a versão certa antes, por exemplo: nvm use`,
 };

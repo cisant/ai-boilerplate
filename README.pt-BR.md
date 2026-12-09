@@ -64,6 +64,30 @@ nunca sobrescreve. Os arquivos que já existem saem numa lista para você juntar
 | Docs | Doc nunca aponta para arquivo que não existe | `scripts/check-doc-refs.mjs` no `pnpm verify` |
 | Unicode oculto | Nenhum caractere de largura zero, de tag ou bidirecional esconde instrução do revisor ou faz o código ler diferente do que roda | `scripts/check-unicode.mjs` no `pnpm verify` |
 
+## Modo autônomo
+
+O `/next` pega a próxima issue `status:ready` da fila do GitHub e a leva até o PR: plano, testes dos
+critérios de aceite primeiro, código, `pnpm verify`, `/auditar` e o PR. Ele roda uma issue por vez,
+com você disparando, ou em loop. Nos dois casos a aprovação não some, ela muda de lugar: o rótulo
+`status:ready` que você põe na issue é o plano aprovado.
+
+Ele roda sem ninguém olhando e lê issues que outras pessoas escrevem, então tem limites duros
+([`EXECUTION-CONTRACT.md`](core/.sdd/EXECUTION-CONTRACT.md) §3.2):
+
+- **Recusa começar** enquanto não houver `pnpm verify`, o check `ci-ok` rodando em todo PR e o brief
+  com os aprovadores e o orçamento por issue.
+- **Só issue aprovada.** Pega a issue só se o último `status:ready` foi posto por um aprovador e o
+  texto não mudou depois disso. As outras ele pula, sem mexer nelas.
+- **Orçamento por issue**, em tempo de relógio e custo de modelo. Estourou, ele para.
+- **Merge só quando é seguro.** Squash merge só com `ci-ok` verde e sem o rótulo `gate:human`.
+  Mudança em login, pagamento, dado sensível, dependência nova ou nos próprios portões sempre
+  espera um humano.
+- **Para e chama um humano** diante de ambiguidade, critério que máquina não verifica, a mesma
+  falha três vezes ou qualquer ação de alto risco: comenta a pergunta na issue, põe
+  `status:blocked` e segue para a próxima.
+- **Credencial estreita e ambiente isolado**: token *fine-grained* só deste repositório e com
+  validade, nunca Administration, sem credencial de produção.
+
 ## Módulos
 
 Pacotes opcionais por cima do núcleo, aplicados com `--modules`. Veja [`modules/README.md`](modules/README.md).
