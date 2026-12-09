@@ -182,7 +182,7 @@ Dívida que sobrevive à entrega vai para `MAP.md` → "Dívidas conhecidas".
 
 | Comando | Quando | O que faz |
 |---|---|---|
-| `pnpm verify` | **toda** entrega | lint, formatação, typecheck, testes, testes do ferramental, links da documentação e build |
+| `pnpm verify` | **toda** entrega | lint, formatação, typecheck, testes, testes do ferramental, links da documentação, Unicode oculto e build |
 | `pnpm test:coverage` | mexeu em código de pacote ou app | testes com o piso de cobertura (`code.md` §9) |
 
 Os módulos aplicados acrescentam linhas a esta tabela (e2e, validação real, Lighthouse). Rode com o

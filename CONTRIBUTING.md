@@ -34,5 +34,6 @@ project needed it. Read [`README.md`](README.md) and [`MAP.md`](MAP.md) first.
 
 Before each commit, `scripts/check-private-terms.mjs` scans the staged files for terms listed in
 `.private-terms` (one per line, outside Git). Maintainers keep their own list there: names of
-past projects, internal hosts, anything that must never be published. Enable the hook once per
-clone with `git config core.hooksPath .githooks`.
+past projects, internal hosts, anything that must never be published. The same hook then runs
+`core/scripts/check-unicode.mjs`, which refuses invisible and bidirectional characters anywhere in
+the repository. Enable the hook once per clone with `git config core.hooksPath .githooks`.
