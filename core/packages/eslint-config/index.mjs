@@ -13,6 +13,10 @@ import {
   TYPE_SELECTORS,
   ZOD_OBJECT_SELECTORS,
 } from './selectors.mjs';
+import { DATE_SELECTORS, MONEY_SELECTORS, TEXT_SELECTORS } from './value-selectors.mjs';
+
+// §12 applies to every TypeScript file, types and constants included
+const VALUE_SELECTORS = [...DATE_SELECTORS, ...MONEY_SELECTORS, ...TEXT_SELECTORS];
 
 const TS_FILES = ['**/*.{ts,tsx,mts,cts}'];
 const JS_FILES = ['**/*.{js,jsx,mjs,cjs}'];
@@ -65,6 +69,7 @@ export function codeStandards({ rootDir, ignores = [] }) {
           ...CONSTANT_SELECTORS,
           ...TYPE_SELECTORS,
           ...ERROR_MESSAGE_SELECTORS,
+          ...VALUE_SELECTORS,
         ],
       },
     },
@@ -72,7 +77,13 @@ export function codeStandards({ rootDir, ignores = [] }) {
     {
       files: CONSTANT_FILES,
       rules: {
-        'no-restricted-syntax': ['error', ...TYPE_SELECTORS, ...FUNCTION_SELECTORS, ...ZOD_OBJECT_SELECTORS],
+        'no-restricted-syntax': [
+          'error',
+          ...TYPE_SELECTORS,
+          ...FUNCTION_SELECTORS,
+          ...ZOD_OBJECT_SELECTORS,
+          ...VALUE_SELECTORS,
+        ],
         '@typescript-eslint/naming-convention': [
           'error',
           { selector: 'variable', modifiers: ['const', 'global'], format: ['UPPER_CASE'] },
@@ -81,7 +92,9 @@ export function codeStandards({ rootDir, ignores = [] }) {
     },
     {
       files: TYPE_FILES,
-      rules: { 'no-restricted-syntax': ['error', ...CONSTANT_SELECTORS, ...FUNCTION_SELECTORS] },
+      rules: {
+        'no-restricted-syntax': ['error', ...CONSTANT_SELECTORS, ...FUNCTION_SELECTORS, ...VALUE_SELECTORS],
+      },
     },
     {
       files: CONFIG_FILES,

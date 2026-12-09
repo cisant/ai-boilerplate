@@ -193,6 +193,36 @@ promessa sem `await`). Nunca rode de novo até passar e siga.
 - Isenção no `pnpm audit` só em `auditConfig.ignoreGhsas`, com o motivo e o que a remove, espelhada
   no `MAP.md` → "Dívidas conhecidas".
 
+## §12 Datas, dinheiro e texto
+
+Três fontes de bug silencioso: o código passa no teste da máquina do dev e erra em produção, em
+outro fuso, em outro valor ou com outro teclado.
+
+**Lint:** `new Date` com string ou com partes locais (`new Date(2024, 0, 1)`), `Date.parse` e os
+getters e setters locais (`getHours`, `setDate`...); `number` em campo ou variável cujo nome termina
+em palavra de dinheiro (`price`, `amount`, `cost`, `fee`, `balance`, `valor`, `preco`, `saldo`), e
+`parseFloat` ou `Number` sobre ele; comparação de texto por `toLowerCase`/`toUpperCase`.
+
+**Julgamento:**
+
+- **Datas.** Guarde e calcule em UTC; converta para o fuso de quem lê só na borda (tela, e-mail,
+  relatório), com o fuso explícito (`Intl.DateTimeFormat` com `timeZone`). Data que entra de fora é
+  ISO 8601 com offset, validada pelo Zod. Data sem hora (aniversário, vencimento) é texto
+  `AAAA-MM-DD`, nunca `Date`. Nunca compare datas como texto em outro formato que não ISO, e nunca
+  dependa do fuso do servidor.
+- **Dinheiro.** Valor é inteiro em unidade mínima com a unidade no nome (`priceInCents`), ou um tipo
+  decimal da stack, nunca `number` com casas. A moeda anda junto do valor sempre que há mais de
+  uma. Arredonde **uma vez**, no ponto que a regra de negócio define (o total, não cada item), com a
+  regra escrita. Rateio distribui o resto, não perde centavo.
+- **Texto.** Normalize para NFC antes de comparar ou guardar identificador (e-mail, login, slug,
+  chave de busca). Compare sem diferença de caixa ou acento com
+  `localeCompare(..., { sensitivity: 'base' })`, não com `toLowerCase`. Limite de tamanho que o
+  usuário vê conta caracteres (`[...texto].length` ou `Intl.Segmenter`), não unidades UTF-16; o
+  limite do banco conta o que o banco conta.
+
+Regra de nome errada para um caso legítimo (um `amount` que não é dinheiro): renomeie o campo para
+dizer o que ele é, ou mude a regra aqui e no lint no mesmo PR.
+
 ## Checklist de entrega
 
 Percorra contra o diff, item a item:
@@ -206,5 +236,6 @@ Percorra contra o diff, item a item:
 - [ ] Caminho negado e caminho de falha testados; mock novo marcado e registrado no plano (§9).
 - [ ] Nenhum comentário que narra o quê, nenhum código morto (§10).
 - [ ] Dependência nova justificada no PR, versão exata (§11).
+- [ ] Data em UTC até a borda, dinheiro em unidade mínima ou decimal, texto normalizado antes de comparar (§12).
 - [ ] Checklist de [`security.md`](security.md) percorrido, e o dos contextos que a tarefa acionou
       ([`../README.md`](../README.md)).

@@ -47,10 +47,17 @@ export const VIOLATION_CASES: LintCase[] = [
     ruleId: RESTRICTED_SYNTAX,
     messageIncludes: 'Object Zod schema declares its type',
   },
+  { fixture: 'date-from-string.ts', ruleId: RESTRICTED_SYNTAX, messageIncludes: 'Date from a string' },
+  { fixture: 'date-local-parts.ts', ruleId: RESTRICTED_SYNTAX, messageIncludes: 'Date from a string' },
+  { fixture: 'date-local-getter.ts', ruleId: RESTRICTED_SYNTAX, messageIncludes: 'Date from a string' },
+  { fixture: 'money-float.types.ts', ruleId: RESTRICTED_SYNTAX, messageIncludes: 'Money is never a float' },
+  { fixture: 'money-parse-float.ts', ruleId: RESTRICTED_SYNTAX, messageIncludes: 'Money is never a float' },
+  { fixture: 'text-case-compare.ts', ruleId: RESTRICTED_SYNTAX, messageIncludes: 'Compare text' },
 ];
 
 export const CONFORMING_CASES: ConformingLintCase[] = [
   { fixture: 'conforming.ts' },
   { fixture: 'conforming.constants.ts' },
   { fixture: 'conforming.types.ts' },
+  { fixture: 'conforming-values.ts' },
 ];

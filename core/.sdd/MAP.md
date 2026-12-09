@@ -35,7 +35,7 @@ Onde as coisas estão. As regras estão em [`EXECUTION-CONTRACT.md`](EXECUTION-C
 | Caminho | Responsabilidade | Estado |
 |---|---|---|
 | `packages/tsconfig` | TypeScript estrito compartilhado (`base.json`) | IMPLEMENTADO |
-| `packages/eslint-config` | Regras de código (`index.mjs`, `selectors.mjs`), com a prova de cada regra em `lint-fixtures/` e `eslint-config.test.ts` | IMPLEMENTADO |
+| `packages/eslint-config` | Regras de código (`index.mjs`, `selectors.mjs`, `value-selectors.mjs`), com a prova de cada regra em `lint-fixtures/` e `eslint-config.test.ts` | IMPLEMENTADO |
 
 ## Ferramental e portões
 
