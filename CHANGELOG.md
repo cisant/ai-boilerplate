@@ -60,3 +60,9 @@ version.
   from the environment and the reason in its pull request. `.claude/settings.json` sets
   `enableAllProjectMcpServers` to `false` and asks before `claude mcp add`, `add-json` and `remove`;
   `.mcp.json` is a gate (contract §2 and §3.2, `CODEOWNERS`, the guard hook asks before editing it).
+- `core`: limits for the autonomous mode (contract §3.2). `/next` takes an issue only when its last
+  `status:ready` was set by an approver named in the brief and its text was not edited after that,
+  so a third party cannot approve their own issue. Each issue has a time and model cost budget set
+  in the brief; past it the agent stops and calls a human. The agent's `gh` uses a fine-grained
+  token for the repository only, without Administration, and the loop runs in an isolated
+  environment with restricted egress.

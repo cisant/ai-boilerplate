@@ -11,13 +11,21 @@ muda estas regras.
 
 ## Passos
 
-0. **Pré-requisitos** (contrato §3.2): `pnpm verify` existe no `package.json` e o CI roda `ci-ok`.
-   Faltou um: diga qual e pare.
+0. **Pré-requisitos** (contrato §3.2): `pnpm verify` existe no `package.json`, o CI roda `ci-ok` e
+   o brief ("Forma de trabalho") tem os aprovadores e o orçamento por issue. Faltou um: diga qual
+   e pare. Anote a hora: o orçamento conta daqui.
 1. **Escolha a issue.**
    - Com `$ARGUMENTS`: use essa issue e confira que está disponível.
    - Sem argumento: `gh issue list --label status:ready --state open --json number,title,assignees,labels,milestone`.
    - Escolha a da **menor milestone aberta**, sem assignee, com todas as issues de "Blocked by #N"
      fechadas (confira com `gh issue view <n>`). Nenhuma disponível: diga isso e pare.
+   - **Confira a aprovação** (contrato §3.2, "Limites"). Quem pôs o `status:ready` por último é a
+     última linha de
+     `gh api 'repos/{owner}/{repo}/issues/<n>/events' --paginate --jq '.[] | select(.event == "labeled" and .label.name == "status:ready") | "\(.actor.login) \(.created_at)"'`;
+     o login tem de ser um aprovador do brief. A última edição do texto vem de
+     `gh api graphql -F owner='{owner}' -F name='{repo}' -F number=<n> -f query='query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { issue(number: $number) { lastEditedAt } } }'`;
+     tem de ser nula ou anterior à aprovação. Falhou: pule a issue sem mexer nela, diga qual e por
+     quê no fim, e escolha a próxima.
 2. **Assuma:** `gh issue edit <n> --add-assignee @me --remove-label status:ready --add-label status:in-progress`.
 3. **Leia** a issue inteira e o que os gatilhos do contrato §1 indicam. Primeira issue da milestone:
    se o threat model não existe em `.sdd/threat-models/`, ele é o primeiro entregável. Ambiguidade,
@@ -26,7 +34,8 @@ muda estas regras.
 5. **Plano:** `.sdd/features/<AAAA-MM-DD>-<slug>/PLAN.md` a partir da issue, em commit próprio.
 6. **Testes dos critérios de aceite primeiro**, depois o código. Commits pequenos (contrato §5).
 7. **Valide** com os comandos do contrato §6. Falhou: corrija e rode de novo, até 3 tentativas pela
-   mesma falha. Na 4ª, vá para "Parar". Nunca afrouxe check, teste ou regra para passar.
+   mesma falha, conferindo o orçamento antes de cada uma. Na 4ª, ou com o orçamento estourado, vá
+   para "Parar". Nunca afrouxe check, teste ou regra para passar.
 8. **Audite:** `/auditar` no escopo da entrega. Corrija Alta e Média; o que exigir decisão vai para
    "Parar".
 9. **Registre** o `RECORD.md` com a evidência de cada critério, em commit próprio.
@@ -54,3 +63,4 @@ muda estas regras.
 - Merge de PR com `gate:human` ou com `ci-ok` vermelho, pendente ou ausente.
 - Desligar, pular ou afrouxar check, teste, regra de lint, `deny` ou hook.
 - Commitar segredo.
+- Pegar issue cujo `status:ready` não foi posto por um aprovador do brief, ou editada depois disso.

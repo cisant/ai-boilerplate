@@ -154,6 +154,8 @@ em silêncio antes. Registre que dados, quantos titulares, a janela e a causa.
 - Permissões mínimas em `.claude/settings.json`; o hook `guard.mjs` barra o que o `deny` não alcança
   (push na `main` por qualquer refspec, leitura de `.env*` por Bash).
 - O auditor é somente leitura de fato: hook próprio que só deixa passar comandos de leitura.
+- Modo autônomo: só pega issue aprovada por quem o brief nomeia, com orçamento por issue, token
+  *fine-grained* sem Administration e ambiente isolado (contrato §3.2, "Limites").
 - Revisão por IA no CI só com ADR que aceite o risco (ADR de adoção do boilerplate).
 
 ## §8 Autenticação e sessão

@@ -59,6 +59,30 @@ copied.
 | Docs | Docs never link to files that do not exist | `scripts/check-doc-refs.mjs` in `pnpm verify` |
 | Hidden Unicode | No zero-width, tag or bidirectional character hides an instruction from the reviewer or makes code read differently from how it runs | `scripts/check-unicode.mjs` in `pnpm verify` |
 
+## Autonomous mode
+
+`/next` takes the next `status:ready` issue from the GitHub queue and carries it to a pull request:
+plan, tests for the acceptance criteria first, code, `pnpm verify`, `/auditar`, then the PR. It can
+run one issue at a time, with you starting each run, or in a loop. In both cases approval does not
+disappear, it moves: the `status:ready` label you put on the issue is the approved plan.
+
+It runs unattended and reads issues other people write, so it has hard limits
+([`EXECUTION-CONTRACT.md`](core/.sdd/EXECUTION-CONTRACT.md) §3.2):
+
+- **It refuses to start** until `pnpm verify` exists, CI runs the `ci-ok` check on every PR and the
+  brief names the approvers and a per-issue budget.
+- **Only approved issues.** It takes an issue only if the last `status:ready` was set by an approver
+  and the text has not been edited since. Anything else is skipped untouched.
+- **Budget per issue**, in wall-clock time and model cost. Over budget, it stops.
+- **Merge only when safe.** Squash merge only with `ci-ok` green and no `gate:human` label. Changes
+  to login, payments, sensitive data, new dependencies or the gates themselves always wait for a
+  human.
+- **Stop and call a human** on ambiguity, a criterion a machine cannot verify, the same failure
+  three times or anything high risk: it comments the question on the issue, labels it
+  `status:blocked` and moves on.
+- **Narrow credentials and an isolated environment**: a fine-grained, expiring token for this
+  repository only, never Administration, with no production credentials.
+
 ## Modules
 
 Optional packs on top of the core, applied with `--modules`. See [`modules/README.md`](modules/README.md).
