@@ -3,6 +3,7 @@ import {
   DOTFILE_RENAMES,
   GITHUB_OWNER,
   MESSAGES,
+  MODULE_ROW_TARGETS,
   NO_MODULES,
   NPM_NAME,
   PLACEHOLDER,
@@ -51,9 +52,35 @@ export function resolveSettings({ options, targetName, availableModules }) {
   return { name, scope, owner, modules: options.modules, dryRun: options.dryRun };
 }
 
+/**
+ * Rows the modules add to core tables, merged by placeholder, or { error }.
+ * @param {{ module: string, manifest: { rows?: Record<string, string[]> } }[]} modules
+ */
+export function collectModuleRows(modules) {
+  const merged = Object.fromEntries(Object.keys(MODULE_ROW_TARGETS).map((key) => [key, []]));
+  for (const { module, manifest } of modules) {
+    for (const [key, rows] of Object.entries(manifest.rows ?? {})) {
+      if (!(key in merged)) return { error: MESSAGES.unknownRowTarget(module, key) };
+      merged[key].push(...rows);
+    }
+  }
+  return { rows: merged };
+}
+
+/** The core tables that already existed in the target, with the module rows they did not get. */
+export function rowsToAddByHand({ moduleRows, existingPaths }) {
+  return Object.entries(moduleRows)
+    .filter(([key, rows]) => rows.length > 0 && existingPaths.includes(MODULE_ROW_TARGETS[key]))
+    .map(([key, rows]) => ({ file: MODULE_ROW_TARGETS[key], rows }));
+}
+
 /** The values each {{PLACEHOLDER}} becomes. OWNER stays a placeholder when none was given. */
-export function placeholderValues({ settings, version, date }) {
+export function placeholderValues({ settings, version, date, moduleRows }) {
+  const rowValues = Object.fromEntries(
+    Object.entries(moduleRows).map(([key, rows]) => [key, rows.map((row) => `\n${row}`).join('')]),
+  );
   return {
+    ...rowValues,
     PROJECT_NAME: settings.name,
     NPM_SCOPE: settings.scope,
     OWNER: settings.owner ?? '{{OWNER}}',

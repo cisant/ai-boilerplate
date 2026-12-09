@@ -1,0 +1,20 @@
+{
+  "name": "@{{NPM_SCOPE}}/llm-evals",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@{{NPM_SCOPE}}/tsconfig": "workspace:*",
+    "@vitest/coverage-v8": "4.1.12",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

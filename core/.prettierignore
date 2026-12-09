@@ -3,6 +3,8 @@ coverage/
 dist/
 .next/
 .turbo/
+# Written by the installer on every apply.
+.boilerplate.json
 # Docs are prose, wrapped by hand; Prettier would rewrap tables and lists.
 *.md
 # Deliberately broken files that prove each lint rule fires.

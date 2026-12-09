@@ -1,0 +1,10 @@
+{
+  "rows": {
+    "MODULE_CONTEXT_ROWS": [
+      "| [`contexts/llm.md`](contexts/llm.md) | chama um modelo de linguagem, monta um prompt, expõe uma tool a um modelo ou usa a saída de um modelo |"
+    ],
+    "MODULE_PACKAGE_ROWS": [
+      "| `packages/llm-evals` | Evals de segurança de features com modelo: a suíte de injeção de prompt (`runInjectionSuite`), com a prova em `*.test.ts` | IMPLEMENTADO |"
+    ]
+  }
+}

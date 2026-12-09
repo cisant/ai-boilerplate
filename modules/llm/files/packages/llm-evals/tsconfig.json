@@ -1,0 +1,4 @@
+{
+  "extends": "@{{NPM_SCOPE}}/tsconfig/base.json",
+  "include": ["*.ts", "*.mts"]
+}

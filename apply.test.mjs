@@ -6,7 +6,15 @@ import { dirname, join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { destinationPath, fillPlaceholders, parseArguments, resolveSettings } from './apply.rules.mjs';
+import {
+  collectModuleRows,
+  destinationPath,
+  fillPlaceholders,
+  parseArguments,
+  placeholderValues,
+  resolveSettings,
+  rowsToAddByHand,
+} from './apply.rules.mjs';
 
 const APPLY = join(dirname(fileURLToPath(import.meta.url)), 'apply.mjs');
 
@@ -71,6 +79,42 @@ describe('apply rules', () => {
   });
 });
 
+describe('module rows', () => {
+  const settings = { name: 'app', scope: 'app', owner: null, modules: [] };
+
+  test('merges the rows of every module by placeholder', () => {
+    const collected = collectModuleRows([
+      { module: 'a', manifest: { rows: { MODULE_CONTEXT_ROWS: ['| a |'] } } },
+      { module: 'b', manifest: { rows: { MODULE_CONTEXT_ROWS: ['| b |'], MODULE_PACKAGE_ROWS: ['| p |'] } } },
+      { module: 'c', manifest: {} },
+    ]);
+    assert.deepEqual(collected.rows, { MODULE_CONTEXT_ROWS: ['| a |', '| b |'], MODULE_PACKAGE_ROWS: ['| p |'] });
+  });
+
+  test('rejects rows aimed at a table the core does not have', () => {
+    const collected = collectModuleRows([{ module: 'a', manifest: { rows: { NOPE: ['| x |'] } } }]);
+    assert.match(collected.error, /Module "a" adds rows to "NOPE"/);
+  });
+
+  test('appends each row on its own line after the last row of the table', () => {
+    const values = placeholderValues({
+      settings,
+      version: '1',
+      date: '2026-01-01',
+      moduleRows: { MODULE_CONTEXT_ROWS: ['| a |', '| b |'], MODULE_PACKAGE_ROWS: [] },
+    });
+    assert.equal(fillPlaceholders({ text: '| last |{{MODULE_CONTEXT_ROWS}}\n', values }), '| last |\n| a |\n| b |\n');
+    assert.equal(fillPlaceholders({ text: '| last |{{MODULE_PACKAGE_ROWS}}\n', values }), '| last |\n');
+  });
+
+  test('lists the rows a table that already existed did not get', () => {
+    const moduleRows = { MODULE_CONTEXT_ROWS: ['| a |'], MODULE_PACKAGE_ROWS: ['| p |'] };
+    assert.deepEqual(rowsToAddByHand({ moduleRows, existingPaths: ['.sdd/MAP.md', 'AGENTS.md'] }), [
+      { file: '.sdd/MAP.md', rows: ['| p |'] },
+    ]);
+  });
+});
+
 describe('apply.mjs', () => {
   let sandbox;
 
@@ -105,6 +149,33 @@ describe('apply.mjs', () => {
     assert.equal(result.status, 0, result.stderr);
     assert.equal(readFileSync(join(target, 'AGENTS.md'), 'utf8'), 'mine');
     assert.match(result.stdout, /AGENTS\.md/);
+  });
+
+  test('adds a module and its rows to the core tables', () => {
+    const target = join(sandbox, 'llm-app');
+    const result = apply(['--target', target, '--owner', 'octocat', '--modules', 'llm']);
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(existsSync(join(target, 'packages/llm-evals/run-injection-suite.ts')));
+    assert.match(readFileSync(join(target, '.sdd/knowledge/README.md'), 'utf8'), /\|\n\| \[`contexts\/llm\.md`\]/);
+    assert.match(readFileSync(join(target, '.sdd/MAP.md'), 'utf8'), /\|\n\| `packages\/llm-evals`/);
+  });
+
+  test('leaves no row placeholder behind without modules', () => {
+    const target = join(sandbox, 'plain-app');
+    apply(['--target', target, '--owner', 'octocat']);
+    assert.doesNotMatch(readFileSync(join(target, '.sdd/knowledge/README.md'), 'utf8'), /MODULE_/);
+  });
+
+  test('shows the rows to add by hand when a module joins an existing project', () => {
+    const target = join(sandbox, 'later-llm-app');
+    apply(['--target', target, '--owner', 'octocat']);
+    const result = apply(['--target', target, '--owner', 'octocat', '--modules', 'llm']);
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(existsSync(join(target, '.sdd/knowledge/contexts/llm.md')));
+    assert.match(result.stdout, /\.sdd\/knowledge\/README\.md already existed: add these rows/);
+    assert.match(result.stdout, /contexts\/llm\.md/);
   });
 
   test('writes nothing on a dry run', () => {
