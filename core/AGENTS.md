@@ -46,9 +46,12 @@ Classifique primeiro:
 - **Antes de escrever ou alterar código,** leia
   [`.sdd/knowledge/contexts/code.md`](.sdd/knowledge/contexts/code.md) (padrões, o que o lint
   garante, checklist) e [`.sdd/knowledge/contexts/security.md`](.sdd/knowledge/contexts/security.md).
-- **Antes de dizer que terminou:** `pnpm verify` verde, os checklists dos dois arquivos acima
-  percorridos item a item contra o diff, e `/auditar` no escopo da entrega, corrigindo tudo o que
-  ele apontar ou perguntando o que exigir decisão.
+- Os outros contextos de `.sdd/knowledge/contexts/` (escalabilidade, resiliência, observabilidade,
+  release, e os dos módulos) entram **por gatilho**, pela tabela de
+  [`.sdd/knowledge/README.md`](.sdd/knowledge/README.md).
+- **Antes de dizer que terminou:** `pnpm verify` verde, os checklists dos dois arquivos acima e dos
+  contextos acionados percorridos item a item contra o diff, e `/auditar` no escopo da entrega,
+  corrigindo tudo o que ele apontar ou perguntando o que exigir decisão.
 - **`eslint-disable` não funciona** (`noInlineConfig`): se uma regra atrapalha um caso legítimo,
   mude a regra e a seção do `code.md` juntas, no mesmo PR, ou pergunte.
 

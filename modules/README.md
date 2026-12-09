@@ -11,7 +11,7 @@ behind a bootstrap guard and lines for `MAP.md` and the contract's §6, and it n
 
 | Module | Status | Adds |
 |---|---|---|
-| `web-next` | Planned | Next.js app: CSP with nonce, Origin check, env schema, logger with redaction, Sentry and PostHog with privacy, design tokens, Playwright with axe, Lighthouse and visual baselines |
+| `web-next` | Planned | Next.js app: CSP with nonce, Origin check, env schema, logger with redaction, Sentry and PostHog with privacy, accessibility rules and design system context, design tokens, Playwright with axe, Lighthouse and visual baselines |
 | `api-nest` | Planned | NestJS API: domain errors and envelope, deny-by-default auth guard, helmet, deterministic OpenAPI, layer rules with dependency-cruiser, live validation |
 | `prisma` | Planned | `packages/db`, raw unsafe queries blocked by lint and Semgrep, separate migration role, idempotent seed playbook, Testcontainers |
 | `llm` | Planned | Evals structure, agent-through-tools-only rule, prompt injection test suite, LLM threat model |

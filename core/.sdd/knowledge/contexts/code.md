@@ -114,16 +114,60 @@ O resto (segredos, dados pessoais, autorização, dependências) está em
 
 **Julgamento:** um logger por app, JSON por linha, com redação por chave (`password`, `token`,
 `secret`, `apiKey`, `authorization`, `cookie`, `email`, `phone` e as chaves de domínio). Só
-`error.message` e contexto, nunca o objeto inteiro de requisição.
+`error.message` e contexto, nunca o objeto inteiro de requisição. Níveis, correlação, métricas e
+alertas estão em [`observability.md`](observability.md).
 
 ## §9 Testes
 
 - Unitário com Vitest, `*.test.ts` ao lado do código. Integração contra a dependência real (banco
   em container), nunca mock do ORM.
 - **Piso de cobertura de 80%** em linhas, funções, branches e statements, no `vitest.config.mts` de
-  cada pacote e app. Sobe, nunca desce.
+  cada pacote e app. Sobe, nunca desce. Cobertura é piso, não meta: branch importa mais que linha.
 - Critério de aceite tem teste que o exercita. Teste escrito antes do código no modo autônomo.
 - Proibido: `.skip`, `.only`, teste que passa sem afirmar nada.
+
+**A pirâmide.**
+
+| Nível | Escopo | Quantidade |
+|---|---|---|
+| Unitário | Regra pura (`*.rules.ts`), helper, guarda | Muitos |
+| Integração | Módulo com a dependência real que ele possui (banco em container) e as externas no ponto de integração | Médio |
+| Contrato | O acordo entre provedor e consumidor | Um por contrato |
+| E2E | Jornada completa | Poucos, só os críticos |
+
+**O que vale um teste.** Ele falharia se o comportamento quebrasse. Se nenhuma mudança no código de
+produção o derrubaria, apague-o.
+
+- Teste o comportamento pela superfície pública, não o detalhe de implementação.
+- **Afirme o resultado, não a chamada.** "O registro foi gravado com estes valores" vale mais que
+  "o método save foi chamado".
+- Um conceito por teste; nome que descreve o comportamento (`rejects an expired token`).
+- Sem `if` nem laço no corpo do teste: são dois testes. Nunca afirme um valor calculado com a
+  própria lógica de produção.
+
+**O que testar sempre.** A regra de negócio e seus casos de borda (nulo, vazio, limite); o
+**caminho negado** de toda regra de autorização (`security.md` §2); o **caminho de falha** de cada
+dependência: timeout, retry, fallback ([`resilience.md`](resilience.md)); os dois ramos de uma flag
+([`release.md`](release.md) §1); a idempotência (rodar duas vezes produz um efeito).
+
+**Dados de teste.** Factory que devolve um objeto válido, e o teste sobrescreve só o campo em
+questão. Cada teste cria o que precisa e não depende de ordem. Só dado falso (`security.md` §4).
+
+**Isolamento.** Sem rede real; relógio e aleatoriedade injetados; configuração injetada, nunca lida
+da máquina do dev. Os testes passam em qualquer ordem e em paralelo.
+
+**Mock é dívida rastreada.** Só no ponto de integração com o sistema externo (o client ou adapter),
+nunca no meio da lógica: trocar o mock pela chamada real é a mudança de um arquivo. Todo mock de
+dependência ainda não pronta tem, no local, `// MOCK: <sistema>, trocar quando <issue ou condição>`
+e uma linha no `PLAN.md` da demanda (contrato §2, dependência externa ausente). A fixture devolve o
+formato atual do contrato, com os casos de borda.
+
+**Contrato.** O tipo do consumidor espelha o contrato do provedor: gerado do schema quando houver
+pipeline, ou espelhado à mão com a fonte citada num comentário no ponto de integração. O contrato é
+publicado antes de o consumidor chamá-lo.
+
+**Teste instável é bug**, não ruído: ache a causa (estado compartilhado, relógio real, ordem, rede,
+promessa sem `await`). Nunca rode de novo até passar e siga.
 
 ## §10 Comentários
 
@@ -151,6 +195,8 @@ Percorra contra o diff, item a item:
 - [ ] Toda entrada externa nova validada com Zod; nenhum `process.env` fora do módulo de env (§6).
 - [ ] Nenhum `console`, nenhum dado pessoal ou segredo em log (§8).
 - [ ] Cada critério de aceite com teste; cobertura acima do piso (§9).
+- [ ] Caminho negado e caminho de falha testados; mock novo marcado e registrado no plano (§9).
 - [ ] Nenhum comentário que narra o quê, nenhum código morto (§10).
 - [ ] Dependência nova justificada no PR, versão exata (§11).
-- [ ] Checklist de [`security.md`](security.md) percorrido.
+- [ ] Checklist de [`security.md`](security.md) percorrido, e o dos contextos que a tarefa acionou
+      ([`../README.md`](../README.md)).

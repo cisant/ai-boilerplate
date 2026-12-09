@@ -14,6 +14,14 @@ version.
   rules, Prettier, Renovate.
 - `apply.mjs`: installer that copies `core` into a target project, fills the placeholders and
   never overwrites existing files.
+- `core`: contexts read by trigger for scalability, resilience, observability, and release and
+  rollback; LGPD rules in `security.md` §4 (classification, retention, data subject rights, third
+  parties) with a personal data inventory in `MAP.md`; testing rules in `code.md` §9 (pyramid, mock
+  lifecycle, contract tests).
+- `core`: design doc template with the triggers that make it mandatory
+  (`.sdd/features/template/DESIGN.md`, kept visible in the pull request diff) and
+  `.sdd/NON-FUNCTIONAL-REQUIREMENTS.md`. `/bootstrap inicial` interviews the developer for what the
+  repository cannot answer and never fills a target with a guess.
 
 ### Changed
 
