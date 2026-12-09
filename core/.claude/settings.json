@@ -10,6 +10,7 @@
       "Bash(pnpm build:*)",
       "Bash(pnpm format:*)",
       "Bash(pnpm check:doc-refs:*)",
+      "Bash(pnpm check:unicode:*)",
       "Bash(git status:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)",

@@ -169,6 +169,11 @@ Dívida que sobrevive à entrega vai para `MAP.md` → "Dívidas conhecidas".
 ## 5. Execução
 
 - **Uma demanda = uma branch = um PR.**
+- **PR que se revisa de uma vez:** até umas 400 linhas de código e 8 arquivos, sem contar
+  auxiliares de `.sdd/features/`, lockfile e código gerado. Maior que isso: divida a demanda em
+  entregas menores (contrato do provedor, depois implementação, depois consumidor), cada uma com
+  seu PR. Quando não dá para dividir, o PR diz por quê. Agente gera diff grande sem esforço; a
+  revisão humana é o gargalo.
 - Branch `<tipo>/<numero>-<slug>` (`feat/`, `fix/`, `chore/`, `docs/`), nunca direto na `main`.
 - **Commit:** Conventional Commits, tipo e escopo em inglês, descrição em pt-BR, rodapé
   `Refs: #<numero>`. Ex.: `feat(api): grava o evento de contato` + linha em branco +
@@ -186,7 +191,7 @@ Dívida que sobrevive à entrega vai para `MAP.md` → "Dívidas conhecidas".
 
 | Comando | Quando | O que faz |
 |---|---|---|
-| `pnpm verify` | **toda** entrega | lint, formatação, typecheck, testes, testes do ferramental, links da documentação e build |
+| `pnpm verify` | **toda** entrega | lint, formatação, typecheck, testes, testes do ferramental, links da documentação, Unicode oculto e build |
 | `pnpm test:coverage` | mexeu em código de pacote ou app | testes com o piso de cobertura (`code.md` §9) |
 
 Os módulos aplicados acrescentam linhas a esta tabela (e2e, validação real, Lighthouse). Rode com o

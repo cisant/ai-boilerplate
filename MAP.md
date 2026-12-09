@@ -11,6 +11,7 @@ applied project. **Planned** is the roadmap.
 | `apply.test.mjs` | Installer tests (`node:test`) | Implemented |
 | `scripts/smoke.mjs` | Applies to a throwaway project, installs, runs `pnpm verify` and `pnpm test:coverage` | Implemented |
 | `scripts/check-private-terms.mjs` | Pre-commit check against the maintainer's `.private-terms` list | Implemented |
+| `.githooks/pre-commit` | Private terms, then `core/scripts/check-unicode.mjs` over the whole repository (also a step of the `test` job) | Implemented |
 | `.github/workflows/ci.yml` | `test`, `smoke`, `semgrep rules`, `gitleaks`, aggregated in `ci-ok` | Implemented |
 
 ## `core/` (applied to every project)
@@ -20,7 +21,7 @@ applied project. **Planned** is the roadmap.
 | Agent instructions | `AGENTS.md` (single source), `CLAUDE.md` (loader) | Implemented |
 | Process (spec-driven) | `.sdd/`: execution and review contracts, map, brief, ADRs, threat models, demand templates, `knowledge/` | Implemented |
 | Code standards | `.sdd/knowledge/contexts/code.md`, enforced by `packages/eslint-config` with a test per rule | Implemented |
-| Security requirements | `.sdd/knowledge/contexts/security.md` (including LGPD: classification, retention, data subject rights), PR checklist, `.semgrep/` rules with tests | Implemented |
+| Security requirements | `.sdd/knowledge/contexts/security.md` (input, authorization, secrets, LGPD, supply chain, gates, agents, authentication, outbound calls, uploads, rate limiting, cryptography, error disclosure), PR checklist, `.semgrep/` rules with tests | Implemented |
 | Engineering contexts read by trigger | `.sdd/knowledge/contexts/scalability.md`, `resilience.md`, `observability.md`, `release.md`, each with a checklist | Implemented |
 | Design and targets | `.sdd/features/template/DESIGN.md` (when a design doc is mandatory, and its template), `.sdd/NON-FUNCTIONAL-REQUIREMENTS.md` (targets as numbers) | Implemented |
 | TypeScript | `packages/tsconfig/base.json` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) | Implemented |
@@ -30,10 +31,12 @@ applied project. **Planned** is the roadmap.
 | CI | `.github/workflows/ci.yml` with bootstrap guards and `ci-ok`; `ai-review.yml` off by default | Implemented |
 | Supply chain | Exact versions, `minimumReleaseAge` 7 days, `allowBuilds`, `pnpm audit`, Renovate without automerge, Actions by SHA | Implemented |
 | Docs integrity | `scripts/check-doc-refs.mjs`: no markdown link to a missing file | Implemented |
+| Hidden Unicode | `scripts/check-unicode.mjs`: no zero-width, tag or bidirectional character in a text file (`pnpm verify`, CI) | Implemented |
 
 ## Modules
 
-See [`modules/README.md`](modules/README.md). All planned.
+See [`modules/README.md`](modules/README.md). All planned; `web-next` already has its accessibility,
+design system and web security contexts drafted in `modules/web-next/drafts/`.
 
 ## Known gaps
 
