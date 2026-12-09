@@ -37,4 +37,6 @@ Marque o que se aplica e explique em uma linha; "n/a" quando a mudança não toc
 
 ### Dependências novas
 
-<!-- Nome, versão, por que é necessária, alternativa sem dependência considerada. "Nenhuma" se não houver. -->
+<!-- Nome, versão, por que é necessária, alternativa sem dependência considerada, e a conferência
+do pacote (code.md §11): repositório, quem mantém, idade, downloads semanais, licença.
+"Nenhuma" se não houver. -->

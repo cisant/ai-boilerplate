@@ -6,6 +6,7 @@
 /.githooks/        @{{OWNER}}
 /AGENTS.md         @{{OWNER}}
 /CLAUDE.md         @{{OWNER}}
+/.mcp.json         @{{OWNER}}
 /.sdd/EXECUTION-CONTRACT.md  @{{OWNER}}
 /.sdd/REVIEW-CONTRACT.md     @{{OWNER}}
 /.sdd/knowledge/   @{{OWNER}}

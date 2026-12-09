@@ -1,4 +1,6 @@
 {
+  "enableAllProjectMcpServers": false,
+  "enabledMcpjsonServers": [],
   "permissions": {
     "allow": [
       "Bash(pnpm verify:*)",
@@ -9,6 +11,7 @@
       "Bash(pnpm format:*)",
       "Bash(pnpm check:doc-refs:*)",
       "Bash(pnpm check:unicode:*)",
+      "Bash(pnpm check:licenses:*)",
       "Bash(git status:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)",
@@ -34,6 +37,9 @@
       "Bash(gh issue edit:*)",
       "Bash(gh issue comment:*)",
       "Bash(gh api:*)",
+      "Bash(claude mcp add:*)",
+      "Bash(claude mcp add-json:*)",
+      "Bash(claude mcp remove:*)",
       "Bash(pnpm add:*)",
       "Bash(pnpm install:*)",
       "Bash(pnpm update:*)",

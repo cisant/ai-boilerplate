@@ -182,6 +182,14 @@ promessa sem `await`). Nunca rode de novo até passar e siga.
 - Script de instalação bloqueado; liberar em `allowBuilds` exige o motivo ao lado.
 - Dependência nova é ação de alto risco (contrato §2): o PR diz por que ela é necessária e qual
   alternativa sem dependência foi considerada.
+- **Confira que o pacote é o que parece antes de instalar.** Agente sugere nome que não existe ou
+  que imita um real, e alguém registra esse nome. Antes do `pnpm add`, abra o pacote no registro e
+  confira: o repositório de código existe e é o mesmo do nome, quem mantém, idade e downloads
+  semanais, e se o nome não é variação de um pacote conhecido. O PR registra isso na seção
+  "Dependências novas". Pacote novo, sem repositório ou com poucos downloads: pergunte ao dev.
+- Licença fora de [`.github/license-policy.json`](../../../.github/license-policy.json) reprova o
+  `pnpm check:licenses`. A saída é trocar a dependência ou decidir no PR (licença na lista, ou
+  exceção para o pacote com o motivo).
 - Isenção no `pnpm audit` só em `auditConfig.ignoreGhsas`, com o motivo e o que a remove, espelhada
   no `MAP.md` → "Dívidas conhecidas".
 

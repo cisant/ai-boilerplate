@@ -115,6 +115,11 @@ describe('guard.mjs', () => {
     assert.equal(decisionOf(runHook({ hook: GUARD, input })), 'ask');
   });
 
+  test('asks before adding or changing an MCP server in .mcp.json', () => {
+    const input = { tool_name: 'Write', tool_input: { file_path: `${feature}/.mcp.json` }, cwd: feature };
+    assert.equal(decisionOf(runHook({ hook: GUARD, input })), 'ask');
+  });
+
   test('blocks a Node runtime when .nvmrc pins another major', () => {
     writeFileSync(join(sandbox, '.nvmrc'), '1');
     const result = runHook({ hook: GUARD, input: bash({ command: 'pnpm test', cwd: sandbox }) });
@@ -166,6 +171,28 @@ describe('readonly-bash.mjs (auditor)', () => {
 
 // The registered command strings, run as Claude Code runs them. Outside a git repository the path
 // falls back to CLAUDE_PROJECT_DIR; a script that cannot run must block (exit 2), not let through.
+describe('MCP servers (security.md §7)', () => {
+  const settings = JSON.parse(readFileSync(SETTINGS, 'utf8'));
+
+  test('a server in .mcp.json is not approved just by being there', () => {
+    assert.equal(settings.enableAllProjectMcpServers, false);
+  });
+
+  test('servers are approved one by one, by name', () => {
+    assert.ok(Array.isArray(settings.enabledMcpjsonServers));
+  });
+
+  test('adding or removing a server asks the developer', () => {
+    for (const rule of [
+      'Bash(claude mcp add:*)',
+      'Bash(claude mcp add-json:*)',
+      'Bash(claude mcp remove:*)',
+    ]) {
+      assert.ok(settings.permissions.ask.includes(rule), `${rule} missing from permissions.ask`);
+    }
+  });
+});
+
 describe('hook registrations', () => {
   let outsideGit;
 

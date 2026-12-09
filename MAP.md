@@ -27,10 +27,10 @@ applied project. **Planned** is the roadmap.
 | Design and targets | `.sdd/features/template/DESIGN.md` (when a design doc is mandatory, and its template), `.sdd/NON-FUNCTIONAL-REQUIREMENTS.md` (targets as numbers) | Implemented |
 | TypeScript | `packages/tsconfig/base.json` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) | Implemented |
 | Formatting | Prettier (`.prettierrc.json`), checked in `pnpm verify` and CI | Implemented |
-| Claude Code | `.claude/settings.json`, `hooks/guard.mjs`, read-only auditor with its own hook, `/next`, `/review`, `/bootstrap`, `/auditar` | Implemented |
+| Claude Code | `.claude/settings.json` (MCP servers only by explicit list), `hooks/guard.mjs`, read-only auditor with its own hook, `/next`, `/review`, `/bootstrap`, `/auditar` | Implemented |
 | Git hooks | `.githooks/pre-push` (main), `.githooks/commit-msg` (Conventional Commits + `Refs:`), activated by `prepare` | Implemented |
 | CI | `.github/workflows/ci.yml` with bootstrap guards and `ci-ok`; `ai-review.yml` off by default | Implemented |
-| Supply chain | Exact versions, `minimumReleaseAge` 7 days, `allowBuilds`, `pnpm audit`, Renovate without automerge, Actions by SHA | Implemented |
+| Supply chain | Exact versions, `minimumReleaseAge` 7 days, `allowBuilds`, `pnpm audit`, license allowlist (`.github/license-policy.json`, `scripts/check-licenses.mjs`), SBOM artifact per CI run, Trivy on images, Renovate without automerge, Actions by SHA | Implemented |
 | Docs integrity | `scripts/check-doc-refs.mjs`: no markdown link to a missing file | Implemented |
 | Hidden Unicode | `scripts/check-unicode.mjs`: no zero-width, tag or bidirectional character in a text file (`pnpm verify`, CI) | Implemented |
 
