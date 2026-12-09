@@ -26,6 +26,7 @@ Onde as coisas estão. As regras estão em [`EXECUTION-CONTRACT.md`](EXECUTION-C
 | Quando uma demanda precisa de design doc, e o molde | [`features/template/DESIGN.md`](features/template/DESIGN.md) |
 | Uma receita para demanda recorrente | [`knowledge/playbooks/README.md`](knowledge/playbooks/README.md) |
 | O threat model de uma milestone | [`threat-models/`](threat-models/README.md) |
+| Registro de tratamento, RIPD e encarregado (LGPD) | [`lgpd/`](lgpd/README.md) |
 | O que uma demanda passada decidiu e entregou | `features/<AAAA-MM-DD>-<slug>/` (`ls` é a linha do tempo) |
 | A próxima demanda, quem está em quê | Issues do GitHub (`gh issue list`), nunca esta pasta |
 

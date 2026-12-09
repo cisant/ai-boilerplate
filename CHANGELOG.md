@@ -55,3 +55,8 @@ version.
   Source"). The zero-width joiner inside an emoji sequence passes; other legitimate uses go in
   `ALLOWED_PATHS` with the reason. `security.md` §7 names the risk. This repository runs the same
   check in its pre-commit and CI.
+- `core`: LGPD formal obligations in `.sdd/lgpd/`: the record of processing activities (art. 37),
+  an impact assessment (RIPD) template with the triggers that require it (art. 38) and the data
+  protection officer contact (art. 41). `security.md` §4 adds automated decisions (art. 20): the
+  person is told, the criteria are explainable on request, and a person can review and change the
+  result. `/bootstrap inicial` asks whether the product makes automated decisions about people.

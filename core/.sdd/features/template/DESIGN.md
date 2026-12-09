@@ -12,6 +12,8 @@ Quando a demanda:
 - cria um modelo de dados persistido, ou muda o formato de um existente;
 - adiciona uma dependência externa ou um protocolo de integração novo;
 - muda autenticação, autorização ou o caminho de um dado pessoal;
+- decide algo sobre uma pessoa sem intervenção humana (LGPD art. 20; exige também o RIPD de
+  [`.sdd/lgpd/`](../../lgpd/README.md));
 - tem meta do [`NON-FUNCTIONAL-REQUIREMENTS.md`](../../NON-FUNCTIONAL-REQUIREMENTS.md) que o design
   atual não atende de forma óbvia;
 - é difícil de reverter (migração com perda, remoção de contrato, aprisionamento a fornecedor);
