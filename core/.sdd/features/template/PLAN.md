@@ -43,7 +43,9 @@
 ## Design
 
 > Apague esta seção, a menos que a mudança crie um padrão novo, uma dependência nova ou um fluxo de
-> auth, pagamento ou dado pessoal.
+> auth, pagamento ou dado pessoal. Se ela casa com um gatilho do molde
+> [`DESIGN.md`](DESIGN.md), o design vai nele, aprovado antes da execução, e esta seção só aponta
+> para ele.
 
 - **Opções consideradas:** · **escolhida:**
 - **Design:**

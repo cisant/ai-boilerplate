@@ -29,9 +29,63 @@ que diz quais destas seções ela toca.
 
 ## §4 Dados pessoais (LGPD)
 
-- Coleta mínima; consentimento com data quando a base legal é consentimento.
-- Nunca em URL, query string, log, analytics ou mensagem de erro.
-- Exclusão a pedido e retenção definidas antes de coletar.
+O §2 protege o acesso ao dado. Este diz **que dado pode existir, onde e por quanto tempo**.
+
+**Classificação.** Todo campo guardado ou transmitido tem uma classe, e a classe decide os
+controles:
+
+| Classe | Exemplos | Controles |
+|---|---|---|
+| Público | Conteúdo publicado, ID público | Integridade |
+| Interno | Métrica operacional, configuração sem dado pessoal | Acesso controlado |
+| Pessoal | Nome, e-mail, telefone, endereço, CPF, IP, ID de dispositivo | Coleta mínima, acesso controlado, mascarado em log, retenção limitada |
+| Sensível | Saúde, biometria, dado financeiro ou de pagamento, credencial, localização precisa, dado de criança ou adolescente, categorias especiais da LGPD | Necessidade de saber, criptografado em repouso, nunca em log, base legal explícita, a menor retenção |
+
+O inventário real (campo, classe, onde vive, quem acessa, retenção) fica no `MAP.md` → "Dados
+pessoais". Campo pessoal novo entra nele no mesmo PR.
+
+**Coleta mínima.**
+
+- Só o que um requisito escrito precisa. "Talvez a gente use" não é requisito.
+- Consentimento com data quando a base legal é consentimento.
+- A camada seguinte recebe a projeção mínima, nunca o registro inteiro por conveniência.
+- O que pode ser derivado ou buscado de novo não é guardado, principalmente dado sensível.
+- Token ou referência no lugar do valor sempre que a plataforma oferece (token de pagamento, nunca o
+  cartão).
+
+**Armazenamento.** Dado sensível criptografado em repouso, com a chave fora da aplicação.
+Credencial com hash, nunca criptografia reversível. Backup herda a classe do que contém: mesmo
+acesso, mesma retenção.
+
+**Onde nunca aparece.** URL, query string, log, analytics, mensagem de erro, relatório de crash e
+SDK de monitoramento. Quando um valor pessoal precisa aparecer para suporte, vai **mascarado** (só o
+que o identifica para o operador, como os últimos dígitos). A máscara acontece no logger
+(`code.md` §8), não em cada chamada.
+
+**Ambientes fora de produção.** Dado pessoal de produção nunca vai para desenvolvimento, staging,
+teste nem fixture. Fixture usa valor obviamente falso. Pseudonimização que um join desfaz não é
+anonimização. Restaurar produção num ambiente inferior exige ADR e um passo de mascaramento no
+mesmo procedimento.
+
+**Retenção e exclusão.**
+
+- Retenção definida antes de coletar, com um **job que de fato apaga ou anonimiza** depois do
+  prazo. Política de retenção sem job não é política.
+- Exclusão vale em todo lugar: base principal, réplicas, cache, índice de busca, exportação, fila,
+  log e backup (ou uma validade de backup documentada que limita a espera).
+- Soft delete é padrão de interface, não de conformidade: o caminho de exclusão definitiva existe.
+
+**Direitos do titular.** Para qualquer titular identificado, o projeto responde no prazo legal:
+que dados existem, exporta, corrige e apaga. Cada armazenamento novo de dado pessoal entra nesses
+fluxos **quando é criado**, não depois.
+
+**Terceiros.** Mandar dado pessoal para um processador externo (analytics, suporte, provedor de
+LLM, monitoramento, marketing) é decisão registrada em ADR, com a projeção mínima, a retenção do
+destino, a base legal e o país. Nunca cole dado pessoal de produção numa ferramenta externa
+(inclusive assistente de IA) para depurar.
+
+**Incidente.** Suspeita de exposição: contenha e avise o responsável **na hora**, sem investigar
+em silêncio antes. Registre que dados, quantos titulares, a janela e a causa.
 
 ## §5 Dependências e cadeia de suprimentos
 
@@ -64,6 +118,7 @@ Marque o que se aplica e explique em uma linha; "n/a" quando a mudança não toc
 - [ ] **Entrada externa nova** validada com Zod; nunca usada em shell, SQL cru, caminho ou redirect (§1)
 - [ ] **Autorização** decidida no servidor, com teste de acesso cruzado quando há dono (§2)
 - [ ] **Segredos**: nenhum no código, no log ou no `.env.example` (§3)
-- [ ] **Dados pessoais** fora de URL, log e analytics (§4)
+- [ ] **Dados pessoais** fora de URL, log e analytics; campo novo classificado no inventário, com
+      retenção e no fluxo de exclusão; fixture só com dado falso (§4)
 - [ ] **Dependência nova**: versão exata, justificativa, sem script de instalação novo (§5)
 - [ ] **Portões** intactos: nenhum check, regra, `deny` ou hook afrouxado (§6)

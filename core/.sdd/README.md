@@ -7,10 +7,11 @@
 |---|---|
 | [`EXECUTION-CONTRACT.md`](EXECUTION-CONTRACT.md) | As regras, inclusive o modo autônomo. Leia inteiro. |
 | [`PROJECT-BRIEF.md`](PROJECT-BRIEF.md) | O que o produto quer. Mantido por pessoas. |
-| [`MAP.md`](MAP.md) | Apps, pacotes, comandos, ambientes, dívidas conhecidas, onde procurar. |
+| [`MAP.md`](MAP.md) | Apps, pacotes, comandos, ambientes, dados pessoais, dívidas conhecidas, onde procurar. |
+| [`NON-FUNCTIONAL-REQUIREMENTS.md`](NON-FUNCTIONAL-REQUIREMENTS.md) | As metas em número. Mantido por pessoas. |
 | [`REVIEW-CONTRACT.md`](REVIEW-CONTRACT.md) | Como uma mudança é revisada por agente. |
 | [`DECISIONS/`](DECISIONS/README.md) | ADRs de plataforma. |
-| [`knowledge/`](knowledge/README.md) | Lido por gatilho: padrões de código, segurança, playbooks. |
+| [`knowledge/`](knowledge/README.md) | Lido por gatilho: código, segurança, escalabilidade, resiliência, observabilidade, release, playbooks. |
 | [`threat-models/`](threat-models/README.md) | Um threat model por milestone. |
 | [`features/`](features/template/PLAN.md) | Uma pasta por demanda, nomeada pela data de início. Memória, não processo. |
 | [`local/`](local/README.md) | Preferências desta máquina. Fora do Git e lidas por último. |

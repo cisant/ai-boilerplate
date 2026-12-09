@@ -16,7 +16,11 @@ Sempre: `AGENTS.md`, este arquivo, `MAP.md` e `PROJECT-BRIEF.md`. O `CLAUDE.md` 
 Depois, **só por gatilho**:
 
 - Vai tocar código → [`knowledge/contexts/code.md`](knowledge/contexts/code.md) e
-  [`knowledge/contexts/security.md`](knowledge/contexts/security.md).
+  [`knowledge/contexts/security.md`](knowledge/contexts/security.md), e os outros contextos cujo
+  gatilho a tarefa casa na tabela de [`knowledge/README.md`](knowledge/README.md).
+- A demanda casa com um gatilho de design → o molde
+  [`features/template/DESIGN.md`](features/template/DESIGN.md) e
+  [`NON-FUNCTIONAL-REQUIREMENTS.md`](NON-FUNCTIONAL-REQUIREMENTS.md).
 - A demanda casa com um gatilho de playbook → [`knowledge/playbooks/README.md`](knowledge/playbooks/README.md),
   depois o playbook.
 - A demanda toca uma decisão de plataforma → o ADR em [`DECISIONS/`](DECISIONS/README.md).
@@ -145,6 +149,7 @@ documentação.** A data é a do início. Copie os arquivos de [`features/templa
 |---|---|---|
 | `PLAN.md` | toda demanda | O que será feito, critérios de aceite e como cada um é verificado |
 | `RECORD.md` | toda demanda | O que foi feito, no passado, com a evidência de cada critério |
+| `DESIGN.md` | a demanda casa com um gatilho do molde [`DESIGN.md`](features/template/DESIGN.md) | O design aprovado **antes** do `PLAN.md` ser executado |
 | `VALIDATION.md` | a demanda muda comportamento que só se prova rodando (tela, fluxo, API) | Roteiro escrito antes e o que foi observado de fato |
 | `DECISIONS/ADR-<AAAA-MM-DD>-<slug>.md` | a mudança tomou uma decisão que sobrevive a ela | Decisão, alternativas, consequências |
 
@@ -183,8 +188,9 @@ Dívida que sobrevive à entrega vai para `MAP.md` → "Dívidas conhecidas".
 Os módulos aplicados acrescentam linhas a esta tabela (e2e, validação real, Lighthouse). Rode com o
 Node do `.nvmrc` e o pnpm do `packageManager` (`MAP.md` → "Como executar").
 
-**Antes de dizer que terminou:** os comandos acima verdes, os checklists de `code.md` e
-`security.md` percorridos contra o diff, e `/auditar` no escopo da entrega.
+**Antes de dizer que terminou:** os comandos acima verdes, os checklists de `code.md`,
+`security.md` e dos contextos acionados percorridos contra o diff, e `/auditar` no escopo da
+entrega.
 
 - Testes unitários ficam ao lado do código (`*.test.ts`).
 - Não apague nem enfraqueça teste para a validação passar.

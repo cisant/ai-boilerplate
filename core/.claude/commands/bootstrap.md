@@ -19,9 +19,16 @@ segurança, não documentar tudo.
      `.claude/settings.json`;
    - se os pré-requisitos do modo autônomo (contrato §3.2) existem;
    - divergências entre código, `MAP.md`, `knowledge/`, ADRs e `RECORD.md`;
-   - no modo `inicial`: placeholders que sobraram (`rg '\{\{[A-Z_]+\}\}'`) e seções do brief vazias.
-4. Rode só o que é barato e seguro (`pnpm verify`).
-5. **No modo `inicial`, o GitHub** (cada item é ação externa: liste e peça aprovação antes):
+   - no modo `inicial`: placeholders que sobraram (`rg '\{\{[A-Z_]+\}\}'`), seções do brief vazias,
+     metas vazias do `NON-FUNCTIONAL-REQUIREMENTS.md` e o inventário "Dados pessoais" do `MAP.md`.
+4. **No modo `inicial`, entreviste o dev** só sobre o que o repositório não responde, numa rodada
+   agrupada (não uma pergunta por vez): o que o produto é e para quem; se trata dado pessoal ou
+   sensível, e quais; volume e tráfego de hoje e se já existem metas de latência e disponibilidade;
+   ambientes e quem promove deploy. **Nunca invente um valor:** o que o dev não souber fica vazio e
+   entra em "Lacunas para o dev". Célula vazia é honesta; palpite vira premissa de toda demanda
+   seguinte.
+5. Rode só o que é barato e seguro (`pnpm verify`).
+6. **No modo `inicial`, o GitHub** (cada item é ação externa: liste e peça aprovação antes):
    - Rótulos do contrato §3.2: `gh label create <nome> --color <cor> --description <texto>` para os
      que faltam (`gh label list`).
    - Proteção da `main`: `gh api repos/{owner}/{repo}/branches/main/protection` para ver o que
@@ -29,9 +36,11 @@ segurança, não documentar tudo.
      antes do merge e histórico linear. Se a API responder 403, registre em `MAP.md` → "Dívidas
      conhecidas" que a trava é só local.
    - Varredura de segredos e alertas de dependência do GitHub: confira se estão ligados.
-6. Antes de editar, entregue um relatório com **Evidências**, **Hipóteses**, **Lacunas para o dev**
+7. Antes de editar, entregue um relatório com **Evidências**, **Hipóteses**, **Lacunas para o dev**
    e **Plano de preenchimento** (arquivos que serão alterados).
-7. **Pare e espere aprovação.**
-8. Aprovado: atualize `MAP.md` (`PLANEJADO` → `IMPLEMENTADO` com caminho, ou correção), o §6 do
-   contrato se os comandos mudaram, e `knowledge/` só onde o código provou que estava errado.
-9. Se mudou mais que o `MAP.md`, registre como demanda em `.sdd/features/`.
+8. **Pare e espere aprovação.**
+9. Aprovado: atualize `MAP.md` (`PLANEJADO` → `IMPLEMENTADO` com caminho, ou correção), o §6 do
+   contrato se os comandos mudaram, e `knowledge/` só onde o código provou que estava errado. No
+   modo `inicial`, também o brief, o `NON-FUNCTIONAL-REQUIREMENTS.md` e o inventário "Dados
+   pessoais" com as respostas da entrevista, e só com elas.
+10. Se mudou mais que o `MAP.md`, registre como demanda em `.sdd/features/`.

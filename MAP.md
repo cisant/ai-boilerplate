@@ -20,7 +20,9 @@ applied project. **Planned** is the roadmap.
 | Agent instructions | `AGENTS.md` (single source), `CLAUDE.md` (loader) | Implemented |
 | Process (spec-driven) | `.sdd/`: execution and review contracts, map, brief, ADRs, threat models, demand templates, `knowledge/` | Implemented |
 | Code standards | `.sdd/knowledge/contexts/code.md`, enforced by `packages/eslint-config` with a test per rule | Implemented |
-| Security requirements | `.sdd/knowledge/contexts/security.md`, PR checklist, `.semgrep/` rules with tests | Implemented |
+| Security requirements | `.sdd/knowledge/contexts/security.md` (including LGPD: classification, retention, data subject rights), PR checklist, `.semgrep/` rules with tests | Implemented |
+| Engineering contexts read by trigger | `.sdd/knowledge/contexts/scalability.md`, `resilience.md`, `observability.md`, `release.md`, each with a checklist | Implemented |
+| Design and targets | `.sdd/features/template/DESIGN.md` (when a design doc is mandatory, and its template), `.sdd/NON-FUNCTIONAL-REQUIREMENTS.md` (targets as numbers) | Implemented |
 | TypeScript | `packages/tsconfig/base.json` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) | Implemented |
 | Formatting | Prettier (`.prettierrc.json`), checked in `pnpm verify` and CI | Implemented |
 | Claude Code | `.claude/settings.json`, `hooks/guard.mjs`, read-only auditor with its own hook, `/next`, `/review`, `/bootstrap`, `/auditar` | Implemented |

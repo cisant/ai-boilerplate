@@ -73,6 +73,7 @@ describe('.gitattributes', () => {
 
   for (const path of [
     '.sdd/features/2026-01-01-some-demand/DECISIONS/ADR-2026-01-01-x.md',
+    '.sdd/features/2026-01-01-some-demand/DESIGN.md',
     '.sdd/DECISIONS/README.md',
   ]) {
     test(`keeps ${path} visible in the pull request diff`, () => {
