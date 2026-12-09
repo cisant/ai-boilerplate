@@ -45,7 +45,7 @@ Onde as coisas estão. As regras estão em [`EXECUTION-CONTRACT.md`](EXECUTION-C
 | `.github/workflows/ai-review.yml` | Revisão por IA no CI, desligada até a variável `AI_REVIEW_ENABLED` valer `true` | IMPLEMENTADO (desligado) |
 | `.github/scripts/` | `review-verdict.mjs`: transforma a primeira linha do relatório da revisão no resultado do check | IMPLEMENTADO |
 | `.githooks/` | `pre-push` recusa push na `main`; `commit-msg` confere Conventional Commits e o rodapé `Refs:`. Ativados pelo `prepare` | IMPLEMENTADO |
-| `.claude/` | Permissões (`settings.json`), hook `hooks/guard.mjs`, agente `auditor-padroes` com hook de Bash somente leitura, `/next`, `/review`, `/bootstrap`, `/auditar` | IMPLEMENTADO |
+| `.claude/` | Permissões e servidores MCP aprovados por nome (`settings.json`), hook `hooks/guard.mjs`, agente `auditor-padroes` com hook de Bash somente leitura, `/next`, `/review`, `/bootstrap`, `/auditar` | IMPLEMENTADO |
 | `.semgrep/` | Regras próprias de SAST, com código de teste anotado | IMPLEMENTADO |
 | `scripts/check-doc-refs.mjs` | Falha se um link da documentação aponta para arquivo que não existe | IMPLEMENTADO |
 | `scripts/check-unicode.mjs` | Falha se um arquivo de texto tem caractere invisível ou bidirecional (`security.md` §7) | IMPLEMENTADO |

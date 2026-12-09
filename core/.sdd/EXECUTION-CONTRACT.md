@@ -63,6 +63,7 @@ Valem nos dois modos (§3).
   | Promover deploy, mudar domínio ou variável de ambiente de produção | Afeta usuários reais |
   | Abrir `.env`/`.env.*` (exceto `.env.example`) | Segredos |
   | Mudar `.github/workflows/`, `.claude/`, `.githooks/` ou este contrato | São os próprios portões |
+  | Adicionar ou mudar servidor MCP (`.mcp.json`, `claude mcp add`) | Código que roda com o acesso do agente (`security.md` §7) |
   | Adicionar dependência nova | Superfície de ataque (justificativa no PR, `code.md` §11) |
   | Migração destrutiva ou operação de dados em ambiente compartilhado | Perda de dados |
   | Publicar comentário ou review em PR **de outra demanda** | Ação externa |
@@ -136,8 +137,8 @@ implementado e o CI rodando o check agregador `ci-ok` em todo PR. Enquanto falta
 **`gate:human`.** Obrigatório quando a demanda toca: login, tokens ou sessão; pagamento; dado
 pessoal sensível; baseline visual; dependência nova; ou um dos portões, os arquivos que mudam o que
 o agente faz e o que o CI e o lint barram: `.github/`, `.claude/`, `.githooks/`, `AGENTS.md`,
-`CLAUDE.md`, `.sdd/EXECUTION-CONTRACT.md`, `.sdd/REVIEW-CONTRACT.md`, `.sdd/knowledge/`,
-`.semgrep/`, `eslint.config.mjs`, `packages/eslint-config/`. Todo portão está no
+`CLAUDE.md`, `.mcp.json`, `.sdd/EXECUTION-CONTRACT.md`, `.sdd/REVIEW-CONTRACT.md`,
+`.sdd/knowledge/`, `.semgrep/`, `eslint.config.mjs`, `packages/eslint-config/`. Todo portão está no
 `.github/CODEOWNERS`, e um teste confere.
 
 **Rótulos.** `status:` draft, ready, in-progress, blocked, awaiting-approval · `gate:human` ·

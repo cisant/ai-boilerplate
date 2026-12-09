@@ -55,3 +55,8 @@ version.
   Source"). The zero-width joiner inside an emoji sequence passes; other legitimate uses go in
   `ALLOWED_PATHS` with the reason. `security.md` §7 names the risk. This repository runs the same
   check in its pre-commit and CI.
+- `core`: MCP server policy in `security.md` §7. Servers come only from a versioned `.mcp.json`,
+  each approved by name in `enabledMcpjsonServers`, with a pinned version, a minimum-scope token
+  from the environment and the reason in its pull request. `.claude/settings.json` sets
+  `enableAllProjectMcpServers` to `false` and asks before `claude mcp add`, `add-json` and `remove`;
+  `.mcp.json` is a gate (contract §2 and §3.2, `CODEOWNERS`, the guard hook asks before editing it).
