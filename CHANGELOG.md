@@ -42,3 +42,8 @@ version.
   `eslint.config.mjs`) join `.github/CODEOWNERS`, the `gate:human` list of the contract, `security.md`
   §6 and the review contract's deeper review list. A test fails when a gate named in the contract is
   missing from `CODEOWNERS`.
+- `core`: MCP server policy in `security.md` §7. Servers come only from a versioned `.mcp.json`,
+  each approved by name in `enabledMcpjsonServers`, with a pinned version, a minimum-scope token
+  from the environment and the reason in its pull request. `.claude/settings.json` sets
+  `enableAllProjectMcpServers` to `false` and asks before `claude mcp add`, `add-json` and `remove`;
+  `.mcp.json` is a gate (contract §2 and §3.2, `CODEOWNERS`, the guard hook asks before editing it).
