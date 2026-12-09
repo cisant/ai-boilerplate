@@ -22,6 +22,8 @@ checagem de Origin, headers) é a do módulo.
   credenciais.
 - **Headers de segurança** em toda resposta do projeto: HSTS, Content Security Policy,
   `X-Content-Type-Options: nosniff`, `Referrer-Policy` e proteção contra framing.
+- **`/.well-known/security.txt`** (RFC 9116) com `Contact` apontando para o reporte do
+  `SECURITY.md` e um `Expires` de no máximo um ano, renovado antes de vencer.
 
 ## §3 Sessão no navegador
 

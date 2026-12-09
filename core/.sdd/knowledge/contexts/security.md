@@ -122,7 +122,8 @@ alto risco (art. 38) e contato do encarregado publicado no produto (art. 41): mo
 [`.sdd/lgpd/`](../../lgpd/README.md), preenchidos por pessoas.
 
 **Incidente.** Suspeita de exposição: contenha e avise o responsável **na hora**, sem investigar
-em silêncio antes. Registre que dados, quantos titulares, a janela e a causa.
+em silêncio antes. Registre que dados, quantos titulares, a janela e a causa. O passo a passo está
+no playbook [`incidente.md`](../playbooks/incidente.md).
 
 ## §5 Dependências e cadeia de suprimentos
 

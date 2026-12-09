@@ -33,6 +33,12 @@ version.
   `new Date` from a string or local parts, `Date.parse`, local getters and setters; `number` or
   `parseFloat` on a field named like money (`price`, `amount`, `valor`...), while `priceInCents`
   passes; text compared through `toLowerCase`. Each rule has a failing fixture and a conforming one.
+- `core`: operational documents. `SECURITY.md` sends reports to GitHub private vulnerability
+  reporting, owned by `{{OWNER}}`; `.sdd/knowledge/playbooks/` gains incident response (contain,
+  communicate, fix, record, with the LGPD notice), a blameless postmortem template and the periodic
+  restore test, whose measured RTO and RPO and next date update `NON-FUNCTIONAL-REQUIREMENTS.md`.
+  `/bootstrap` checks private reporting and an overdue restore test. The `web-next` draft asks for
+  `/.well-known/security.txt`.
 
 ### Changed
 
