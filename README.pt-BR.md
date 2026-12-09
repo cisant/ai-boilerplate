@@ -20,14 +20,16 @@ Requisitos: Node 22, pnpm 12 (`corepack enable`) e git. Docker é opcional; Semg
 no CI.
 
 ```bash
-npx github:cisant/ai-boilerplate --target ./meu-app --owner meu-usuario-github
+npx github:cisant/ai-boilerplate#v0.1.0 --target ./meu-app --owner meu-usuario-github
 cd meu-app
 git init -b main
 pnpm install
 pnpm verify
 ```
 
-Ou clone e rode `node ai-boilerplate/apply.mjs --target ./meu-app --owner meu-usuario-github`.
+O `#v0.1.0` fixa a versão; sem ele, vem o que estiver na `main` hoje. As versões estão no
+[`CHANGELOG.md`](CHANGELOG.md). Ou clone a tag e rode
+`node ai-boilerplate/apply.mjs --target ./meu-app --owner meu-usuario-github`.
 
 Depois, preencha o `.sdd/PROJECT-BRIEF.md` e rode `/bootstrap inicial` no Claude Code. Ele lista os
 placeholders que sobraram, propõe os rótulos do GitHub e liga a proteção da `main` onde o seu plano
@@ -116,8 +118,9 @@ peça de novo. Duas peças já vêm desligadas de propósito:
 O `.boilerplate.json` registra a versão aplicada. Para atualizar:
 
 1. Leia o [`CHANGELOG.md`](CHANGELOG.md) a partir dessa versão.
-2. Rode o instalador de novo numa branch limpa. Arquivos novos entram, e os que você já tem saem
-   numa lista para comparar à mão.
+2. Rode o instalador de novo, fixado na tag nova
+   (`npx github:cisant/ai-boilerplate#v<nova> --target .`), numa branch limpa. Arquivos novos
+   entram, e os que você já tem saem numa lista para comparar à mão.
 
 Versão major significa que reaplicar faria um projeto existente falhar nos próprios checks.
 

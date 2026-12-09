@@ -12,7 +12,14 @@ applied project. **Planned** is the roadmap.
 | `scripts/smoke.mjs` | Applies to a throwaway project (core alone, or with `--modules`), installs, runs `pnpm verify` and `pnpm test:coverage` | Implemented |
 | `scripts/check-private-terms.mjs` | Pre-commit check against the maintainer's `.private-terms` list | Implemented |
 | `.githooks/pre-commit` | Private terms, then `core/scripts/check-unicode.mjs` over the whole repository (also a step of the `test` job) | Implemented |
+| `.github/renovate.json` | Updates this repository and the pins `core/` and `modules/` ship (7-day release age, no automerge) | Implemented |
 | `.github/workflows/ci.yml` | `test`, `smoke` (core alone and with each installable module), `semgrep rules`, `gitleaks`, aggregated in `ci-ok` | Implemented |
+
+## Repository settings
+
+Set on GitHub, not in a file: `main` protected (pull request, `ci-ok` on an up-to-date branch, linear
+history, no force push or deletion, admins included); secret scanning with push protection;
+Dependabot alerts and security updates. Releases are tags (`v0.1.0`), never moved.
 
 ## `core/` (applied to every project)
 

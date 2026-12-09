@@ -28,7 +28,19 @@ project needed it. Read [`README.md`](README.md) and [`MAP.md`](MAP.md) first.
 2. Branch from `main`, commit with [Conventional Commits](https://www.conventionalcommits.org/).
 3. Run `pnpm test` (installer, hooks and scripts, no install needed) and `pnpm test:smoke`, which
    applies the boilerplate to a throwaway project, installs it and runs that project's own checks.
-4. Open a pull request using the template. CI must be green.
+4. Open a pull request using the template. `main` is protected: the pull request merges only with
+   `ci-ok` green on a branch up to date with `main`, and by squash or rebase (linear history).
+   Nobody pushes to `main`, admins included.
+
+## Releasing
+
+1. In a pull request: move the `[Unreleased]` entries of `CHANGELOG.md` under the new version with
+   today's date, update the comparison links at the bottom, set `version` in `package.json` (the
+   installer writes it to `.boilerplate.json`), and change the pinned tag in both READMEs.
+2. Once it merges, tag the merge commit and push the tag:
+   `git tag v<version> <commit>` then `git push origin v<version>`.
+
+A tag is never moved or deleted after it is pushed: projects pin it.
 
 ## Private terms check
 

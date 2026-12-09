@@ -16,14 +16,16 @@ Requirements: Node 22, pnpm 12 (`corepack enable`), git. Docker is optional (Sem
 run in CI).
 
 ```bash
-npx github:cisant/ai-boilerplate --target ./my-app --owner my-github-user
+npx github:cisant/ai-boilerplate#v0.1.0 --target ./my-app --owner my-github-user
 cd my-app
 git init -b main
 pnpm install
 pnpm verify
 ```
 
-Or clone it and run `node ai-boilerplate/apply.mjs --target ./my-app --owner my-github-user`.
+`#v0.1.0` pins the release; without it you get whatever is on `main` today. Releases are listed in
+[`CHANGELOG.md`](CHANGELOG.md). Or clone the tag and run
+`node ai-boilerplate/apply.mjs --target ./my-app --owner my-github-user`.
 
 Then fill `.sdd/PROJECT-BRIEF.md` and, in Claude Code, run `/bootstrap inicial`: it lists leftover
 placeholders, proposes the GitHub labels and turns on branch protection where your plan allows it.
@@ -109,8 +111,9 @@ off on purpose:
 ## Updating
 
 `.boilerplate.json` records the version you applied. Read [`CHANGELOG.md`](CHANGELOG.md) from that
-version up, then re-run the installer on a clean branch: new files are added, and files you already
-have are listed so you can compare them by hand. A major version means re-applying would make an
+version up, then re-run the installer pinned to the new tag
+(`npx github:cisant/ai-boilerplate#v<new> --target .`) on a clean branch: new files are added, and
+files you already have are listed so you can compare them by hand. A major version means re-applying would make an
 existing project fail its checks.
 
 ## FAQ
