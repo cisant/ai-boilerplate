@@ -5,8 +5,8 @@ Not installable yet: there is no `files/` folder, so `apply.mjs --modules web-ne
 `drafts/` holds the knowledge contexts this module will ship, written in the core's format and in
 Brazilian Portuguese like every file copied into a project. They came from the previous boilerplate
 so nothing was lost when it was retired. When the module is built, each draft moves to
-`files/.sdd/knowledge/contexts/`, gains a row in the project's `.sdd/knowledge/README.md` trigger
-table, and its checks become tooling where a tool can enforce them (axe in Playwright, ESLint
+`files/.sdd/knowledge/contexts/`, gains its row in the project's `.sdd/knowledge/README.md` trigger
+table through `module.json` (see [`../README.md`](../README.md)), and its checks become tooling where a tool can enforce them (axe in Playwright, ESLint
 `jsx-a11y`, the CSP and header tests).
 
 | Draft | Becomes |

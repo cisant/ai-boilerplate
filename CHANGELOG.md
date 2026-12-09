@@ -39,11 +39,23 @@ version.
   restore test, whose measured RTO and RPO and next date update `NON-FUNCTIONAL-REQUIREMENTS.md`.
   `/bootstrap` checks private reporting and an overdue restore test. The `web-next` draft asks for
   `/.well-known/security.txt`.
+- `modules/llm`, the first installable module: a context following the OWASP Top 10 for LLM
+  applications (`.sdd/knowledge/contexts/llm.md`), an LLM threat model template, and
+  `packages/llm-evals` with a prompt injection suite (`runInjectionSuite`) tested against an
+  obedient and a guarded fake. The CI smoke job also runs with `--modules llm`.
+- `apply.mjs`: a module's `module.json` adds rows to the core tables (the knowledge trigger table and
+  "Apps e pacotes" in `MAP.md`); when that file already existed, the installer prints the rows to
+  add by hand.
 
 ### Changed
 
 - Published as `ai-boilerplate`: the READMEs install with `npx github:cisant/ai-boilerplate` and the
   package is named `ai-boilerplate`.
+
+### Fixed
+
+- `core`: `.boilerplate.json` is out of Prettier's reach. With a module applied, the installer's
+  multi-line `modules` array failed `pnpm format:check` in the new project.
 
 ### Security
 

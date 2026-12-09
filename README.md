@@ -92,7 +92,7 @@ Optional packs on top of the core, applied with `--modules`. See [`modules/READM
 | `web-next` (Next.js) | Planned |
 | `api-nest` (NestJS) | Planned |
 | `prisma` (database) | Planned |
-| `llm` (evals and agent safety) | Planned |
+| `llm` (OWASP Top 10 for LLM applications, prompt injection suite) | Available |
 
 ## Turning a piece off
 

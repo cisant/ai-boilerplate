@@ -7,12 +7,12 @@ applied project. **Planned** is the roadmap.
 
 | Path | What it does | Status |
 |---|---|---|
-| `apply.mjs`, `apply.rules.mjs`, `apply.constants.mjs` | Copies `core/` and modules, fills placeholders, never overwrites, writes `.boilerplate.json` | Implemented |
+| `apply.mjs`, `apply.rules.mjs`, `apply.constants.mjs` | Copies `core/` and modules, fills placeholders, adds each module's rows (`module.json`) to the core tables, never overwrites (and prints the rows a table that already existed did not get), writes `.boilerplate.json` | Implemented |
 | `apply.test.mjs` | Installer tests (`node:test`) | Implemented |
-| `scripts/smoke.mjs` | Applies to a throwaway project, installs, runs `pnpm verify` and `pnpm test:coverage` | Implemented |
+| `scripts/smoke.mjs` | Applies to a throwaway project (core alone, or with `--modules`), installs, runs `pnpm verify` and `pnpm test:coverage` | Implemented |
 | `scripts/check-private-terms.mjs` | Pre-commit check against the maintainer's `.private-terms` list | Implemented |
 | `.githooks/pre-commit` | Private terms, then `core/scripts/check-unicode.mjs` over the whole repository (also a step of the `test` job) | Implemented |
-| `.github/workflows/ci.yml` | `test`, `smoke`, `semgrep rules`, `gitleaks`, aggregated in `ci-ok` | Implemented |
+| `.github/workflows/ci.yml` | `test`, `smoke` (core alone and with each installable module), `semgrep rules`, `gitleaks`, aggregated in `ci-ok` | Implemented |
 
 ## `core/` (applied to every project)
 
@@ -37,8 +37,9 @@ applied project. **Planned** is the roadmap.
 
 ## Modules
 
-See [`modules/README.md`](modules/README.md). All planned; `web-next` already has its accessibility,
-design system and web security contexts drafted in `modules/web-next/drafts/`.
+See [`modules/README.md`](modules/README.md). `llm` is implemented and the smoke job applies it on
+top of the core; `web-next` has its accessibility, design system and web security contexts drafted in
+`modules/web-next/drafts/`; the rest is planned.
 
 ## Known gaps
 

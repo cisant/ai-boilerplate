@@ -13,13 +13,15 @@ import {
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { MANIFEST_FILE, MESSAGES, USAGE } from './apply.constants.mjs';
+import { MANIFEST_FILE, MESSAGES, MODULE_MANIFEST, USAGE } from './apply.constants.mjs';
 import {
+  collectModuleRows,
   destinationPath,
   fillPlaceholders,
   parseArguments,
   placeholderValues,
   resolveSettings,
+  rowsToAddByHand,
 } from './apply.rules.mjs';
 
 const BOILERPLATE_ROOT = dirname(fileURLToPath(import.meta.url));
@@ -50,8 +52,23 @@ const target = resolve(String(options.target ?? ''));
 const settings = resolveSettings({ options, targetName: basename(target), availableModules: listModules() });
 if (settings.error) fail(settings.error);
 
+const readModuleManifest = (module) => {
+  const path = join(MODULES_DIR, module, MODULE_MANIFEST);
+  return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
+};
+
+const collected = collectModuleRows(
+  settings.modules.map((module) => ({ module, manifest: readModuleManifest(module) })),
+);
+if (collected.error) fail(collected.error);
+
 const { version } = JSON.parse(readFileSync(join(BOILERPLATE_ROOT, 'package.json'), 'utf8'));
-const values = placeholderValues({ settings, version, date: new Date().toISOString().slice(0, 10) });
+const values = placeholderValues({
+  settings,
+  version,
+  date: new Date().toISOString().slice(0, 10),
+  moduleRows: collected.rows,
+});
 
 const sources = [
   join(BOILERPLATE_ROOT, 'core'),
@@ -87,6 +104,8 @@ if (conflicts.length > 0) {
     ...conflicts.map(({ destination }) => `  ${relative(target, destination)}`),
   );
 }
+const existingPaths = conflicts.map(({ destination }) => relative(target, destination));
+report.push(...rowsToAddByHand({ moduleRows: collected.rows, existingPaths }).map(MESSAGES.rowsByHand));
 if (settings.owner === null) report.push(MESSAGES.missingOwner);
 if (!settings.dryRun) report.push(MESSAGES.nextSteps(relative(process.cwd(), target) || '.'));
 process.stdout.write(`${report.join('\n')}\n`);

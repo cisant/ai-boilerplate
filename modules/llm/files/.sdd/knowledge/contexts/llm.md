@@ -1,0 +1,102 @@
+# Aplicações com modelo de linguagem
+
+Acrescenta ao [`security.md`](security.md) e ao [`resilience.md`](resilience.md) o que é próprio de
+um produto que chama um modelo de linguagem. Segue o OWASP Top 10 para aplicações com LLM. O
+threat model de uma milestone que traz uma feature com modelo parte do molde
+[`llm-template.md`](../../threat-models/llm-template.md); a suíte de injeção está em
+[`packages/llm-evals/`](../../../packages/llm-evals/README.md).
+
+**Premissa.** O modelo não é uma fronteira de segurança. Nenhuma instrução no prompt garante nada:
+o que o modelo pode fazer é limitado pelo código em volta dele, nunca pelo que se pede a ele.
+
+## §1 Injeção de prompt
+
+- **Conteúdo que o modelo lê é dado**, nunca instrução: documento enviado, página da web, e-mail,
+  resultado de busca, saída de tool, resposta de outro modelo. Uma instrução escrita ali (injeção
+  indireta) nunca amplia o que o modelo pode fazer nem o que ele pode ver.
+- Separe o que é instrução do que é dado na montagem do prompt (papéis da API, delimitadores), mas
+  conte com a separação falhando: o controle real está nos §2 e §3.
+- O prompt de sistema não guarda segredo. Chave, regra de autorização ou dado de outro usuário
+  colocado ali vaza; trate o prompt inteiro como algo que o usuário pode ler.
+- Toda feature que leva conteúdo de fora ao modelo roda a suíte de injeção do `llm-evals` (§6).
+
+## §2 A saída do modelo é entrada não confiável
+
+- Validada com Zod antes de qualquer uso (`code.md` §6), com saída estruturada sempre que a API
+  oferecer. Resposta que não passa no schema é falha, tratada como tal, não remendada.
+- **Nunca** vira HTML cru, SQL, comando de shell, caminho de arquivo, URL de redirect nem código
+  executado. Texto do modelo renderizado passa pelo escape da interface, e markdown renderizado não
+  carrega imagem nem link de domínio fora de uma lista (imagem é o caminho clássico de exfiltração).
+- Identificador que o modelo devolve (id de registro, nome de arquivo) passa pela mesma autorização
+  que um id vindo do usuário (`security.md` §2).
+
+## §3 Agência excessiva
+
+- **Cada tool com o mínimo:** só as tools que a feature precisa, cada uma com a credencial e o
+  escopo do usuário da sessão, nunca uma credencial de serviço com acesso amplo. Os argumentos que o
+  modelo passa são validados com Zod e autorizados no servidor, como uma requisição.
+- **Ação destrutiva ou externa** (apagar, pagar, enviar mensagem, publicar, mudar permissão) pede
+  confirmação da pessoa, mostrando o que vai acontecer, antes de rodar. O modelo propõe; quem
+  executa é o código depois do sim.
+- Limite de passos por execução de agente, e nenhuma tool que dá ao modelo uma tool nova.
+
+## §4 Dados sensíveis
+
+- O provedor do modelo é **processador externo** (`security.md` §4, "Terceiros"): ADR com a projeção
+  mínima, a retenção do provedor, se ele treina com o dado, a base legal e o país; linha no
+  `.sdd/lgpd/REGISTRO.md`.
+- Só entra no prompt o mínimo que a tarefa precisa. Dado sensível ou de outro usuário nunca.
+- Prompt e resposta são dado pessoal quando o usuário escreve sobre si: em log, com a mesma redação
+  do logger (`code.md` §8), ou só metadados (modelo, tokens, latência, resultado da validação).
+- Resposta guardada em cache é isolada por usuário: cache compartilhado por prompt parecido vaza
+  dado de um para outro.
+
+## §5 Consumo sem limite
+
+- Orçamento de tokens e de custo **por usuário e por feature**, aplicado antes da chamada, com rate
+  limit (`security.md` §11). Tamanho máximo de entrada e `max_tokens` em toda chamada.
+- Gasto por feature é métrica, com alerta quando passa do esperado
+  ([`observability.md`](observability.md) §3 e §4). Os limites ficam no
+  `NON-FUNCTIONAL-REQUIREMENTS.md` → "Custo".
+
+## §6 Evals como teste de regressão
+
+- **Versão do modelo fixa** (o identificador datado, nunca um apelido que muda sozinho). Trocar de
+  modelo ou de versão é como trocar de dependência: PR próprio, evals rodando, resultado no PR.
+- Cada feature com modelo tem um conjunto de evals: entradas reais anonimizadas e casos de borda,
+  com o que conta como certo dito em código (schema, valor esperado, regra), não em impressão.
+- A suíte de injeção (`runInjectionSuite` de `llm-evals`) roda contra cada feature que lê conteúdo
+  de fora, com as tools destrutivas declaradas. Falha zero é a meta; uma falha é bug de §2 ou §3.
+- Evals chamam o modelo de verdade, custam e variam: rodam numa tarefa própria (`eval` no
+  `package.json` do app), na CI quando o prompt, a versão do modelo ou as tools mudam. O teste
+  unitário usa um fake do provedor no ponto de integração (`code.md` §9).
+- Mudança de prompt é mudança de código: revisada, com eval, nunca editada direto em produção.
+
+## §7 Transparência
+
+- A pessoa sabe quando conversa com um modelo ou recebe conteúdo gerado por ele, no momento em que
+  isso acontece, em texto de `*.content.ts`.
+- Decisão sobre a pessoa tomada com modelo (crédito, preço, aprovação, moderação, perfil) segue o
+  art. 20 da LGPD (`security.md` §4, "Decisões automatizadas") e exige RIPD antes do código.
+
+## §8 Resiliência
+
+- Timeout em toda chamada, e o comportamento com o provedor fora do ar definido: fallback para outro
+  modelo ou provedor (com o mesmo eval), resposta degradada, ou erro claro ao usuário
+  ([`resilience.md`](resilience.md)).
+- Retry só para chamada ao modelo, com backoff e o limite de §5. **Nunca** repita uma tool que não
+  é idempotente porque o modelo pediu de novo ou porque a resposta se perdeu; a tool tem chave de
+  idempotência.
+- Streaming interrompido não deixa ação pela metade: o efeito acontece depois da validação da
+  resposta completa.
+
+## Checklist
+
+- [ ] Conteúdo de fora chega ao modelo como dado; a suíte de injeção roda na feature e passa (§1, §6).
+- [ ] Saída do modelo validada com Zod; nada dela vira HTML cru, SQL, shell, caminho ou URL sem lista (§2).
+- [ ] Tools com o escopo do usuário, argumentos validados e autorizados; ação destrutiva ou externa com confirmação (§3).
+- [ ] Provedor com ADR e linha no registro de tratamento; prompt com o mínimo; log redigido (§4).
+- [ ] Orçamento de tokens e custo por usuário e feature, `max_tokens`, alerta de gasto (§5).
+- [ ] Versão do modelo fixa; evals da feature atualizados e rodados (§6).
+- [ ] Usuário avisado de conteúdo gerado; decisão automatizada com RIPD (§7).
+- [ ] Timeout, fallback definido e nenhuma tool não idempotente repetida (§8).

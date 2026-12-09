@@ -97,7 +97,7 @@ Pacotes opcionais por cima do núcleo, aplicados com `--modules`. Veja [`modules
 | `web-next` (Next.js) | Planejado |
 | `api-nest` (NestJS) | Planejado |
 | `prisma` (banco) | Planejado |
-| `llm` (evals e segurança de agentes) | Planejado |
+| `llm` (OWASP Top 10 para aplicações com LLM, suíte de injeção de prompt) | Disponível |
 
 ## Desligando uma peça
 

@@ -6,6 +6,13 @@ export const MANIFEST_FILE = '.boilerplate.json';
 // npm drops .gitignore and .npmrc when it packs a package (npx github:...), so they ship without the dot
 export const DOTFILE_RENAMES = { gitignore: '.gitignore', npmrc: '.npmrc' };
 export const NO_MODULES = 'nenhum';
+export const MODULE_MANIFEST = 'module.json';
+// Rows a module adds to a core table. Each placeholder sits at the end of the last row of the table
+// in the file named here, so it vanishes without leaving a blank line when no module adds a row.
+export const MODULE_ROW_TARGETS = {
+  MODULE_CONTEXT_ROWS: '.sdd/knowledge/README.md',
+  MODULE_PACKAGE_ROWS: '.sdd/MAP.md',
+};
 
 export const USAGE = `Usage: apply.mjs --target <dir> [--owner <github-user-or-team>] [--name <project>] [--scope <npm-scope>] [--modules a,b] [--dry-run]
 
@@ -35,6 +42,10 @@ export const MESSAGES = {
   done: ({ created, conflicts, dryRun }) =>
     `${dryRun ? 'Would create' : 'Created'} ${created} files${conflicts > 0 ? `, skipped ${conflicts} that already exist` : ''}.`,
   conflictsHeader: 'Already existed, left untouched (compare by hand):',
+  unknownRowTarget: (module, key) =>
+    `Module "${module}" adds rows to "${key}", which is not one of: ${Object.keys(MODULE_ROW_TARGETS).join(', ')}.`,
+  rowsByHand: ({ file, rows }) =>
+    `${file} already existed: add these rows to its table by hand:\n${rows.map((row) => `  ${row}`).join('\n')}`,
   nextSteps: (target) => `Next steps:
   cd ${target}
   git init -b main            # if it is not a repository yet

@@ -2,16 +2,21 @@
 
 Optional packs applied on top of `core/` with `--modules`. Each module is a folder with:
 
-- `files/`: copied into the project like `core/` (placeholders filled, nothing overwritten).
+- `files/`: copied into the project like `core/` (placeholders filled, nothing overwritten). A
+  module is installable once this folder exists.
+- `module.json` (optional): the rows the module adds to tables of `core` files, by placeholder.
+  `MODULE_CONTEXT_ROWS` goes to the trigger table of `.sdd/knowledge/README.md`,
+  `MODULE_PACKAGE_ROWS` to "Apps e pacotes" in `.sdd/MAP.md`. When the table's file already existed
+  (the module joins a project applied before), the installer prints the rows to add by hand.
 - `README.md`: what it adds, which `core` files it extends and how.
 
 A module only adds. It brings its own `.sdd/knowledge/contexts/<area>.md`, lint blocks, CI jobs
-behind a bootstrap guard and lines for `MAP.md` and the contract's §6, and it never loosens a
-`core` rule.
+behind a bootstrap guard and rows for the core tables, and it never loosens a `core` rule. The
+boilerplate's CI runs the smoke test with each installable module.
 
 | Module | Status | Adds |
 |---|---|---|
 | [`web-next`](web-next/README.md) | Planned, contexts drafted | Next.js app: CSP with nonce, Origin check, env schema, logger with redaction, Sentry and PostHog with privacy, accessibility rules and design system context, design tokens, Playwright with axe, Lighthouse and visual baselines |
 | `api-nest` | Planned | NestJS API: domain errors and envelope, deny-by-default auth guard, helmet, deterministic OpenAPI, layer rules with dependency-cruiser, live validation |
 | `prisma` | Planned | `packages/db`, raw unsafe queries blocked by lint and Semgrep, separate migration role, idempotent seed playbook, Testcontainers |
-| `llm` | Planned | Evals structure, agent-through-tools-only rule, prompt injection test suite, LLM threat model |
+| [`llm`](llm/README.md) | Implemented | Context following the OWASP Top 10 for LLM applications, `packages/llm-evals` with the prompt injection suite, LLM threat model template |
