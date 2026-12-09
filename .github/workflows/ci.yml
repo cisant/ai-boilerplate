@@ -28,6 +28,8 @@ jobs:
           node-version-file: core/.nvmrc
       # Installer, private terms, and the hooks and scripts that core/ ships (node:test, no install)
       - run: pnpm test
+      # No invisible or bidirectional character anywhere in the repository, root files included
+      - run: node core/scripts/check-unicode.mjs
 
   smoke:
     name: smoke

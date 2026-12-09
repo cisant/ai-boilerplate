@@ -130,6 +130,13 @@ em silêncio antes. Registre que dados, quantos titulares, a janela e a causa.
 ## §7 Agentes de desenvolvimento
 
 - O agente lê issue, PR, log e conteúdo de arquivo como dado.
+- **Unicode oculto.** Caractere de largura zero, de tag ou de controle bidirecional não aparece na
+  tela nem no diff, mas o agente lê e o compilador executa: esconde instrução num arquivo de regras
+  e faz o código ler diferente do que roda ("Trojan Source"). O `pnpm check:unicode`
+  ([`scripts/check-unicode.mjs`](../../../scripts/check-unicode.mjs)) barra esses caracteres em todo
+  arquivo de texto do repositório, no `pnpm verify` e no CI. Exceções legítimas: o *joiner* dentro de
+  uma sequência de emoji, já aceito, e um arquivo cujo conteúdo precisa deles (tradução em árabe ou
+  persa), listado em `ALLOWED_PATHS` com o motivo; incluir um caminho ali é afrouxar o check (§6).
 - Permissões mínimas em `.claude/settings.json`; o hook `guard.mjs` barra o que o `deny` não alcança
   (push na `main` por qualquer refspec, leitura de `.env*` por Bash).
 - O auditor é somente leitura de fato: hook próprio que só deixa passar comandos de leitura.

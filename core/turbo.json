@@ -21,6 +21,7 @@
     "//#lint:root": {},
     "//#format:check": {},
     "//#test:tooling": {},
-    "//#check:doc-refs": {}
+    "//#check:doc-refs": {},
+    "//#check:unicode": {}
   }
 }
