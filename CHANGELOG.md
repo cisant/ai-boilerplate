@@ -42,3 +42,9 @@ version.
   `eslint.config.mjs`) join `.github/CODEOWNERS`, the `gate:human` list of the contract, `security.md`
   §6 and the review contract's deeper review list. A test fails when a gate named in the contract is
   missing from `CODEOWNERS`.
+- `core`: `pnpm check:unicode` (`scripts/check-unicode.mjs`, run by `pnpm verify` and CI) fails on
+  zero-width, tag, supplementary variation selector and bidirectional control characters in any
+  text file, the ones that hide instructions from a reviewer but not from the agent ("Trojan
+  Source"). The zero-width joiner inside an emoji sequence passes; other legitimate uses go in
+  `ALLOWED_PATHS` with the reason. `security.md` §7 names the risk. This repository runs the same
+  check in its pre-commit and CI.
