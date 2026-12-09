@@ -55,3 +55,9 @@ version.
   Source"). The zero-width joiner inside an emoji sequence passes; other legitimate uses go in
   `ALLOWED_PATHS` with the reason. `security.md` §7 names the risk. This repository runs the same
   check in its pre-commit and CI.
+- `core`: limits for the autonomous mode (contract §3.2). `/next` takes an issue only when its last
+  `status:ready` was set by an approver named in the brief and its text was not edited after that,
+  so a third party cannot approve their own issue. Each issue has a time and model cost budget set
+  in the brief; past it the agent stops and calls a human. The agent's `gh` uses a fine-grained
+  token for the repository only, without Administration, and the loop runs in an isolated
+  environment with restricted egress.
