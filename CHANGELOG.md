@@ -38,6 +38,10 @@ version.
   operators, globs and braces, zsh `=cmd`, `~`, paths outside the repository, `.env` files and the
   git options `--output`, `--ext-diff` and `--no-index`. Reading and searching go through Read, Grep
   and Glob.
+- The files that steer the agent and the lint (`AGENTS.md`, `CLAUDE.md`, `.sdd/knowledge/`,
+  `eslint.config.mjs`) join `.github/CODEOWNERS`, the `gate:human` list of the contract, `security.md`
+  §6 and the review contract's deeper review list. A test fails when a gate named in the contract is
+  missing from `CODEOWNERS`.
 - `core`: `pnpm check:unicode` (`scripts/check-unicode.mjs`, run by `pnpm verify` and CI) fails on
   zero-width, tag, supplementary variation selector and bidirectional control characters in any
   text file, the ones that hide instructions from a reviewer but not from the agent ("Trojan

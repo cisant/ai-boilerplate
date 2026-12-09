@@ -91,9 +91,10 @@ comportamento, vale o diff.
 ## Aprofunde quando a mudança tocar
 
 Login, tokens ou sessão · pagamento · dado pessoal · dependência nova · fronteira nova (pacote,
-serviço, origem na CSP) · os portões (`.github/workflows/`, `.claude/`, `.githooks/`,
-`eslint.config.mjs`, `packages/eslint-config/`, contratos do `.sdd/`). Nessas áreas, leia o código
-em volta, não só o diff.
+serviço, origem na CSP) · os portões, lista do `gate:human` no contrato §3.2 (`.github/`,
+`.claude/`, `.githooks/`, `AGENTS.md`, `CLAUDE.md`, contratos do `.sdd/`, `.sdd/knowledge/`,
+`.semgrep/`, `eslint.config.mjs`, `packages/eslint-config/`). Nessas áreas, leia o código em
+volta, não só o diff.
 
 ## Nunca aponte
 

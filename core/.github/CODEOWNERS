@@ -1,10 +1,15 @@
-# The gates of the repository need the owner's review (.sdd/EXECUTION-CONTRACT.md §2).
+# The gates of the repository need the owner's review (.sdd/EXECUTION-CONTRACT.md §2 and the
+# gate:human list in §3.2, which a test in scripts/scripts.test.mjs checks against this file).
 # With branch protection set to require code owner review, no change here merges unseen.
 /.github/          @{{OWNER}}
 /.claude/          @{{OWNER}}
 /.githooks/        @{{OWNER}}
+/AGENTS.md         @{{OWNER}}
+/CLAUDE.md         @{{OWNER}}
 /.sdd/EXECUTION-CONTRACT.md  @{{OWNER}}
 /.sdd/REVIEW-CONTRACT.md     @{{OWNER}}
+/.sdd/knowledge/   @{{OWNER}}
 /.semgrep/         @{{OWNER}}
+/eslint.config.mjs           @{{OWNER}}
 /packages/eslint-config/     @{{OWNER}}
 /pnpm-workspace.yaml         @{{OWNER}}

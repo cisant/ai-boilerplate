@@ -134,8 +134,11 @@ implementado e o CI rodando o check agregador `ci-ok` em todo PR. Enquanto falta
 - for preciso qualquer ação de alto risco do §2.
 
 **`gate:human`.** Obrigatório quando a demanda toca: login, tokens ou sessão; pagamento; dado
-pessoal sensível; `.github/workflows/`, `.claude/`, `.githooks/` ou este contrato; baseline
-visual; dependência nova.
+pessoal sensível; baseline visual; dependência nova; ou um dos portões, os arquivos que mudam o que
+o agente faz e o que o CI e o lint barram: `.github/`, `.claude/`, `.githooks/`, `AGENTS.md`,
+`CLAUDE.md`, `.sdd/EXECUTION-CONTRACT.md`, `.sdd/REVIEW-CONTRACT.md`, `.sdd/knowledge/`,
+`.semgrep/`, `eslint.config.mjs`, `packages/eslint-config/`. Todo portão está no
+`.github/CODEOWNERS`, e um teste confere.
 
 **Rótulos.** `status:` draft, ready, in-progress, blocked, awaiting-approval · `gate:human` ·
 `type:` feature, chore, security, docs, infra. Rótulos `area:` são do projeto (`MAP.md`).
