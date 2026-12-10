@@ -67,6 +67,13 @@ version.
 
 ### Fixed
 
+- `core`: the Claude Code hooks no longer block every tool call when the project is not the git
+  root (#37), as when `core/` is opened inside this repository or an applied project lives in a
+  subfolder of a monorepo. The guard and the auditor's hook take the script from the git root only
+  when it is there, and otherwise from `CLAUDE_PROJECT_DIR`, so a worktree session still runs the
+  worktree's copy. A script missing from both places still blocks with exit 2. `/review` says that
+  in such a project the rule paths and `pnpm verify` are relative to the project's subfolder.
+
 - `core`: gaps found by running the autonomous loop end to end in a throwaway project (#14). The
   loop runs `claude -p --permission-mode acceptEdits "/next"`, because `-p` refuses every file
   write otherwise, and the docs say to accept the workspace trust dialog once, because until then

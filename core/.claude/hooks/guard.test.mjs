@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
@@ -223,8 +223,6 @@ describe('readonly-bash.mjs (auditor)', () => {
   });
 });
 
-// The registered command strings, run as Claude Code runs them. Outside a git repository the path
-// falls back to CLAUDE_PROJECT_DIR; a script that cannot run must block (exit 2), not let through.
 describe('MCP servers (security.md §7)', () => {
   const settings = JSON.parse(readFileSync(SETTINGS, 'utf8'));
 
@@ -270,43 +268,102 @@ describe('autonomous mode permissions', () => {
   });
 });
 
+// The registered command strings, run as Claude Code runs them. The script comes from the git root
+// when it is there (in a worktree session CLAUDE_PROJECT_DIR points to the main checkout), else from
+// CLAUDE_PROJECT_DIR (outside git, or a project in a subfolder of the repository). A script that
+// cannot run must block (exit 2), not let through.
 describe('hook registrations', () => {
+  let sandbox;
   let outsideGit;
-
-  before(() => {
-    outsideGit = mkdtempSync(join(tmpdir(), 'hook-registration-'));
-  });
-
-  after(() => {
-    rmSync(outsideGit, { recursive: true, force: true });
-  });
+  let monorepo;
+  let subfolderProject;
+  let mainCheckout;
+  let worktree;
 
   const registrations = () => {
     const settings = JSON.parse(readFileSync(SETTINGS, 'utf8'));
     const agentCommand = AGENT_HOOK_COMMAND_PATTERN.exec(readFileSync(AUDITOR_AGENT, 'utf8'))?.[1];
     assert.ok(agentCommand, 'auditor hook command not found in the agent frontmatter');
     return [
-      { name: 'guard (settings.json)', command: settings.hooks.PreToolUse[0].hooks[0].command },
-      { name: 'readonly-bash (auditor)', command: agentCommand },
+      {
+        name: 'guard (settings.json)',
+        script: 'guard.mjs',
+        command: settings.hooks.PreToolUse[0].hooks[0].command,
+      },
+      { name: 'readonly-bash (auditor)', script: 'readonly-bash.mjs', command: agentCommand },
     ];
   };
 
-  const runRegistered = ({ command, projectDir }) =>
+  // A stand-in script that says which copy ran, so a test can tell the worktree from the main checkout
+  const writeStub = ({ dir, script, label }) => {
+    const hooksDir = join(dir, '.claude', 'hooks');
+    mkdirSync(hooksDir, { recursive: true });
+    writeFileSync(join(hooksDir, script), `process.stdout.write(${JSON.stringify(label)});\n`);
+  };
+
+  before(() => {
+    sandbox = mkdtempSync(join(tmpdir(), 'hook-registration-'));
+    outsideGit = join(sandbox, 'outside-git');
+    monorepo = join(sandbox, 'monorepo');
+    subfolderProject = join(monorepo, 'apps', 'web');
+    mainCheckout = join(sandbox, 'main-checkout');
+    worktree = join(sandbox, 'worktree');
+
+    mkdirSync(outsideGit);
+    mkdirSync(subfolderProject, { recursive: true });
+    git({ args: ['init', '-b', 'main', monorepo], cwd: sandbox });
+    git({ args: ['init', '-b', 'main', mainCheckout], cwd: sandbox });
+    git({ args: ['commit', '--allow-empty', '-m', 'initial'], cwd: mainCheckout });
+    git({ args: ['worktree', 'add', '-b', 'feat/x', worktree], cwd: mainCheckout });
+
+    for (const { script } of registrations()) {
+      writeStub({ dir: subfolderProject, script, label: 'subfolder project' });
+      writeStub({ dir: mainCheckout, script, label: 'main checkout' });
+      writeStub({ dir: worktree, script, label: 'worktree' });
+    }
+  });
+
+  after(() => {
+    rmSync(sandbox, { recursive: true, force: true });
+  });
+
+  const runRegistered = ({ command, cwd, projectDir }) =>
     spawnSync('sh', ['-c', command], {
-      cwd: outsideGit,
-      input: JSON.stringify(bash({ command: 'git status', cwd: outsideGit })),
+      cwd,
+      input: JSON.stringify(bash({ command: 'git status', cwd })),
       env: { ...GIT_ENV, CLAUDE_PROJECT_DIR: projectDir },
       encoding: 'utf8',
     });
 
   for (const { name, command } of registrations()) {
     test(`${name} resolves the project outside a git repository`, () => {
-      const result = runRegistered({ command, projectDir: PROJECT_ROOT });
+      const result = runRegistered({ command, cwd: outsideGit, projectDir: PROJECT_ROOT });
       assert.notEqual(result.status, 2, result.stderr);
     });
 
+    test(`${name} runs the project's script when the project is a subfolder of the repository`, () => {
+      const result = runRegistered({ command, cwd: subfolderProject, projectDir: subfolderProject });
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(result.stdout, 'subfolder project');
+    });
+
+    test(`${name} runs the worktree's script, not the main checkout's`, () => {
+      const result = runRegistered({ command, cwd: worktree, projectDir: mainCheckout });
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(result.stdout, 'worktree');
+    });
+
     test(`${name} blocks when its script cannot run`, () => {
-      const result = runRegistered({ command, projectDir: join(outsideGit, 'missing') });
+      const result = runRegistered({
+        command,
+        cwd: outsideGit,
+        projectDir: join(outsideGit, 'missing'),
+      });
+      assert.equal(result.status, 2);
+    });
+
+    test(`${name} blocks when the script is neither at the git root nor in the project`, () => {
+      const result = runRegistered({ command, cwd: monorepo, projectDir: join(monorepo, 'missing') });
       assert.equal(result.status, 2);
     });
   }
