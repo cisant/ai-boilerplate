@@ -172,9 +172,41 @@ promessa sem `await`). Nunca rode de novo até passar e siga.
 
 ## §10 Comentários
 
-- Comente **o porquê**, nunca o quê. Código autoexplicativo dispensa comentário.
-- Sem código morto: nada de bloco comentado "para depois", import sem uso, log de depuração.
-- Siga o estilo e a densidade de comentários do arquivo em volta.
+Vale para todo arquivo que aceita comentário: código, teste, workflow de CI, Dockerfile, shell,
+config.
+
+Comentário explica **o porquê** que o código não consegue dizer, para quem abre o arquivo sem o
+diff. **Nunca narra a mudança.** Código autoexplicativo dispensa comentário.
+
+**Comente quando houver:**
+
+- **Regra de negócio não óbvia:** a regra em si, não a issue que a pediu.
+- **Decisão e motivo:** por que assim e não do jeito que pareceria natural; o trade-off aceito.
+- **Contorno de limitação externa** (biblioteca, API, ferramenta, plataforma), com a condição para
+  removê-lo.
+- **Restrição invisível:** unidade, ordem obrigatória, timing, o que `null` ou `undefined` significa.
+- **Armadilha:** o trecho que parece errado e que alguém "corrigiria", quebrando o comportamento.
+
+**Não comente:**
+
+- O que o código faz ou o que o nome já diz. Se o nome não diz, renomeie.
+- **O histórico da mudança:** "antes era", "agora", "trocado de A para B", "este ajuste corrige", a
+  versão anterior de uma dependência. Histórico vai no commit e no `RECORD.md`. Se a escolha nova
+  tem motivo, escreva a restrição no presente:
+  `# v1.10+: older releases panic on the Go 1.27 stdlib`, não
+  `# v1.1.4 panics on the Go 1.27 stdlib`.
+- Número de issue ou PR, fase, data ou autor. Exceção: o marcador `MOCK:` do §9, onde a issue é a
+  condição de remoção. Decisão que vive num ADR é citada pelo nome do ADR.
+- `TODO` ou `FIXME`: pendência vira issue ou entra no `MAP.md` → "Dívidas conhecidas".
+- Código morto: bloco comentado "para depois", import sem uso, log de depuração.
+
+**Forma.** No idioma do contrato ("Idioma"), no presente, uma ou duas linhas acima do que explica.
+Passou disso, o assunto é uma decisão: vai para um ADR, e o comentário cita o nome dele. Siga o
+estilo e a densidade de comentários do arquivo em volta.
+
+**Comentário falso é defeito.** Mudou o comportamento de um dado: busque o nome dele e reescreva, no
+mesmo commit, cada comentário que deixou de ser verdade. Narração de histórico no trecho que você
+alterou sai junto; fora dele, é defeito pré-existente (contrato §5).
 
 ## §11 Dependências
 
@@ -235,7 +267,9 @@ Percorra contra o diff, item a item:
 - [ ] Nenhum `console`, nenhum dado pessoal ou segredo em log (§8).
 - [ ] Cada critério de aceite com teste; cobertura acima do piso (§9).
 - [ ] Caminho negado e caminho de falha testados; mock novo marcado e registrado no plano (§9).
-- [ ] Nenhum comentário que narra o quê, nenhum código morto (§10).
+- [ ] Nenhum comentário que narra o quê ou a mudança, ou que cita issue, PR, fase ou data fora do
+      `MOCK:`; nenhum `TODO`, nenhum código morto; comentário que a mudança tornou falso foi
+      reescrito (§10).
 - [ ] Dependência nova justificada no PR, versão exata (§11).
 - [ ] Data em UTC até a borda, dinheiro em unidade mínima ou decimal, texto normalizado antes de comparar (§12).
 - [ ] Checklist de [`security.md`](security.md) percorrido, e o dos contextos que a tarefa acionou

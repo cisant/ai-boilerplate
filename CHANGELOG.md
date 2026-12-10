@@ -49,6 +49,13 @@ version.
 
 ### Changed
 
+- `core`: comments never narrate the change (`code.md` §10). The section lists when to comment
+  (business rule, decision, external workaround with its removal condition, invisible constraint,
+  trap) and forbids history ("before", "now", the previous version), issue or PR numbers, phase,
+  date, author and `TODO`, outside the `MOCK:` marker. It covers every file that takes comments,
+  CI workflows and Dockerfiles included, and a comment the change made false is rewritten in the
+  same commit. The delivery checklist and the `auditor-padroes` agent check the same rule.
+
 - `core`: the autonomous mode runs without permission prompts. `.claude/settings.json` allows the
   writes the contract already authorizes (`git push`, `git switch main`, `git pull --ff-only`,
   `gh pr create`, `gh pr merge`, `gh issue edit`, `gh issue comment`, `gh issue create`); the
