@@ -109,6 +109,30 @@ falta.
   conhecida com token *fine-grained*, e check ausente impede o merge do passo 10.
 - **Onde roda.** Em ambiente isolado (container, devcontainer ou sessão remota), sem credencial de
   produção e com a saída de rede limitada ao GitHub, ao registro de pacotes e à API do modelo.
+- **Permissões.** O `.claude/settings.json` libera sem perguntar só a escrita git deste contrato
+  (§2): `git switch main`, `git pull --ff-only`, push, `gh pr create`, `gh pr merge`,
+  `gh issue edit`, `gh issue comment`, `gh issue create`, e as leituras de
+  `.claude/scripts/next-check.mjs`. A trava continua nos `deny` e no hook `guard.mjs`: push na
+  `main`, push forçado e `--no-verify` seguem bloqueados; `gh pr merge --admin` é bloqueado; e
+  `gh pr merge` pede confirmação quando a `main` não exige `ci-ok` no GitHub.
+- **Merge só atrás da proteção.** O `/next` faz merge só quando a proteção da `main` (ou um
+  ruleset) exige o check `ci-ok`, inclusive para admins: assim o GitHub recusa um merge vermelho
+  mesmo que o agente erre. Sem isso, a issue para em `status:awaiting-approval` com o PR aberto.
+
+**O loop.** Uma sessão nova por issue: o `/next` trata uma issue e termina, para o contexto não
+crescer de uma issue para a outra. O loop roda fora da sessão, de preferência no ambiente isolado
+acima, e para quando a última linha da resposta não é `NEXT: CONTINUE`:
+
+```sh
+for run in $(seq 1 20); do
+  out=$(claude -p "/next") || break
+  printf '%s\n' "$out"
+  [ "$(printf '%s\n' "$out" | tail -n 1)" = 'NEXT: CONTINUE' ] || break
+done
+```
+
+Sem terminal, o `/loop /next` do Claude Code também serve, mas reaproveita a sessão: prefira o
+loop de shell.
 
 **A fila.** Issues do GitHub com `status:ready`. Uma issue está **disponível** quando tem
 `status:ready`, não tem ninguém atribuído e todas as issues de "Blocked by #N" estão fechadas.
@@ -133,15 +157,16 @@ falta.
 10. **Merge.**
     - Issue com `gate:human`: troque `status:in-progress` por `status:awaiting-approval`, comente
       o que o dev precisa ver e **não faça merge**.
-    - Sem `gate:human` e com `ci-ok` verde em `gh pr checks <pr>`: squash merge. Check pendente,
-      ausente ou vermelho impede o merge.
+    - Sem `gate:human`, com a `main` exigindo `ci-ok` no GitHub e com `ci-ok` verde em
+      `gh pr checks <pr>`: squash merge. Check pendente, ausente ou vermelho impede o merge. Sem a
+      proteção, siga como `gate:human`.
 11. **Fechamento de milestone.** Foi a última issue da milestone: feche o threat model com o
     checklist do que foi atendido, crie as issues da próxima milestone como `status:draft` e uma
     issue de planejamento com `gate:human`. Nada vira `status:ready` sem aprovação do dev.
-12. **Próxima.** Volte ao passo 1.
+12. **Fim da sessão.** Uma issue por sessão: a próxima é do próximo giro do loop.
 
 **Pare e chame um humano** (comente na issue com a pergunta, troque o rótulo por
-`status:blocked`, tire sua atribuição e siga para a próxima) quando:
+`status:blocked`, tire sua atribuição e encerre a sessão) quando:
 
 - a issue for ambígua ou tocar uma pergunta aberta do brief;
 - um critério de aceite não puder ser verificado por máquina;

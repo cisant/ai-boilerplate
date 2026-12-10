@@ -1,21 +1,28 @@
 #!/usr/bin/env node
 // PreToolUse guard for Claude Code (registered in .claude/settings.json; runs for subagents too).
 // Blocks what a `deny` rule cannot express: push to main by any refspec, force push, --no-verify,
-// .env* through Bash, the wrong Node. Asks before an edit to the repository's own gates.
+// .env* through Bash, the wrong Node. Asks before an edit to the repository's own gates, and before
+// `gh pr merge` unless GitHub itself requires ci-ok on main (the lock behind the allow rule).
 // Contract: exit 2 + stderr blocks; JSON with permissionDecision "ask" on stdout asks; exit 0 defers.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import {
   findPushes,
+  findPrMerges,
   judgeBashCommand,
   judgeFileTool,
+  judgePrMergeFlags,
   judgePush,
   looksLikeHiddenPush,
   nvmrcMajor,
 } from './guard.rules.mjs';
 import { MESSAGES } from './guard.constants.mjs';
+
+const NEXT_CHECK = join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'next-check.mjs');
+const NEXT_CHECK_TIMEOUT_MS = 40000;
 
 const readStdin = () => {
   try {
@@ -53,6 +60,18 @@ const respond = (verdict) => {
   process.exit(0);
 };
 
+// Any failure (no gh, no network, no protection) asks: the merge is never let through on a guess.
+const judgeMerge = (cwd) => {
+  const result = spawnSync(process.execPath, [NEXT_CHECK, 'protection'], {
+    cwd,
+    encoding: 'utf8',
+    timeout: NEXT_CHECK_TIMEOUT_MS,
+  });
+  if (result.status === 0) return null;
+  const detail = result.stdout.trim() || result.stderr.trim() || 'Verificação não rodou.';
+  return { decision: 'ask', reason: MESSAGES.mergeUnprotected(detail) };
+};
+
 const judgeBash = ({ command, cwd }) => {
   const commandVerdict = judgeBashCommand({
     command,
@@ -76,7 +95,9 @@ const judgeBash = ({ command, cwd }) => {
   }
 
   if (looksLikeHiddenPush(command)) return { decision: 'ask', reason: MESSAGES.hiddenPush };
-  return null;
+  const merges = findPrMerges(command);
+  if (merges.length === 0) return null;
+  return judgePrMergeFlags(merges) ?? judgeMerge(cwd);
 };
 
 const input = readStdin();

@@ -69,9 +69,20 @@ nunca sobrescreve. Os arquivos que já existem saem numa lista para você juntar
 ## Modo autônomo
 
 O `/next` pega a próxima issue `status:ready` da fila do GitHub e a leva até o PR: plano, testes dos
-critérios de aceite primeiro, código, `pnpm verify`, `/auditar` e o PR. Ele roda uma issue por vez,
-com você disparando, ou em loop. Nos dois casos a aprovação não some, ela muda de lugar: o rótulo
-`status:ready` que você põe na issue é o plano aprovado.
+critérios de aceite primeiro, código, `pnpm verify`, `/auditar` e o PR. Ele trata uma issue por
+sessão e termina com `NEXT: CONTINUE` ou `NEXT: STOP`. Rode você mesmo, uma issue por vez, ou em
+loop com uma sessão nova por issue, para o contexto nunca crescer:
+
+```sh
+for run in $(seq 1 20); do
+  out=$(claude -p "/next") || break
+  printf '%s\n' "$out"
+  [ "$(printf '%s\n' "$out" | tail -n 1)" = 'NEXT: CONTINUE' ] || break
+done
+```
+
+Nos dois casos a aprovação não some, ela muda de lugar: o rótulo `status:ready` que você põe na
+issue é o plano aprovado.
 
 Ele roda sem ninguém olhando e lê issues que outras pessoas escrevem, então tem limites duros
 ([`EXECUTION-CONTRACT.md`](core/.sdd/EXECUTION-CONTRACT.md) §3.2):
@@ -81,12 +92,16 @@ Ele roda sem ninguém olhando e lê issues que outras pessoas escrevem, então t
 - **Só issue aprovada.** Pega a issue só se o último `status:ready` foi posto por um aprovador e o
   texto não mudou depois disso. As outras ele pula, sem mexer nelas.
 - **Orçamento por issue**, em tempo de relógio e custo de modelo. Estourou, ele para.
-- **Merge só quando é seguro.** Squash merge só com `ci-ok` verde e sem o rótulo `gate:human`.
-  Mudança em login, pagamento, dado sensível, dependência nova ou nos próprios portões sempre
-  espera um humano.
+- **Sem confirmação, com as mesmas travas.** O `.claude/settings.json` libera só a escrita git e
+  `gh` que o contrato autoriza (push, PR, merge, rótulos e comentários de issue). Push na `main`,
+  push forçado, `--no-verify` e `gh pr merge --admin` continuam bloqueados.
+- **Merge só quando é seguro.** Squash merge só com `ci-ok` verde, sem o rótulo `gate:human` e com a
+  `main` exigindo `ci-ok` no GitHub (o hook confere antes de cada merge), para o GitHub recusar um
+  merge vermelho mesmo que o agente erre. Mudança em login, pagamento, dado sensível, dependência
+  nova ou nos próprios portões sempre espera um humano.
 - **Para e chama um humano** diante de ambiguidade, critério que máquina não verifica, a mesma
   falha três vezes ou qualquer ação de alto risco: comenta a pergunta na issue, põe
-  `status:blocked` e segue para a próxima.
+  `status:blocked` e encerra a sessão.
 - **Credencial estreita e ambiente isolado**: token *fine-grained* só deste repositório e com
   validade, nunca Administration, sem credencial de produção.
 

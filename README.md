@@ -64,9 +64,20 @@ copied.
 ## Autonomous mode
 
 `/next` takes the next `status:ready` issue from the GitHub queue and carries it to a pull request:
-plan, tests for the acceptance criteria first, code, `pnpm verify`, `/auditar`, then the PR. It can
-run one issue at a time, with you starting each run, or in a loop. In both cases approval does not
-disappear, it moves: the `status:ready` label you put on the issue is the approved plan.
+plan, tests for the acceptance criteria first, code, `pnpm verify`, `/auditar`, then the PR. It
+handles one issue per session and ends with `NEXT: CONTINUE` or `NEXT: STOP`. Run it yourself, one
+issue at a time, or in a loop with a fresh session per issue, so the context never grows:
+
+```sh
+for run in $(seq 1 20); do
+  out=$(claude -p "/next") || break
+  printf '%s\n' "$out"
+  [ "$(printf '%s\n' "$out" | tail -n 1)" = 'NEXT: CONTINUE' ] || break
+done
+```
+
+Either way approval does not disappear, it moves: the `status:ready` label you put on the issue is
+the approved plan.
 
 It runs unattended and reads issues other people write, so it has hard limits
 ([`EXECUTION-CONTRACT.md`](core/.sdd/EXECUTION-CONTRACT.md) §3.2):
@@ -76,12 +87,16 @@ It runs unattended and reads issues other people write, so it has hard limits
 - **Only approved issues.** It takes an issue only if the last `status:ready` was set by an approver
   and the text has not been edited since. Anything else is skipped untouched.
 - **Budget per issue**, in wall-clock time and model cost. Over budget, it stops.
-- **Merge only when safe.** Squash merge only with `ci-ok` green and no `gate:human` label. Changes
-  to login, payments, sensitive data, new dependencies or the gates themselves always wait for a
-  human.
+- **No prompts, same locks.** `.claude/settings.json` allows only the git and `gh` writes the
+  contract authorizes (push, pull request, merge, issue labels and comments). Push to `main`, force
+  push, `--no-verify` and `gh pr merge --admin` stay blocked.
+- **Merge only when safe.** Squash merge only with `ci-ok` green, no `gate:human` label, and `main`
+  requiring `ci-ok` on GitHub (the guard hook checks it before every merge), so GitHub refuses a red
+  merge even if the agent errs. Changes to login, payments, sensitive data, new dependencies or the
+  gates themselves always wait for a human.
 - **Stop and call a human** on ambiguity, a criterion a machine cannot verify, the same failure
   three times or anything high risk: it comments the question on the issue, labels it
-  `status:blocked` and moves on.
+  `status:blocked` and ends the session.
 - **Narrow credentials and an isolated environment**: a fine-grained, expiring token for this
   repository only, never Administration, with no production credentials.
 

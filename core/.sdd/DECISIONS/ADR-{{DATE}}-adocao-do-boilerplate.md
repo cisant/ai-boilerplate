@@ -20,9 +20,11 @@ elimina essa variação e deixa claro o que é padrão e o que é decisão local
   `AI_REVIEW_ENABLED`). O job põe conteúdo de PR, que é entrada não confiável, diante de um agente
   com permissão de comentar e um segredo OAuth. Ligar é decisão deste projeto, com ADR próprio que
   aceite o risco. A revisão independente local (`/review`) vale desde o primeiro dia.
-- **O loop `/next` faz squash merge** quando `ci-ok` está verde e a issue não tem `gate:human`. O
-  `gh pr merge` continua pedindo confirmação em `.claude/settings.json`. Um projeto que prefira
-  merge sempre humano muda o contrato §3.2 e registra aqui.
+- **O loop `/next` faz squash merge** quando `ci-ok` está verde, a `main` exige `ci-ok` no GitHub
+  e a issue não tem `gate:human`. O `gh pr merge` roda sem pedir confirmação em
+  `.claude/settings.json`; o hook `guard.mjs` pede quando a `main` não exige `ci-ok`. Um projeto
+  que prefira merge sempre humano devolve `gh pr merge` para `ask`, muda o contrato §3.2 e
+  registra aqui.
 - **Commits:** tipo e escopo em inglês, descrição em pt-BR, rodapé `Refs:`.
 - **Dependências:** versões exatas, release com pelo menos 7 dias (`minimumReleaseAge`), scripts
   de instalação bloqueados (`allowBuilds`).

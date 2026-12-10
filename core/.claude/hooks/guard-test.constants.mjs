@@ -62,6 +62,28 @@ export const ALLOWED_ON_FEATURE_BRANCH = [
 
 export const ASKED_ON_FEATURE_BRANCH = ['bash -c "git push origin main"', 'echo $(git push origin main)'];
 
+// What /next runs without asking (contract §2 and §3.2), and the deny rules that must survive it
+export const AUTONOMOUS_ALLOW = [
+  'Bash(git switch main)',
+  'Bash(git pull --ff-only)',
+  'Bash(git push:*)',
+  'Bash(gh issue edit:*)',
+  'Bash(gh issue comment:*)',
+  'Bash(gh issue create:*)',
+  'Bash(gh pr create:*)',
+  'Bash(gh pr merge:*)',
+  'Bash(node .claude/scripts/next-check.mjs:*)',
+];
+
+export const AUTONOMOUS_DENY = [
+  'Bash(git push --force:*)',
+  'Bash(git push -f:*)',
+  'Bash(git push --force-with-lease:*)',
+  'Bash(git push origin main:*)',
+  'Bash(git push --no-verify:*)',
+  'Bash(git commit --no-verify:*)',
+];
+
 // Run from main with no refspec: the current branch is the target
 export const BLOCKED_ON_MAIN = ['git push', 'git push origin', 'git push -u origin'];
 

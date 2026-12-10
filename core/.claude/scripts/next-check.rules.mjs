@@ -1,0 +1,58 @@
+// Pure decisions for next-check.mjs. No I/O here: the script calls gh and passes the parsed answers in.
+import { ENFORCEMENT_EVERYONE, MESSAGES } from './next-check.constants.mjs';
+
+const isObject = (value) => typeof value === 'object' && value !== null;
+const listOf = (value) => (Array.isArray(value) ? value : []);
+const namesCheck = (check) => (entry) => isObject(entry) && entry.context === check;
+
+/** Classic protection, from GET repos/{owner}/{repo}/branches/<branch>, enforced on admins too. */
+export function classicRequiresCheck({ branch, check }) {
+  const protection = isObject(branch) ? branch.protection : null;
+  if (!isObject(protection) || protection.enabled !== true) return false;
+  const statusChecks = protection.required_status_checks;
+  if (!isObject(statusChecks) || statusChecks.enforcement_level !== ENFORCEMENT_EVERYONE) return false;
+  return listOf(statusChecks.contexts).includes(check) || listOf(statusChecks.checks).some(namesCheck(check));
+}
+
+/** Active rulesets, from GET repos/{owner}/{repo}/rules/branches/<branch>. Its bypass list is not readable here. */
+export function rulesetRequiresCheck({ rules, check }) {
+  return listOf(rules).some(
+    (rule) =>
+      isObject(rule) &&
+      rule.type === 'required_status_checks' &&
+      isObject(rule.parameters) &&
+      listOf(rule.parameters.required_status_checks).some(namesCheck(check)),
+  );
+}
+
+/** One `{"actor": ..., "at": ...}` per line, as the events --jq filter prints them. */
+export function parseReadyEvents(output) {
+  return output
+    .split('\n')
+    .filter((line) => line.trim() !== '')
+    .map((line) => JSON.parse(line))
+    .filter((event) => isObject(event) && typeof event.actor === 'string' && typeof event.at === 'string')
+    .map(({ actor, at }) => ({ actor, at }))
+    .sort((first, second) => Date.parse(first.at) - Date.parse(second.at));
+}
+
+/** `--jq` prints `null` for an issue never edited. */
+export const parseLastEditedAt = (output) => {
+  const value = output.trim();
+  return value === '' || value === 'null' ? null : value;
+};
+
+/**
+ * Contract §3.2, "Quem aprova": the last status:ready came from an approver and the text did not
+ * change after it. GitHub logins are case-insensitive.
+ * @param {{ readyEvents: { actor: string, at: string }[], lastEditedAt: string | null, approvers: string[] }} input
+ */
+export function judgeApproval({ readyEvents, lastEditedAt, approvers }) {
+  const last = readyEvents.at(-1);
+  if (!last) return { ok: false, reason: MESSAGES.notReady };
+  const isApprover = approvers.some((login) => login.toLowerCase() === last.actor.toLowerCase());
+  if (!isApprover) return { ok: false, reason: MESSAGES.notApprover(last.actor) };
+  if (lastEditedAt !== null && Date.parse(lastEditedAt) > Date.parse(last.at))
+    return { ok: false, reason: MESSAGES.editedAfter(lastEditedAt, last.at) };
+  return { ok: true, reason: MESSAGES.approved(last.actor, last.at) };
+}
