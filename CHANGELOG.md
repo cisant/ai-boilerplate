@@ -8,6 +8,13 @@ version.
 
 ### Added
 
+- `modules/llm`: parameters of a model call (`llm.md` §5 and §6). `max_tokens` is derived from the
+  largest output the response schema allows, with a margin, and a response cut by `max_tokens` is
+  a failure, like one outside the schema. Fixed instructions and stable context go first and are
+  marked for prompt caching when the provider offers it, with no user data in the cached block and
+  the hit rate read from `usage`. The dated model id comes from the validated env module with a
+  fixed default; changing it is still a PR with evals.
+
 - `modules/llm`: cost budget and token record (`llm.md` §5). Every call stores the provider's
   `usage` (input, output and cache tokens) with model, feature and the internal `userId`, never
   personal data, in a store that sums per user and month. A monthly per-user cap in tokens or cost
