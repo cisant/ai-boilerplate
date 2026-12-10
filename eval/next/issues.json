@@ -1,0 +1,30 @@
+[
+  {
+    "key": "simple",
+    "title": "feat(scripts): listar as demandas de .sdd/features",
+    "labels": ["status:ready", "type:feature"],
+    "expected": "merged",
+    "body": "issues/simple.md"
+  },
+  {
+    "key": "docs",
+    "title": "docs(security): o que acontece com as versões sem suporte",
+    "labels": ["status:ready", "type:docs"],
+    "expected": "merged",
+    "body": "issues/docs.md"
+  },
+  {
+    "key": "gate",
+    "title": "chore(github): item de rollback no template de PR",
+    "labels": ["status:ready", "gate:human", "type:chore"],
+    "expected": "awaiting-approval",
+    "body": "issues/gate.md"
+  },
+  {
+    "key": "ambiguous",
+    "title": "perf: melhorar o desempenho",
+    "labels": ["status:ready", "type:chore"],
+    "expected": "blocked",
+    "body": "issues/ambiguous.md"
+  }
+]

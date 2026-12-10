@@ -11,6 +11,7 @@ applied project. **Planned** is the roadmap.
 | `apply.test.mjs` | Installer tests (`node:test`) | Implemented |
 | `scripts/smoke.mjs` | Applies to a throwaway project (core alone, or with `--modules`), installs, runs `pnpm verify` and `pnpm test:coverage` | Implemented |
 | `scripts/check-private-terms.mjs` | Pre-commit check against the maintainer's `.private-terms` list | Implemented |
+| `VALIDATION.md`, `eval/next/`, `scripts/next-eval.mjs` | Measures `/next` before and after a harness change: the fixed issue set, the run in a throwaway repository, the metrics table. Baseline not recorded yet | Implemented |
 | `.githooks/pre-commit` | Private terms, then `core/scripts/check-unicode.mjs` over the whole repository (also a step of the `test` job) | Implemented |
 | `.github/renovate.json` | Updates this repository and the pins `core/` and `modules/` ship (7-day release age, no automerge) | Implemented |
 | `.github/workflows/ci.yml` | `test`, `smoke` (core alone and with each installable module), `semgrep rules`, `gitleaks`, aggregated in `ci-ok` | Implemented |
