@@ -75,11 +75,16 @@ loop com uma sessão nova por issue, para o contexto nunca crescer:
 
 ```sh
 for run in $(seq 1 20); do
-  out=$(claude -p "/next") || break
+  out=$(claude -p --permission-mode acceptEdits "/next") || break
   printf '%s\n' "$out"
   [ "$(printf '%s\n' "$out" | tail -n 1)" = 'NEXT: CONTINUE' ] || break
 done
 ```
+
+Antes do primeiro giro, abra `claude` uma vez na pasta do projeto e aceite a confiança na pasta:
+até lá o `claude -p` ignora o `allow` do projeto e o `/next` para no passo 0. O `acceptEdits`
+deixa a sessão escrever arquivos, o que o `-p` recusa sem perguntar; os comandos continuam presos
+ao `allow`, e o hook de guarda confere cada escrita.
 
 Nos dois casos a aprovação não some, ela muda de lugar: o rótulo `status:ready` que você põe na
 issue é o plano aprovado.

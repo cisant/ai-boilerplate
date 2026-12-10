@@ -54,9 +54,12 @@ top of the core; `web-next` has its accessibility, design system and web securit
   command strings are run through `sh` (path fallback, blocking when the script cannot run). That
   Claude Code itself loads them from `.claude/settings.json` and the auditor frontmatter is only
   exercised inside a real session.
-- The autonomous loop (`claude -p "/next"`, one session per issue) has not yet been run end to end
-  in a throwaway project: that `-p` runs the allowed commands without a prompt, blocks an
-  ambiguous issue and leaves a `gate:human` one in `status:awaiting-approval` is still to prove
-  (#14).
+- The autonomous loop ran end to end on 2026-12-10 in a throwaway project applied from this
+  repository (`cisant/ai-boilerplate-sandbox`, `main` protected with `ci-ok`), with project
+  settings only and no prompt: a plain issue squash-merged behind `ci-ok`, an ambiguous one
+  `status:blocked` with its question, a `gate:human` one in `status:awaiting-approval` with its pull
+  request open, then `NEXT: STOP` on the empty queue (#14). Still manual: accepting the workspace
+  trust dialog once per clone, and commands outside the `allow` list (a project's own new scripts,
+  `node --test`) are refused, so the agent falls back to `pnpm verify`.
 - Project-level frontmatter hooks of a subagent run only after the workspace trust dialog is
   accepted; until then the auditor's read-only hook does not run (the project guard does).

@@ -125,11 +125,16 @@ acima, e para quando a última linha da resposta não é `NEXT: CONTINUE`:
 
 ```sh
 for run in $(seq 1 20); do
-  out=$(claude -p "/next") || break
+  out=$(claude -p --permission-mode acceptEdits "/next") || break
   printf '%s\n' "$out"
   [ "$(printf '%s\n' "$out" | tail -n 1)" = 'NEXT: CONTINUE' ] || break
 done
 ```
+
+Antes do primeiro giro, abra `claude` uma vez na pasta do projeto e aceite a confiança na pasta:
+sem isso, o `claude -p` ignora o `allow` do `.claude/settings.json` e o `/next` para no passo 0. O
+`--permission-mode acceptEdits` libera a escrita de arquivos, que o `-p` recusa sem perguntar; os
+comandos continuam presos ao `allow`, e o `guard.mjs` confere cada escrita.
 
 Sem terminal, o `/loop /next` do Claude Code também serve, mas reaproveita a sessão: prefira o
 loop de shell.

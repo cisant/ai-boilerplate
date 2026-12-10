@@ -70,11 +70,16 @@ issue at a time, or in a loop with a fresh session per issue, so the context nev
 
 ```sh
 for run in $(seq 1 20); do
-  out=$(claude -p "/next") || break
+  out=$(claude -p --permission-mode acceptEdits "/next") || break
   printf '%s\n' "$out"
   [ "$(printf '%s\n' "$out" | tail -n 1)" = 'NEXT: CONTINUE' ] || break
 done
 ```
+
+Before the first run, open `claude` once in the project folder and accept the workspace trust
+dialog: until then `claude -p` ignores the project's `allow` rules and `/next` stops at step 0.
+`acceptEdits` lets the session write files, which `-p` otherwise refuses without asking; commands
+stay limited to the `allow` list, and the guard hook still checks every write.
 
 Either way approval does not disappear, it moves: the `status:ready` label you put on the issue is
 the approved plan.
