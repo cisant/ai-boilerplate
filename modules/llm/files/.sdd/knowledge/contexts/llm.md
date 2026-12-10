@@ -79,12 +79,23 @@ o que o modelo pode fazer é limitado pelo código em volta dele, nunca pelo que
   `NON-FUNCTIONAL-REQUIREMENTS.md` → "Custo". O alerta diz o que passou do limite, de quem é a
   feature e o que fazer ([`observability.md`](observability.md) §4); o gasto por feature é
   métrica (§3).
-- Tamanho máximo de entrada e `max_tokens` em toda chamada.
+- Tamanho máximo de entrada em toda chamada.
+- **`max_tokens` proporcional à saída esperada:** derivado do maior tamanho que o schema da
+  resposta permite (§2), com uma margem, nunca um valor alto "por garantia". Resposta cortada por
+  `max_tokens` (o provedor informa o motivo da parada) é falha, tratada como resposta fora do
+  schema, nunca completada com outra chamada nem remendada.
+- **Prompt caching:** instruções fixas e contexto estável no início do prompt, marcados para cache
+  quando o provedor oferece; o que muda a cada chamada vem depois. Nada do usuário, nem de outra
+  pessoa, dentro do bloco em cache (o isolamento do §4). O acerto de cache é medido pelos tokens de
+  cache do `usage`.
 
 ## §6 Evals como teste de regressão
 
-- **Versão do modelo fixa** (o identificador datado, nunca um apelido que muda sozinho). Trocar de
-  modelo ou de versão é como trocar de dependência: PR próprio, evals rodando, resultado no PR.
+- **Versão do modelo fixa** (o identificador datado, nunca um apelido que muda sozinho). O id vem
+  do módulo de env validado (`code.md` §6), com o id datado como default fixo no schema, para
+  trocar sem mudar código. Trocar de modelo ou de versão, no default ou no valor de um ambiente, é
+  como trocar de dependência: PR próprio, evals rodando com o novo id, resultado no PR antes da
+  troca.
 - Cada feature com modelo tem um conjunto de evals: entradas reais anonimizadas e casos de borda,
   com o que conta como certo dito em código (schema, valor esperado, regra), não em impressão.
 - A suíte de injeção (`runInjectionSuite` de `llm-evals`) roda contra cada feature que lê conteúdo
@@ -121,7 +132,8 @@ o que o modelo pode fazer é limitado pelo código em volta dele, nunca pelo que
 - [ ] Rate limit por `userId` (por minuto e teto diário) antes da chamada, com teste que prova a chamada N+1 recusada sem chegar ao provedor e a mensagem ao usuário (§5).
 - [ ] `usage` de toda chamada gravado com modelo, feature e `userId`, sem dado pessoal, somável por mês (§5).
 - [ ] Teto mensal por usuário conferido antes da chamada, com teste do bloqueio e da mensagem; alerta de gasto total e por feature com o limite do NFR (§5).
-- [ ] Tamanho máximo de entrada e `max_tokens` em toda chamada (§5).
-- [ ] Versão do modelo fixa; evals da feature atualizados e rodados (§6).
+- [ ] Tamanho máximo de entrada; `max_tokens` derivado do schema da resposta, resposta cortada tratada como falha (§5).
+- [ ] Instruções fixas e contexto estável no bloco em cache, sem dado de usuário nele; acerto de cache medido pelo `usage` (§5).
+- [ ] Id datado do modelo vindo do env validado, com default fixo; evals da feature atualizados e rodados (§6).
 - [ ] Usuário avisado de conteúdo gerado; decisão automatizada com RIPD (§7).
 - [ ] Timeout, fallback definido e nenhuma tool não idempotente repetida (§8).
