@@ -12,6 +12,7 @@ guarda o que a lei pede **por escrito**, preenchido por pessoas.
 | [`REGISTRO.md`](REGISTRO.md): registro das operações de tratamento | art. 37 | Sempre que o produto trata dado pessoal. Uma linha por atividade (finalidade), atualizada no PR que cria ou muda a atividade |
 | [`RIPD-template.md`](RIPD-template.md): relatório de impacto | art. 38 | Antes de começar um tratamento de alto risco (gatilhos abaixo), copiado para `RIPD-<slug>.md` |
 | Contato do encarregado | art. 41 | Sempre: identidade e contato publicados no produto, num lugar fácil de achar. Registrado no cabeçalho do `REGISTRO.md` |
+| Política ou aviso de privacidade | art. 9 | Sempre que o produto trata dado pessoal, publicada no produto. Diz, por atividade do `REGISTRO.md`, a finalidade, o que é coletado e por quanto tempo fica guardado, e **cada terceiro que recebe dado pessoal**, inclusive o provedor de modelo de linguagem: o que é enviado a ele e a retenção dele. Atualizada no PR que acrescenta o terceiro |
 
 ## Gatilhos do RIPD
 

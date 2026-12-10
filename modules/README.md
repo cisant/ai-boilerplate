@@ -6,8 +6,9 @@ Optional packs applied on top of `core/` with `--modules`. Each module is a fold
   module is installable once this folder exists.
 - `module.json` (optional): the rows the module adds to tables of `core` files, by placeholder.
   `MODULE_CONTEXT_ROWS` goes to the trigger table of `.sdd/knowledge/README.md`,
-  `MODULE_PACKAGE_ROWS` to "Apps e pacotes" in `.sdd/MAP.md`, `MODULE_LIMIT_ROWS` to "Limites" and
-  `MODULE_COST_ROWS` to "Custo" in `.sdd/NON-FUNCTIONAL-REQUIREMENTS.md`. When the table's file already existed
+  `MODULE_PACKAGE_ROWS` to "Apps e pacotes" in `.sdd/MAP.md`, `MODULE_LIMIT_ROWS` to "Limites",
+  `MODULE_COST_ROWS` to "Custo" and `MODULE_RETENTION_ROWS` to "Retenção" in
+  `.sdd/NON-FUNCTIONAL-REQUIREMENTS.md`. When the table's file already existed
   (the module joins a project applied before), the installer prints the rows to add by hand.
 - `README.md`: what it adds, which `core` files it extends and how.
 

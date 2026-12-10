@@ -113,7 +113,8 @@ O resto (segredos, dados pessoais, autorização, dependências) está em
 `process.stdout` e `process.stderr`.
 
 **Julgamento:** um logger por app, JSON por linha, com redação por chave (`password`, `token`,
-`secret`, `apiKey`, `authorization`, `cookie`, `email`, `phone` e as chaves de domínio). Só
+`secret`, `apiKey`, `authorization`, `cookie`, `email`, `phone`, `document`, `cpf` e as chaves de
+domínio). Só
 `error.message` e contexto, nunca o objeto inteiro de requisição. Níveis, correlação, métricas e
 alertas estão em [`observability.md`](observability.md).
 
