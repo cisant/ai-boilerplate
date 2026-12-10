@@ -54,8 +54,18 @@ o que o modelo pode fazer é limitado pelo código em volta dele, nunca pelo que
   mínima, a retenção do provedor, se ele treina com o dado, a base legal e o país; linha no
   `.sdd/lgpd/REGISTRO.md`.
 - Só entra no prompt o mínimo que a tarefa precisa. Dado sensível ou de outro usuário nunca.
-- Prompt e resposta são dado pessoal quando o usuário escreve sobre si: em log, com a mesma redação
-  do logger (`code.md` §8), ou só metadados (modelo, tokens, latência, resultado da validação).
+- **Minimização antes do envio:** telefone, documento (CPF, RG) e identificadores parecidos que a
+  tarefa não precisa saem do texto do usuário, ou são mascarados, antes de ir ao provedor.
+- Prompt e resposta são dado pessoal quando o usuário escreve sobre si. **Por padrão, só
+  metadados** (modelo, tokens, latência, resultado da validação). O texto só é guardado quando a
+  feature precisa dele (histórico que a pessoa vê, auditoria), e então:
+  - tem retenção própria e curta, com o valor do `NON-FUNCTIONAL-REQUIREMENTS.md` → "Retenção", e
+    um job que apaga depois do prazo (`security.md` §4, "Retenção e exclusão");
+  - entra no fluxo de exclusão a pedido do titular e na exportação dos direitos do titular desde
+    que o armazenamento é criado, e na linha do `MAP.md` → "Dados pessoais";
+  - em log, só com a redação do logger (`code.md` §8).
+- A política de privacidade do produto diz que um provedor de modelo recebe o texto, o que é
+  enviado e por quanto tempo fica guardado (`.sdd/lgpd/README.md`).
 - Resposta guardada em cache é isolada por usuário: cache compartilhado por prompt parecido vaza
   dado de um para outro.
 
@@ -139,7 +149,8 @@ o que o modelo pode fazer é limitado pelo código em volta dele, nunca pelo que
 - [ ] Saída do modelo validada com Zod; nada dela vira HTML cru, SQL, shell, caminho ou URL sem lista (§2).
 - [ ] Schema com a variante "fora do escopo" e `max` em todo texto livre; resposta fora do escopo sem efeito e contada como métrica por feature (§2).
 - [ ] Tools com o escopo do usuário, argumentos validados e autorizados; ação destrutiva ou externa com confirmação (§3).
-- [ ] Provedor com ADR e linha no registro de tratamento; prompt com o mínimo; log redigido (§4).
+- [ ] Provedor com ADR, linha no registro de tratamento e menção na política de privacidade; prompt com o mínimo, sem telefone nem documento que a tarefa não precisa (§4).
+- [ ] Prompt e resposta guardados só quando a feature precisa, com retenção do NFR, job que apaga, exclusão e exportação do titular; log redigido (§4).
 - [ ] Rate limit por `userId` (por minuto e teto diário) antes da chamada, com teste que prova a chamada N+1 recusada sem chegar ao provedor e a mensagem ao usuário (§5).
 - [ ] `usage` de toda chamada gravado com modelo, feature e `userId`, sem dado pessoal, somável por mês (§5).
 - [ ] Teto mensal por usuário conferido antes da chamada, com teste do bloqueio e da mensagem; alerta de gasto total e por feature com o limite do NFR (§5).

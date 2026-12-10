@@ -30,7 +30,7 @@ Dependabot alerts and security updates. Releases are tags (`v0.1.0`), never move
 | Code standards | `.sdd/knowledge/contexts/code.md`, enforced by `packages/eslint-config` with a test per rule | Implemented |
 | Security requirements | `.sdd/knowledge/contexts/security.md` (input, authorization, secrets, LGPD, supply chain, gates, agents, authentication, outbound calls, uploads, rate limiting, cryptography, error disclosure), PR checklist, `.semgrep/` rules with tests | Implemented |
 | Engineering contexts read by trigger | `.sdd/knowledge/contexts/scalability.md`, `resilience.md`, `observability.md`, `release.md`, each with a checklist | Implemented |
-| LGPD formal documents | `.sdd/lgpd/`: record of processing (art. 37), impact assessment template and its triggers (art. 38), data protection officer contact (art. 41) | Implemented |
+| LGPD formal documents | `.sdd/lgpd/`: record of processing (art. 37), impact assessment template and its triggers (art. 38), data protection officer contact (art. 41), privacy notice naming every third party that receives personal data (art. 9) | Implemented |
 | Operations | `SECURITY.md` (private vulnerability reporting to `{{OWNER}}`, supported versions); playbooks for incident response, blameless postmortem and the periodic restore test, which updates the backup lines of the NFR | Implemented |
 | Design and targets | `.sdd/features/template/DESIGN.md` (when a design doc is mandatory, and its template), `.sdd/NON-FUNCTIONAL-REQUIREMENTS.md` (targets as numbers) | Implemented |
 | TypeScript | `packages/tsconfig/base.json` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) | Implemented |

@@ -75,7 +75,7 @@ Por classe de dado (`security.md` §4). O mecanismo que aplica cada linha precis
 |---|---|---|---|
 | Logs | interno |  |  |
 | Registros de auditoria | interno |  |  |
-| Backups | herda |  |  |
+| Backups | herda |  |  |{{MODULE_RETENTION_ROWS}}
 
 ## Compatibilidade
 

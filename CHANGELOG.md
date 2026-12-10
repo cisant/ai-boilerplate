@@ -8,6 +8,16 @@ version.
 
 ### Added
 
+- `modules/llm`: retention, deletion and privacy notice for AI logs (`llm.md` §4). Only metadata by
+  default; stored prompts and responses get a short retention from the NFR with a deleting job,
+  and join the data subject's deletion and export flows when the store is created. Phone numbers
+  and documents the task does not need are removed or masked before the text goes to the
+  provider. The module adds the retention row to "Retenção" in `NON-FUNCTIONAL-REQUIREMENTS.md`
+  (new `MODULE_RETENTION_ROWS` placeholder).
+- `core`: the logger redacts `document` and `cpf` too (`code.md` §8). `.sdd/lgpd/README.md`
+  requires a privacy notice (art. 9) that names every third party receiving personal data,
+  including a language model provider, with what is sent and its retention.
+
 - `modules/llm`: off-purpose use (`llm.md` §2 and §6). The response schema has an explicit
   "out of scope" variant and every free-text field has a `max`; an out-of-scope response has no
   effect, shows what the feature is for, and is counted as a metric per feature. The feature's

@@ -27,7 +27,7 @@ Onde as coisas estão. As regras estão em [`EXECUTION-CONTRACT.md`](EXECUTION-C
 | Uma receita para demanda recorrente | [`knowledge/playbooks/README.md`](knowledge/playbooks/README.md) |
 | Como reportar vulnerabilidade, responder a incidente, escrever postmortem, testar restauração | [`../SECURITY.md`](../SECURITY.md) e [`knowledge/playbooks/`](knowledge/playbooks/README.md) |
 | O threat model de uma milestone | [`threat-models/`](threat-models/README.md) |
-| Registro de tratamento, RIPD e encarregado (LGPD) | [`lgpd/`](lgpd/README.md) |
+| Registro de tratamento, RIPD, encarregado e aviso de privacidade (LGPD) | [`lgpd/`](lgpd/README.md) |
 | O que uma demanda passada decidiu e entregou | `features/<AAAA-MM-DD>-<slug>/` (`ls` é a linha do tempo) |
 | A próxima demanda, quem está em quê | Issues do GitHub (`gh issue list`), nunca esta pasta |
 

@@ -14,6 +14,7 @@ export const MODULE_ROW_TARGETS = {
   MODULE_PACKAGE_ROWS: '.sdd/MAP.md',
   MODULE_LIMIT_ROWS: '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md',
   MODULE_COST_ROWS: '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md',
+  MODULE_RETENTION_ROWS: '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md',
 };
 
 export const USAGE = `Usage: apply.mjs --target <dir> [--owner <github-user-or-team>] [--name <project>] [--scope <npm-scope>] [--modules a,b] [--dry-run]
