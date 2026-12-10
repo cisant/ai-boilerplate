@@ -65,11 +65,21 @@ o que o modelo pode fazer é limitado pelo código em volta dele, nunca pelo que
     da tela; uma rota de API responde 429 com `Retry-After`. O evento é logado (com o `userId`,
     nunca o prompt) e vira métrica por feature e janela, sem o `userId` como label
     ([`observability.md`](observability.md) §3).
-- Orçamento de tokens e de custo **por usuário e por feature**, aplicado antes da chamada. Tamanho
-  máximo de entrada e `max_tokens` em toda chamada.
-- Gasto por feature é métrica, com alerta quando passa do esperado
-  ([`observability.md`](observability.md) §3 e §4). Os limites ficam no
-  `NON-FUNCTIONAL-REQUIREMENTS.md` → "Custo".
+- **Registro de `usage` em toda chamada.** Grave o `usage` da resposta do provedor: tokens de
+  entrada, de saída e, quando houver, de leitura e escrita de cache, com o modelo, a feature, o
+  `userId` (o identificador interno, nunca e-mail, nome ou outro dado pessoal) e o momento. O
+  registro fica numa tabela ou armazenamento que permite somar por usuário, por feature e por mês;
+  linha de log sozinha não serve, porque o log tem retenção própria e não se soma.
+- **Teto mensal por usuário**, em tokens ou em custo, com o valor do
+  `NON-FUNCTIONAL-REQUIREMENTS.md` → "Custo". Conferido **antes** da chamada, junto do rate limit,
+  somando o `usage` do mês. Atingido o teto: nenhuma chamada ao provedor, mensagem clara de
+  `*.content.ts` dizendo que o limite do mês acabou e quando volta, só na área da feature; o resto
+  do app segue funcionando.
+- **Alerta de gasto** quando o gasto total do mês ou o de uma feature passa do limite de alerta do
+  `NON-FUNCTIONAL-REQUIREMENTS.md` → "Custo". O alerta diz o que passou do limite, de quem é a
+  feature e o que fazer ([`observability.md`](observability.md) §4); o gasto por feature é
+  métrica (§3).
+- Tamanho máximo de entrada e `max_tokens` em toda chamada.
 
 ## §6 Evals como teste de regressão
 
@@ -109,7 +119,9 @@ o que o modelo pode fazer é limitado pelo código em volta dele, nunca pelo que
 - [ ] Tools com o escopo do usuário, argumentos validados e autorizados; ação destrutiva ou externa com confirmação (§3).
 - [ ] Provedor com ADR e linha no registro de tratamento; prompt com o mínimo; log redigido (§4).
 - [ ] Rate limit por `userId` (por minuto e teto diário) antes da chamada, com teste que prova a chamada N+1 recusada sem chegar ao provedor e a mensagem ao usuário (§5).
-- [ ] Orçamento de tokens e custo por usuário e feature, `max_tokens`, alerta de gasto (§5).
+- [ ] `usage` de toda chamada gravado com modelo, feature e `userId`, sem dado pessoal, somável por mês (§5).
+- [ ] Teto mensal por usuário conferido antes da chamada, com teste do bloqueio e da mensagem; alerta de gasto total e por feature com o limite do NFR (§5).
+- [ ] Tamanho máximo de entrada e `max_tokens` em toda chamada (§5).
 - [ ] Versão do modelo fixa; evals da feature atualizados e rodados (§6).
 - [ ] Usuário avisado de conteúdo gerado; decisão automatizada com RIPD (§7).
 - [ ] Timeout, fallback definido e nenhuma tool não idempotente repetida (§8).

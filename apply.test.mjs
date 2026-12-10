@@ -92,6 +92,7 @@ describe('module rows', () => {
       MODULE_CONTEXT_ROWS: ['| a |', '| b |'],
       MODULE_PACKAGE_ROWS: ['| p |'],
       MODULE_LIMIT_ROWS: [],
+      MODULE_COST_ROWS: [],
     });
   });
 
@@ -166,6 +167,10 @@ describe('apply.mjs', () => {
     assert.match(
       readFileSync(join(target, '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md'), 'utf8'),
       /\|\n\| Chamadas a modelo por usuário/,
+    );
+    assert.match(
+      readFileSync(join(target, '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md'), 'utf8'),
+      /\|---\|---\|\n\| Chamadas a modelo: teto por usuário por mês/,
     );
   });
 
