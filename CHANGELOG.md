@@ -8,6 +8,14 @@ version.
 
 ### Added
 
+- `modules/llm`: cost budget and token record (`llm.md` §5). Every call stores the provider's
+  `usage` (input, output and cache tokens) with model, feature and the internal `userId`, never
+  personal data, in a store that sums per user and month. A monthly per-user cap in tokens or cost
+  is checked before the call; at the cap the feature answers with a clear message and the rest of
+  the app keeps working. Total and per-feature spend alert with the threshold from the NFR. The
+  module adds the three rows to "Custo" in `NON-FUNCTIONAL-REQUIREMENTS.md` (new
+  `MODULE_COST_ROWS` placeholder).
+
 - `modules/llm`: per-user rate limit on model calls (`llm.md` §5). Every route or action that calls
   a model limits by the session's `userId` with a per-minute window and a daily cap, checked before
   the provider call and after validation, in a store shared by the instances. Over the limit: no

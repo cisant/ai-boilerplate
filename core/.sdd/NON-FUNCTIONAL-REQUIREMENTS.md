@@ -98,7 +98,7 @@ Por classe de dado (`security.md` §4). O mecanismo que aplica cada linha precis
 ## Custo
 
 | Dimensão (infra, chamadas a terceiros, armazenamento) | Limite |
-|---|---|
+|---|---|{{MODULE_COST_ROWS}}
 
 ## Lacunas conhecidas
 
