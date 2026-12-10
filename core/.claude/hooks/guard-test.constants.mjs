@@ -73,6 +73,9 @@ export const AUTONOMOUS_ALLOW = [
   'Bash(gh pr create:*)',
   'Bash(gh pr merge:*)',
   'Bash(node .claude/scripts/next-check.mjs:*)',
+  // `pnpm test:*` does not match a script whose name has a colon; the PR template asks for both
+  'Bash(pnpm test:tooling:*)',
+  'Bash(pnpm test:coverage:*)',
 ];
 
 export const AUTONOMOUS_DENY = [

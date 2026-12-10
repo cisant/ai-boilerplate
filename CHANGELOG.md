@@ -59,6 +59,15 @@ version.
   `.claude/scripts/next-check.mjs` replaces the raw `gh api` calls for the protection and approval
   checks, so `gh api` stays under `ask`.
 
+### Fixed
+
+- `core`: gaps found by running the autonomous loop end to end in a throwaway project (#14). The
+  loop runs `claude -p --permission-mode acceptEdits "/next"`, because `-p` refuses every file
+  write otherwise, and the docs say to accept the workspace trust dialog once, because until then
+  `-p` ignores the project's `allow` rules. `/auditar` no longer has `disable-model-invocation`,
+  so `/next` can run the audit its step 8 requires. `pnpm test:tooling` and `pnpm test:coverage`
+  are allowed: `pnpm test:*` does not match a script name with a colon.
+
 ## [0.1.0] - 2026-12-09
 
 ### Added
