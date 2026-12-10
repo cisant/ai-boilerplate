@@ -13,8 +13,9 @@ repository applies it on top of the core and runs the project's own gates.
 
 ## How it extends the core
 
-- `module.json` adds the `llm.md` row to the trigger table of `.sdd/knowledge/README.md` and the
-  `packages/llm-evals` row to `.sdd/MAP.md`.
+- `module.json` adds the `llm.md` row to the trigger table of `.sdd/knowledge/README.md`, the
+  `packages/llm-evals` row to `.sdd/MAP.md` and the per-user model call limit (per minute and
+  daily) to "Limites" in `.sdd/NON-FUNCTIONAL-REQUIREMENTS.md`.
 - The context points to `security.md` §2, §4 and §11, `code.md` §6, §8 and §9, `observability.md`
   and `resilience.md` instead of repeating them.
 - No new dependency: the package uses the Vitest and TypeScript versions the core already pins.

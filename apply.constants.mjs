@@ -12,6 +12,7 @@ export const MODULE_MANIFEST = 'module.json';
 export const MODULE_ROW_TARGETS = {
   MODULE_CONTEXT_ROWS: '.sdd/knowledge/README.md',
   MODULE_PACKAGE_ROWS: '.sdd/MAP.md',
+  MODULE_LIMIT_ROWS: '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md',
 };
 
 export const USAGE = `Usage: apply.mjs --target <dir> [--owner <github-user-or-team>] [--name <project>] [--scope <npm-scope>] [--modules a,b] [--dry-run]

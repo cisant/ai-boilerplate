@@ -65,7 +65,7 @@ Uma linha por jornada crítica. Os alertas saem daqui, não são inventados à p
 | Rate limit (por identidade e por origem) |  |  |
 | Upload: tamanho máximo e tipos aceitos |  |  |
 | Timeout por dependência |  |  |
-| Concorrência de jobs e filas |  |  |
+| Concorrência de jobs e filas |  |  |{{MODULE_LIMIT_ROWS}}
 
 ## Retenção
 
