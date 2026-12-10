@@ -14,6 +14,10 @@ project needed it. Read [`README.md`](README.md) and [`MAP.md`](MAP.md) first.
 - **A rule comes with its proof.** A new lint rule ships with a failing fixture and a passing one
   in `core/packages/eslint-config/lint-fixtures/`. A new hook behavior ships with a test case in
   `core/.claude/hooks/guard.test.mjs`. A new Semgrep rule ships with annotated test code.
+- **A harness change comes with its measurement.** A change to what the autonomous mode reads or
+  may do (`core/AGENTS.md`, `core/.sdd/EXECUTION-CONTRACT.md`, `core/.claude/`) reruns the issue
+  set of [`VALIDATION.md`](VALIDATION.md) and puts the comparison with the baseline in the pull
+  request. A worse result is reverted.
 - **Nothing is loosened silently.** Removing or weakening a control (a hook case, a lint rule, a
   CI job, a `deny` entry) needs the reason in the pull request and a `CHANGELOG.md` entry.
 - **No project-specific content.** Domain names, brands, people and absolute paths stay out.

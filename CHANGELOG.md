@@ -47,6 +47,12 @@ version.
   `NON-FUNCTIONAL-REQUIREMENTS.md` (new `MODULE_LIMIT_ROWS` placeholder) and to the "Usuário →
   prompt" boundary of `llm-template.md`.
 
+- `VALIDATION.md`: how to measure `/next` before and after a harness change. A fixed set of four
+  issues (`eval/next/`: simple, trivial documentation, `gate:human`, ambiguous) runs in a throwaway
+  repository, one `claude -p --output-format json` session each; `scripts/next-eval.mjs` seeds the
+  set and turns the run into a table of outcome, cost, tokens, turns, duration and denied tool
+  calls. A change that makes the result worse is reverted.
+
 ### Changed
 
 - `core`: comments never narrate the change (`code.md` §10). The section lists when to comment
