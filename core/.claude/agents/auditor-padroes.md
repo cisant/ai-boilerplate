@@ -92,7 +92,9 @@ Cada ocorrência é candidata; confirme lendo o trecho antes de reportar.
 - Tipo redigitado em vez de derivado; shape literal em anotação fora de arquivo de tipos (§3).
 - Erro esperado lançado como exceção em vez de `Failure<Reason>` (§5).
 - Texto do usuário fora de `*.content.ts`, com travessão ou fora do pt-BR (§4).
-- Comentário que narra o quê; código morto (§10).
+- Comentário que narra o quê ou a mudança ("antes", "agora", a versão anterior), que cita issue,
+  PR, fase ou data fora do marcador `MOCK:`, ou que o diff tornou falso; `TODO` ou `FIXME`; código
+  morto (§10). Vale também para workflow de CI, Dockerfile, shell e config do escopo.
 
 ### 5. Revisão de julgamento
 
