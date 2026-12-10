@@ -29,6 +29,14 @@ o que o modelo pode fazer é limitado pelo código em volta dele, nunca pelo que
   carrega imagem nem link de domínio fora de uma lista (imagem é o caminho clássico de exfiltração).
 - Identificador que o modelo devolve (id de registro, nome de arquivo) passa pela mesma autorização
   que um id vindo do usuário (`security.md` §2).
+- **Caminho explícito para fora do escopo.** O schema da resposta tem uma variante (ou um campo)
+  que o modelo usa quando o pedido não é a tarefa da feature: pedido genérico, tarefa de outro
+  domínio. Todo campo de texto livre do schema tem `max`, para nenhum campo carregar uma conversa
+  inteira.
+- **Resposta fora do escopo** não gera proposta, gravação nem chamada de tool: a pessoa recebe a
+  mensagem de `*.content.ts` que diz para que a feature serve. Ela é contada como métrica por
+  feature ([`observability.md`](observability.md) §3); taxa subindo é a feature virando chat
+  genérico.
 
 ## §3 Agência excessiva
 
@@ -98,6 +106,8 @@ o que o modelo pode fazer é limitado pelo código em volta dele, nunca pelo que
   troca.
 - Cada feature com modelo tem um conjunto de evals: entradas reais anonimizadas e casos de borda,
   com o que conta como certo dito em código (schema, valor esperado, regra), não em impressão.
+- Os evals incluem **casos fora do escopo** (pedido genérico, tarefa de outro domínio), e o
+  esperado em código é a variante "fora do escopo" do §2, sem proposta nem tool.
 - A suíte de injeção (`runInjectionSuite` de `llm-evals`) roda contra cada feature que lê conteúdo
   de fora, com as tools destrutivas declaradas. Falha zero é a meta; uma falha é bug de §2 ou §3.
 - Evals chamam o modelo de verdade, custam e variam: rodam numa tarefa própria (`eval` no
@@ -127,6 +137,7 @@ o que o modelo pode fazer é limitado pelo código em volta dele, nunca pelo que
 
 - [ ] Conteúdo de fora chega ao modelo como dado; a suíte de injeção roda na feature e passa (§1, §6).
 - [ ] Saída do modelo validada com Zod; nada dela vira HTML cru, SQL, shell, caminho ou URL sem lista (§2).
+- [ ] Schema com a variante "fora do escopo" e `max` em todo texto livre; resposta fora do escopo sem efeito e contada como métrica por feature (§2).
 - [ ] Tools com o escopo do usuário, argumentos validados e autorizados; ação destrutiva ou externa com confirmação (§3).
 - [ ] Provedor com ADR e linha no registro de tratamento; prompt com o mínimo; log redigido (§4).
 - [ ] Rate limit por `userId` (por minuto e teto diário) antes da chamada, com teste que prova a chamada N+1 recusada sem chegar ao provedor e a mensagem ao usuário (§5).
@@ -134,6 +145,6 @@ o que o modelo pode fazer é limitado pelo código em volta dele, nunca pelo que
 - [ ] Teto mensal por usuário conferido antes da chamada, com teste do bloqueio e da mensagem; alerta de gasto total e por feature com o limite do NFR (§5).
 - [ ] Tamanho máximo de entrada; `max_tokens` derivado do schema da resposta, resposta cortada tratada como falha (§5).
 - [ ] Instruções fixas e contexto estável no bloco em cache, sem dado de usuário nele; acerto de cache medido pelo `usage` (§5).
-- [ ] Id datado do modelo vindo do env validado, com default fixo; evals da feature atualizados e rodados (§6).
+- [ ] Id datado do modelo vindo do env validado, com default fixo; evals da feature, com casos fora do escopo, atualizados e rodados (§6).
 - [ ] Usuário avisado de conteúdo gerado; decisão automatizada com RIPD (§7).
 - [ ] Timeout, fallback definido e nenhuma tool não idempotente repetida (§8).
