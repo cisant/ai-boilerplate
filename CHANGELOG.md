@@ -8,6 +8,11 @@ version.
 
 ### Added
 
+- `modules/llm`: off-purpose use (`llm.md` §2 and §6). The response schema has an explicit
+  "out of scope" variant and every free-text field has a `max`; an out-of-scope response has no
+  effect, shows what the feature is for, and is counted as a metric per feature. The feature's
+  evals include out-of-scope cases. `llm-template.md` gets the L11 row for the risk.
+
 - `modules/llm`: parameters of a model call (`llm.md` §5 and §6). `max_tokens` is derived from the
   largest output the response schema allows, with a margin, and a response cut by `max_tokens` is
   a failure, like one outside the schema. Fixed instructions and stable context go first and are

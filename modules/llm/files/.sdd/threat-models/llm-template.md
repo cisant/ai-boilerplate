@@ -52,6 +52,7 @@ Uma linha por ameaça que se aplica, com a issue que mitiga e o teste ou eval qu
 | L8 | Fraqueza de embeddings e busca vetorial (acesso entre usuários) |  |  |  |
 | L9 | Desinformação (resposta errada tomada como fato) |  |  |  |
 | L10 | Consumo sem limite (custo, negação de serviço) |  |  |  |
+| L11 | Uso fora do propósito (a feature usada como chat genérico; fora do OWASP, mas custo e promessa do produto) |  |  |  |
 
 ## Pontos em aberto
 
