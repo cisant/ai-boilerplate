@@ -6,9 +6,17 @@ import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 
 import {
+  PROTECTED,
+  RULESET_PROTECTED,
+  UNPROTECTED,
+  fakeGhEnv,
+} from '../scripts/next-check-test.constants.mjs';
+import {
   AGENT_HOOK_COMMAND_PATTERN,
   ALLOWED_ON_FEATURE_BRANCH,
   ASKED_ON_FEATURE_BRANCH,
+  AUTONOMOUS_ALLOW,
+  AUTONOMOUS_DENY,
   AUDITOR_AGENT,
   BLOCKED_ON_FEATURE_BRANCH,
   BLOCKED_ON_MAIN,
@@ -22,8 +30,8 @@ import {
 } from './guard-test.constants.mjs';
 import { nvmrcMajor } from './guard.rules.mjs';
 
-const runHook = ({ hook, input }) =>
-  spawnSync(process.execPath, [hook], { input: JSON.stringify(input), env: GIT_ENV, encoding: 'utf8' });
+const runHook = ({ hook, input, env = GIT_ENV }) =>
+  spawnSync(process.execPath, [hook], { input: JSON.stringify(input), env, encoding: 'utf8' });
 
 const git = ({ args, cwd }) => {
   const result = spawnSync('git', args, { cwd, env: GIT_ENV, encoding: 'utf8' });
@@ -139,6 +147,52 @@ describe('guard.mjs', () => {
   });
 });
 
+// The allow rule for gh pr merge is safe only because GitHub refuses a red merge: the guard checks that.
+describe('gh pr merge (contract §3.2, step 10)', () => {
+  let sandbox;
+
+  before(() => {
+    sandbox = mkdtempSync(join(tmpdir(), 'guard-merge-'));
+  });
+
+  after(() => {
+    rmSync(sandbox, { recursive: true, force: true });
+  });
+
+  const merge = ({ command, answers }) =>
+    decisionOf(
+      runHook({
+        hook: GUARD,
+        input: bash({ command, cwd: sandbox }),
+        env: fakeGhEnv({ binDir: sandbox, baseEnv: GIT_ENV, answers }),
+      }),
+    );
+
+  test('defers when main requires ci-ok in classic protection', () => {
+    assert.equal(merge({ command: 'gh pr merge 5 --squash --delete-branch', answers: PROTECTED }), 'none');
+  });
+
+  test('defers when a ruleset requires ci-ok', () => {
+    assert.equal(merge({ command: 'gh pr merge 5 --squash', answers: RULESET_PROTECTED }), 'none');
+  });
+
+  test('asks when main does not require ci-ok', () => {
+    assert.equal(merge({ command: 'gh pr merge 5 --squash', answers: UNPROTECTED }), 'ask');
+  });
+
+  test('asks when the protection cannot be read', () => {
+    assert.equal(merge({ command: 'gh pr merge 5 --squash', answers: { FAKE_GH_FAIL: 'HTTP 403' } }), 'ask');
+  });
+
+  test('blocks --admin even with protection', () => {
+    assert.equal(merge({ command: 'gh pr merge 5 --squash --admin', answers: PROTECTED }), 'deny');
+  });
+
+  test('checks a merge chained after another command', () => {
+    assert.equal(merge({ command: 'gh pr checks 5 && gh pr merge 5 --squash', answers: UNPROTECTED }), 'ask');
+  });
+});
+
 describe('nvmrcMajor', () => {
   test('reads the major of the usual formats', () => {
     assert.equal(nvmrcMajor('22\n'), '22');
@@ -190,6 +244,29 @@ describe('MCP servers (security.md §7)', () => {
     ]) {
       assert.ok(settings.permissions.ask.includes(rule), `${rule} missing from permissions.ask`);
     }
+  });
+});
+
+// /next runs without prompts only through what the contract authorizes (§2, "Escrita git"); the deny
+// rules and the guard stay the lock for main, force push and --no-verify.
+describe('autonomous mode permissions', () => {
+  const settings = JSON.parse(readFileSync(SETTINGS, 'utf8'));
+
+  for (const rule of AUTONOMOUS_ALLOW) {
+    test(`allows ${rule}`, () => {
+      assert.ok(settings.permissions.allow.includes(rule), `${rule} missing from permissions.allow`);
+    });
+  }
+
+  for (const rule of AUTONOMOUS_DENY) {
+    test(`still denies ${rule}`, () => {
+      assert.ok(settings.permissions.deny.includes(rule), `${rule} missing from permissions.deny`);
+    });
+  }
+
+  test('a raw gh api call still asks', () => {
+    assert.ok(settings.permissions.ask.includes('Bash(gh api:*)'));
+    assert.ok(!settings.permissions.allow.some((rule) => rule.startsWith('Bash(gh api')));
   });
 });
 

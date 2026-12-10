@@ -1,6 +1,7 @@
 // Pure decisions for the PreToolUse guard. No I/O here: guard.mjs reads stdin, git and .nvmrc, and
 // passes the facts in. Each function returns a verdict or null (no opinion).
 import {
+  ADMIN_MERGE_FLAG,
   COMMAND_PREFIXES,
   COMMIT_NO_VERIFY_SHORT,
   ENV_ASSIGNMENT,
@@ -179,6 +180,17 @@ export function judgeGitBypass(command) {
 export const isEnvFile = (path) => ENV_FILE_PATTERN.test(path) && !ENV_EXAMPLE_PATTERN.test(path);
 
 export const mentionsEnvFile = (command) => ENV_FILE_IN_COMMAND.test(command);
+
+/** The flags and arguments of each `gh pr merge` in a command line. */
+export const findPrMerges = (command) =>
+  splitShell(command)
+    .map(stripPrefixes)
+    .filter(([program, group, action]) => program === 'gh' && group === 'pr' && action === 'merge')
+    .map((words) => words.slice(3));
+
+/** `--admin` merges past the required checks: never. */
+export const judgePrMergeFlags = (merges) =>
+  merges.some((args) => args.includes(ADMIN_MERGE_FLAG)) ? deny(MESSAGES.adminMerge) : null;
 
 export const looksLikeHiddenPush = (command) =>
   HIDDEN_CONTEXT_PATTERN.test(command) && HIDDEN_PUSH_PATTERN.test(command);

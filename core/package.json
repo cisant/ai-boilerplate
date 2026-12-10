@@ -15,7 +15,7 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test //#test:tooling",
     "test:coverage": "turbo run test:coverage",
-    "test:tooling": "node --test .githooks/*.test.mjs .claude/hooks/*.test.mjs .github/scripts/*.test.mjs scripts/*.test.mjs",
+    "test:tooling": "node --test .githooks/*.test.mjs .claude/hooks/*.test.mjs .claude/scripts/*.test.mjs .github/scripts/*.test.mjs scripts/*.test.mjs",
     "check:doc-refs": "node scripts/check-doc-refs.mjs",
     "check:unicode": "node scripts/check-unicode.mjs",
     "check:licenses": "node scripts/check-licenses.mjs",

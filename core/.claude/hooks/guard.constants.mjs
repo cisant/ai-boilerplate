@@ -28,6 +28,7 @@ export const ENV_ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/;
 export const FORCE_PUSH_FLAGS = ['--force', '-f', '--force-with-lease', '--force-if-includes', '--mirror'];
 export const PUSH_ALL_FLAGS = ['--all', '--mirror'];
 export const NO_VERIFY_FLAG = '--no-verify';
+export const ADMIN_MERGE_FLAG = '--admin';
 export const COMMIT_NO_VERIFY_SHORT = /^-[a-zA-Z]*n[a-zA-Z]*$/;
 // Push flags whose next token is a value, not a refspec
 export const PUSH_FLAGS_WITH_VALUE = [
@@ -58,6 +59,9 @@ export const MESSAGES = {
   hooksPath: 'Bloqueado: core.hooksPath só aponta para .githooks (contrato §2).',
   hiddenPush:
     'Push dentro de subshell, script ou aspas: o hook não consegue conferir o destino. Confirme que não é a main.',
+  adminMerge: 'Bloqueado: gh pr merge --admin passa por cima dos checks obrigatórios (contrato §3.2).',
+  mergeUnprotected: (detail) =>
+    `Merge sem a main exigir o check ci-ok no GitHub: nada impede um merge vermelho além do agente (contrato §3.2). ${detail}`,
   gateEdit:
     'Este arquivo é um portão do repositório (workflows, .claude, .githooks, .mcp.json ou contratos do .sdd). Confirme a mudança (contrato §2).',
   nodeVersion: (wanted, active) =>

@@ -6,6 +6,18 @@ version.
 
 ## [Unreleased]
 
+### Changed
+
+- `core`: the autonomous mode runs without permission prompts. `.claude/settings.json` allows the
+  writes the contract already authorizes (`git push`, `git switch main`, `git pull --ff-only`,
+  `gh pr create`, `gh pr merge`, `gh issue edit`, `gh issue comment`, `gh issue create`); the
+  `deny` rules and the guard still block push to `main`, force push and `--no-verify`. The guard
+  now also blocks `gh pr merge --admin` and asks before `gh pr merge` unless `main` requires
+  `ci-ok` on GitHub. `/next` handles one issue per session and ends with `NEXT: CONTINUE` or
+  `NEXT: STOP` for a loop outside the session (`claude -p "/next"`). New
+  `.claude/scripts/next-check.mjs` replaces the raw `gh api` calls for the protection and approval
+  checks, so `gh api` stays under `ask`.
+
 ## [0.1.0] - 2026-12-09
 
 ### Added

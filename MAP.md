@@ -35,7 +35,7 @@ Dependabot alerts and security updates. Releases are tags (`v0.1.0`), never move
 | Design and targets | `.sdd/features/template/DESIGN.md` (when a design doc is mandatory, and its template), `.sdd/NON-FUNCTIONAL-REQUIREMENTS.md` (targets as numbers) | Implemented |
 | TypeScript | `packages/tsconfig/base.json` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) | Implemented |
 | Formatting | Prettier (`.prettierrc.json`), checked in `pnpm verify` and CI | Implemented |
-| Claude Code | `.claude/settings.json` (MCP servers only by explicit list), `hooks/guard.mjs`, read-only auditor with its own hook, `/next`, `/review`, `/bootstrap`, `/auditar` | Implemented |
+| Claude Code | `.claude/settings.json` (MCP servers only by explicit list; the writes `/next` needs run without a prompt), `hooks/guard.mjs` (also checks that `main` requires `ci-ok` before `gh pr merge`), `scripts/next-check.mjs` (protection and issue approval reads), read-only auditor with its own hook, `/next` (one issue per session), `/review`, `/bootstrap`, `/auditar` | Implemented |
 | Git hooks | `.githooks/pre-push` (main), `.githooks/commit-msg` (Conventional Commits + `Refs:`), activated by `prepare` | Implemented |
 | CI | `.github/workflows/ci.yml` with bootstrap guards and `ci-ok`; `ai-review.yml` off by default | Implemented |
 | Supply chain | Exact versions, `minimumReleaseAge` 7 days, `allowBuilds`, `pnpm audit`, license allowlist (`.github/license-policy.json`, `scripts/check-licenses.mjs`), SBOM artifact per CI run, Trivy on images, Renovate without automerge, Actions by SHA | Implemented |
@@ -54,5 +54,9 @@ top of the core; `web-next` has its accessibility, design system and web securit
   command strings are run through `sh` (path fallback, blocking when the script cannot run). That
   Claude Code itself loads them from `.claude/settings.json` and the auditor frontmatter is only
   exercised inside a real session.
+- The autonomous loop (`claude -p "/next"`, one session per issue) has not yet been run end to end
+  in a throwaway project: that `-p` runs the allowed commands without a prompt, blocks an
+  ambiguous issue and leaves a `gate:human` one in `status:awaiting-approval` is still to prove
+  (#14).
 - Project-level frontmatter hooks of a subagent run only after the workspace trust dialog is
   accepted; until then the auditor's read-only hook does not run (the project guard does).
