@@ -6,6 +6,17 @@ version.
 
 ## [Unreleased]
 
+### Added
+
+- `modules/llm`: per-user rate limit on model calls (`llm.md` §5). Every route or action that calls
+  a model limits by the session's `userId` with a per-minute window and a daily cap, checked before
+  the provider call and after validation, in a store shared by the instances. Over the limit: no
+  provider call, a friendly message from `*.content.ts` saying when to retry (429 with
+  `Retry-After` on an API route), a log event and a metric. New checklist item asks for the test
+  that proves call N+1 is refused. The module adds the limit row to "Limites" in
+  `NON-FUNCTIONAL-REQUIREMENTS.md` (new `MODULE_LIMIT_ROWS` placeholder) and to the "Usuário →
+  prompt" boundary of `llm-template.md`.
+
 ### Changed
 
 - `core`: the autonomous mode runs without permission prompts. `.claude/settings.json` allows the

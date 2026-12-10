@@ -88,7 +88,11 @@ describe('module rows', () => {
       { module: 'b', manifest: { rows: { MODULE_CONTEXT_ROWS: ['| b |'], MODULE_PACKAGE_ROWS: ['| p |'] } } },
       { module: 'c', manifest: {} },
     ]);
-    assert.deepEqual(collected.rows, { MODULE_CONTEXT_ROWS: ['| a |', '| b |'], MODULE_PACKAGE_ROWS: ['| p |'] });
+    assert.deepEqual(collected.rows, {
+      MODULE_CONTEXT_ROWS: ['| a |', '| b |'],
+      MODULE_PACKAGE_ROWS: ['| p |'],
+      MODULE_LIMIT_ROWS: [],
+    });
   });
 
   test('rejects rows aimed at a table the core does not have', () => {
@@ -159,12 +163,18 @@ describe('apply.mjs', () => {
     assert.ok(existsSync(join(target, 'packages/llm-evals/run-injection-suite.ts')));
     assert.match(readFileSync(join(target, '.sdd/knowledge/README.md'), 'utf8'), /\|\n\| \[`contexts\/llm\.md`\]/);
     assert.match(readFileSync(join(target, '.sdd/MAP.md'), 'utf8'), /\|\n\| `packages\/llm-evals`/);
+    assert.match(
+      readFileSync(join(target, '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md'), 'utf8'),
+      /\|\n\| Chamadas a modelo por usuário/,
+    );
   });
 
   test('leaves no row placeholder behind without modules', () => {
     const target = join(sandbox, 'plain-app');
     apply(['--target', target, '--owner', 'octocat']);
-    assert.doesNotMatch(readFileSync(join(target, '.sdd/knowledge/README.md'), 'utf8'), /MODULE_/);
+    for (const file of ['.sdd/knowledge/README.md', '.sdd/MAP.md', '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md']) {
+      assert.doesNotMatch(readFileSync(join(target, file), 'utf8'), /MODULE_/, file);
+    }
   });
 
   test('shows the rows to add by hand when a module joins an existing project', () => {

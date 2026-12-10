@@ -53,8 +53,20 @@ o que o modelo pode fazer é limitado pelo código em volta dele, nunca pelo que
 
 ## §5 Consumo sem limite
 
-- Orçamento de tokens e de custo **por usuário e por feature**, aplicado antes da chamada, com rate
-  limit (`security.md` §11). Tamanho máximo de entrada e `max_tokens` em toda chamada.
+- **Rate limit por usuário** em toda rota ou action que chama modelo, pela identidade da sessão
+  (`userId`), nunca por um id que o cliente manda: uma janela de chamadas por minuto e um teto
+  diário, com os valores do `NON-FUNCTIONAL-REQUIREMENTS.md` → "Limites" (`security.md` §11).
+  - Checado **antes** da chamada ao provedor, depois da validação: requisição recusada pela
+    validação não conta, chamada que chegou ao provedor conta mesmo se falhar.
+  - O contador vive num armazenamento compartilhado entre as instâncias, com expiração por janela;
+    contador em memória de uma instância não limita nada com mais de uma.
+  - **Ao estourar:** nenhuma chamada ao provedor. A pessoa recebe uma mensagem amigável de
+    `*.content.ts` dizendo quando pode tentar de novo, só na área da feature, sem quebrar o resto
+    da tela; uma rota de API responde 429 com `Retry-After`. O evento é logado (com o `userId`,
+    nunca o prompt) e vira métrica por feature e janela, sem o `userId` como label
+    ([`observability.md`](observability.md) §3).
+- Orçamento de tokens e de custo **por usuário e por feature**, aplicado antes da chamada. Tamanho
+  máximo de entrada e `max_tokens` em toda chamada.
 - Gasto por feature é métrica, com alerta quando passa do esperado
   ([`observability.md`](observability.md) §3 e §4). Os limites ficam no
   `NON-FUNCTIONAL-REQUIREMENTS.md` → "Custo".
@@ -96,6 +108,7 @@ o que o modelo pode fazer é limitado pelo código em volta dele, nunca pelo que
 - [ ] Saída do modelo validada com Zod; nada dela vira HTML cru, SQL, shell, caminho ou URL sem lista (§2).
 - [ ] Tools com o escopo do usuário, argumentos validados e autorizados; ação destrutiva ou externa com confirmação (§3).
 - [ ] Provedor com ADR e linha no registro de tratamento; prompt com o mínimo; log redigido (§4).
+- [ ] Rate limit por `userId` (por minuto e teto diário) antes da chamada, com teste que prova a chamada N+1 recusada sem chegar ao provedor e a mensagem ao usuário (§5).
 - [ ] Orçamento de tokens e custo por usuário e feature, `max_tokens`, alerta de gasto (§5).
 - [ ] Versão do modelo fixa; evals da feature atualizados e rodados (§6).
 - [ ] Usuário avisado de conteúdo gerado; decisão automatizada com RIPD (§7).
