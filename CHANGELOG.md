@@ -65,8 +65,9 @@ version.
   loop runs `claude -p --permission-mode acceptEdits "/next"`, because `-p` refuses every file
   write otherwise, and the docs say to accept the workspace trust dialog once, because until then
   `-p` ignores the project's `allow` rules. `/auditar` no longer has `disable-model-invocation`,
-  so `/next` can run the audit its step 8 requires. `pnpm test:tooling` and `pnpm test:coverage`
-  are allowed: `pnpm test:*` does not match a script name with a colon.
+  so `/next` can run the audit its step 8 requires. `pnpm test:tooling`, `pnpm test:coverage`,
+  `pnpm lint:root` and `pnpm format:check` are allowed by name: `pnpm test:*` does not match a
+  script name with a colon.
 
 ## [0.1.0] - 2026-12-09
 
