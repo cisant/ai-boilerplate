@@ -114,6 +114,11 @@ export const READ_ONLY_COMMANDS = [
   'git ls-files packages',
   "git diff main...HEAD -- 'packages/*.ts'",
   'git diff main...HEAD -- .env.example',
+  'git grep -n checkAuditorCommand',
+  "git grep -n -e 'pnpm lint' -- '*.mjs'",
+  'git grep -l --cached TODO',
+  'git grep -n -e foo --or -e bar',
+  'git grep --no-untracked foo',
   'pnpm lint',
   'pnpm typecheck',
   'export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh"; nvm use; pnpm lint',
@@ -163,4 +168,26 @@ export const WRITING_COMMANDS = [
   'git diff -- .env.local',
   'git log -- packages/.ENV',
   'git status "unclosed',
+  // git grep options that read outside the index or run a pager, also abbreviated or clustered
+  'git grep --untracked KEY',
+  'git grep --untr KEY',
+  'git grep --no-index KEY',
+  'git grep --no-ind KEY',
+  'git grep -O KEY',
+  'git grep -Oless KEY',
+  'git grep -iO KEY',
+  'git grep --open-files-in-pager KEY',
+  'git grep --open=less KEY',
+  'git grep KEY -- .env',
+  'git grep KEY -- ../other',
+];
+
+// A repository where git grep finds the tracked symbol and never the secrets beside it
+export const GREP_SECRET = 'SECRET_VALUE';
+export const GREP_SYMBOL = 'trackedSymbol';
+export const GREP_REPO_FILES = [
+  { path: 'tracked.mjs', content: `export const ${GREP_SYMBOL} = 1;\n`, tracked: true },
+  { path: '.gitignore', content: '.env\n', tracked: true },
+  { path: '.env', content: `${GREP_SECRET}=1\n`, tracked: false },
+  { path: 'untracked.mjs', content: `// ${GREP_SECRET}\n`, tracked: false },
 ];
