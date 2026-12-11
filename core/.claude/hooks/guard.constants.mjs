@@ -3,7 +3,8 @@ export const PROTECTED_BRANCHES = ['main', 'master'];
 // `.env`, `.env.local`, `.env.production`... but not the versioned example.
 export const ENV_FILE_PATTERN = /(^|[/\\])\.env(\.[\w.-]+)?$/;
 export const ENV_EXAMPLE_PATTERN = /(^|[/\\])\.env\.example$/;
-// A Grep glob such as `.env*` or `**/.env.*` reaches the real files; `.env.example` alone does not
+// A glob of the Grep tool (Claude Code versions that still have it) such as `.env*` or `**/.env.*`
+// reaches the real files; `.env.example` alone does not
 export const ENV_GLOB_PATTERN = /(^|[/\\{,])\.env(?!\.example$)/;
 // The same file named inside a shell command (cat .env, cp ./.env.local /tmp, source .env)
 export const ENV_FILE_IN_COMMAND = /(^|[\s'"=<>/])\.env(\.(?!example\b)[\w.-]+)?(?=$|[\s'";|&)<>])/;

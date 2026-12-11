@@ -112,6 +112,14 @@ version.
 
 ### Fixed
 
+- `core`: the `auditor-padroes` agent can search text again (#49). Its prompt pointed to the Grep
+  and Glob tools, which current Claude Code versions no longer offer, and its read-only Bash hook
+  allowed no search. The hook now lets `git grep` through, which reads only tracked files and so
+  never an ignored `.env`; it refuses `--untracked`, `--no-index` and `-O`/`--open-files-in-pager`,
+  also abbreviated or inside a cluster of short options. The agent's tools are `Read` and `Bash`,
+  and its prompt and the hook's messages say `git grep` and `git ls-files`. The guard's `Grep`
+  case and the `Glob,Grep` entries of `ai-review.yml` stay for versions that still have them.
+
 - `core`: the contract (§6) and `MAP.md` ("Como executar") describe `pnpm verify` with the license
   check, and `MAP.md` with the hidden Unicode check too, as `package.json` runs them. `MAP.md` no
   longer lists `pnpm dev` under "Ambientes": the core ships no app with a `dev` script, and the

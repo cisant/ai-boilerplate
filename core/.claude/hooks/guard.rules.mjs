@@ -271,6 +271,8 @@ export function judgeFileTool({ toolName, toolInput }) {
   );
   const globReachesEnv = typeof toolInput.glob === 'string' && ENV_GLOB_PATTERN.test(toolInput.glob);
   const touchesEnv = paths.some(isEnvFile) || globReachesEnv;
+  // Grep (also in the settings.json matcher) serves Claude Code versions that still have that tool;
+  // the others search through Bash, where mentionsEnvFile covers the command.
   const isFileTool = FILE_TOOLS.includes(toolName) || toolName === 'Grep';
   if (isFileTool && touchesEnv) return deny(MESSAGES.envFile);
   const editsGate =

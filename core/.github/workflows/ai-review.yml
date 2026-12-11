@@ -76,6 +76,8 @@ jobs:
               verdict is MUDANÇAS NECESSÁRIAS.
             - Write the report, in the strict template, to ${{ env.REPORT_PATH }} at the repository
               root with the Write tool. Do not modify any other file. The workflow publishes it.
+          # Glob and Grep serve Claude Code versions that still have those tools; the others search
+          # with git ls-files and rg, allowed below.
           claude_args: |
             --max-turns 100
             --allowedTools "Read,Glob,Grep,Write,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git merge-base:*),Bash(git rev-parse:*),Bash(git status:*),Bash(git ls-files:*),Bash(rg:*),Bash(ls:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr checks:*),Bash(gh issue view:*),Bash(gh run view:*)"

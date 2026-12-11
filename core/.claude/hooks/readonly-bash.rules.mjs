@@ -5,6 +5,8 @@ import {
   ENV_FILE_PATTERN,
   GIT_BLOCKED_OPTION_PREFIX,
   GIT_BLOCKED_OPTIONS,
+  GIT_GREP_BLOCKED_LONG_OPTIONS,
+  GIT_GREP_PAGER_SHORT_OPTION,
   GIT_READ_SUBCOMMANDS,
   LINE_BREAK_PATTERN,
   MESSAGES,
@@ -89,12 +91,29 @@ export function tokenize(command) {
   return tokens;
 }
 
+const LONG_OPTION_MARK = '--';
+
+const isBlockedGrepOption = (option) => {
+  if (option.startsWith(LONG_OPTION_MARK)) {
+    const [name = ''] = option.split('=');
+    // `--` alone ends the options; anything longer may be an abbreviation git grep expands
+    return (
+      name.length > LONG_OPTION_MARK.length &&
+      GIT_GREP_BLOCKED_LONG_OPTIONS.some((blocked) => blocked.startsWith(name))
+    );
+  }
+  return option.startsWith('-') && option.includes(GIT_GREP_PAGER_SHORT_OPTION);
+};
+
 const checkGit = (args) => {
   const [subcommand = '', ...options] = args;
   if (!GIT_READ_SUBCOMMANDS.includes(subcommand)) return deny(MESSAGES.gitSubcommand(subcommand));
 
   const blockedOption = options.find(
-    (option) => GIT_BLOCKED_OPTIONS.includes(option) || option.startsWith(GIT_BLOCKED_OPTION_PREFIX),
+    (option) =>
+      GIT_BLOCKED_OPTIONS.includes(option) ||
+      option.startsWith(GIT_BLOCKED_OPTION_PREFIX) ||
+      (subcommand === 'grep' && isBlockedGrepOption(option)),
   );
   if (blockedOption) return deny(MESSAGES.gitOption(blockedOption));
 

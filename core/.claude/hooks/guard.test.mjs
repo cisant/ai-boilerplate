@@ -21,6 +21,9 @@ import {
   BLOCKED_ON_FEATURE_BRANCH,
   BLOCKED_ON_MAIN,
   GIT_ENV,
+  GREP_REPO_FILES,
+  GREP_SECRET,
+  GREP_SYMBOL,
   GUARD,
   NOT_ALLOWED,
   PROJECT_ROOT,
@@ -278,6 +281,39 @@ describe('readonly-bash.mjs (auditor)', () => {
   test('fails closed on input it cannot parse', () => {
     const result = spawnSync(process.execPath, [READONLY_BASH], { input: 'not json', encoding: 'utf8' });
     assert.equal(result.status, 2);
+  });
+
+  describe('git grep searches only tracked files', () => {
+    let repo;
+
+    before(() => {
+      repo = mkdtempSync(join(tmpdir(), 'grep-'));
+      git({ args: ['init', '-b', 'main', repo], cwd: repo });
+      for (const file of GREP_REPO_FILES) writeFileSync(join(repo, file.path), file.content);
+      const trackedPaths = GREP_REPO_FILES.filter((file) => file.tracked).map((file) => file.path);
+      git({ args: ['add', ...trackedPaths], cwd: repo });
+      git({ args: ['commit', '-m', 'initial'], cwd: repo });
+    });
+
+    after(() => {
+      rmSync(repo, { recursive: true, force: true });
+    });
+
+    const grep = (pattern) => {
+      const command = `git grep -n ${pattern}`;
+      assert.equal(runHook({ hook: READONLY_BASH, input: bash({ command, cwd: repo }) }).status, 0);
+      return spawnSync('git', ['grep', '-n', pattern], { cwd: repo, env: GIT_ENV, encoding: 'utf8' });
+    };
+
+    test('finds a symbol in a tracked file', () => {
+      assert.match(grep(GREP_SYMBOL).stdout, /tracked\.mjs/);
+    });
+
+    test('does not read .env nor an untracked file', () => {
+      const result = grep(GREP_SECRET);
+      assert.equal(result.status, 1, result.stderr);
+      assert.equal(result.stdout, '');
+    });
   });
 });
 

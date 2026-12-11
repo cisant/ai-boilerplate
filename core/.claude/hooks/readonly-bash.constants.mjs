@@ -1,11 +1,18 @@
-// What the auditor may run through Bash. Everything else, including reading files, goes through the
-// Read, Grep and Glob tools, which the project guard and the `deny` rules already cover.
-export const GIT_READ_SUBCOMMANDS = ['status', 'diff', 'show', 'log', 'ls-files'];
+// What the auditor may run through Bash. Reading a file goes through the Read tool, which the project
+// guard and the `deny` rules already cover; searching text goes through git grep, which reads only
+// tracked files and so never an ignored .env.
+export const GIT_READ_SUBCOMMANDS = ['status', 'diff', 'show', 'log', 'ls-files', 'grep'];
 
 // --output writes a file; --ext-diff runs an external program; --no-index reads files outside git
 // (an .env, say), around the deny rules. Git rejects abbreviated long options, so the match is exact.
 export const GIT_BLOCKED_OPTIONS = ['--output', '--ext-diff', '--no-index'];
 export const GIT_BLOCKED_OPTION_PREFIX = '--output=';
+
+// git grep options that read untracked files or files outside git, or run a pager. Unlike git diff,
+// git grep takes an unambiguous abbreviation (`--untr`), so a prefix of these counts, and `-O` also
+// works inside a cluster of short options (`-iO`).
+export const GIT_GREP_BLOCKED_LONG_OPTIONS = ['--untracked', '--no-index', '--open-files-in-pager'];
+export const GIT_GREP_PAGER_SHORT_OPTION = 'O';
 
 // Absolute path, ~, or a .. segment (also as an option value, `--x=/a` or `-O/a`). With a path
 // outside the repository, git diff switches to --no-index on its own.
@@ -53,5 +60,6 @@ export const MESSAGES = {
   envFile: (path) => `Arquivo .env não é lido pelo auditor: ${path}.`,
   pnpm: `Do pnpm, só ${PNPM_READ_SCRIPTS.map((script) => `\`pnpm ${script}\``).join(' e ')}, sem argumentos.`,
   nodeActivation: 'A ativação do Node só é aceita antes de `pnpm lint` ou `pnpm typecheck`.',
-  program: (program) => `${program} fora da lista. Para ler arquivo ou buscar texto, use Read, Grep e Glob.`,
+  program: (program) =>
+    `${program} fora da lista. Para ler arquivo, use Read; para buscar texto, \`git grep\`; para listar arquivos, \`git ls-files\`.`,
 };
