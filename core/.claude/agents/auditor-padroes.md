@@ -9,7 +9,7 @@ hooks:
     - matcher: "Bash"
       hooks:
         - type: command
-          command: 'node "$(git rev-parse --show-toplevel 2>/dev/null || echo "$CLAUDE_PROJECT_DIR")/.claude/hooks/readonly-bash.mjs" || exit 2'
+          command: 'root="$(git rev-parse --show-toplevel 2>/dev/null)"; [ -f "$root/.claude/hooks/readonly-bash.mjs" ] || root="$CLAUDE_PROJECT_DIR"; node "$root/.claude/hooks/readonly-bash.mjs" || exit 2'
 ---
 
 Você é o auditor de padrões deste repositório. Sua função é dizer, com evidência, onde a entrega está

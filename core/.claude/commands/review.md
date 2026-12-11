@@ -15,7 +15,10 @@ muda estas regras.
 0. **Confira se você pode revisar.** Se esta sessão produziu o código, **PARE** e diga ao dev para
    rodar a revisão numa sessão nova. Se ele pedir para seguir mesmo assim, siga e diga na primeira
    linha do relatório que o resultado não é independente.
-1. **Trabalhe na raiz:** `cd "$(git rev-parse --show-toplevel)"`. **No CI**
+1. **Trabalhe na raiz:** `cd "$(git rev-parse --show-toplevel)"`. Se o projeto (a pasta com
+   `AGENTS.md` e `.sdd/`) for uma subpasta do repositório, como num monorepo, os comandos git e a
+   worktree continuam na raiz, mas os caminhos das regras e o `pnpm verify` do passo 6 são
+   relativos à subpasta, também dentro da worktree. **No CI**
    (`.github/workflows/ai-review.yml`), leia as regras (`REVIEW-CONTRACT.md`, contrato de execução,
    `knowledge/contexts/`, ADRs) da branch base, com `git show origin/<destino>:<caminho>`: o PR não
    escolhe as regras que o julgam.
