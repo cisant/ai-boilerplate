@@ -202,9 +202,19 @@ Dívida que sobrevive à entrega vai para `MAP.md` → "Dívidas conhecidas".
 Os módulos aplicados acrescentam linhas a esta tabela (e2e, validação real, Lighthouse). Rode com o
 Node do `.nvmrc` e o pnpm do `packageManager` (`MAP.md` → "Como executar").
 
-**Antes de dizer que terminou:** os comandos acima verdes, os checklists de `code.md`,
-`security.md` e dos contextos acionados percorridos contra o diff, e `/auditar` no escopo da
-entrega.
+**Antes de dizer que terminou:** os comandos acima verdes, que são o critério de máquina, e o diff
+atendendo `code.md`, `security.md` e os contextos acionados. Os checklists no fim de cada contexto
+são referência do que conferir, não roteiro.
+
+**`/auditar` por gatilho.** Uma segunda leitura independente, num subagente, só quando a entrega:
+
+- toca login, tokens ou sessão, pagamento, dado pessoal ou uma entrada externa nova;
+- toca um portão (a lista do `gate:human` no §3.2);
+- adiciona dependência.
+
+Fora disso, a checagem independente é o `/review`. Chame o `/auditar` com o escopo e dizendo que o
+`pnpm verify` passou, para ele não rodar lint e typecheck de novo. Corrija Alta e Média; o que
+exigir decisão vai para o dev.
 
 - Testes unitários ficam ao lado do código (`*.test.ts`).
 - Não apague nem enfraqueça teste para a validação passar.

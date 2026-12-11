@@ -65,8 +65,9 @@ Rode cada comando sozinho, sem `&&` nem `;`: assim cada um casa com a permissão
    mesma falha. Antes de cada uma, compare a hora atual com o início: se a tentativa não cabe no
    tempo que resta, não comece. Na 4ª, ou sem orçamento para ela, vá para "Parar". Nunca afrouxe
    check, teste ou regra para passar.
-8. **Audite:** `/auditar` no escopo da entrega. Corrija Alta e Média; o que exigir decisão vai para
-   "Parar".
+8. **Audite, se um gatilho casar** (contrato §6: segurança, portão, dependência nova): `/auditar`
+   no escopo da entrega, dizendo que o `pnpm verify` passou. Corrija Alta e Média; o que exigir
+   decisão vai para "Parar". Sem gatilho, siga.
 9. **Registre** o `RECORD.md` com a evidência de cada critério, em commit próprio.
 10. **PR:** `git push -u origin <branch>` e `gh pr create` com título em Conventional Commits, corpo
     no template (checklists preenchidos com evidência) e `Closes #<n>`.

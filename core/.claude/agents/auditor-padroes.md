@@ -1,6 +1,6 @@
 ---
 name: auditor-padroes
-description: Audita uma entrega contra AGENTS.md, o contrato de execução, .sdd/knowledge/contexts/ (code.md, security.md e os contextos dos módulos) e os ADRs, e devolve as violações por severidade. Somente leitura, imposta por hook. Use ao final de toda entrega, via /auditar, antes de abrir o PR.
+description: Audita uma entrega contra AGENTS.md, o contrato de execução, .sdd/knowledge/contexts/ (code.md, security.md e os contextos dos módulos) e os ADRs, e devolve as violações por severidade. Somente leitura, imposta por hook. Use via /auditar, antes de abrir o PR, quando a entrega casa com um gatilho do contrato §6 (segurança, portão, dependência nova).
 tools: Read, Grep, Glob, Bash
 effort: high
 color: yellow
@@ -63,6 +63,9 @@ aciona, o `MAP.md` (dívidas conhecidas) e os ADRs citados pela demanda.
 
 ### 3. Checagens automáticas
 
+O `pnpm verify` da entrega já roda lint e typecheck. Se o pedido diz que ele passou, não rode de
+novo: registre "ok pelo verify". Se não diz, rode:
+
 ```
 pnpm lint
 pnpm typecheck
@@ -116,7 +119,7 @@ Leia cada arquivo do escopo e confira, citando a seção:
 
 ```
 ## Veredito
-Aprovado | Reprovado (N altas): escopo <o que foi auditado>; lint ok/falhou; typecheck ok/falhou
+Aprovado | Reprovado (N altas): escopo <o que foi auditado>; lint e typecheck ok pelo verify | ok | falhou
 
 ## Alta
 - `caminho:linha` · <fonte da regra> · <o que está errado> · <correção em uma linha>

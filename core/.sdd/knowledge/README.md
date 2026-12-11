@@ -25,5 +25,5 @@ Os módulos aplicados acrescentam contextos (ex.: `contexts/web.md`, `contexts/l
 deles nesta tabela; quem aplica um módulo num projeto que já existia acrescenta a linha à mão (o
 instalador mostra qual). Contexto novo só quando a área tiver armadilhas próprias.
 
-Cada contexto termina num checklist. Antes de dizer que terminou, percorra o checklist de cada
-contexto que a tarefa acionou, item a item contra o diff.
+Cada contexto termina num checklist: a referência do que o diff precisa atender em cada contexto
+que a tarefa acionou, antes de dizer que terminou.

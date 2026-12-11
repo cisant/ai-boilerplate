@@ -5,7 +5,7 @@ em `knowledge/contexts/` com as regras da stack deles.
 
 Cada seção diz **o que o lint garante** (rodando `pnpm lint`, com a prova em
 [`packages/eslint-config/lint-fixtures/`](../../../packages/eslint-config/eslint-config.test.ts)) e
-**o que é julgamento** (conferido pelo `/auditar` e pela revisão). As mensagens de erro do lint citam
+**o que é julgamento** (conferido pela revisão e, por gatilho, pelo `/auditar`). As mensagens de erro do lint citam
 a seção daqui.
 
 Regra que atrapalha um caso legítimo muda **aqui e no lint, no mesmo PR**. `eslint-disable` não
@@ -258,7 +258,7 @@ dizer o que ele é, ou mude a regra aqui e no lint no mesmo PR.
 
 ## Checklist de entrega
 
-Percorra contra o diff, item a item:
+O que o diff precisa atender. É referência do que conferir, não roteiro:
 
 - [ ] Cada arquivo novo tem uma responsabilidade e o sufixo da camada (§1).
 - [ ] Nenhum tipo, busca ou constante duplicado do que já existe (§1, §3).

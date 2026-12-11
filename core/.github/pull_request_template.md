@@ -18,7 +18,7 @@ Closes #
 - [ ] `pnpm verify` verde
 - [ ] `pnpm test:coverage` acima do piso
 - [ ] Os comandos dos módulos que a mudança aciona (contrato §6) verdes
-- [ ] `/auditar` rodado no escopo, sem Alta nem Média em aberto
+- [ ] `/auditar` rodado no escopo, sem Alta nem Média em aberto, se a mudança casa com um gatilho do contrato §6 (segurança, portão, dependência nova); "n/a" se não casa
 - [ ] `.sdd/features/<data>-<slug>/` com `PLAN.md` e `RECORD.md`, em commits próprios
 - [ ] Docs atualizadas quando aplicável (`MAP.md`, `knowledge/`, ADR, threat model)
 - [ ] Textos voltados ao usuário em pt-BR e sem travessão

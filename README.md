@@ -64,7 +64,8 @@ copied.
 ## Autonomous mode
 
 `/next` takes the next `status:ready` issue from the GitHub queue and carries it to a pull request:
-plan, tests for the acceptance criteria first, code, `pnpm verify`, `/auditar`, then the PR. It
+plan, tests for the acceptance criteria first, code, `pnpm verify`, `/auditar` when the change
+touches security, a gate or a new dependency, then the PR. It
 handles one issue per session and ends with `NEXT: CONTINUE` or `NEXT: STOP`. Run it yourself, one
 issue at a time, or in a loop with a fresh session per issue, so the context never grows. `hours`
 and `cost` are the per-issue budget from the brief:

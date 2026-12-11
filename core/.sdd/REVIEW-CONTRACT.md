@@ -53,7 +53,8 @@ não é dispensado: os critérios de aceite e a fase 2 leem os auxiliares.
 
 | Lente | A pergunta |
 |---|---|
-| Segurança e privacidade | Algum item do checklist de `security.md` foi tocado? Segredo, token ou dado pessoal em URL, log, storage ou bundle? Entrada externa sem Zod? Autorização decidida fora do servidor? Dependência nova com versão aberta? |
+| Segurança e privacidade | Todo item do checklist de `security.md` que o diff toca. Em especial: entrada externa sem `safeParse` de Zod, ou com type guard escrito à mão na fronteira; valor externo concatenado em shell, SQL cru, caminho de arquivo ou URL de redirect; autorização decidida no cliente, ou ID de dono vindo do cliente em vez da sessão; segredo ou token literal, `process.env` lido fora do módulo de env, provedor fake permitido em produção; dado pessoal ou token em URL, log, storage, analytics ou bundle; dependência nova com versão aberta ou `allowBuilds` sem justificativa; check, teste, regra de lint, `deny` ou hook desligado, pulado ou afrouxado |
+| Padrões | O diff atende `code.md` e os contextos acionados, no que o lint não garante: uma responsabilidade por arquivo e helper que recebe o dado pronto (§1); sem aninhamento fundo, `else` evitável nem flag booleana de comportamento (§2); tipo derivado em vez de redigitado (§3); texto do usuário em `*.content.ts`, em pt-BR e sem travessão (§4); erro esperado como `Failure<Reason>` (§5); comentário que explica o porquê, sem narrar a mudança, sem `TODO` e sem código morto (§10). Cite a seção; sem seção que proíba, não é achado |
 | Escopo | O diff bate com o `PLAN.md` e a issue? Nada a mais, nada a menos |
 | Corretude | Casos de borda, erro, vazio e limite? Concorrência? O caminho inteiro está ligado? |
 | Arquitetura | Camada certa (`code.md` §1)? Helper puro, orquestração fora da apresentação? |

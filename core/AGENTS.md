@@ -24,8 +24,8 @@ Classifique primeiro:
 - **Revisão** → [`/review`](.claude/commands/review.md), sob
   [`.sdd/REVIEW-CONTRACT.md`](.sdd/REVIEW-CONTRACT.md), **numa sessão que não escreveu o código**.
 - **Auditoria de padrões** → [`/auditar`](.claude/skills/auditar/SKILL.md) (agente
-  [`auditor-padroes`](.claude/agents/auditor-padroes.md), somente leitura), ao final de toda
-  entrega de código.
+  [`auditor-padroes`](.claude/agents/auditor-padroes.md), somente leitura), quando a entrega casa
+  com um gatilho do contrato §6 (segurança, portão, dependência nova).
 - **Mapa desatualizado** → [`/bootstrap`](.claude/commands/bootstrap.md).
 
 ## Comportamento
@@ -49,9 +49,9 @@ Classifique primeiro:
 - Os outros contextos de `.sdd/knowledge/contexts/` (escalabilidade, resiliência, observabilidade,
   release, e os dos módulos) entram **por gatilho**, pela tabela de
   [`.sdd/knowledge/README.md`](.sdd/knowledge/README.md).
-- **Antes de dizer que terminou:** `pnpm verify` verde, os checklists dos dois arquivos acima e dos
-  contextos acionados percorridos item a item contra o diff, e `/auditar` no escopo da entrega,
-  corrigindo tudo o que ele apontar ou perguntando o que exigir decisão.
+- **Antes de dizer que terminou:** `pnpm verify` verde e o diff atendendo os dois arquivos acima e
+  os contextos acionados (os checklists deles são referência), e `/auditar` se um gatilho do
+  contrato §6 casar.
 - **`eslint-disable` não funciona** (`noInlineConfig`): se uma regra atrapalha um caso legítimo,
   mude a regra e a seção do `code.md` juntas, no mesmo PR, ou pergunte.
 
