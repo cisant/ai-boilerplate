@@ -44,6 +44,16 @@ export const PUSH_FLAGS_WITH_VALUE = [
 export const HIDDEN_CONTEXT_PATTERN = /\$\(|`|\b(?:ba|z|da)?sh\s+-c\b|\beval\b|\bxargs\b/;
 export const HIDDEN_PUSH_PATTERN = /\bgit\b[\s\S]*\bpush\b/;
 
+// Read commands that run without asking (settings.json). An unattended /next can also comment on
+// issues, so a read reaching outside the project would be a way to publish a local secret.
+export const SCOPED_READ_COMMANDS = ['ls', 'rg'];
+// `rg --pre <cmd>` runs a program on every file it searches
+export const RG_EXEC_FLAG = /^--pre(=|$)/;
+// /review's disposable worktree sits next to the git root (`<raiz>/../review-<id>`)
+export const REVIEW_WORKTREE_PREFIX = 'review-';
+// `$HOME/x` or `${XDG_CONFIG_HOME}/x` cannot be resolved without the shell: never in scope
+export const SHELL_VARIABLE = /\$[A-Za-z_{]/;
+
 // Runtimes that must match the Node pinned in .nvmrc
 export const NODE_RUNTIMES = ['node', 'npm', 'npx', 'pnpm', 'tsx', 'corepack'];
 export const NVM_ACTIVATION = /nvm\.sh|\bnvm\s+(use|exec)\b|\bfnm\s+(use|exec)\b/;
@@ -65,5 +75,8 @@ export const MESSAGES = {
   gateEdit:
     'Este arquivo é um portão do repositório (workflows, .claude, .githooks, .mcp.json ou contratos do .sdd). Confirme a mudança (contrato §2).',
   nodeVersion: (wanted, active) =>
-    `Bloqueado: o .nvmrc fixa o Node ${wanted}, e o ativo é o ${active}. Ative a versão certa antes, por exemplo: nvm use`,
+    `Bloqueado: o .nvmrc fixa o Node ${wanted}, e o ativo é o ${active}. Abra o claude (ou o loop) num shell que já tenha o Node certo no PATH, por exemplo depois de nvm use: comando composto não casa com as permissões.`,
+  readOutsideProject: (path) =>
+    `Bloqueado: ${path} fica fora do projeto. A leitura liberada sem pergunta (ls, rg) vale só dentro dele e da worktree do /review; fora disso, peça ao dev.`,
+  rgPre: 'Bloqueado: rg --pre roda um programa em cada arquivo buscado. Busque sem --pre.',
 };

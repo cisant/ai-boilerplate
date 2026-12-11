@@ -93,8 +93,10 @@ It runs unattended and reads issues other people write, so it has hard limits
   and the text has not been edited since. Anything else is skipped untouched.
 - **Budget per issue**, in wall-clock time and model cost. Over budget, it stops.
 - **No prompts, same locks.** `.claude/settings.json` allows only the git and `gh` writes the
-  contract authorizes (push, pull request, merge, issue labels and comments). Push to `main`, force
-  push, `--no-verify` and `gh pr merge --admin` stay blocked.
+  contract authorizes (push, pull request, merge, issue labels and comments), plus `ls`, `rg` and
+  `git rev-parse`. Push to `main`, force push, `--no-verify` and `gh pr merge --admin` stay
+  blocked, and the guard keeps `ls` and `rg` inside the project, since the loop can also comment on
+  issues.
 - **Merge only when safe.** Squash merge only with `ci-ok` green, no `gate:human` label, and `main`
   requiring `ci-ok` on GitHub (the guard hook checks it before every merge), so GitHub refuses a red
   merge even if the agent errs. Changes to login, payments, sensitive data, new dependencies or the

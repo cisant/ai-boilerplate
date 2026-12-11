@@ -118,10 +118,14 @@ falta.
   produção e com a saída de rede limitada ao GitHub, ao registro de pacotes e à API do modelo.
 - **Permissões.** O `.claude/settings.json` libera sem perguntar só a escrita git deste contrato
   (§2): `git switch main`, `git pull --ff-only`, push, `gh pr create`, `gh pr merge`,
-  `gh issue edit`, `gh issue comment`, `gh issue create`, e as leituras de
-  `.claude/scripts/next-check.mjs`. A trava continua nos `deny` e no hook `guard.mjs`: push na
-  `main`, push forçado e `--no-verify` seguem bloqueados; `gh pr merge --admin` é bloqueado; e
-  `gh pr merge` pede confirmação quando a `main` não exige `ci-ok` no GitHub.
+  `gh issue edit`, `gh issue comment`, `gh issue create`, as leituras de
+  `.claude/scripts/next-check.mjs`, e `ls`, `rg` e `git rev-parse`. A trava continua nos `deny` e
+  no hook `guard.mjs`: push na `main`, push forçado e `--no-verify` seguem bloqueados;
+  `gh pr merge --admin` é bloqueado; `gh pr merge` pede confirmação quando a `main` não exige
+  `ci-ok` no GitHub; e `ls` e `rg` só leem dentro do projeto (e da worktree do `/review`), sem
+  `rg --pre`, porque o `/next` também comenta em issues. Arquivo se lê com a ferramenta de leitura,
+  não com `cat`. `git fetch` e `git worktree` pedem confirmação: só o `/review` os usa, com o dev
+  presente.
 - **Merge só atrás da proteção.** O `/next` faz merge só quando a proteção da `main` (ou um
   ruleset) exige o check `ci-ok`, inclusive para admins: assim o GitHub recusa um merge vermelho
   mesmo que o agente erre. Sem isso, a issue para em `status:awaiting-approval` com o PR aberto.

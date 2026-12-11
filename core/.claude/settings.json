@@ -20,6 +20,9 @@
       "Bash(git diff:*)",
       "Bash(git log:*)",
       "Bash(git show:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(ls:*)",
+      "Bash(rg:*)",
       "Bash(git switch -c:*)",
       "Bash(git switch main)",
       "Bash(git pull --ff-only)",
@@ -41,6 +44,9 @@
       "Bash(gh run view:*)"
     ],
     "ask": [
+      "Bash(git fetch:*)",
+      "Bash(git worktree add:*)",
+      "Bash(git worktree remove:*)",
       "Bash(gh pr review:*)",
       "Bash(gh pr comment:*)",
       "Bash(gh api:*)",

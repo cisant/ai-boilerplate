@@ -98,8 +98,9 @@ Ele roda sem ninguém olhando e lê issues que outras pessoas escrevem, então t
   texto não mudou depois disso. As outras ele pula, sem mexer nelas.
 - **Orçamento por issue**, em tempo de relógio e custo de modelo. Estourou, ele para.
 - **Sem confirmação, com as mesmas travas.** O `.claude/settings.json` libera só a escrita git e
-  `gh` que o contrato autoriza (push, PR, merge, rótulos e comentários de issue). Push na `main`,
-  push forçado, `--no-verify` e `gh pr merge --admin` continuam bloqueados.
+  `gh` que o contrato autoriza (push, PR, merge, rótulos e comentários de issue), mais `ls`, `rg` e
+  `git rev-parse`. Push na `main`, push forçado, `--no-verify` e `gh pr merge --admin` continuam
+  bloqueados, e o hook mantém `ls` e `rg` dentro do projeto, porque o loop também comenta em issues.
 - **Merge só quando é seguro.** Squash merge só com `ci-ok` verde, sem o rótulo `gate:human` e com a
   `main` exigindo `ci-ok` no GitHub (o hook confere antes de cada merge), para o GitHub recusar um
   merge vermelho mesmo que o agente erre. Mudança em login, pagamento, dado sensível, dependência

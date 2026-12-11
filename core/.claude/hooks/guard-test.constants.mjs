@@ -78,7 +78,18 @@ export const AUTONOMOUS_ALLOW = [
   'Bash(pnpm test:coverage:*)',
   'Bash(pnpm lint:root:*)',
   'Bash(pnpm format:check:*)',
+  // The reads the contract (§1) and /review ask for; the guard keeps ls and rg inside the project
+  'Bash(ls:*)',
+  'Bash(rg:*)',
+  'Bash(git rev-parse:*)',
 ];
+
+// /review runs with the dev present, and these can run a program: `git fetch --upload-pack`, the
+// hooks of an untrusted branch checked out by `git worktree add`
+export const REVIEW_ASK = ['Bash(git fetch:*)', 'Bash(git worktree add:*)', 'Bash(git worktree remove:*)'];
+
+// The Read tool reads files under the deny rules; `cat` through Bash would go around them
+export const NOT_ALLOWED = ['Bash(cat:*)', 'Bash(git fetch:*)', 'Bash(git worktree add:*)'];
 
 export const AUTONOMOUS_DENY = [
   'Bash(git push --force:*)',

@@ -1,5 +1,7 @@
 // Pure decisions for the PreToolUse guard. No I/O here: guard.mjs reads stdin, git and .nvmrc, and
 // passes the facts in. Each function returns a verdict or null (no opinion).
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+
 import {
   ADMIN_MERGE_FLAG,
   COMMAND_PREFIXES,
@@ -21,6 +23,10 @@ import {
   PROTECTED_BRANCHES,
   PUSH_ALL_FLAGS,
   PUSH_FLAGS_WITH_VALUE,
+  REVIEW_WORKTREE_PREFIX,
+  RG_EXEC_FLAG,
+  SCOPED_READ_COMMANDS,
+  SHELL_VARIABLE,
   WRITE_TOOLS,
 } from './guard.constants.mjs';
 
@@ -194,6 +200,52 @@ export const judgePrMergeFlags = (merges) =>
 
 export const looksLikeHiddenPush = (command) =>
   HIDDEN_CONTEXT_PATTERN.test(command) && HIDDEN_PUSH_PATTERN.test(command);
+
+/**
+ * The arguments of each `ls` and `rg` in a command line that could name a path, and whether an `rg`
+ * runs a program. Flags are skipped; a search pattern is kept, and resolving it finds nothing.
+ */
+export function findScopedReads(command) {
+  const reads = splitShell(command)
+    .map(stripPrefixes)
+    .filter(([program]) => SCOPED_READ_COMMANDS.includes(program ?? ''));
+  return {
+    runsProgram: reads.some(
+      ([program, ...args]) => program === 'rg' && args.some((arg) => RG_EXEC_FLAG.test(arg)),
+    ),
+    pathTokens: reads.flatMap(([, ...args]) => args.filter((arg) => !arg.startsWith('-'))),
+  };
+}
+
+/** `~/x` and relative tokens become absolute; a token with a shell variable cannot: null. */
+export function resolveReadPath({ token, cwd, home }) {
+  if (SHELL_VARIABLE.test(token)) return null;
+  if (token === '~' || token.startsWith(`~${sep}`)) return join(home, token.slice(1));
+  if (token.startsWith('~')) return null;
+  return resolve(cwd, token);
+}
+
+const isInside = ({ path, root }) => {
+  const fromRoot = relative(root, path);
+  return fromRoot === '' || (!fromRoot.startsWith('..') && !isAbsolute(fromRoot));
+};
+
+/** Inside the project, or inside a /review worktree next to it (`<raiz>/../review-<id>`). */
+export function isInReadScope({ path, projectRoot }) {
+  if (isInside({ path, root: projectRoot })) return true;
+  const fromParent = relative(dirname(projectRoot), path);
+  const [worktree] = fromParent.split(sep);
+  return (
+    isInside({ path, root: dirname(projectRoot) }) && (worktree ?? '').startsWith(REVIEW_WORKTREE_PREFIX)
+  );
+}
+
+/** `rg --pre` runs a program; a read of an existing path outside the scope could publish it. */
+export function judgeScopedReads({ runsProgram, outsidePath }) {
+  if (runsProgram) return deny(MESSAGES.rgPre);
+  if (outsidePath) return deny(MESSAGES.readOutsideProject(outsidePath));
+  return null;
+}
 
 /** Whether a command line starts a Node runtime anywhere (and does not switch Node itself first). */
 export function runsNode(command) {

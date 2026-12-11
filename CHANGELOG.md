@@ -55,6 +55,14 @@ version.
 
 ### Changed
 
+- `core`: `ls`, `rg` and `git rev-parse` run without asking, so `/next` reads the project without
+  a denied call. Because `/next` can also comment on issues, the guard denies `ls` and `rg` on an
+  existing path outside the project (symlinks resolved; `/review`'s worktree next to it is fine),
+  a path it cannot resolve without the shell, and `rg --pre`. `cat` stays out of the list (the Read
+  tool reads files under the deny rules), and `git fetch` and `git worktree` ask, since only
+  `/review` uses them, with the developer present. The guard's message for the wrong Node says to
+  start the session with the right Node in `PATH` instead of suggesting a compound command.
+
 - `core`: the autonomous mode cycle lives only in `.claude/commands/next.md`, which loads when
   `/next` runs. The contract's §3.2, loaded in every session, keeps what holds outside `/next`
   (prerequisites, limits, one issue per session, the `gate:human` list and the labels) and points

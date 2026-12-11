@@ -40,5 +40,9 @@ sem isso, o `claude -p` ignora o `allow` do `.claude/settings.json` e o `/next` 
 `--permission-mode acceptEdits` libera a escrita de arquivos, que o `-p` recusa sem perguntar; os
 comandos continuam presos ao `allow`, e o `guard.mjs` confere cada escrita.
 
+Rode o loop num shell que já tenha o Node do `.nvmrc` no `PATH` (por exemplo depois de `nvm use`,
+ou numa imagem com essa versão). O `guard.mjs` recusa `pnpm` com outro Node, e trocar de versão
+dentro da sessão pede comando composto, que não casa com o `allow`.
+
 Sem terminal, o `/loop /next` do Claude Code também serve, mas reaproveita a sessão: prefira o
 loop de shell.

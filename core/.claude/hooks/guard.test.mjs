@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
@@ -22,9 +22,11 @@ import {
   BLOCKED_ON_MAIN,
   GIT_ENV,
   GUARD,
+  NOT_ALLOWED,
   PROJECT_ROOT,
   READ_ONLY_COMMANDS,
   READONLY_BASH,
+  REVIEW_ASK,
   SETTINGS,
   WRITING_COMMANDS,
 } from './guard-test.constants.mjs';
@@ -147,6 +149,62 @@ describe('guard.mjs', () => {
   });
 });
 
+// ls and rg run without asking, and /next can comment on issues: a read outside the project could
+// publish a local secret, so the guard keeps them inside it.
+describe('ls and rg stay inside the project', () => {
+  let sandbox;
+  let project;
+
+  before(() => {
+    sandbox = mkdtempSync(join(tmpdir(), 'guard-read-'));
+    project = join(sandbox, 'project');
+    git({ args: ['init', '-b', 'main', project], cwd: sandbox });
+    writeFileSync(join(project, '.nvmrc'), process.versions.node.split('.')[0]);
+    mkdirSync(join(project, 'src'));
+    mkdirSync(join(sandbox, 'review-7'));
+    mkdirSync(join(sandbox, 'other'));
+    symlinkSync(join(sandbox, 'other'), join(project, 'escape'));
+  });
+
+  after(() => {
+    rmSync(sandbox, { recursive: true, force: true });
+  });
+
+  const decision = (command) => decisionOf(runHook({ hook: GUARD, input: bash({ command, cwd: project }) }));
+
+  for (const command of [
+    'ls',
+    'ls -la src',
+    'rg -n TODO src',
+    'rg "/api/users" .',
+    'rg -g "*.ts" x',
+    'ls ../review-7',
+  ]) {
+    test(`lets through: ${command}`, () => {
+      assert.equal(decision(command), 'none');
+    });
+  }
+
+  test('blocks a read of an existing path outside the project', () => {
+    assert.equal(decision(`rg token ${join(sandbox, 'other')}`), 'deny');
+    assert.equal(decision('ls ..'), 'deny');
+  });
+
+  test('blocks a read through a symlink that leaves the project', () => {
+    assert.equal(decision('ls escape'), 'deny');
+  });
+
+  test('blocks a path it cannot resolve without the shell', () => {
+    assert.equal(decision('rg token $HOME/.config'), 'deny');
+    assert.equal(decision('rg token ~root'), 'deny');
+  });
+
+  test('blocks rg --pre, which runs a program on each file', () => {
+    assert.equal(decision('rg --pre cat token src'), 'deny');
+    assert.equal(decision('rg --pre=cat token src'), 'deny');
+  });
+});
+
 // The allow rule for gh pr merge is safe only because GitHub refuses a red merge: the guard checks that.
 describe('gh pr merge (merge step of /next, contract §3.2)', () => {
   let sandbox;
@@ -259,6 +317,18 @@ describe('autonomous mode permissions', () => {
   for (const rule of AUTONOMOUS_DENY) {
     test(`still denies ${rule}`, () => {
       assert.ok(settings.permissions.deny.includes(rule), `${rule} missing from permissions.deny`);
+    });
+  }
+
+  for (const rule of REVIEW_ASK) {
+    test(`asks for ${rule}`, () => {
+      assert.ok(settings.permissions.ask.includes(rule), `${rule} missing from permissions.ask`);
+    });
+  }
+
+  for (const rule of NOT_ALLOWED) {
+    test(`does not allow ${rule}`, () => {
+      assert.ok(!settings.permissions.allow.includes(rule), `${rule} must not be in permissions.allow`);
     });
   }
 
