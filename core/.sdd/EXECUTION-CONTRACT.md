@@ -107,8 +107,10 @@ falta.
 - **Quem aprova.** Só entra na fila a issue cujo último `status:ready` foi posto por um aprovador
   do brief, e cujo texto não mudou depois disso. Um terceiro não aprova a própria issue. O `/next`
   confere as duas coisas antes de pegar a issue e pula a que falhar, sem mexer nela.
-- **Orçamento por issue.** Tempo de relógio desde o início da sessão e custo de modelo (quando a
-  ferramenta o informa), com os tetos do brief. Estourou um deles: pare e chame um humano.
+- **Orçamento por issue.** Tempo de relógio desde o início da sessão (o processo `claude -p` do
+  loop) e custo de modelo, com os tetos do brief. O loop aplica os dois tetos e encerra a sessão
+  ao atingir um deles; o modelo recebe o início e os limites para não começar o que não cabe. Uma
+  issue deixada por sessão encerrada vai para `status:blocked` no `/next` seguinte.
 - **Credenciais.** O `gh` do agente usa um token *fine-grained* só deste repositório e com prazo de
   validade: escrita em Contents, Issues e Pull requests; leitura em Commit statuses e Actions.
   Nunca Administration (apaga o repositório e mexe na proteção da `main`), nunca o token pessoal
@@ -119,8 +121,8 @@ falta.
 - **Permissões.** O `.claude/settings.json` libera sem perguntar só a escrita git deste contrato
   (§2): `git switch main`, `git pull --ff-only`, push, `gh pr create`, `gh pr merge`,
   `gh issue edit`, `gh issue comment`, `gh issue create`, as leituras de
-  `.claude/scripts/next-check.mjs`, e `ls`, `rg` e `git rev-parse`. A trava continua nos `deny` e
-  no hook `guard.mjs`: push na `main`, push forçado e `--no-verify` seguem bloqueados;
+  `.claude/scripts/next-check.mjs`, e `ls`, `rg`, `git rev-parse` e `date -u`. A trava continua nos
+  `deny` e no hook `guard.mjs`: push na `main`, push forçado e `--no-verify` seguem bloqueados;
   `gh pr merge --admin` é bloqueado; `gh pr merge` pede confirmação quando a `main` não exige
   `ci-ok` no GitHub; e `ls` e `rg` só leem dentro do projeto (e da worktree do `/review`), sem
   `rg --pre`, porque o `/next` também comenta em issues. Arquivo se lê com a ferramenta de leitura,

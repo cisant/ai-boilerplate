@@ -23,6 +23,7 @@
       "Bash(git rev-parse:*)",
       "Bash(ls:*)",
       "Bash(rg:*)",
+      "Bash(date -u:*)",
       "Bash(git switch -c:*)",
       "Bash(git switch main)",
       "Bash(git pull --ff-only)",
