@@ -72,32 +72,16 @@ O `/next` pega a próxima issue `status:ready` da fila do GitHub e a leva até o
 critérios de aceite primeiro, código, `pnpm verify`, `/auditar` quando a mudança toca segurança,
 um portão ou dependência nova, e o PR. Ele trata uma issue por
 sessão e termina com `NEXT: CONTINUE` ou `NEXT: STOP`. Rode você mesmo, uma issue por vez, ou em
-loop com uma sessão nova por issue, para o contexto nunca crescer. `horas` e `custo` são o orçamento
-por issue do brief:
+loop com uma sessão nova por issue, para o contexto nunca crescer, com o orçamento por issue do
+brief:
 
 ```sh
-horas=2
-custo=5
-for run in $(seq 1 20); do
-  inicio=$(date -u +%FT%TZ)
-  out=$(timeout "${horas}h" claude -p --permission-mode acceptEdits --max-budget-usd "$custo" \
-    --append-system-prompt "Início desta sessão: $inicio. Limites desta issue: ${horas}h de relógio e US\$ $custo de modelo; o processo é encerrado ao atingir um deles." \
-    "/next")
-  status=$?
-  printf '%s\n' "$out"
-  [ "$status" -eq 0 ] || { echo "Sessão encerrada com código $status: tempo ou custo da issue."; break; }
-  [ "$(printf '%s\n' "$out" | tail -n 1)" = 'NEXT: CONTINUE' ] || break
-done
+pnpm next:loop --hours 2 --cost 5
 ```
 
-O `timeout` e o `--max-budget-usd` são o teto rígido, fora do modelo; o prompt acrescentado mostra
-ao modelo o início e os limites. O `timeout` é do GNU coreutils (no macOS, instale o `coreutils` e
-use `gtimeout`). Rode o loop num shell que já tenha o Node do `.nvmrc` no `PATH`.
-
-Antes do primeiro giro, abra `claude` uma vez na pasta do projeto e aceite a confiança na pasta:
-até lá o `claude -p` ignora o `allow` do projeto e o `/next` para no passo 0. O `acceptEdits`
-deixa a sessão escrever arquivos, o que o `-p` recusa sem perguntar; os comandos continuam presos
-ao `allow`, e o hook de guarda confere cada escrita.
+O tempo e o `--max-budget-usd` são o teto rígido, fora do modelo, e não dependem do `timeout` do GNU
+coreutils. Quando o loop para, e o preparo antes do primeiro giro (confiança na pasta, o Node do
+`.nvmrc`), estão em [`core/.sdd/README.md`](core/.sdd/README.md), "Rodar o modo autônomo".
 
 Nos dois casos a aprovação não some, ela muda de lugar: o rótulo `status:ready` que você põe na
 issue é o plano aprovado.

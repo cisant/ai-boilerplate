@@ -67,32 +67,16 @@ copied.
 plan, tests for the acceptance criteria first, code, `pnpm verify`, `/auditar` when the change
 touches security, a gate or a new dependency, then the PR. It
 handles one issue per session and ends with `NEXT: CONTINUE` or `NEXT: STOP`. Run it yourself, one
-issue at a time, or in a loop with a fresh session per issue, so the context never grows. `hours`
-and `cost` are the per-issue budget from the brief:
+issue at a time, or in a loop with a fresh session per issue, so the context never grows, with the
+per-issue budget from the brief:
 
 ```sh
-hours=2
-cost=5
-for run in $(seq 1 20); do
-  start=$(date -u +%FT%TZ)
-  out=$(timeout "${hours}h" claude -p --permission-mode acceptEdits --max-budget-usd "$cost" \
-    --append-system-prompt "Session start: $start. Limits for this issue: ${hours}h wall clock and US\$ $cost of model cost; the process is ended when it reaches either." \
-    "/next")
-  status=$?
-  printf '%s\n' "$out"
-  [ "$status" -eq 0 ] || { echo "Session ended with code $status: the issue's time or cost."; break; }
-  [ "$(printf '%s\n' "$out" | tail -n 1)" = 'NEXT: CONTINUE' ] || break
-done
+pnpm next:loop --hours 2 --cost 5
 ```
 
-`timeout` and `--max-budget-usd` are the hard cap, outside the model; the appended prompt shows the
-model its start and limits. `timeout` is GNU coreutils (on macOS, install `coreutils` and use
-`gtimeout`). Run the loop from a shell that already has the Node of `.nvmrc` on `PATH`.
-
-Before the first run, open `claude` once in the project folder and accept the workspace trust
-dialog: until then `claude -p` ignores the project's `allow` rules and `/next` stops at step 0.
-`acceptEdits` lets the session write files, which `-p` otherwise refuses without asking; commands
-stay limited to the `allow` list, and the guard hook still checks every write.
+The time and `--max-budget-usd` are the hard cap, outside the model, and need no GNU `timeout`.
+How the loop stops, and the one-time setup before the first run (workspace trust, the Node of
+`.nvmrc`), are in [`core/.sdd/README.md`](core/.sdd/README.md), "Rodar o modo autônomo".
 
 Either way approval does not disappear, it moves: the `status:ready` label you put on the issue is
 the approved plan.

@@ -55,6 +55,15 @@ version.
 
 ### Changed
 
+- `core`: the autonomous loop is a tested script, `pnpm next:loop --hours <h> --cost <usd>`
+  (`scripts/next-loop.mjs`), instead of a bash snippet copied from three docs (#61). The time cap is
+  a Node timer that ends the session's whole process group, so macOS no longer needs GNU
+  `coreutils` and `gtimeout`. It still passes `--max-budget-usd` and appends the start and limits to
+  the system prompt. It goes on only after `NEXT: CONTINUE`; `NEXT: STOP` ends it with code 0, and a
+  failed session, the time cap or a missing verdict with code 1. The decisions live in
+  `next-loop.rules.mjs`, tested with a fake `claude`. `core/.sdd/README.md` documents the loop; both
+  READMEs point to it.
+
 - `core`: one final independent check instead of five overlapping ones. `pnpm verify` green is the
   machine criterion; the delivery checklists are a reference of what the diff must meet, not a
   script to walk item by item. `/auditar` runs only by trigger (contract §6: login, tokens or
