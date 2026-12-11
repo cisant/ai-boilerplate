@@ -133,6 +133,11 @@ falta.
   mesmo que o agente erre. Sem isso, a issue para em `status:awaiting-approval` com o PR aberto.
 - **Uma issue por sessão.** O `/next` trata uma issue e termina, para o contexto não crescer de
   uma issue para a outra. Issue com `gate:human` nunca é mergeada por ele.
+- **Dois tipos de parada.** Problema da issue (ambiguidade, critério que máquina não verifica,
+  orçamento) a deixa em `status:blocked`, e o loop segue. Problema do ambiente (credencial,
+  permissão, Node, rede, CI) não é da issue: ela sai de `status:in-progress` sem ir para
+  `status:blocked`, e o loop para com `NEXT: STOP`, em vez de bloquear uma issue atrás da outra. Os
+  exemplos de cada tipo estão no `next.md`, "Parar".
 
 **`gate:human`.** Obrigatório quando a demanda toca: login, tokens ou sessão; pagamento; dado
 pessoal sensível; baseline visual; dependência nova; ou um dos portões, os arquivos que mudam o que
