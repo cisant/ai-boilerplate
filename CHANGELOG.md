@@ -80,6 +80,14 @@ version.
 
 ### Fixed
 
+- `core`: the contract (§6) and `MAP.md` ("Como executar") describe `pnpm verify` with the license
+  check, and `MAP.md` with the hidden Unicode check too, as `package.json` runs them.
+
+- `core`: `/review` runs one command per call, matching the permission rules: no `cd "$(...)"`,
+  `git fetch` and `git worktree add` separate, and the diff as `origin/<destino>...HEAD` (which
+  already starts at the merge-base). The review worktree sits next to the git root, also when the
+  project is a subfolder.
+
 - `core`: the Claude Code hooks no longer block every tool call when the project is not the git
   root (#37), as when `core/` is opened inside this repository or an applied project lives in a
   subfolder of a monorepo. The guard and the auditor's hook take the script from the git root only
