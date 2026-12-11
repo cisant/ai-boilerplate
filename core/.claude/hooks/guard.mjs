@@ -1,23 +1,28 @@
 #!/usr/bin/env node
 // PreToolUse guard for Claude Code (registered in .claude/settings.json; runs for subagents too).
 // Blocks what a `deny` rule cannot express: push to main by any refspec, force push, --no-verify,
-// .env* through Bash, the wrong Node. Asks before an edit to the repository's own gates, and before
+// .env* through Bash, the wrong Node, `ls`/`rg` outside the project and `rg --pre`. Asks before an edit to the repository's own gates, and before
 // `gh pr merge` unless GitHub itself requires ci-ok on main (the lock behind the allow rule).
 // Contract: exit 2 + stderr blocks; JSON with permissionDecision "ask" on stdout asks; exit 0 defers.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
   findPushes,
   findPrMerges,
+  findScopedReads,
+  isInReadScope,
   judgeBashCommand,
   judgeFileTool,
   judgePrMergeFlags,
   judgePush,
+  judgeScopedReads,
   looksLikeHiddenPush,
   nvmrcMajor,
+  resolveReadPath,
 } from './guard.rules.mjs';
 import { MESSAGES } from './guard.constants.mjs';
 
@@ -72,6 +77,24 @@ const judgeMerge = (cwd) => {
   return { decision: 'ask', reason: MESSAGES.mergeUnprotected(detail) };
 };
 
+// The real path, so a symlink inside the project cannot point a read elsewhere; null if missing
+const realPath = (path) => (existsSync(path) ? realpathSync(path) : null);
+
+// A path that does not exist reads nothing, so a search pattern that looks like a path passes
+const findOutsideRead = ({ pathTokens, cwd }) => {
+  if (pathTokens.length === 0) return null;
+  const gitRoot = gitOutput({ repoDir: cwd, args: ['rev-parse', '--show-toplevel'] });
+  const projectRoot = realPath(gitRoot ?? cwd) ?? cwd;
+  return (
+    pathTokens.find((token) => {
+      const resolved = resolveReadPath({ token, cwd, home: homedir() });
+      if (resolved === null) return true;
+      const real = realPath(resolved);
+      return real !== null && !isInReadScope({ path: real, projectRoot });
+    }) ?? null
+  );
+};
+
 const judgeBash = ({ command, cwd }) => {
   const commandVerdict = judgeBashCommand({
     command,
@@ -79,6 +102,13 @@ const judgeBash = ({ command, cwd }) => {
     wantedNodeMajor: readWantedNodeMajor(cwd),
   });
   if (commandVerdict) return commandVerdict;
+
+  const reads = findScopedReads(command);
+  const readVerdict = judgeScopedReads({
+    runsProgram: reads.runsProgram,
+    outsidePath: findOutsideRead({ pathTokens: reads.pathTokens, cwd }),
+  });
+  if (readVerdict) return readVerdict;
 
   for (const push of findPushes(command)) {
     const repoDir = resolve(cwd, push.repoDir ?? '.');
