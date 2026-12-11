@@ -148,7 +148,7 @@ describe('guard.mjs', () => {
 });
 
 // The allow rule for gh pr merge is safe only because GitHub refuses a red merge: the guard checks that.
-describe('gh pr merge (contract §3.2, step 10)', () => {
+describe('gh pr merge (merge step of /next, contract §3.2)', () => {
   let sandbox;
 
   before(() => {

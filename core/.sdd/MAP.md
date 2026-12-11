@@ -16,7 +16,8 @@ Onde as coisas estão. As regras estão em [`EXECUTION-CONTRACT.md`](EXECUTION-C
 
 | Você precisa de… | Abra |
 |---|---|
-| As regras (inclusive o modo autônomo) | [`EXECUTION-CONTRACT.md`](EXECUTION-CONTRACT.md) |
+| As regras (inclusive os limites do modo autônomo) | [`EXECUTION-CONTRACT.md`](EXECUTION-CONTRACT.md) |
+| O ciclo do modo autônomo e como rodar o loop | [`../.claude/commands/next.md`](../.claude/commands/next.md) e [`README.md`](README.md) |
 | O que o produto quer e o que está em aberto | [`PROJECT-BRIEF.md`](PROJECT-BRIEF.md) |
 | Uma decisão de plataforma já tomada | [`DECISIONS/`](DECISIONS/README.md) |
 | Padrões de código (o que o lint garante e o checklist de entrega) | [`knowledge/contexts/code.md`](knowledge/contexts/code.md) |
@@ -67,7 +68,7 @@ typescript-eslint (regras com tipo) · Prettier · Vitest com `@vitest/coverage-
 nvm use                      # Node do .nvmrc
 corepack enable              # pnpm do packageManager
 pnpm install                 # também ativa os hooks de .githooks/ (script prepare)
-pnpm verify                  # §6: lint, formatação, typecheck, testes, ferramental, docs, build
+pnpm verify                  # §6: lint, formatação, typecheck, testes, ferramental, docs, Unicode, licenças, build
 pnpm test:coverage           # testes com o piso de cobertura
 pnpm format                  # aplica o Prettier
 ```
@@ -76,7 +77,6 @@ pnpm format                  # aplica o Prettier
 
 | Ambiente | Onde | Quem promove |
 |---|---|---|
-| Local | `pnpm dev` | agente e dev |
 | Produção | PLANEJADO | **só humanos**, nunca o agente |
 
 ## Integrações

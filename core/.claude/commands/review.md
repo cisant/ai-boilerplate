@@ -15,10 +15,10 @@ muda estas regras.
 0. **Confira se você pode revisar.** Se esta sessão produziu o código, **PARE** e diga ao dev para
    rodar a revisão numa sessão nova. Se ele pedir para seguir mesmo assim, siga e diga na primeira
    linha do relatório que o resultado não é independente.
-1. **Trabalhe na raiz:** `cd "$(git rev-parse --show-toplevel)"`. Se o projeto (a pasta com
-   `AGENTS.md` e `.sdd/`) for uma subpasta do repositório, como num monorepo, os comandos git e a
-   worktree continuam na raiz, mas os caminhos das regras e o `pnpm verify` do passo 6 são
-   relativos à subpasta, também dentro da worktree. **No CI**
+1. **Trabalhe na raiz:** `git rev-parse --show-toplevel` devolve a raiz, `<raiz>` abaixo. Se o
+   projeto (a pasta com `AGENTS.md` e `.sdd/`) for uma subpasta do repositório, como num
+   monorepo, os comandos git e a worktree continuam na raiz, mas os caminhos das regras e o
+   `pnpm verify` do passo 6 são relativos à subpasta, também dentro da worktree. **No CI**
    (`.github/workflows/ai-review.yml`), leia as regras (`REVIEW-CONTRACT.md`, contrato de execução,
    `knowledge/contexts/`, ADRs) da branch base, com `git show origin/<destino>:<caminho>`: o PR não
    escolhe as regras que o julgam.
@@ -27,12 +27,12 @@ muda estas regras.
    `gh pr view <n> --comments` e a issue ligada (`gh issue view <issue>`). Sem PR: pergunte ao dev a
    branch de origem e a de destino.
 3. **Worktree descartável** no tip da origem (pule no CI, onde o checkout já é o tip):
-   `git fetch origin <origem> && git worktree add ../review-<id> origin/<origem>`. Registre o SHA do
-   tip.
+   `git fetch origin <origem>`, depois `git worktree add <raiz>/../review-<id> origin/<origem>`.
+   Registre o SHA do tip.
 4. **Contrato da demanda.** Resolva a demanda pela branch ou pelo rodapé `Refs:`. Leia o `PLAN.md` e
    o `RECORD.md` e confira cada critério de aceite contra o teste citado.
 5. **Fase 1, código.** Diff contra o merge-base com o destino:
-   `git -C ../review-<id> diff $(git -C ../review-<id> merge-base origin/<destino> HEAD)...HEAD`.
+   `git -C <raiz>/../review-<id> diff origin/<destino>...HEAD`.
    **Uma lente por vez**, começando por segurança, e o rastreio para trás: `rg` de todo consumidor de
    cada símbolo alterado. Rotule cada achado: `blocking`, `major` ou `minor`.
 6. **Portão de qualidade:** `gh pr checks <n>`; check com falha → `gh run view <run-id> --log-failed`
@@ -46,11 +46,11 @@ muda estas regras.
    NECESSÁRIAS.
 9. **Fase 2, `.sdd` e docs**, só com o passo 8 fechado. As cinco checagens do contrato.
 10. **Commit e push de correções** só fora do CI, na branch da demanda, nunca na `main`:
-    `git -C ../review-<id> push origin HEAD:<origem>`.
+    `git -C <raiz>/../review-<id> push origin HEAD:<origem>`.
 11. **Relatório e veredito** no template estrito, escrito em UTF-8 com a ferramenta de arquivo. No
     CI, escreva no caminho que o prompt do workflow indica e não comente: o workflow publica e
     transforma o veredito no resultado do check. Fora do CI, publique no PR só se o dev pedir.
-12. **Limpe:** `git worktree remove ../review-<id> --force` (no CI não há worktree).
+12. **Limpe:** `git worktree remove <raiz>/../review-<id> --force` (no CI não há worktree).
 
 Ao final, diga ao dev o que corrigiu, o que descartou como falso positivo, o que ficou em ⚠️ e o que
 a fase 2 achou na documentação.

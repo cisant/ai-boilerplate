@@ -55,6 +55,12 @@ version.
 
 ### Changed
 
+- `core`: the autonomous mode cycle lives only in `.claude/commands/next.md`, which loads when
+  `/next` runs. The contract's §3.2, loaded in every session, keeps what holds outside `/next`
+  (prerequisites, limits, one issue per session, the `gate:human` list and the labels) and points
+  to `next.md`; the queue, the plan table, milestone closing and the stop triggers moved there. The
+  shell loop moved to `.sdd/README.md`. References to "§3.2, step 10/11" now name the `/next` step.
+
 - `core`: comments never narrate the change (`code.md` §10). The section lists when to comment
   (business rule, decision, external workaround with its removal condition, invisible constraint,
   trap) and forbids history ("before", "now", the previous version), issue or PR numbers, phase,
@@ -73,6 +79,16 @@ version.
   checks, so `gh api` stays under `ask`.
 
 ### Fixed
+
+- `core`: the contract (§6) and `MAP.md` ("Como executar") describe `pnpm verify` with the license
+  check, and `MAP.md` with the hidden Unicode check too, as `package.json` runs them. `MAP.md` no
+  longer lists `pnpm dev` under "Ambientes": the core ships no app with a `dev` script, and the
+  `web-next` module will add the local row with the real command.
+
+- `core`: `/review` runs one command per call, matching the permission rules: no `cd "$(...)"`,
+  `git fetch` and `git worktree add` separate, and the diff as `origin/<destino>...HEAD` (which
+  already starts at the merge-base). The review worktree sits next to the git root, also when the
+  project is a subfolder.
 
 - `core`: the Claude Code hooks no longer block every tool call when the project is not the git
   root (#37), as when `core/` is opened inside this repository or an applied project lives in a

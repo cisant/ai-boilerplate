@@ -45,7 +45,8 @@ Valem nos dois modos (§3).
 - **Escrita git.** Lista fechada, que não cresce:
   - **Sem pedir, nos dois modos:** criar a branch da demanda a partir da `main` atualizada,
     commitar nela, dar push nela e abrir o PR.
-  - **Merge:** só pelo §3.2, passo 10. No modo assistido o merge é do dev.
+  - **Merge:** só pelo passo "Merge" do `/next`, nos limites do §3.2. No modo assistido o merge é
+    do dev.
   - **Nunca:** push direto na `main`, push forçado, `--no-verify`, reescrever histórico publicado,
     apagar branch de outra pessoa, mexer em issue ou PR que não é da demanda.
   - O hook [`.githooks/pre-push`](../.githooks/pre-push) e o hook do Claude Code
@@ -90,6 +91,12 @@ Valem nos dois modos (§3).
 
 ### 3.2 Modo autônomo (`/next`)
 
+O `/next` pega uma issue aprovada da fila do GitHub e a leva até o PR, e até o merge quando os
+limites abaixo permitem, sem ninguém olhando. A fila, o ciclo e quando parar estão só em
+[`../.claude/commands/next.md`](../.claude/commands/next.md), que carrega quando o `/next` é
+chamado; como rodar o loop, em [`README.md`](README.md). Aqui fica o que vale também fora do
+`/next`.
+
 **Pré-requisitos.** O modo autônomo só existe quando o repositório tiver `pnpm verify`
 implementado, o CI rodando o check agregador `ci-ok` em todo PR e o brief ("Forma de trabalho")
 com os aprovadores e o orçamento por issue. Enquanto faltar um deles, `/next` recusa e diz qual
@@ -100,13 +107,13 @@ falta.
 - **Quem aprova.** Só entra na fila a issue cujo último `status:ready` foi posto por um aprovador
   do brief, e cujo texto não mudou depois disso. Um terceiro não aprova a própria issue. O `/next`
   confere as duas coisas antes de pegar a issue e pula a que falhar, sem mexer nela.
-- **Orçamento por issue.** Tempo de relógio desde o passo 1 e custo de modelo (quando a ferramenta
-  o informa), com os tetos do brief. Estourou um deles: pare e chame um humano.
+- **Orçamento por issue.** Tempo de relógio desde o início da sessão e custo de modelo (quando a
+  ferramenta o informa), com os tetos do brief. Estourou um deles: pare e chame um humano.
 - **Credenciais.** O `gh` do agente usa um token *fine-grained* só deste repositório e com prazo de
   validade: escrita em Contents, Issues e Pull requests; leitura em Commit statuses e Actions.
   Nunca Administration (apaga o repositório e mexe na proteção da `main`), nunca o token pessoal
   do dev. Confira uma vez que `gh pr checks` responde com esse token: a API de Checks tem lacuna
-  conhecida com token *fine-grained*, e check ausente impede o merge do passo 10.
+  conhecida com token *fine-grained*, e check ausente impede o merge.
 - **Onde roda.** Em ambiente isolado (container, devcontainer ou sessão remota), sem credencial de
   produção e com a saída de rede limitada ao GitHub, ao registro de pacotes e à API do modelo.
 - **Permissões.** O `.claude/settings.json` libera sem perguntar só a escrita git deste contrato
@@ -118,68 +125,8 @@ falta.
 - **Merge só atrás da proteção.** O `/next` faz merge só quando a proteção da `main` (ou um
   ruleset) exige o check `ci-ok`, inclusive para admins: assim o GitHub recusa um merge vermelho
   mesmo que o agente erre. Sem isso, a issue para em `status:awaiting-approval` com o PR aberto.
-
-**O loop.** Uma sessão nova por issue: o `/next` trata uma issue e termina, para o contexto não
-crescer de uma issue para a outra. O loop roda fora da sessão, de preferência no ambiente isolado
-acima, e para quando a última linha da resposta não é `NEXT: CONTINUE`:
-
-```sh
-for run in $(seq 1 20); do
-  out=$(claude -p --permission-mode acceptEdits "/next") || break
-  printf '%s\n' "$out"
-  [ "$(printf '%s\n' "$out" | tail -n 1)" = 'NEXT: CONTINUE' ] || break
-done
-```
-
-Antes do primeiro giro, abra `claude` uma vez na pasta do projeto e aceite a confiança na pasta:
-sem isso, o `claude -p` ignora o `allow` do `.claude/settings.json` e o `/next` para no passo 0. O
-`--permission-mode acceptEdits` libera a escrita de arquivos, que o `-p` recusa sem perguntar; os
-comandos continuam presos ao `allow`, e o `guard.mjs` confere cada escrita.
-
-Sem terminal, o `/loop /next` do Claude Code também serve, mas reaproveita a sessão: prefira o
-loop de shell.
-
-**A fila.** Issues do GitHub com `status:ready`. Uma issue está **disponível** quando tem
-`status:ready`, não tem ninguém atribuído e todas as issues de "Blocked by #N" estão fechadas.
-Épicos não levam rótulo `status:` e nunca entram na fila.
-
-**O ciclo:**
-
-1. **Pegar.** A disponível da menor milestone aberta. Atribua-se e troque `status:ready` por
-   `status:in-progress`.
-2. **Planejar.** Escreva o `PLAN.md` a partir da issue: os critérios de aceite viram a tabela
-   "Critérios de aceite", cada um com o teste que o verifica. **Escreva os testes dos critérios
-   antes do código**: eles nascem da issue, não da implementação.
-3. **Branch** `<tipo>/<numero>-<slug>` a partir da `main` atualizada.
-4. **Executar.** Commits pequenos (§5). Auxiliares em commit próprio.
-5. **Validar.** Rode o §6. Falhou: corrija e rode de novo, **até 3 tentativas** pela mesma falha.
-6. **Auditar.** `/auditar` no escopo da entrega. Corrija Alta e Média; o que exigir decisão vai
-   para "Pare e chame um humano".
-7. **Registrar.** Preencha o `RECORD.md` com a evidência de cada critério.
-8. **PR** no template, com `Closes #<n>`.
-9. **CI.** Espere `ci-ok` no tip do PR (`gh pr checks <pr> --watch`). Falhou: corrija na mesma
-   branch e volte ao passo 5.
-10. **Merge.**
-    - Issue com `gate:human`: troque `status:in-progress` por `status:awaiting-approval`, comente
-      o que o dev precisa ver e **não faça merge**.
-    - Sem `gate:human`, com a `main` exigindo `ci-ok` no GitHub e com `ci-ok` verde em
-      `gh pr checks <pr>`: squash merge. Check pendente, ausente ou vermelho impede o merge. Sem a
-      proteção, siga como `gate:human`.
-11. **Fechamento de milestone.** Foi a última issue da milestone: feche o threat model com o
-    checklist do que foi atendido, crie as issues da próxima milestone como `status:draft` e uma
-    issue de planejamento com `gate:human`. Nada vira `status:ready` sem aprovação do dev.
-12. **Fim da sessão.** Uma issue por sessão: a próxima é do próximo giro do loop.
-
-**Pare e chame um humano** (comente na issue com a pergunta, troque o rótulo por
-`status:blocked`, tire sua atribuição e encerre a sessão) quando:
-
-- a issue for ambígua ou tocar uma pergunta aberta do brief;
-- um critério de aceite não puder ser verificado por máquina;
-- a execução precisar sair do que a issue pede;
-- a mesma falha persistir depois de 3 tentativas;
-- o orçamento da issue estourar;
-- o `/auditar` apontar algo que exige decisão;
-- for preciso qualquer ação de alto risco do §2.
+- **Uma issue por sessão.** O `/next` trata uma issue e termina, para o contexto não crescer de
+  uma issue para a outra. Issue com `gate:human` nunca é mergeada por ele.
 
 **`gate:human`.** Obrigatório quando a demanda toca: login, tokens ou sessão; pagamento; dado
 pessoal sensível; baseline visual; dependência nova; ou um dos portões, os arquivos que mudam o que
@@ -238,7 +185,7 @@ Dívida que sobrevive à entrega vai para `MAP.md` → "Dívidas conhecidas".
 
 | Comando | Quando | O que faz |
 |---|---|---|
-| `pnpm verify` | **toda** entrega | lint, formatação, typecheck, testes, testes do ferramental, links da documentação, Unicode oculto e build |
+| `pnpm verify` | **toda** entrega | lint, formatação, typecheck, testes, testes do ferramental, links da documentação, Unicode oculto, licenças e build |
 | `pnpm test:coverage` | mexeu em código de pacote ou app | testes com o piso de cobertura (`code.md` §9) |
 
 Os módulos aplicados acrescentam linhas a esta tabela (e2e, validação real, Lighthouse). Rode com o

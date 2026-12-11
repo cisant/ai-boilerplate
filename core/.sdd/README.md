@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| [`EXECUTION-CONTRACT.md`](EXECUTION-CONTRACT.md) | As regras, inclusive o modo autônomo. Leia inteiro. |
+| [`EXECUTION-CONTRACT.md`](EXECUTION-CONTRACT.md) | As regras, inclusive os limites do modo autônomo. Leia inteiro. |
 | [`PROJECT-BRIEF.md`](PROJECT-BRIEF.md) | O que o produto quer. Mantido por pessoas. |
 | [`MAP.md`](MAP.md) | Apps, pacotes, comandos, ambientes, dados pessoais, dívidas conhecidas, onde procurar. |
 | [`NON-FUNCTIONAL-REQUIREMENTS.md`](NON-FUNCTIONAL-REQUIREMENTS.md) | As metas em número. Mantido por pessoas. |
@@ -19,3 +19,26 @@
 
 Uma mudança segue o ciclo do §3 do contrato. A fila são as issues do GitHub; `/next` puxa a
 próxima. A revisão é feita com `/review` numa sessão que não escreveu o código.
+
+## Rodar o modo autônomo
+
+O ciclo está em [`../.claude/commands/next.md`](../.claude/commands/next.md) e os limites no §3.2
+do contrato. O `/next` trata uma issue por sessão e termina com `NEXT: CONTINUE` ou `NEXT: STOP`
+na última linha. O loop roda fora da sessão, de preferência no ambiente isolado do §3.2, e para
+quando a última linha não é `NEXT: CONTINUE`:
+
+```sh
+for run in $(seq 1 20); do
+  out=$(claude -p --permission-mode acceptEdits "/next") || break
+  printf '%s\n' "$out"
+  [ "$(printf '%s\n' "$out" | tail -n 1)" = 'NEXT: CONTINUE' ] || break
+done
+```
+
+Antes do primeiro giro, abra `claude` uma vez na pasta do projeto e aceite a confiança na pasta:
+sem isso, o `claude -p` ignora o `allow` do `.claude/settings.json` e o `/next` para no passo 0. O
+`--permission-mode acceptEdits` libera a escrita de arquivos, que o `-p` recusa sem perguntar; os
+comandos continuam presos ao `allow`, e o `guard.mjs` confere cada escrita.
+
+Sem terminal, o `/loop /next` do Claude Code também serve, mas reaproveita a sessão: prefira o
+loop de shell.

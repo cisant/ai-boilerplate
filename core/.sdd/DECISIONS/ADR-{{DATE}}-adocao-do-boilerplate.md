@@ -23,8 +23,8 @@ elimina essa variação e deixa claro o que é padrão e o que é decisão local
 - **O loop `/next` faz squash merge** quando `ci-ok` está verde, a `main` exige `ci-ok` no GitHub
   e a issue não tem `gate:human`. O `gh pr merge` roda sem pedir confirmação em
   `.claude/settings.json`; o hook `guard.mjs` pede quando a `main` não exige `ci-ok`. Um projeto
-  que prefira merge sempre humano devolve `gh pr merge` para `ask`, muda o contrato §3.2 e
-  registra aqui.
+  que prefira merge sempre humano devolve `gh pr merge` para `ask`, muda o passo "Merge" do
+  `/next` e registra aqui.
 - **Commits:** tipo e escopo em inglês, descrição em pt-BR, rodapé `Refs:`.
 - **Dependências:** versões exatas, release com pelo menos 7 dias (`minimumReleaseAge`), scripts
   de instalação bloqueados (`allowBuilds`).

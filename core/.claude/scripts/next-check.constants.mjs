@@ -1,4 +1,4 @@
-// The check that branch protection must require before `/next` merges (contract §3.2, step 10).
+// The check that branch protection must require before `/next` merges (contract §3.2).
 export const REQUIRED_CHECK = 'ci-ok';
 export const PROTECTED_BRANCH = 'main';
 export const READY_LABEL = 'status:ready';
