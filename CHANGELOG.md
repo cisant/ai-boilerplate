@@ -55,6 +55,12 @@ version.
 
 ### Changed
 
+- `core`: the autonomous mode cycle lives only in `.claude/commands/next.md`, which loads when
+  `/next` runs. The contract's §3.2, loaded in every session, keeps what holds outside `/next`
+  (prerequisites, limits, one issue per session, the `gate:human` list and the labels) and points
+  to `next.md`; the queue, the plan table, milestone closing and the stop triggers moved there. The
+  shell loop moved to `.sdd/README.md`. References to "§3.2, step 10/11" now name the `/next` step.
+
 - `core`: comments never narrate the change (`code.md` §10). The section lists when to comment
   (business rule, decision, external workaround with its removal condition, invisible constraint,
   trap) and forbids history ("before", "now", the previous version), issue or PR numbers, phase,

@@ -16,7 +16,8 @@ Onde as coisas estão. As regras estão em [`EXECUTION-CONTRACT.md`](EXECUTION-C
 
 | Você precisa de… | Abra |
 |---|---|
-| As regras (inclusive o modo autônomo) | [`EXECUTION-CONTRACT.md`](EXECUTION-CONTRACT.md) |
+| As regras (inclusive os limites do modo autônomo) | [`EXECUTION-CONTRACT.md`](EXECUTION-CONTRACT.md) |
+| O ciclo do modo autônomo e como rodar o loop | [`../.claude/commands/next.md`](../.claude/commands/next.md) e [`README.md`](README.md) |
 | O que o produto quer e o que está em aberto | [`PROJECT-BRIEF.md`](PROJECT-BRIEF.md) |
 | Uma decisão de plataforma já tomada | [`DECISIONS/`](DECISIONS/README.md) |
 | Padrões de código (o que o lint garante e o checklist de entrega) | [`knowledge/contexts/code.md`](knowledge/contexts/code.md) |

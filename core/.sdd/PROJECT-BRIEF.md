@@ -18,7 +18,7 @@ O que é, para quem, e o problema que resolve. Duas a cinco frases.
   {{OWNER}}.
 - Orçamento do modo autônomo por issue (contrato §3.2): horas de relógio e custo máximo de modelo.
   Sem os dois números, o `/next` não roda.
-- Cadência de milestones e como uma milestone fecha (contrato §3.2, passo 11).
+- Cadência de milestones e como uma milestone fecha (passo "Fechamento de milestone" do `/next`).
 
 ## Glossário
 
