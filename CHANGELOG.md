@@ -81,7 +81,9 @@ version.
 ### Fixed
 
 - `core`: the contract (§6) and `MAP.md` ("Como executar") describe `pnpm verify` with the license
-  check, and `MAP.md` with the hidden Unicode check too, as `package.json` runs them.
+  check, and `MAP.md` with the hidden Unicode check too, as `package.json` runs them. `MAP.md` no
+  longer lists `pnpm dev` under "Ambientes": the core ships no app with a `dev` script, and the
+  `web-next` module will add the local row with the real command.
 
 - `core`: `/review` runs one command per call, matching the permission rules: no `cd "$(...)"`,
   `git fetch` and `git worktree add` separate, and the diff as `origin/<destino>...HEAD` (which

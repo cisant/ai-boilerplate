@@ -77,7 +77,6 @@ pnpm format                  # aplica o Prettier
 
 | Ambiente | Onde | Quem promove |
 |---|---|---|
-| Local | `pnpm dev` | agente e dev |
 | Produção | PLANEJADO | **só humanos**, nunca o agente |
 
 ## Integrações

@@ -14,3 +14,7 @@ table through `module.json` (see [`../README.md`](../README.md)), and its checks
 | [`drafts/accessibility.md`](drafts/accessibility.md) | `contexts/accessibility.md`, WCAG 2.2 AA by default |
 | [`drafts/design-system.md`](drafts/design-system.md) | `contexts/design-system.md` |
 | [`drafts/web-security.md`](drafts/web-security.md) | Web sections of the module's security context: output escaping, CSRF, CORS, headers, browser session |
+
+The core's `MAP.md` has no local environment row, because the core ships no app to run. This
+module brings the app and its `dev` script, so it also adds the "Local" row to "Ambientes" in the
+project's `MAP.md`, with the real command, through a placeholder like the other module rows.
