@@ -147,11 +147,18 @@ off on purpose:
 
 ## Updating
 
-`.boilerplate.json` records the version you applied. Read [`CHANGELOG.md`](CHANGELOG.md) from that
-version up, then re-run the installer pinned to the new tag
-(`npx github:cisant/ai-boilerplate#v<new> --target .`) on a clean branch: new files are added, and
-files you already have are listed so you can compare them by hand. A major version means re-applying would make an
-existing project fail its checks.
+`.boilerplate.json` records the version you applied and a hash of each file as it was applied. Read
+[`CHANGELOG.md`](CHANGELOG.md) from that version up, then re-run the installer pinned to the new tag
+(`npx github:cisant/ai-boilerplate#v<new> --target .`) on a clean branch. New files are added, and
+no file you already have is overwritten. The report groups them:
+
+- **identical to the template** and **changed only in the project**: counted, nothing to do;
+- **changed only in the template** (your copy is still what was applied): listed, safe to copy the
+  new version over;
+- **changed in both, or with no record** (a project applied before the hashes, or a file you had
+  before applying): listed, compare by hand.
+
+A major version means re-applying would make an existing project fail its checks.
 
 ## FAQ
 

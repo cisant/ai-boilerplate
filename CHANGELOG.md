@@ -112,6 +112,14 @@ version.
 
 ### Fixed
 
+- Installer: re-applying no longer lists every existing file as a conflict (#60). A file identical
+  to what the template would write is not a conflict. `.boilerplate.json` now records a hash of
+  each file as it was applied, and the report groups existing files by what changed since:
+  identical and changed only in the project are counted; changed only in the template is listed as
+  safe to copy over; changed in both, or with no record, is listed to compare by hand. A
+  `.boilerplate.json` from before this change has no hashes, so its files are compared by content
+  alone. The installer still overwrites nothing.
+
 - `core`: the `auditor-padroes` agent can search text again (#49). Its prompt pointed to the Grep
   and Glob tools, which current Claude Code versions no longer offer, and its read-only Bash hook
   allowed no search. The hook now lets `git grep` through, which reads only tracked files and so

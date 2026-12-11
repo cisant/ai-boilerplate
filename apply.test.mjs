@@ -1,15 +1,19 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { FILE_STATES, MANIFEST_FILE } from './apply.constants.mjs';
 import {
+  classifyFile,
   collectModuleRows,
   destinationPath,
   fillPlaceholders,
+  hashToRecord,
   parseArguments,
   placeholderValues,
   resolveSettings,
@@ -19,6 +23,18 @@ import {
 const APPLY = join(dirname(fileURLToPath(import.meta.url)), 'apply.mjs');
 
 const apply = (args) => spawnSync(process.execPath, [APPLY, ...args], { encoding: 'utf8' });
+
+const sha256 = (content) => createHash('sha256').update(content).digest('hex');
+
+const readManifest = (target) => JSON.parse(readFileSync(join(target, MANIFEST_FILE), 'utf8'));
+const writeManifest = (target, manifest) =>
+  writeFileSync(join(target, MANIFEST_FILE), `${JSON.stringify(manifest, null, 2)}\n`);
+
+// What each state looks like in hashes: the template's output now, the file in the project and the
+// output recorded when the file was last applied
+const TEMPLATE = 'template-now';
+const APPLIED = 'template-then';
+const PROJECT = 'project-edit';
 
 describe('apply rules', () => {
   test('parses options and the module list', () => {
@@ -121,6 +137,50 @@ describe('module rows', () => {
   });
 });
 
+describe('reapplying', () => {
+  test('creates a file the project does not have', () => {
+    const state = classifyFile({ templateHash: TEMPLATE, destinationHash: null, appliedHash: undefined });
+    assert.equal(state, FILE_STATES.created);
+  });
+
+  test('a file identical to the template is not a conflict, with or without a record', () => {
+    for (const appliedHash of [APPLIED, undefined]) {
+      const state = classifyFile({ templateHash: TEMPLATE, destinationHash: TEMPLATE, appliedHash });
+      assert.equal(state, FILE_STATES.identical);
+    }
+  });
+
+  test('only the template changed: the project still has what was applied', () => {
+    const state = classifyFile({ templateHash: TEMPLATE, destinationHash: APPLIED, appliedHash: APPLIED });
+    assert.equal(state, FILE_STATES.templateChanged);
+  });
+
+  test('only the project changed: the template still produces what was applied', () => {
+    const state = classifyFile({ templateHash: APPLIED, destinationHash: PROJECT, appliedHash: APPLIED });
+    assert.equal(state, FILE_STATES.projectChanged);
+  });
+
+  test('both changed', () => {
+    const state = classifyFile({ templateHash: TEMPLATE, destinationHash: PROJECT, appliedHash: APPLIED });
+    assert.equal(state, FILE_STATES.bothChanged);
+  });
+
+  test('a different file with no record of what was applied is compared by hand', () => {
+    const state = classifyFile({ templateHash: TEMPLATE, destinationHash: PROJECT, appliedHash: undefined });
+    assert.equal(state, FILE_STATES.bothChanged);
+  });
+
+  test('records the template output only for what the project now has from it', () => {
+    const record = (state, appliedHash) => hashToRecord({ state, templateHash: TEMPLATE, appliedHash });
+    assert.equal(record(FILE_STATES.created, undefined), TEMPLATE);
+    assert.equal(record(FILE_STATES.identical, APPLIED), TEMPLATE);
+    assert.equal(record(FILE_STATES.templateChanged, APPLIED), APPLIED);
+    assert.equal(record(FILE_STATES.projectChanged, APPLIED), APPLIED);
+    assert.equal(record(FILE_STATES.bothChanged, APPLIED), APPLIED);
+    assert.equal(record(FILE_STATES.bothChanged, undefined), undefined);
+  });
+});
+
 describe('apply.mjs', () => {
   let sandbox;
 
@@ -155,6 +215,62 @@ describe('apply.mjs', () => {
     assert.equal(result.status, 0, result.stderr);
     assert.equal(readFileSync(join(target, 'AGENTS.md'), 'utf8'), 'mine');
     assert.match(result.stdout, /AGENTS\.md/);
+  });
+
+  test('reapplying the same version to an untouched project lists nothing to compare', () => {
+    const target = join(sandbox, 'reapplied-app');
+    apply(['--target', target, '--owner', 'octocat']);
+    const result = apply(['--target', target, '--owner', 'octocat']);
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /Created 0 files/);
+    assert.doesNotMatch(result.stdout, /only in the template|compare by hand/);
+    assert.ok(Object.keys(readManifest(target).files).length > 0, 'hashes recorded');
+  });
+
+  test('groups each existing file by what changed and overwrites none', () => {
+    const target = join(sandbox, 'updated-app');
+    apply(['--target', target, '--owner', 'octocat']);
+    const manifest = readManifest(target);
+    // AGENTS.md still has what was applied, and the template changed since
+    writeFileSync(join(target, 'AGENTS.md'), APPLIED);
+    manifest.files['AGENTS.md'] = sha256(APPLIED);
+    // SECURITY.md changed in the project only
+    writeFileSync(join(target, 'SECURITY.md'), PROJECT);
+    // CLAUDE.md changed in both
+    writeFileSync(join(target, 'CLAUDE.md'), PROJECT);
+    manifest.files['CLAUDE.md'] = sha256(APPLIED);
+    writeManifest(target, manifest);
+
+    const result = apply(['--target', target, '--owner', 'octocat']);
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(readFileSync(join(target, 'AGENTS.md'), 'utf8'), APPLIED);
+    assert.equal(readFileSync(join(target, 'SECURITY.md'), 'utf8'), PROJECT);
+    assert.equal(readFileSync(join(target, 'CLAUDE.md'), 'utf8'), PROJECT);
+    assert.match(result.stdout, /only in the template[^\n]*\n {2}AGENTS\.md\n/);
+    assert.match(result.stdout, /compare by hand\):\n {2}CLAUDE\.md\n/);
+    assert.match(result.stdout, /1 changed only in the project/);
+    assert.doesNotMatch(result.stdout, /^ {2}SECURITY\.md$/m);
+    assert.equal(readManifest(target).files['AGENTS.md'], sha256(APPLIED), 'keeps what was applied');
+  });
+
+  test('a .boilerplate.json from before the hashes still reapplies, comparing content', () => {
+    const target = join(sandbox, 'old-manifest-app');
+    apply(['--target', target, '--owner', 'octocat']);
+    const oldManifest = readManifest(target);
+    delete oldManifest.files;
+    writeManifest(target, oldManifest);
+    writeFileSync(join(target, 'AGENTS.md'), PROJECT);
+
+    const result = apply(['--target', target, '--owner', 'octocat']);
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /compare by hand\):\n {2}AGENTS\.md\n/);
+    assert.doesNotMatch(result.stdout, /^ {2}CLAUDE\.md$/m);
+    const { files } = readManifest(target);
+    assert.ok(files['CLAUDE.md'], 'an identical file gets its hash');
+    assert.equal(files['AGENTS.md'], undefined, 'an edited file with no record gets none');
   });
 
   test('adds a module and its rows to the core tables', () => {
