@@ -55,6 +55,13 @@ version.
 
 ### Changed
 
+- `core`: the autonomous loop enforces the per-issue budget. It runs each session under `timeout`
+  and `--max-budget-usd` with the brief's numbers, and passes the start time and the limits to the
+  model with `--append-system-prompt`. `/next` counts the budget from the session start, checks
+  the clock (`date -u`, now allowed) before each retry, and marks an issue left in
+  `status:in-progress` by a session the loop ended as `status:blocked`. The contract and `next.md`
+  now name the same start for the budget.
+
 - `core`: `ls`, `rg` and `git rev-parse` run without asking, so `/next` reads the project without
   a denied call. Because `/next` can also comment on issues, the guard denies `ls` and `rg` on an
   existing path outside the project (symlinks resolved; `/review`'s worktree next to it is fine),

@@ -25,7 +25,16 @@ Rode cada comando sozinho, sem `&&` nem `;`: assim cada um casa com a permissão
 
 0. **Pré-requisitos** (contrato §3.2): `pnpm verify` existe no `package.json`, o CI roda `ci-ok` e
    o brief ("Forma de trabalho") tem os aprovadores e o orçamento por issue. Faltou um: diga qual
-   e termine com `NEXT: STOP`. Anote a hora: o orçamento conta daqui.
+   e termine com `NEXT: STOP`.
+   - **Orçamento:** conta do início desta sessão. O loop informa no prompt de sistema o horário de
+     início e os limites da issue, e encerra o processo ao atingir um deles. Sem essa informação
+     (sessão aberta à mão), rode `date -u +%FT%TZ` agora e use os limites do brief. A hora atual,
+     sempre com `date -u +%FT%TZ`.
+   - **Issue deixada por sessão encerrada:**
+     `gh issue list --label status:in-progress --assignee @me --state open`. Cada uma ficou de uma
+     sessão que o loop encerrou por tempo ou custo. Comente na issue que o orçamento estourou e
+     onde a branch parou, e rode
+     `gh issue edit <n> --remove-label status:in-progress --add-label status:blocked --remove-assignee @me`.
    - **Proteção da `main`:** `node .claude/scripts/next-check.mjs protection`. Recusou: esta sessão
      **não faz merge** (passo 12) e segue até o PR.
 1. **Escolha a issue.** A fila são as issues do GitHub com `status:ready`. Uma issue está
@@ -52,8 +61,9 @@ Rode cada comando sozinho, sem `&&` nem `;`: assim cada um casa com a permissão
 6. **Testes dos critérios de aceite primeiro**, depois o código: eles nascem da issue, não da
    implementação. Commits pequenos (contrato §5).
 7. **Valide** com os comandos do contrato §6. Falhou: corrija e rode de novo, até 3 tentativas pela
-   mesma falha, conferindo o orçamento antes de cada uma. Na 4ª, ou com o orçamento estourado, vá
-   para "Parar". Nunca afrouxe check, teste ou regra para passar.
+   mesma falha. Antes de cada uma, compare a hora atual com o início: se a tentativa não cabe no
+   tempo que resta, não comece. Na 4ª, ou sem orçamento para ela, vá para "Parar". Nunca afrouxe
+   check, teste ou regra para passar.
 8. **Audite:** `/auditar` no escopo da entrega. Corrija Alta e Média; o que exigir decisão vai para
    "Parar".
 9. **Registre** o `RECORD.md` com a evidência de cada critério, em commit próprio.

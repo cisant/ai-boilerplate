@@ -66,15 +66,27 @@ copied.
 `/next` takes the next `status:ready` issue from the GitHub queue and carries it to a pull request:
 plan, tests for the acceptance criteria first, code, `pnpm verify`, `/auditar`, then the PR. It
 handles one issue per session and ends with `NEXT: CONTINUE` or `NEXT: STOP`. Run it yourself, one
-issue at a time, or in a loop with a fresh session per issue, so the context never grows:
+issue at a time, or in a loop with a fresh session per issue, so the context never grows. `hours`
+and `cost` are the per-issue budget from the brief:
 
 ```sh
+hours=2
+cost=5
 for run in $(seq 1 20); do
-  out=$(claude -p --permission-mode acceptEdits "/next") || break
+  start=$(date -u +%FT%TZ)
+  out=$(timeout "${hours}h" claude -p --permission-mode acceptEdits --max-budget-usd "$cost" \
+    --append-system-prompt "Session start: $start. Limits for this issue: ${hours}h wall clock and US\$ $cost of model cost; the process is ended when it reaches either." \
+    "/next")
+  status=$?
   printf '%s\n' "$out"
+  [ "$status" -eq 0 ] || { echo "Session ended with code $status: the issue's time or cost."; break; }
   [ "$(printf '%s\n' "$out" | tail -n 1)" = 'NEXT: CONTINUE' ] || break
 done
 ```
+
+`timeout` and `--max-budget-usd` are the hard cap, outside the model; the appended prompt shows the
+model its start and limits. `timeout` is GNU coreutils (on macOS, install `coreutils` and use
+`gtimeout`). Run the loop from a shell that already has the Node of `.nvmrc` on `PATH`.
 
 Before the first run, open `claude` once in the project folder and accept the workspace trust
 dialog: until then `claude -p` ignores the project's `allow` rules and `/next` stops at step 0.
@@ -91,7 +103,9 @@ It runs unattended and reads issues other people write, so it has hard limits
   brief names the approvers and a per-issue budget.
 - **Only approved issues.** It takes an issue only if the last `status:ready` was set by an approver
   and the text has not been edited since. Anything else is skipped untouched.
-- **Budget per issue**, in wall-clock time and model cost. Over budget, it stops.
+- **Budget per issue**, in wall-clock time and model cost, enforced by the loop (`timeout`,
+  `--max-budget-usd`) and shown to the model. An issue left by a session the loop ended is marked
+  `status:blocked` by the next `/next`.
 - **No prompts, same locks.** `.claude/settings.json` allows only the git and `gh` writes the
   contract authorizes (push, pull request, merge, issue labels and comments), plus `ls`, `rg` and
   `git rev-parse`. Push to `main`, force push, `--no-verify` and `gh pr merge --admin` stay

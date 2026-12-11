@@ -25,15 +25,30 @@ próxima. A revisão é feita com `/review` numa sessão que não escreveu o có
 O ciclo está em [`../.claude/commands/next.md`](../.claude/commands/next.md) e os limites no §3.2
 do contrato. O `/next` trata uma issue por sessão e termina com `NEXT: CONTINUE` ou `NEXT: STOP`
 na última linha. O loop roda fora da sessão, de preferência no ambiente isolado do §3.2, e para
-quando a última linha não é `NEXT: CONTINUE`:
+quando a última linha não é `NEXT: CONTINUE`. `horas` e `custo` são o orçamento por issue da
+"Forma de trabalho" do brief:
 
 ```sh
+horas=2
+custo=5
 for run in $(seq 1 20); do
-  out=$(claude -p --permission-mode acceptEdits "/next") || break
+  inicio=$(date -u +%FT%TZ)
+  out=$(timeout "${horas}h" claude -p --permission-mode acceptEdits --max-budget-usd "$custo" \
+    --append-system-prompt "Início desta sessão: $inicio. Limites desta issue: ${horas}h de relógio e US\$ $custo de modelo; o processo é encerrado ao atingir um deles." \
+    "/next")
+  status=$?
   printf '%s\n' "$out"
+  [ "$status" -eq 0 ] || { echo "Sessão encerrada com código $status: tempo ou custo da issue."; break; }
   [ "$(printf '%s\n' "$out" | tail -n 1)" = 'NEXT: CONTINUE' ] || break
 done
 ```
+
+O `timeout` e o `--max-budget-usd` são o teto rígido, fora do modelo. O `--append-system-prompt`
+mostra ao modelo o início e os limites, para ele decidir se ainda cabe uma tentativa. Uma sessão
+encerrada por um deles deixa a issue em `status:in-progress`; o próximo `/next` a marca como
+bloqueada por orçamento (passo 0 do `next.md`). O `timeout` é do GNU coreutils: no macOS, instale
+o `coreutils` e use `gtimeout`. O `--max-budget-usd` conta o custo das chamadas ao modelo; confira
+na documentação do Claude Code como ele se comporta com o seu tipo de login.
 
 Antes do primeiro giro, abra `claude` uma vez na pasta do projeto e aceite a confiança na pasta:
 sem isso, o `claude -p` ignora o `allow` do `.claude/settings.json` e o `/next` para no passo 0. O
