@@ -7,7 +7,7 @@ applied project. **Planned** is the roadmap.
 
 | Path | What it does | Status |
 |---|---|---|
-| `apply.mjs`, `apply.rules.mjs`, `apply.constants.mjs` | Copies `core/` and modules, fills placeholders, adds each module's rows (`module.json`) to the core tables, never overwrites (and prints the rows a table that already existed did not get), writes `.boilerplate.json` | Implemented |
+| `apply.mjs`, `apply.rules.mjs`, `apply.constants.mjs` | Copies `core/` and modules, fills placeholders, adds each module's rows (`module.json`) to the core tables, never overwrites (groups each existing file by what changed since it was applied, and prints the rows a table that already existed did not get), writes `.boilerplate.json` with a hash per applied file | Implemented |
 | `apply.test.mjs` | Installer tests (`node:test`) | Implemented |
 | `scripts/smoke.mjs` | Applies to a throwaway project (core alone, or with `--modules`), installs, runs `pnpm verify` and `pnpm test:coverage` | Implemented |
 | `scripts/check-private-terms.mjs` | Pre-commit check against the maintainer's `.private-terms` list | Implemented |

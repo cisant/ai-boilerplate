@@ -151,12 +151,18 @@ peça de novo. Duas peças já vêm desligadas de propósito:
 
 ## Atualizando
 
-O `.boilerplate.json` registra a versão aplicada. Para atualizar:
+O `.boilerplate.json` registra a versão aplicada e um hash de cada arquivo como foi aplicado. Para
+atualizar:
 
 1. Leia o [`CHANGELOG.md`](CHANGELOG.md) a partir dessa versão.
 2. Rode o instalador de novo, fixado na tag nova
    (`npx github:cisant/ai-boilerplate#v<nova> --target .`), numa branch limpa. Arquivos novos
-   entram, e os que você já tem saem numa lista para comparar à mão.
+   entram, e nenhum arquivo que você já tem é sobrescrito. O relatório os agrupa:
+   - **idênticos ao template** e **mudados só no projeto**: contados, nada a fazer;
+   - **mudados só no template** (a sua cópia ainda é a que foi aplicada): listados, pode copiar a
+     versão nova por cima;
+   - **mudados nos dois, ou sem registro** (projeto aplicado antes dos hashes, ou arquivo que você
+     já tinha antes de aplicar): listados, para comparar à mão.
 
 Versão major significa que reaplicar faria um projeto existente falhar nos próprios checks.
 

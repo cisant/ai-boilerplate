@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Installer: copies core/ and the chosen modules/ into a project, filling the placeholders.
-// Never overwrites: a file that already exists in the target is listed and left untouched.
+// Never overwrites: a file that already exists in the target is left untouched and reported by
+// what changed since it was applied.
+import { createHash } from 'node:crypto';
 import {
   chmodSync,
   existsSync,
@@ -13,11 +15,20 @@ import {
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { MANIFEST_FILE, MESSAGES, MODULE_MANIFEST, USAGE } from './apply.constants.mjs';
 import {
+  FILE_STATES,
+  HASH_ALGORITHM,
+  MANIFEST_FILE,
+  MESSAGES,
+  MODULE_MANIFEST,
+  USAGE,
+} from './apply.constants.mjs';
+import {
+  classifyFile,
   collectModuleRows,
   destinationPath,
   fillPlaceholders,
+  hashToRecord,
   parseArguments,
   placeholderValues,
   resolveSettings,
@@ -75,36 +86,71 @@ const sources = [
   ...settings.modules.map((module) => join(MODULES_DIR, module, 'files')),
 ];
 
+const hashOf = (content) => createHash(HASH_ALGORITHM).update(content).digest('hex');
+
+// The hashes the last apply recorded. A manifest from before they were recorded, or one that does
+// not parse, has none: each existing file is then compared by content alone.
+const readAppliedHashes = () => {
+  const path = join(target, MANIFEST_FILE);
+  if (!existsSync(path)) return {};
+  try {
+    return JSON.parse(readFileSync(path, 'utf8')).files ?? {};
+  } catch {
+    return {};
+  }
+};
+
+const appliedHashes = readAppliedHashes();
+
 const copies = sources.flatMap((sourceRoot) =>
-  listFiles(sourceRoot).map((source) => ({
-    source,
-    destination: join(target, destinationPath({ relativePath: relative(sourceRoot, source), values })),
-  })),
+  listFiles(sourceRoot).map((source) => {
+    const path = destinationPath({ relativePath: relative(sourceRoot, source), values });
+    const destination = join(target, path);
+    const content = fillPlaceholders({ text: readFileSync(source, 'utf8'), values });
+    const templateHash = hashOf(content);
+    const appliedHash = appliedHashes[path];
+    const destinationHash = existsSync(destination) ? hashOf(readFileSync(destination)) : null;
+    const state = classifyFile({ templateHash, destinationHash, appliedHash });
+    return { source, destination, path, content, templateHash, appliedHash, state };
+  }),
 );
 
-const conflicts = copies.filter(({ destination }) => existsSync(destination));
-const toCreate = copies.filter(({ destination }) => !existsSync(destination));
+const pathsIn = (state) => copies.filter((copy) => copy.state === state).map(({ path }) => path);
+const toCreate = copies.filter(({ state }) => state === FILE_STATES.created);
 
 if (!settings.dryRun) {
-  for (const { source, destination } of toCreate) {
+  for (const { source, destination, content } of toCreate) {
     mkdirSync(dirname(destination), { recursive: true });
-    writeFileSync(destination, fillPlaceholders({ text: readFileSync(source, 'utf8'), values }));
+    writeFileSync(destination, content);
     chmodSync(destination, statSync(source).mode);
   }
-  const manifest = { version, modules: settings.modules, appliedAt: values.DATE };
+  const files = Object.fromEntries(
+    copies
+      .map(({ path, state, templateHash, appliedHash }) => [
+        path,
+        hashToRecord({ state, templateHash, appliedHash }),
+      ])
+      .filter(([, hash]) => hash !== undefined),
+  );
+  const manifest = { version, modules: settings.modules, appliedAt: values.DATE, files };
   writeFileSync(join(target, MANIFEST_FILE), `${JSON.stringify(manifest, null, 2)}\n`);
 }
 
+const identical = pathsIn(FILE_STATES.identical);
+const projectChanged = pathsIn(FILE_STATES.projectChanged);
+const templateChanged = pathsIn(FILE_STATES.templateChanged);
+const bothChanged = pathsIn(FILE_STATES.bothChanged);
+const listed = (header, paths) => (paths.length > 0 ? [header, ...paths.map((path) => `  ${path}`)] : []);
+
 const report = [
-  MESSAGES.done({ created: toCreate.length, conflicts: conflicts.length, dryRun: settings.dryRun }),
+  MESSAGES.done({ created: toCreate.length, existing: copies.length - toCreate.length, dryRun: settings.dryRun }),
 ];
-if (conflicts.length > 0) {
-  report.push(
-    MESSAGES.conflictsHeader,
-    ...conflicts.map(({ destination }) => `  ${relative(target, destination)}`),
-  );
-}
-const existingPaths = conflicts.map(({ destination }) => relative(target, destination));
+if (identical.length > 0) report.push(MESSAGES.identical(identical.length));
+if (projectChanged.length > 0) report.push(MESSAGES.projectChanged(projectChanged.length));
+report.push(...listed(MESSAGES.templateChangedHeader, templateChanged));
+report.push(...listed(MESSAGES.bothChangedHeader, bothChanged));
+// An identical table already has the module rows; any other existing one may lack them
+const existingPaths = [...projectChanged, ...templateChanged, ...bothChanged];
 report.push(...rowsToAddByHand({ moduleRows: collected.rows, existingPaths }).map(MESSAGES.rowsByHand));
 if (settings.owner === null) report.push(MESSAGES.missingOwner);
 if (!settings.dryRun) report.push(MESSAGES.nextSteps(relative(process.cwd(), target) || '.'));

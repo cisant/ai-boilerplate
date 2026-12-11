@@ -1,6 +1,8 @@
-// Pure parts of the installer: argument parsing and placeholder filling. apply.mjs does the I/O.
+// Pure parts of the installer: argument parsing, placeholder filling and how an existing file stands
+// against the template. apply.mjs does the I/O.
 import {
   DOTFILE_RENAMES,
+  FILE_STATES,
   GITHUB_OWNER,
   MESSAGES,
   MODULE_ROW_TARGETS,
@@ -101,4 +103,28 @@ export function destinationPath({ relativePath, values }) {
 /** Replaces the known placeholders; anything else that looks like one is left as is. */
 export function fillPlaceholders({ text, values }) {
   return text.replace(PLACEHOLDER, (match, key) => values[key] ?? match);
+}
+
+/**
+ * Where a template file stands in the project, by hash: what the template produces now, what the
+ * project has (null when it has no such file) and what was recorded when the file was last applied
+ * (undefined when there is no record, as in a project applied before hashes were recorded).
+ * @param {{ templateHash: string, destinationHash: string | null, appliedHash: string | undefined }} input
+ */
+export function classifyFile({ templateHash, destinationHash, appliedHash }) {
+  if (destinationHash === null) return FILE_STATES.created;
+  if (destinationHash === templateHash) return FILE_STATES.identical;
+  if (appliedHash === undefined) return FILE_STATES.bothChanged;
+  if (destinationHash === appliedHash) return FILE_STATES.templateChanged;
+  if (templateHash === appliedHash) return FILE_STATES.projectChanged;
+  return FILE_STATES.bothChanged;
+}
+
+/**
+ * The hash .boilerplate.json keeps for a file: the template output when the project now has it,
+ * otherwise the record of the last apply, since the installer did not write the file.
+ */
+export function hashToRecord({ state, templateHash, appliedHash }) {
+  const projectHasTemplateOutput = state === FILE_STATES.created || state === FILE_STATES.identical;
+  return projectHasTemplateOutput ? templateHash : appliedHash;
 }

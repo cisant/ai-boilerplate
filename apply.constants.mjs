@@ -7,6 +7,16 @@ export const MANIFEST_FILE = '.boilerplate.json';
 export const DOTFILE_RENAMES = { gitignore: '.gitignore', npmrc: '.npmrc' };
 export const NO_MODULES = 'nenhum';
 export const MODULE_MANIFEST = 'module.json';
+export const HASH_ALGORITHM = 'sha256';
+// Where a template file stands in the project. On a reapply, "template changed" and "project changed"
+// come from the hash .boilerplate.json recorded for the file when it was last applied.
+export const FILE_STATES = {
+  created: 'created',
+  identical: 'identical',
+  templateChanged: 'templateChanged',
+  projectChanged: 'projectChanged',
+  bothChanged: 'bothChanged',
+};
 // Rows a module adds to a core table. Each placeholder sits at the end of the last row of the table
 // in the file named here, so it vanishes without leaving a blank line when no module adds a row.
 export const MODULE_ROW_TARGETS = {
@@ -42,9 +52,13 @@ export const MESSAGES = {
   unknownOption: (option) => `Unknown option ${option}.`,
   missingOwner:
     'No --owner given: {{OWNER}} stays in CODEOWNERS, SECURITY.md and the brief. Fill it in, or run /bootstrap inicial, which lists leftovers.',
-  done: ({ created, conflicts, dryRun }) =>
-    `${dryRun ? 'Would create' : 'Created'} ${created} files${conflicts > 0 ? `, skipped ${conflicts} that already exist` : ''}.`,
-  conflictsHeader: 'Already existed, left untouched (compare by hand):',
+  done: ({ created, existing, dryRun }) =>
+    `${dryRun ? 'Would create' : 'Created'} ${created} files${existing > 0 ? `; ${existing} already existed and were left untouched` : ''}.`,
+  identical: (count) => `  ${count} identical to the template.`,
+  projectChanged: (count) => `  ${count} changed only in the project: nothing to do.`,
+  templateChangedHeader: 'Changed only in the template since it was applied (safe to copy the new version over):',
+  bothChangedHeader:
+    'Changed in the project and in the template, or with no record of what was applied (compare by hand):',
   unknownRowTarget: (module, key) =>
     `Module "${module}" adds rows to "${key}", which is not one of: ${Object.keys(MODULE_ROW_TARGETS).join(', ')}.`,
   rowsByHand: ({ file, rows }) =>
