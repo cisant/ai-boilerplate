@@ -69,7 +69,8 @@ nunca sobrescreve. Os arquivos que já existem saem numa lista para você juntar
 ## Modo autônomo
 
 O `/next` pega a próxima issue `status:ready` da fila do GitHub e a leva até o PR: plano, testes dos
-critérios de aceite primeiro, código, `pnpm verify`, `/auditar` e o PR. Ele trata uma issue por
+critérios de aceite primeiro, código, `pnpm verify`, `/auditar` quando a mudança toca segurança,
+um portão ou dependência nova, e o PR. Ele trata uma issue por
 sessão e termina com `NEXT: CONTINUE` ou `NEXT: STOP`. Rode você mesmo, uma issue por vez, ou em
 loop com uma sessão nova por issue, para o contexto nunca crescer. `horas` e `custo` são o orçamento
 por issue do brief:

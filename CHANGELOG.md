@@ -55,6 +55,15 @@ version.
 
 ### Changed
 
+- `core`: one final independent check instead of five overlapping ones. `pnpm verify` green is the
+  machine criterion; the delivery checklists are a reference of what the diff must meet, not a
+  script to walk item by item. `/auditar` runs only by trigger (contract §6: login, tokens or
+  session, payment, personal data or new external input; a gate of the `gate:human` list; a new
+  dependency), in `AGENTS.md`, the contract, `/next`, the skill, the agent and the PR template.
+  Called after a green `pnpm verify`, the auditor no longer runs `pnpm lint` and `pnpm typecheck`
+  again. The `/review` contract covers what the auditor checked: the security lens names every
+  item of the auditor's sweep, and a new "Padrões" lens covers `code.md`.
+
 - `core`: `/next` tells a problem of the issue from a problem of the environment. An issue problem
   (ambiguity, a criterion a machine cannot verify, budget) still blocks that issue and the loop
   goes on. An environment problem (`gh` authentication, a denied command with no allowed way,
