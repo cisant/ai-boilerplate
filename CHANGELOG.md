@@ -55,6 +55,14 @@ version.
 
 ### Changed
 
+- `core`: `/next` tells a problem of the issue from a problem of the environment. An issue problem
+  (ambiguity, a criterion a machine cannot verify, budget) still blocks that issue and the loop
+  goes on. An environment problem (`gh` authentication, a denied command with no allowed way,
+  wrong Node, network, CI) takes the issue out of `status:in-progress` without blocking it, names
+  the error in the final answer and ends with `NEXT: STOP`, so one broken environment no longer
+  blocks issue after issue. A command refused only for its shape is redone in simple commands.
+  `VALIDATION.md` has a one-off check with an invalid `gh` token.
+
 - `core`: the autonomous loop enforces the per-issue budget. It runs each session under `timeout`
   and `--max-budget-usd` with the brief's numbers, and passes the start time and the limits to the
   model with `--append-system-prompt`. `/next` counts the budget from the session start, checks

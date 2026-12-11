@@ -16,7 +16,8 @@ final:
 
 - `NEXT: CONTINUE`: uma issue foi tratada (merge, PR esperando aprovação, ou bloqueada). O loop
   chama a próxima sessão.
-- `NEXT: STOP`: nada a fazer ou pré-requisito faltando. O loop para.
+- `NEXT: STOP`: nada a fazer, pré-requisito faltando ou problema do ambiente ("Parar"). O loop
+  para.
 
 Rode cada comando sozinho, sem `&&` nem `;`: assim cada um casa com a permissão de
 `.claude/settings.json` e roda sem pedir confirmação.
@@ -32,8 +33,8 @@ Rode cada comando sozinho, sem `&&` nem `;`: assim cada um casa com a permissão
      sempre com `date -u +%FT%TZ`.
    - **Issue deixada por sessão encerrada:**
      `gh issue list --label status:in-progress --assignee @me --state open`. Cada uma ficou de uma
-     sessão que o loop encerrou por tempo ou custo. Comente na issue que o orçamento estourou e
-     onde a branch parou, e rode
+     sessão que o loop encerrou por tempo ou custo (as outras saídas tiram o `status:in-progress`).
+     Comente na issue que o orçamento estourou e onde a branch parou, e rode
      `gh issue edit <n> --remove-label status:in-progress --add-label status:blocked --remove-assignee @me`.
    - **Proteção da `main`:** `node .claude/scripts/next-check.mjs protection`. Recusou: esta sessão
      **não faz merge** (passo 12) e segue até o PR.
@@ -88,12 +89,20 @@ Rode cada comando sozinho, sem `&&` nem `;`: assim cada um casa com a permissão
 
 ## Parar
 
-Pare e chame um humano quando:
+Antes de parar, separe de onde vem o problema. Problema da issue trava só ela, e o loop segue para
+a próxima. Problema do ambiente travaria todas, uma depois da outra: o loop para.
+
+Um comando recusado só pelo formato (composto, crase, redirecionamento) não é motivo para parar:
+refaça em comandos simples, um por chamada, ou com a ferramenta dedicada.
+
+### Problema da issue
+
+Quando:
 
 - a issue for ambígua, tiver premissa ausente ou tocar uma pergunta aberta do brief;
 - um critério de aceite não puder ser verificado por máquina;
 - a execução precisar sair do que a issue pede;
-- a mesma falha persistir depois de 3 tentativas;
+- a mesma falha do código ou dos testes da issue persistir depois de 3 tentativas;
 - o orçamento da issue estourar;
 - o `/auditar` apontar algo que exige decisão;
 - for preciso qualquer ação de alto risco do contrato §2.
@@ -103,6 +112,29 @@ Então:
 1. Comente na issue o motivo, objetivamente, com a pergunta que precisa de resposta.
 2. `gh issue edit <n> --remove-label status:in-progress --add-label status:blocked --remove-assignee @me`.
 3. Termine com `NEXT: CONTINUE`: a próxima sessão pega a próxima issue.
+
+### Problema do ambiente
+
+Quando o defeito não é da issue e voltaria na próxima:
+
+- o `gh` não autentica, o token expirou ou não tem a permissão que o contrato §3.2 lista;
+- um comando que o ciclo exige é negado pela permissão ou bloqueado por hook, e não há caminho
+  permitido para o mesmo passo;
+- o Node ativo não é o do `.nvmrc`;
+- rede, registro de pacotes ou a API do GitHub fora do ar;
+- a CI não roda, ou falha num check sem relação com o diff (runner indisponível, serviço externo);
+- uma ferramenta falha sem mensagem de erro.
+
+Então:
+
+1. Se já assumiu a issue e o `gh` funciona: comente nela que o ambiente falhou, com o erro, e que
+   ela volta à fila quando um aprovador puser `status:ready` de novo. Rode
+   `gh issue edit <n> --remove-label status:in-progress --remove-assignee @me`. Não ponha
+   `status:ready` você mesmo: a aprovação do passo 1 recusa um `status:ready` que não veio de um
+   aprovador.
+2. Se não assumiu a issue, ou o `gh` não funciona: não mexa em nada.
+3. Diga na resposta final o que falhou, o comando e o erro: o loop imprime essa resposta.
+4. Termine com `NEXT: STOP`: o loop para até alguém consertar o ambiente.
 
 ## Nunca
 

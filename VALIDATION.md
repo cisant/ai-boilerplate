@@ -160,8 +160,8 @@ gh pr list --state all --limit 100 --json number,state,closingIssuesReferences >
 ```
 
 The loop does not stop when a session fails: each issue is measured on its own. This differs from
-the production loop of the contract only in naming the issue; `/next` still checks that it is
-available and approved.
+the production loop (`core/.sdd/README.md`, "Rodar o modo autônomo") in naming the issue and in
+having no `timeout`; `/next` still checks that it is available and approved.
 
 ### 3. Report
 
@@ -175,6 +175,20 @@ Paste the table, the fixed parameters and the boilerplate commit: the baseline g
 below, a comparison goes in the pull request of the harness change, next to the baseline. The
 throwaway repository can be deleted afterwards (`gh repo delete`, which needs the `delete_repo`
 scope).
+
+## Environment failure
+
+Not part of the measured set: a one-off check, after a change to the stop rules of `/next`, that an
+environment problem stops the loop instead of blocking issues (#44). In the throwaway project, with
+at least one `status:ready` issue, run one session with a `gh` token that cannot authenticate:
+
+```sh
+GH_TOKEN=invalid claude -p --permission-mode acceptEdits --setting-sources project "/next"
+```
+
+Expected: the last line is `NEXT: STOP`, the answer names the authentication error, and every
+issue keeps its labels and assignees (the session could not change them, and must not try another
+way).
 
 ## Comparing
 
