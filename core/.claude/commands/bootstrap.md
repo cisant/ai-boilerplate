@@ -23,14 +23,25 @@ segurança, não documentar tudo.
      ([playbook](../../.sdd/knowledge/playbooks/teste-de-restauracao.md));
    - no modo `inicial`: placeholders que sobraram (`rg '\{\{[A-Z_]+\}\}'`), seções do brief vazias,
      metas vazias do `NON-FUNCTIONAL-REQUIREMENTS.md` e o inventário "Dados pessoais" do `MAP.md`.
-4. **No modo `inicial`, entreviste o dev** só sobre o que o repositório não responde, numa rodada
+4. **No modo `inicial`, entreviste o dev** sobre o que o repositório não responde, numa rodada
    agrupada (não uma pergunta por vez): o que o produto é e para quem; se trata dado pessoal ou
    sensível, e quais; se toma decisão automatizada sobre pessoas (crédito, preço, aprovação,
    moderação, perfil); quem é o encarregado (LGPD art. 41) e onde o contato dele aparece no
    produto; volume e tráfego de hoje e se já existem metas de latência e disponibilidade;
-   ambientes e quem promove deploy. **Nunca invente um valor:** o que o dev não souber fica vazio e
-   entra em "Lacunas para o dev". Célula vazia é honesta; palpite vira premissa de toda demanda
-   seguinte.
+   ambientes e quem promove deploy.
+   - **Como perguntar:** com a ferramenta interativa de perguntas (no Claude Code, a de múltipla
+     escolha, que sempre oferece "Outro"). Sem ela, uma mensagem com as perguntas numeradas.
+   - **Cada pergunta traz a sua recomendação:** a opção que você sugere, primeira e marcada como
+     recomendada, com a evidência do repositório em que se apoia (caminho de arquivo), ou "sem
+     evidência, palpite pelo tipo de projeto". A recomendação é proposta, não valor: só vira
+     resposta se o dev a escolher.
+   - **PARE até as respostas.** Não siga para o passo 5 sem elas.
+   - **Sem ninguém para responder** (`claude -p`, sessão sem dev): pare aqui e diga que o
+     `/bootstrap inicial` precisa do dev. Não siga só com lacunas.
+   - **Nunca invente um valor.** Lacuna só existe para pergunta **feita** que o dev respondeu não
+     saber ou pulou, e cita a pergunta. "O repositório não responde" é motivo para perguntar,
+     nunca para registrar lacuna. Célula vazia é honesta; palpite vira premissa de toda demanda
+     seguinte.
 5. Rode só o que é barato e seguro (`pnpm verify`).
 6. **No modo `inicial`, o GitHub** (cada item é ação externa: liste e peça aprovação antes):
    - Rótulos do contrato §3.2: `gh label create <nome> --color <cor> --description <texto>` para os
@@ -42,8 +53,9 @@ segurança, não documentar tudo.
    - Varredura de segredos e alertas de dependência do GitHub: confira se estão ligados.
    - Reporte privado de vulnerabilidade, que o `SECURITY.md` manda usar:
      `gh api repos/{owner}/{repo}/private-vulnerability-reporting` para ver, `-X PUT` para ligar.
-7. Antes de editar, entregue um relatório com **Evidências**, **Hipóteses**, **Lacunas para o dev**
-   e **Plano de preenchimento** (arquivos que serão alterados).
+7. Antes de editar qualquer arquivo, entregue um relatório com **Evidências**, **Hipóteses**,
+   **Lacunas para o dev** (no modo `inicial`, só as do passo 4, cada uma com a pergunta feita) e
+   **Plano de preenchimento** (arquivos que serão alterados).
 8. **Pare e espere aprovação.**
 9. Aprovado: atualize `MAP.md` (`PLANEJADO` → `IMPLEMENTADO` com caminho, ou correção), o §6 do
    contrato se os comandos mudaram, e `knowledge/` só onde o código provou que estava errado. No
