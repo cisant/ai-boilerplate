@@ -5,7 +5,14 @@
 
 ## Produto
 
-O que é, para quem, e o problema que resolve. Duas a cinco frases.
+O que é, para quem, e o problema que resolve. Duas a cinco frases. O
+[`/brainstorm`](../.claude/commands/brainstorm.md) preenche esta seção com o dev.
+
+- Fluxo principal:
+- Tipos de usuário e quem paga:
+- Diferencial:
+- Região de lançamento:
+- Estágio (ideia, MVP, lançado):
 
 ## Limites e prioridades
 
