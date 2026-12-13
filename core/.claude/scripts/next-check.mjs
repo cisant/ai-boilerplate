@@ -5,6 +5,7 @@
 //   approvers     the brief on main names the approvers in its "- Aprovadores:" line
 //   identity      the account gh uses is not one of those approvers
 //   approval <n>  the last status:ready of issue <n> came from one of those approvers, text unedited since
+//   comments <n>  the comments of issue <n> by those approvers; the others are only counted
 import { spawnSync } from 'node:child_process';
 
 import {
@@ -17,12 +18,15 @@ import {
 } from './next-check.constants.mjs';
 import {
   classicRequiresCheck,
+  formatApproverComments,
   judgeApproval,
   judgeIdentity,
   parseApprovers,
+  parseComments,
   parseLastEditedAt,
   parseReadyEvents,
   rulesetRequiresCheck,
+  selectApproverComments,
 } from './next-check.rules.mjs';
 
 class GhError extends Error {}
@@ -73,13 +77,28 @@ const checkIdentity = () => {
   return judgeIdentity({ login, approvers: brief.approvers });
 };
 
-const checkApproval = ({ issue }) => {
-  const brief = readApprovers();
-  if (!brief.ok) return brief;
-  const readyEvents = parse({
+const readReadyEvents = (issue) =>
+  parse({
     what: 'os eventos da issue',
     read: () => parseReadyEvents(gh({ what: 'os eventos da issue', args: GH_ARGS.readyEvents(issue) })),
   });
+
+const checkComments = ({ issue }) => {
+  const brief = readApprovers();
+  if (!brief.ok) return brief;
+  const comments = parse({
+    what: 'os comentários da issue',
+    read: () => parseComments(gh({ what: 'os comentários da issue', args: GH_ARGS.comments(issue) })),
+  });
+  const readyAt = readReadyEvents(issue).at(-1)?.at ?? null;
+  const selection = selectApproverComments({ comments, approvers: brief.approvers, readyAt });
+  return { ok: true, reason: formatApproverComments(selection) };
+};
+
+const checkApproval = ({ issue }) => {
+  const brief = readApprovers();
+  if (!brief.ok) return brief;
+  const readyEvents = readReadyEvents(issue);
   const lastEditedAt = parseLastEditedAt(
     gh({ what: 'a última edição da issue', args: GH_ARGS.lastEditedAt(issue) }),
   );
@@ -92,8 +111,9 @@ const run = (args) => {
   if (command === 'approvers' && args.length === 1) return checkApprovers();
   if (command === 'identity' && args.length === 1) return checkIdentity();
   // An approver login on the command line is refused, not ignored: it would be model-controlled.
-  const isValidApproval = command === 'approval' && args.length === 2 && ISSUE_NUMBER.test(issue ?? '');
-  if (isValidApproval) return checkApproval({ issue });
+  const hasIssue = args.length === 2 && ISSUE_NUMBER.test(issue ?? '');
+  if (command === 'approval' && hasIssue) return checkApproval({ issue });
+  if (command === 'comments' && hasIssue) return checkComments({ issue });
   return null;
 };
 

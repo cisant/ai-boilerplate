@@ -182,6 +182,14 @@ version.
   built by the shell or hidden in a subshell. The contract §3.2 requires a separate account
   (machine user) for the agent. **Applied projects:** give the agent its own GitHub account with
   write access and a fine-grained token, or `/next` stops at step 0.
+- `/next` and other accounts' comments (GHSA-mxfw-ph63-r8c5): the approval check covered the issue
+  text, not its comments, and step 3 read "the whole issue", so a comment added after approval
+  could change the scope or carry a prompt injection with the weight of the approved text.
+  `next-check.mjs comments <n>` prints only the comments of the brief's approvers and counts the
+  others, saying how many came after the last `status:ready`; step 3 reads the body and that
+  output, and `RECORD.md` records how many were left out. Another account's comment does not block
+  the issue. The guard hook asks before `gh issue view` with `--comments`, `-c` or a `--json`
+  list that has `comments`.
 
 ## [0.1.0] - 2026-12-09
 

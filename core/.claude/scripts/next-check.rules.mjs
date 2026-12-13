@@ -4,6 +4,8 @@ import { APPROVERS_LINE, ENFORCEMENT_EVERYONE, GITHUB_LOGIN, MESSAGES } from './
 const isObject = (value) => typeof value === 'object' && value !== null;
 const listOf = (value) => (Array.isArray(value) ? value : []);
 const namesCheck = (check) => (entry) => isObject(entry) && entry.context === check;
+// GitHub logins are case-insensitive
+const isSameLogin = (first) => (second) => first.toLowerCase() === second.toLowerCase();
 
 /** Classic protection, from GET repos/{owner}/{repo}/branches/<branch>, enforced on admins too. */
 export function classicRequiresCheck({ branch, check }) {
@@ -36,6 +38,46 @@ export function parseReadyEvents(output) {
     .sort((first, second) => Date.parse(first.at) - Date.parse(second.at));
 }
 
+/** One `{"author": ..., "at": ..., "body": ...}` per line, as the comments --jq filter prints them. */
+export function parseComments(output) {
+  return output
+    .split('\n')
+    .filter((line) => line.trim() !== '')
+    .map((line) => JSON.parse(line))
+    .filter(
+      (comment) =>
+        isObject(comment) &&
+        typeof comment.author === 'string' &&
+        typeof comment.at === 'string' &&
+        typeof comment.body === 'string',
+    )
+    .map(({ author, at, body }) => ({ author, at, body }))
+    .sort((first, second) => Date.parse(first.at) - Date.parse(second.at));
+}
+
+/**
+ * Contract §3.2, "Quem aprova": only the approvers' comments reach the agent. Another account's
+ * comment is counted, not shown, and does not block the issue.
+ * @param {{ comments: { author: string, at: string, body: string }[], approvers: string[], readyAt: string | null }} input
+ */
+export function selectApproverComments({ comments, approvers, readyAt }) {
+  const isFromApprover = (comment) => approvers.some(isSameLogin(comment.author));
+  const leftOut = comments.filter((comment) => !isFromApprover(comment));
+  const readyTime = readyAt === null ? Number.POSITIVE_INFINITY : Date.parse(readyAt);
+  return {
+    kept: comments.filter(isFromApprover),
+    leftOut: leftOut.length,
+    leftOutAfterReady: leftOut.filter((comment) => Date.parse(comment.at) > readyTime).length,
+  };
+}
+
+/** The approvers' comments as the agent reads them, after a summary line with what was left out. */
+export const formatApproverComments = ({ kept, leftOut, leftOutAfterReady }) =>
+  [
+    MESSAGES.commentsSummary({ kept: kept.length, leftOut, leftOutAfterReady }),
+    ...kept.flatMap(({ author, at, body }) => ['', MESSAGES.commentHeader(author, at), body]),
+  ].join('\n');
+
 /** `--jq` prints `null` for an issue never edited. */
 export const parseLastEditedAt = (output) => {
   const value = output.trim();
@@ -62,11 +104,9 @@ export function parseApprovers(brief) {
   return { ok: true, approvers };
 }
 
-const isSameLogin = (first) => (second) => first.toLowerCase() === second.toLowerCase();
-
 /**
  * Contract §3.2, "Credenciais": the account the agent's gh uses is not an approver, or every label it
- * sets would count as an approval. GitHub logins are case-insensitive.
+ * sets would count as an approval.
  * @param {{ login: string, approvers: string[] }} input
  */
 export function judgeIdentity({ login, approvers }) {

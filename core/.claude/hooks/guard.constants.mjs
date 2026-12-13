@@ -56,6 +56,13 @@ export const SHELL_EXPANSION = /[$`]/;
 // A label flag inside a subshell or `sh -c` is not parsed; a comment body with backticks has none
 export const LABEL_FLAG_MENTION = /(^|[\s'"])(--add-label|--label|-l)/;
 
+// Issue comments reach /next only through `next-check.mjs comments`, which keeps the approvers'
+// (contract §3.2). `gh issue view` is allowed for the body; with the comments it asks.
+export const COMMENTS_FLAG = '--comments';
+export const COMMENTS_SHORT = /^-[A-Za-z]*c[A-Za-z]*$/;
+export const JSON_FLAG = '--json';
+export const COMMENTS_FIELD = 'comments';
+
 // Read commands that run without asking (settings.json). An unattended /next can also comment on
 // issues, so a read reaching outside the project would be a way to publish a local secret.
 export const SCOPED_READ_COMMANDS = ['ls', 'rg'];
@@ -83,6 +90,8 @@ export const MESSAGES = {
     'Push dentro de subshell, script ou aspas: o hook não consegue conferir o destino. Confirme que não é a main.',
   adminMerge: 'Bloqueado: gh pr merge --admin passa por cima dos checks obrigatórios (contrato §3.2).',
   readyLabel: `Bloqueado: ${READY_LABEL} é a aprovação de um humano (contrato §3.2, "Quem aprova"). O agente não põe esse rótulo; um aprovador põe no GitHub.`,
+  issueComments:
+    'Comentários de issue chegam ao /next só por node .claude/scripts/next-check.mjs comments <n>, que mostra os dos aprovadores do brief (contrato §3.2). Confirme para ler os de todos.',
   hiddenLabel: `Rótulo dentro de subshell, script ou variável: o hook não consegue conferir se é ${READY_LABEL}, que o agente nunca põe. Confirme.`,
   mergeUnprotected: (detail) =>
     `Merge sem a main exigir o check ci-ok no GitHub: nada impede um merge vermelho além do agente (contrato §3.2). ${detail}`,

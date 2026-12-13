@@ -12,6 +12,7 @@ case "$*" in
   *branches/main*) printf '%s' "$FAKE_GH_BRANCH" ;;
   *contents/.sdd/PROJECT-BRIEF.md*) printf '%s' "$FAKE_GH_BRIEF" ;;
   *issues/*/events*) printf '%s' "$FAKE_GH_EVENTS" ;;
+  *issues/*/comments*) printf '%s' "$FAKE_GH_COMMENTS" ;;
   "api user "*) printf '%s' "$FAKE_GH_USER" ;;
   *graphql*) printf '%s' "$FAKE_GH_EDITED" ;;
   *) exit 1 ;;

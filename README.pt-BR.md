@@ -95,7 +95,7 @@ Ele roda sem ninguém olhando e lê issues que outras pessoas escrevem, então t
   texto não mudou depois disso. As outras ele pula, sem mexer nelas. Os aprovadores são lidos por
   um script da linha `- Aprovadores:` do brief na `main` do GitHub, nunca digitados pelo agente. O
   agente roda numa conta separada do GitHub (machine user), conferida no início, e o hook recusa
-  um `status:ready` posto por ele.
+  um `status:ready` posto por ele. Dos comentários, lê só os dos aprovadores.
 - **Orçamento por issue**, em tempo de relógio e custo de modelo, aplicado pelo loop (`timeout`,
   `--max-budget-usd`) e mostrado ao modelo. A issue deixada por uma sessão que o loop encerrou vai
   para `status:blocked` no `/next` seguinte.
