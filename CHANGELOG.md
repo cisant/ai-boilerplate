@@ -8,6 +8,15 @@ version.
 
 ### Added
 
+- `market-check` module (#89): `--modules market-check` installs the `/market-check` skill. After
+  `/brainstorm`, it reads the brief's Produto section, asks only what is missing plus two fixed
+  questions, researches market size, competitors, systems the customer already uses, the
+  differentiator and failure cases in parallel subagents, and writes
+  `docs/research/market-check/<AAAA-MM-DD>-mercado.md` with a URL and a label on every claim, a
+  verdict first and a fixed score table (5 criteria, total of 25). It never edits the brief, never
+  touches issues and adds no MCP server. New `MODULE_LOOKUP_ROWS` placeholder for "Onde procurar"
+  in `.sdd/MAP.md`. The smoke job now also applies `market-check`.
+
 - `core`: `/brainstorm` (#88), from an idea still without a plan to a filled brief and the first
   milestone's issues. It interviews the dev in one grouped round, proposes 2 or 3 product paths and
   waits for the choice, fills only Produto, Limites e prioridades, Glossário and Perguntas abertas

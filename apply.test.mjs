@@ -115,6 +115,7 @@ describe('module rows', () => {
     assert.deepEqual(collected.rows, {
       MODULE_CONTEXT_ROWS: ['| a |', '| b |'],
       MODULE_PACKAGE_ROWS: ['| p |'],
+      MODULE_LOOKUP_ROWS: [],
       MODULE_LIMIT_ROWS: [],
       MODULE_COST_ROWS: [],
       MODULE_RETENTION_ROWS: [],
