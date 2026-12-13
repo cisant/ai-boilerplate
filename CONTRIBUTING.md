@@ -40,7 +40,8 @@ project needed it. Read [`README.md`](README.md) and [`MAP.md`](MAP.md) first.
 
 1. In a pull request: move the `[Unreleased]` entries of `CHANGELOG.md` under the new version with
    today's date, update the comparison links at the bottom, set `version` in `package.json` (the
-   installer writes it to `.boilerplate.json`), and change the pinned tag in both READMEs.
+   installer writes it to `.boilerplate.json`), and pin the new tag in the quickstart of both
+   READMEs.
 2. Once it merges, tag the merge commit and push the tag:
    `git tag v<version> <commit>` then `git push origin v<version>`.
 

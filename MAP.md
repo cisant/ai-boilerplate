@@ -20,7 +20,7 @@ applied project. **Planned** is the roadmap.
 
 Set on GitHub, not in a file: `main` protected (pull request, `ci-ok` on an up-to-date branch, linear
 history, no force push or deletion, admins included); secret scanning with push protection;
-Dependabot alerts and security updates. Releases are tags (`v0.1.0`), never moved.
+Dependabot alerts and security updates. Releases are tags (`v<version>`), never moved.
 
 ## `core/` (applied to every project)
 
