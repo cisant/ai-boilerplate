@@ -27,6 +27,7 @@ e explique o porquê em um comentário de uma linha. Regra que o lint garante n�
   | `*.rules.ts` | Regra pura, sem I/O |
   | `*.test.ts` | Teste, ao lado do arquivo testado |
   | `*.http.ts` | O módulo de busca segura, único que faz chamada HTTP de saída (§7) |
+  | `env.ts`, `*.env.ts` | O módulo de env, único que lê `process.env` (§6) |
 
   Os módulos acrescentam sufixos da camada deles (`.queries.ts`, `.actions.ts`, `.controller.ts`).
 - **Helper é função burra:** recebe o dado pronto por parâmetro e faz uma tarefa. Quem chama busca,
@@ -90,14 +91,17 @@ e explique o porquê em um comentário de uma linha. Regra que o lint garante n�
 ## §6 Validação
 
 **Lint:** schema Zod de objeto declara o tipo que valida:
-`z.object({...}) satisfies z.ZodType<Tipo>`.
+`z.object({...}) satisfies z.ZodType<Tipo>`. `process.env` (também `const { env } = process` e
+`import { env } from 'node:process'`) só no módulo de env, `env.ts` ou `*.env.ts`; o resto do
+código importa dele. O teste do módulo de env passa o objeto de env por parâmetro (§9,
+"Isolamento"), sem ler `process.env`.
 
 **Julgamento:**
 
 - **Zod em toda fronteira** (rota, ação, webhook, job, tool de agente, leitura de arquivo ou env),
   com `safeParse` na entrada. Sem type guard escrito à mão.
-- **Env validado no boot**, num único módulo: string vazia conta como ausente, segredo com tamanho
-  mínimo, provedor fake recusado em produção. Nenhum outro arquivo lê `process.env`.
+- **Env validado no boot**, num único módulo (o que o lint libera): string vazia conta como
+  ausente, segredo com tamanho mínimo, provedor fake recusado em produção.
 - O mesmo schema serve cliente e servidor quando os dois validam a mesma coisa.
 
 ## §7 Segurança no código

@@ -8,6 +8,10 @@ version.
 
 ### Added
 
+- `core`: `process.env` only in the env module (`code.md` §6 moves from judgment to lint). Outside
+  `env.ts` and `*.env.ts`, the lint refuses `process.env`, `const { env } = process` and
+  `import { env } from 'node:process'`, with failing fixtures and a conforming `*.env.ts` one. The
+  safe fetch module and the env module each lift only their own restriction.
 - `core`: Semgrep rules against Prisma raw SQL (`security.md` §1). `prisma-raw-sql-unsafe` flags
   every `$queryRawUnsafe` and `$executeRawUnsafe`; `prisma-raw-sql-built-string` flags
   `$queryRaw`, `$executeRaw` and `Prisma.raw` called as a function with an interpolated or
