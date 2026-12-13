@@ -24,9 +24,10 @@ Rode cada comando sozinho, sem `&&` nem `;`: assim cada um casa com a permissão
 
 ## Passos
 
-0. **Pré-requisitos** (contrato §3.2): `pnpm verify` existe no `package.json`, o CI roda `ci-ok` e
-   o brief ("Forma de trabalho") tem os aprovadores e o orçamento por issue. Faltou um: diga qual
-   e termine com `NEXT: STOP`.
+0. **Pré-requisitos** (contrato §3.2): `pnpm verify` existe no `package.json`, o CI roda `ci-ok`,
+   `node .claude/scripts/next-check.mjs approvers` responde `ok` (a linha "- Aprovadores:" do
+   brief na `main` do GitHub) e o brief ("Forma de trabalho") tem o orçamento por issue. Faltou
+   um: diga qual e termine com `NEXT: STOP`.
    - **Orçamento:** conta do início desta sessão. O loop informa no prompt de sistema o horário de
      início e os limites da issue, e encerra o processo ao atingir um deles. Sem essa informação
      (sessão aberta à mão), rode `date -u +%FT%TZ` agora e use os limites do brief. A hora atual,
@@ -46,10 +47,9 @@ Rode cada comando sozinho, sem `&&` nem `;`: assim cada um casa com a permissão
    - Escolha a disponível da **menor milestone aberta** (confira os bloqueios com
      `gh issue view <n>`). Nenhuma disponível: diga isso e termine com `NEXT: STOP`.
    - **Confira a aprovação** (contrato §3.2, "Limites"):
-     `node .claude/scripts/next-check.mjs approval <n> <login> [<login>...]`, com os logins
-     aprovadores do brief. Ele confere que o último `status:ready` veio de um deles e que o texto
-     não mudou depois. Recusou: pule a issue sem mexer nela, diga qual e por quê no fim, e escolha
-     a próxima.
+     `node .claude/scripts/next-check.mjs approval <n>`. Ele lê os aprovadores do brief sozinho e
+     confere que o último `status:ready` veio de um deles e que o texto não mudou depois. Recusou:
+     pule a issue sem mexer nela, diga qual e por quê no fim, e escolha a próxima.
 2. **Assuma:** `gh issue edit <n> --add-assignee @me --remove-label status:ready --add-label status:in-progress`.
 3. **Leia** a issue inteira e o que os gatilhos do contrato §1 indicam. Primeira issue da milestone:
    se o threat model não existe em `.sdd/threat-models/`, ele é o primeiro entregável. Ambiguidade,

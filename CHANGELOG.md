@@ -162,6 +162,18 @@ version.
   `pnpm lint:root` and `pnpm format:check` are allowed by name: `pnpm test:*` does not match a
   script name with a colon.
 
+### Security
+
+- `/next` approval check (GHSA-prqc-pvpr-9545): the approver logins came from the command line,
+  typed by the agent from the brief, so a prompt injection could make it pass the login of whoever
+  set `status:ready`. `next-check.mjs approval <n>` now reads them itself from a
+  `- Aprovadores: login1, login2` line of `.sdd/PROJECT-BRIEF.md` on `main` on GitHub (not the
+  local copy, which the agent can edit) and refuses any login passed as an argument. A missing,
+  empty or repeated line, a team or a placeholder refuses with what is missing. New
+  `next-check.mjs approvers`, run by step 0 of `/next`. **Applied projects:** replace the "Quem
+  aprova o quê" line of the brief with `- Aprovadores: <login>` and merge it to `main`; until
+  then `/next` stops at step 0.
+
 ## [0.1.0] - 2026-12-09
 
 ### Added

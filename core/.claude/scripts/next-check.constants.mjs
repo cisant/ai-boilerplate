@@ -6,11 +6,22 @@ export const READY_LABEL = 'status:ready';
 export const ENFORCEMENT_EVERYONE = 'everyone';
 export const GH_TIMEOUT_MS = 15000;
 export const ISSUE_NUMBER = /^[1-9]\d*$/;
+// The approvers come from the brief on the protected branch, never from the command line or from a
+// local copy the agent could edit (contract §3.2, "Quem aprova").
+export const BRIEF_PATH = '.sdd/PROJECT-BRIEF.md';
+export const APPROVERS_LINE = /^\s*-\s*Aprovadores:/;
+export const GITHUB_LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 
 // Fixed reads: the endpoints and queries never come from the command line.
 export const GH_ARGS = {
   branch: ['api', `repos/{owner}/{repo}/branches/${PROTECTED_BRANCH}`],
   rules: ['api', `repos/{owner}/{repo}/rules/branches/${PROTECTED_BRANCH}`],
+  brief: [
+    'api',
+    '-H',
+    'Accept: application/vnd.github.raw+json',
+    `repos/{owner}/{repo}/contents/${BRIEF_PATH}?ref=${PROTECTED_BRANCH}`,
+  ],
   readyEvents: (issue) => [
     'api',
     '--paginate',
@@ -37,8 +48,12 @@ export const GH_ARGS = {
 export const USAGE = [
   'Uso:',
   '  node .claude/scripts/next-check.mjs protection',
-  '  node .claude/scripts/next-check.mjs approval <issue> <login-aprovador> [<login-aprovador>...]',
+  '  node .claude/scripts/next-check.mjs approvers',
+  '  node .claude/scripts/next-check.mjs approval <issue>',
+  `Os aprovadores vêm da linha "- Aprovadores:" do ${BRIEF_PATH} na ${PROTECTED_BRANCH} do GitHub, não da linha de comando.`,
 ].join('\n');
+
+const APPROVERS_FORMAT = `uma linha "- Aprovadores: login1, login2" em "Forma de trabalho" do ${BRIEF_PATH}, na ${PROTECTED_BRANCH} do GitHub`;
 
 export const MESSAGES = {
   protected: `ok: a ${PROTECTED_BRANCH} exige o check ${REQUIRED_CHECK} para o merge.`,
@@ -51,4 +66,10 @@ export const MESSAGES = {
     `recusado: o texto da issue mudou em ${editedAt}, depois da aprovação de ${readyAt}.`,
   approved: (actor, readyAt) =>
     `ok: ${READY_LABEL} posto por ${actor} em ${readyAt}, texto sem edição depois.`,
+  approversLineCount: (count) =>
+    `recusado: o brief tem ${count} linhas "- Aprovadores:"; o modo autônomo precisa de exatamente ${APPROVERS_FORMAT}.`,
+  approversEmpty: `recusado: a linha "- Aprovadores:" do brief está vazia; o modo autônomo precisa de ${APPROVERS_FORMAT}.`,
+  approverInvalid: (entry) =>
+    `recusado: "${entry}" na linha "- Aprovadores:" do brief não é um login do GitHub (time e placeholder não servem); o modo autônomo precisa de ${APPROVERS_FORMAT}.`,
+  approversFound: (approvers) => `ok: aprovadores do brief na ${PROTECTED_BRANCH}: ${approvers.join(', ')}.`,
 };
