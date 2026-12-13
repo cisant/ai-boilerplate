@@ -8,6 +8,15 @@ version.
 
 ### Added
 
+- `core`: outbound HTTP only through the project's safe fetch module (`security.md` §9, SSRF).
+  Outside `*.http.ts` (and its `*.http.test.ts`), the lint refuses the global `fetch`,
+  `globalThis.fetch` and imports of `http`, `https`, `http2`, `undici`, `axios`, `got`, `ky` and
+  `node-fetch`, with failing fixtures and a conforming `*.http.ts` one. `security.md` §9 and
+  `code.md` §7 write the module's minimum contract: allowed hosts and schemes, private and
+  link-local ranges blocked after DNS resolution with the connection pinned to the checked address,
+  no automatic redirect (or every hop checked again), timeout and a response size cap counted on
+  the bytes read.
+
 - `modules/llm`: retention, deletion and privacy notice for AI logs (`llm.md` §4). Only metadata by
   default; stored prompts and responses get a short retention from the NFR with a deleting job,
   and join the data subject's deletion and export flows when the store is created. Phone numbers
