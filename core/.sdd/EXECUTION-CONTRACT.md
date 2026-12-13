@@ -109,7 +109,9 @@ falta.
   confere as duas coisas antes de pegar a issue e pula a que falhar, sem mexer nela. Os
   aprovadores vêm da linha "- Aprovadores:" do brief na `main` do GitHub, lida pelo
   `next-check.mjs`, nunca de um login que o agente passe nem de uma cópia local que ele possa
-  editar.
+  editar. Dos comentários da issue, o `/next` lê só os dos aprovadores
+  (`next-check.mjs comments`): o de outra conta, mesmo depois da aprovação, não muda o escopo e
+  não entra no contexto.
 - **Orçamento por issue.** Tempo de relógio desde o início da sessão (o processo `claude -p` do
   loop) e custo de modelo, com os tetos do brief. O loop aplica os dois tetos e encerra a sessão
   ao atingir um deles; o modelo recebe o início e os limites para não começar o que não cabe. Uma
@@ -120,8 +122,9 @@ falta.
   do dev. **O token é de uma conta separada** (machine user), que não está entre os aprovadores:
   um token *fine-grained* age como a conta que o criou, e um `status:ready` posto pelo agente na
   conta de um aprovador passaria como aprovação. O `/next` confere a conta no passo 0
-  (`next-check.mjs identity`), e o hook `guard.mjs` recusa `status:ready` posto pelo agente. Confira uma vez que `gh pr checks` responde com esse token: a API de Checks tem lacuna
-  conhecida com token *fine-grained*, e check ausente impede o merge.
+  (`next-check.mjs identity`), e o hook `guard.mjs` recusa `status:ready` posto pelo agente.
+  Confira uma vez que `gh pr checks` responde com esse token: a API de Checks tem lacuna conhecida
+  com token *fine-grained*, e check ausente impede o merge.
 - **Onde roda.** Em ambiente isolado (container, devcontainer ou sessão remota), sem credencial de
   produção e com a saída de rede limitada ao GitHub, ao registro de pacotes e à API do modelo.
 - **Permissões.** O `.claude/settings.json` libera sem perguntar só a escrita git deste contrato

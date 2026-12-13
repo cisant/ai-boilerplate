@@ -90,7 +90,7 @@ It runs unattended and reads issues other people write, so it has hard limits
   and the text has not been edited since. Anything else is skipped untouched. The approvers are
   read by a script from the brief's `- Aprovadores:` line on `main` on GitHub, never typed by the
   agent. The agent runs on a separate GitHub account (a machine user), checked at start, and the
-  guard hook refuses a `status:ready` set by it.
+  guard hook refuses a `status:ready` set by it. Of the comments, it reads only the approvers'.
 - **Budget per issue**, in wall-clock time and model cost, enforced by the loop (`timeout`,
   `--max-budget-usd`) and shown to the model. An issue left by a session the loop ended is marked
   `status:blocked` by the next `/next`.

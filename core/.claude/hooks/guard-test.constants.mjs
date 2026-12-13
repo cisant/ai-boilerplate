@@ -82,6 +82,20 @@ export const READY_LABEL_ALLOWED = [
   'gh issue list --label status:ready --state open',
   'gh issue comment 5 --body "volta à fila quando um aprovador puser `status:ready` de novo"',
   'gh issue create --title x --body "fica como status:ready quando aprovada" --label status:draft',
+  // The body of the issue is what was approved; its comments go through next-check.mjs comments
+  'gh issue view 5',
+  'gh issue view 5 --json title,body,labels',
+  'node .claude/scripts/next-check.mjs comments 5',
+];
+
+// Other accounts' comments reach /next only through next-check.mjs comments (contract §3.2)
+export const ISSUE_COMMENTS_ASKED = [
+  'gh issue view 5 --comments',
+  'gh issue view 5 -c',
+  'gh issue view -R acme/app 5 --comments=true',
+  'gh issue view 5 --json body,comments',
+  'gh issue view 5 --json=comments --jq .comments',
+  'gh issue list && gh issue view 5 --comments',
 ];
 
 export const READY_LABEL_ASKED = [
