@@ -16,6 +16,10 @@ import {
   GATE_PATHS,
   HIDDEN_CONTEXT_PATTERN,
   HIDDEN_PUSH_PATTERN,
+  ISSUE_LABEL_ACTIONS,
+  LABEL_FLAG_INLINE,
+  LABEL_FLAG_MENTION,
+  LABEL_FLAGS,
   MESSAGES,
   NO_VERIFY_FLAG,
   NODE_RUNTIMES,
@@ -23,9 +27,11 @@ import {
   PROTECTED_BRANCHES,
   PUSH_ALL_FLAGS,
   PUSH_FLAGS_WITH_VALUE,
+  READY_LABEL,
   REVIEW_WORKTREE_PREFIX,
   RG_EXEC_FLAG,
   SCOPED_READ_COMMANDS,
+  SHELL_EXPANSION,
   SHELL_VARIABLE,
   WRITE_TOOLS,
 } from './guard.constants.mjs';
@@ -201,6 +207,35 @@ export const judgePrMergeFlags = (merges) =>
 export const looksLikeHiddenPush = (command) =>
   HIDDEN_CONTEXT_PATTERN.test(command) && HIDDEN_PUSH_PATTERN.test(command);
 
+const labelValues = (args) =>
+  args
+    .flatMap((arg, index) => {
+      if (LABEL_FLAGS.includes(arg)) return [args[index + 1] ?? ''];
+      const inline = LABEL_FLAG_INLINE.exec(arg);
+      return inline ? [inline[1] ?? ''] : [];
+    })
+    .flatMap((value) => value.split(','))
+    .map((label) => label.trim().toLowerCase());
+
+/** The labels each `gh issue edit` or `gh issue create` in a command line adds. */
+export const findAddedIssueLabels = (command) =>
+  splitShell(command)
+    .map(stripPrefixes)
+    .filter(
+      ([program, group, ...rest]) =>
+        program === 'gh' && group === 'issue' && rest.some((word) => ISSUE_LABEL_ACTIONS.includes(word)),
+    )
+    .flatMap((words) => labelValues(words.slice(2)));
+
+/** status:ready is set by an approver on GitHub, never by the agent; a label it cannot read asks. */
+export function judgeReadyLabel(command) {
+  const labels = findAddedIssueLabels(command);
+  if (labels.includes(READY_LABEL)) return deny(MESSAGES.readyLabel);
+  const isBuiltAtRunTime = labels.some((label) => SHELL_EXPANSION.test(label));
+  const isHidden = HIDDEN_CONTEXT_PATTERN.test(command) && LABEL_FLAG_MENTION.test(command);
+  return isBuiltAtRunTime || isHidden ? ask(MESSAGES.hiddenLabel) : null;
+}
+
 /**
  * The arguments of each `ls` and `rg` in a command line that could name a path, and whether an `rg`
  * runs a program. Flags are skipped; a search pattern is kept, and resolving it finds nothing.
@@ -289,6 +324,8 @@ export function judgeBashCommand({ command, nodeMajor, wantedNodeMajor }) {
   if (mentionsEnvFile(command)) return deny(MESSAGES.envFile);
   const bypass = judgeGitBypass(command);
   if (bypass) return bypass;
+  const readyLabel = judgeReadyLabel(command);
+  if (readyLabel) return readyLabel;
   const isWrongNode = wantedNodeMajor !== null && wantedNodeMajor !== nodeMajor && runsNode(command);
   if (isWrongNode) return deny(MESSAGES.nodeVersion(wantedNodeMajor, nodeMajor));
   return null;

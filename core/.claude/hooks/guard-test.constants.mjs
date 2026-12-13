@@ -60,6 +60,36 @@ export const ALLOWED_ON_FEATURE_BRANCH = [
   'node -e "process.env.HOME"',
 ];
 
+// status:ready is a human approval: the agent never adds it, in any form (contract §3.2)
+export const READY_LABEL_BLOCKED = [
+  'gh issue edit 5 --add-label status:ready',
+  'gh issue edit 5 --add-label=status:ready',
+  'gh issue edit 5 --add-label "type:docs, Status:Ready"',
+  'gh issue edit 5 --remove-label status:blocked --add-label status:ready',
+  'gh issue create --title x --body y --label status:ready',
+  'gh issue create -t x -b y -l status:ready',
+  'gh issue create -t x -b y -lstatus:ready',
+  'gh issue create -R acme/app -t x -b y --label=bug,status:ready',
+  'echo ok && gh issue edit 5 --add-label status:ready',
+  'gh issue list; gh issue edit 5 --add-label status:ready',
+  "GH_TOKEN=x gh issue edit 5 --add-label 'status:ready'",
+];
+
+// What /next itself runs, and comments that only mention the label
+export const READY_LABEL_ALLOWED = [
+  'gh issue edit 5 --add-assignee @me --remove-label status:ready --add-label status:in-progress',
+  'gh issue edit 5 --remove-label status:in-progress --add-label status:blocked --remove-assignee @me',
+  'gh issue list --label status:ready --state open',
+  'gh issue comment 5 --body "volta à fila quando um aprovador puser `status:ready` de novo"',
+  'gh issue create --title x --body "fica como status:ready quando aprovada" --label status:draft',
+];
+
+export const READY_LABEL_ASKED = [
+  'sh -c "gh issue edit 5 --add-label status:ready"',
+  'L=status:ready; gh issue edit 5 --add-label $L',
+  'gh issue edit 5 --add-label $(echo status:ready)',
+];
+
 export const ASKED_ON_FEATURE_BRANCH = ['bash -c "git push origin main"', 'echo $(git push origin main)'];
 
 // What /next runs without asking (contract §2 and §3.2), and the deny rules that must survive it

@@ -62,15 +62,28 @@ export function parseApprovers(brief) {
   return { ok: true, approvers };
 }
 
+const isSameLogin = (first) => (second) => first.toLowerCase() === second.toLowerCase();
+
+/**
+ * Contract §3.2, "Credenciais": the account the agent's gh uses is not an approver, or every label it
+ * sets would count as an approval. GitHub logins are case-insensitive.
+ * @param {{ login: string, approvers: string[] }} input
+ */
+export function judgeIdentity({ login, approvers }) {
+  if (login === '') return { ok: false, reason: MESSAGES.noLogin };
+  if (approvers.some(isSameLogin(login))) return { ok: false, reason: MESSAGES.agentIsApprover(login) };
+  return { ok: true, reason: MESSAGES.agentIdentity(login) };
+}
+
 /**
  * Contract §3.2, "Quem aprova": the last status:ready came from an approver and the text did not
- * change after it. GitHub logins are case-insensitive.
+ * change after it.
  * @param {{ readyEvents: { actor: string, at: string }[], lastEditedAt: string | null, approvers: string[] }} input
  */
 export function judgeApproval({ readyEvents, lastEditedAt, approvers }) {
   const last = readyEvents.at(-1);
   if (!last) return { ok: false, reason: MESSAGES.notReady };
-  const isApprover = approvers.some((login) => login.toLowerCase() === last.actor.toLowerCase());
+  const isApprover = approvers.some(isSameLogin(last.actor));
   if (!isApprover) return { ok: false, reason: MESSAGES.notApprover(last.actor) };
   if (lastEditedAt !== null && Date.parse(lastEditedAt) > Date.parse(last.at))
     return { ok: false, reason: MESSAGES.editedAfter(lastEditedAt, last.at) };

@@ -28,6 +28,9 @@ Rode cada comando sozinho, sem `&&` nem `;`: assim cada um casa com a permissão
    `node .claude/scripts/next-check.mjs approvers` responde `ok` (a linha "- Aprovadores:" do
    brief na `main` do GitHub) e o brief ("Forma de trabalho") tem o orçamento por issue. Faltou
    um: diga qual e termine com `NEXT: STOP`.
+   - **Conta do agente:** `node .claude/scripts/next-check.mjs identity`. Recusou: o `gh` está
+     numa conta aprovadora, e todo rótulo que você puser sairia como aprovação. É problema do
+     ambiente ("Parar").
    - **Orçamento:** conta do início desta sessão. O loop informa no prompt de sistema o horário de
      início e os limites da issue, e encerra o processo ao atingir um deles. Sem essa informação
      (sessão aberta à mão), rode `date -u +%FT%TZ` agora e use os limites do brief. A hora atual,
@@ -119,6 +122,7 @@ Então:
 Quando o defeito não é da issue e voltaria na próxima:
 
 - o `gh` não autentica, o token expirou ou não tem a permissão que o contrato §3.2 lista;
+- o `gh` está na conta de um aprovador (`next-check.mjs identity` recusou);
 - um comando que o ciclo exige é negado pela permissão ou bloqueado por hook, e não há caminho
   permitido para o mesmo passo;
 - o Node ativo não é o do `.nvmrc`;
@@ -131,8 +135,7 @@ Então:
 1. Se já assumiu a issue e o `gh` funciona: comente nela que o ambiente falhou, com o erro, e que
    ela volta à fila quando um aprovador puser `status:ready` de novo. Rode
    `gh issue edit <n> --remove-label status:in-progress --remove-assignee @me`. Não ponha
-   `status:ready` você mesmo: a aprovação do passo 1 recusa um `status:ready` que não veio de um
-   aprovador.
+   `status:ready` você mesmo: é a aprovação de um humano, e o hook `guard.mjs` recusa.
 2. Se não assumiu a issue, ou o `gh` não funciona: não mexa em nada.
 3. Diga na resposta final o que falhou, o comando e o erro: o loop imprime essa resposta.
 4. Termine com `NEXT: STOP`: o loop para até alguém consertar o ambiente.

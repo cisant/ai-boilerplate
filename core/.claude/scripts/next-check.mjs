@@ -3,6 +3,7 @@
 // and without a broad `gh api` permission. Exit 0: ok. Exit 1: refused, with the reason on stdout.
 //   protection    main requires ci-ok (classic protection or ruleset); the guard runs it before `gh pr merge`
 //   approvers     the brief on main names the approvers in its "- Aprovadores:" line
+//   identity      the account gh uses is not one of those approvers
 //   approval <n>  the last status:ready of issue <n> came from one of those approvers, text unedited since
 import { spawnSync } from 'node:child_process';
 
@@ -17,6 +18,7 @@ import {
 import {
   classicRequiresCheck,
   judgeApproval,
+  judgeIdentity,
   parseApprovers,
   parseLastEditedAt,
   parseReadyEvents,
@@ -64,6 +66,13 @@ const checkApprovers = () => {
   return { ok: true, reason: MESSAGES.approversFound(brief.approvers) };
 };
 
+const checkIdentity = () => {
+  const brief = readApprovers();
+  if (!brief.ok) return brief;
+  const login = gh({ what: 'o login da conta do gh', args: GH_ARGS.user }).trim();
+  return judgeIdentity({ login, approvers: brief.approvers });
+};
+
 const checkApproval = ({ issue }) => {
   const brief = readApprovers();
   if (!brief.ok) return brief;
@@ -81,6 +90,7 @@ const run = (args) => {
   const [command, issue] = args;
   if (command === 'protection' && args.length === 1) return checkProtection();
   if (command === 'approvers' && args.length === 1) return checkApprovers();
+  if (command === 'identity' && args.length === 1) return checkIdentity();
   // An approver login on the command line is refused, not ignored: it would be model-controlled.
   const isValidApproval = command === 'approval' && args.length === 2 && ISSUE_NUMBER.test(issue ?? '');
   if (isValidApproval) return checkApproval({ issue });
