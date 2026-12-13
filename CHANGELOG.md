@@ -8,6 +8,38 @@ version.
 
 ### Added
 
+- `web-next` module, first delivery (#69): `--modules web-next` installs the accessibility, design
+  system and web security contexts into `.sdd/knowledge/contexts/` and adds one trigger row each to
+  `.sdd/knowledge/README.md`. The drafts were reviewed against the current core: `web-security.md`
+  points to `security.md` §1, §2, §3 and §8 instead of repeating them and adds `NEXT_PUBLIC_`
+  variables and the `middleware` as the place for headers; `accessibility.md` no longer assumes axe
+  in CI, which belongs to the planned opt-in `playwright` module. The module brings no app, no
+  dependency and no lint yet. The smoke job now also applies `web-next`.
+
+- `core`: `process.env` only in the env module (`code.md` §6 moves from judgment to lint). Outside
+  `env.ts` and `*.env.ts`, the lint refuses `process.env`, `const { env } = process` and
+  `import { env } from 'node:process'`, with failing fixtures and a conforming `*.env.ts` one. The
+  safe fetch module and the env module each lift only their own restriction.
+- `core`: Semgrep rules against Prisma raw SQL (`security.md` §1). `prisma-raw-sql-unsafe` flags
+  every `$queryRawUnsafe` and `$executeRawUnsafe`; `prisma-raw-sql-built-string` flags
+  `$queryRaw`, `$executeRaw` and `Prisma.raw` called as a function with an interpolated or
+  concatenated string, and leaves the tagged template and `Prisma.sql` alone. They live in core:
+  the method names are Prisma's own, so they hold before the planned `prisma` module and in a
+  project that adds Prisma without it.
+- `core`: the coverage floor can no longer be skipped (`code.md` §9). `pnpm check:coverage`
+  (`scripts/check-coverage.mjs`, in `pnpm verify` and the CI `test` job) fails when an
+  `apps/*` or `packages/*` folder with TypeScript has no `test:coverage` script running Vitest with
+  `--coverage`, no `vitest.config`, or thresholds under 80 on any of lines, functions, branches
+  and statements. Before, such a package passed `pnpm test:coverage` and CI without a warning.
+- `core`: outbound HTTP only through the project's safe fetch module (`security.md` §9, SSRF).
+  Outside `*.http.ts` (and its `*.http.test.ts`), the lint refuses the global `fetch`,
+  `globalThis.fetch` and imports of `http`, `https`, `http2`, `undici`, `axios`, `got`, `ky` and
+  `node-fetch`, with failing fixtures and a conforming `*.http.ts` one. `security.md` §9 and
+  `code.md` §7 write the module's minimum contract: allowed hosts and schemes, private and
+  link-local ranges blocked after DNS resolution with the connection pinned to the checked address,
+  no automatic redirect (or every hop checked again), timeout and a response size cap counted on
+  the bytes read.
+
 - `modules/llm`: retention, deletion and privacy notice for AI logs (`llm.md` §4). Only metadata by
   default; stored prompts and responses get a short retention from the NFR with a deleting job,
   and join the data subject's deletion and export flows when the store is created. Phone numbers
@@ -133,6 +165,12 @@ version.
 
 ### Fixed
 
+- `core`: `/bootstrap inicial` interviews the dev before reporting (#86). On a real project it
+  skipped step 4 and turned everything the repository did not answer into "Lacunas para o dev".
+  Step 4 now says how to ask (the interactive question tool, or numbered questions in a message),
+  puts the agent's recommendation first in each question with the evidence behind it (taken as an
+  answer only when the dev picks it), stops until the answers arrive, refuses to go on without a
+  dev (`claude -p`), and allows a gap only for a question asked and left unanswered, quoting it.
 - Installer: re-applying no longer lists every existing file as a conflict (#60). A file identical
   to what the template would write is not a conflict. `.boilerplate.json` now records a hash of
   each file as it was applied, and the report groups existing files by what changed since:

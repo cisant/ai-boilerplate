@@ -29,6 +29,7 @@ Dependabot alerts and security updates. Releases are tags (`v<version>`), never 
 | Agent instructions | `AGENTS.md` (single source), `CLAUDE.md` (loader) | Implemented |
 | Process (spec-driven) | `.sdd/`: execution and review contracts, map, brief, ADRs, threat models, demand templates, `knowledge/` | Implemented |
 | Code standards | `.sdd/knowledge/contexts/code.md`, enforced by `packages/eslint-config` with a test per rule | Implemented |
+| Coverage floor | `scripts/check-coverage.mjs`: every app and package with TypeScript declares `test:coverage` and thresholds of 80 or more (`pnpm verify`, CI) | Implemented |
 | Security requirements | `.sdd/knowledge/contexts/security.md` (input, authorization, secrets, LGPD, supply chain, gates, agents, authentication, outbound calls, uploads, rate limiting, cryptography, error disclosure), PR checklist, `.semgrep/` rules with tests | Implemented |
 | Engineering contexts read by trigger | `.sdd/knowledge/contexts/scalability.md`, `resilience.md`, `observability.md`, `release.md`, each with a checklist | Implemented |
 | LGPD formal documents | `.sdd/lgpd/`: record of processing (art. 37), impact assessment template and its triggers (art. 38), data protection officer contact (art. 41), privacy notice naming every third party that receives personal data (art. 9) | Implemented |
@@ -45,9 +46,9 @@ Dependabot alerts and security updates. Releases are tags (`v<version>`), never 
 
 ## Modules
 
-See [`modules/README.md`](modules/README.md). `llm` is implemented and the smoke job applies it on
-top of the core; `web-next` has its accessibility, design system and web security contexts drafted in
-`modules/web-next/drafts/`; the rest is planned.
+See [`modules/README.md`](modules/README.md). `llm` and `web-next` are installable and the smoke job
+applies each on top of the core; `web-next` ships its accessibility, design system and web security
+contexts so far, with lint and the security headers helper to come; the rest is planned.
 
 ## Known gaps
 

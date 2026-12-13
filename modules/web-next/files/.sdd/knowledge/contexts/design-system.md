@@ -6,7 +6,8 @@ estar pronto.
 
 Princípios: **consuma, não recrie**: o que o design system tem, se usa, e reimplementar localmente
 é defeito. **Token é a única fonte da verdade visual.** **Consistência vale mais que perfeição
-local.** **Componente é contrato**: as props são API pública, e mudá-las segue `release.md` §4.
+local.** **Componente é contrato**: as props são API pública, e mudá-las segue
+[`release.md`](release.md) §4. A organização do código em volta é a do [`code.md`](code.md) §1.
 
 ## §1 Camadas
 

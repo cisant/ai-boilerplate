@@ -20,7 +20,7 @@ que diz quais destas seções ela toca.
 
   | Vetor | Regra |
   |---|---|
-  | SQL | Consulta parametrizada ou o binding do ORM, sem exceção, nem para valor "interno" |
+  | SQL | Consulta parametrizada ou o binding do ORM, sem exceção, nem para valor "interno". No Prisma, o Semgrep barra `$queryRawUnsafe`, `$executeRawUnsafe` e o SQL cru montado como string |
   | Comando | Evite. Se inevitável: array de argumentos, sem shell, binário de uma lista fixa |
   | Caminho | Resolva e confirme que o final fica dentro da raiz permitida; recuse `..` e caminho absoluto vindo de fora |
   | Desserialização | Nunca para um tipo arbitrário: parse num schema validado |
@@ -198,10 +198,34 @@ no playbook [`incidente.md`](../playbooks/incidente.md).
 
 ## §9 Chamadas de saída
 
-- URL que vem de fora e é buscada pelo servidor passa por **lista de hosts e esquemas permitidos**;
-  faixas privadas e link-local são bloqueadas (SSRF).
-- Redirect automático desligado nessas chamadas, ou cada salto conferido de novo.
-- Chamada de saída leva timeout (`resilience.md` §1) e nenhuma credencial que não precisa.
+**Lint:** toda chamada HTTP de saída passa por um único módulo de busca segura do projeto, um
+arquivo `*.http.ts` (`code.md` §7). Fora dele, o lint barra o `fetch` global (também por
+`globalThis.fetch`) e o import de `http`, `https`, `http2`, `undici`, `axios`, `got`, `ky` e
+`node-fetch`. O teste do módulo (`*.http.test.ts`) também pode usá-los, para subir um servidor
+local. SDK de um provedor com host fixo (o do modelo, o do CRM) não é chamada para URL de fora e
+continua permitido.
+
+**Contrato mínimo do módulo `*.http.ts`.** Quem chama passa a URL e a lista de destinos da
+integração; o módulo recusa antes de abrir conexão, sem cair num ramo permitido (§2, "falhe
+fechado"):
+
+- **Lista de hosts e esquemas permitidos**, nunca de proibidos: `https:` por padrão, host
+  comparado depois de canonicalizar a URL (§1), porta da lista, URL com usuário e senha recusada.
+- **Faixas privadas bloqueadas depois de resolver o DNS**: loopback, privadas (RFC 1918),
+  link-local (inclusive `169.254.169.254`, a metadata da nuvem), CGNAT, `0.0.0.0/8`, multicast e
+  os equivalentes IPv6 (`::1`, `fc00::/7`, `fe80::/10`, IPv4 mapeado em IPv6). Todos os endereços
+  que o nome resolve são conferidos, e a conexão vai **para o endereço conferido**, não para uma
+  segunda resolução (senão o DNS troca o endereço entre a conferência e a conexão).
+- **Sem redirect automático** (`redirect: 'manual'`). Se a integração precisa seguir redirect, o
+  módulo confere cada salto de novo pelas duas regras acima, com um número máximo de saltos, e não
+  repassa credencial nem cookie a outro host.
+- **Timeout** em toda chamada (`resilience.md` §1).
+- **Limite de tamanho da resposta**, contado nos bytes lidos do corpo, não no `Content-Length`
+  declarado: passou do limite, a leitura é abortada e a chamada falha.
+- Nenhuma credencial que a chamada não precisa.
+
+O teste do módulo cobre o caminho negado de cada regra: host fora da lista, nome que resolve para
+endereço privado, redirect para endereço privado, timeout e resposta acima do limite.
 
 ## §10 Arquivos e upload
 
@@ -240,7 +264,7 @@ Marque o que se aplica e explique em uma linha; "n/a" quando a mudança não toc
 - [ ] **Entrada externa nova** validada com Zod e com limite; nunca usada em shell, SQL cru, caminho ou redirect (§1)
 - [ ] **Autorização** decidida no servidor contra o recurso, com teste do caminho negado e de acesso cruzado quando há dono (§2)
 - [ ] **Autenticação**: nada reimplementado fora do lugar único; ação sensível com reautenticação (§8)
-- [ ] **URL vinda de fora** buscada pelo servidor só por lista de hosts permitidos (§9)
+- [ ] **URL vinda de fora** buscada pelo servidor só pelo módulo `*.http.ts`, com lista de hosts permitidos (§9)
 - [ ] **Upload**: tipo pelo conteúdo, limite de tamanho, nome gerado (§10)
 - [ ] **Rota pública ou de login** com rate limit; nada revela se um registro existe (§11)
 - [ ] **Criptografia** da plataforma; aleatoriedade segura; erro para o cliente sem detalhe interno (§12, §13)

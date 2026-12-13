@@ -50,13 +50,14 @@ copied.
 |---|---|---|
 | Code | One responsibility per file, constants and types in their own files, error messages as constants, no `else` after `return`, no nested ternaries, no `any`, no floating promises, exhaustive `switch` | ESLint with type information, `eslint-disable` turned off (`noInlineConfig`), a fixture per rule proving it fires |
 | Types | `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax` | `tsc` in `pnpm verify` and CI |
-| Validation | Zod at every boundary, schemas declare their type (`satisfies z.ZodType<T>`) | Lint rule plus the auditor |
-| Security | Shell commands with interpolation, `shell: true`, `Math.random` for secrets, `===` on signatures | Semgrep rules with annotated tests; gitleaks; `pnpm audit` |
+| Validation | Zod at every boundary, schemas declare their type (`satisfies z.ZodType<T>`), `process.env` read only in the env module (`env.ts`) | Lint rules plus the auditor |
+| Security | Shell commands with interpolation, `shell: true`, `Math.random` for secrets, `===` on signatures, Prisma raw SQL built as a string (`$queryRawUnsafe`, `$executeRawUnsafe`); outbound HTTP only through one safe fetch module (`*.http.ts`, SSRF) | Semgrep rules with annotated tests; lint rule with fixtures; gitleaks; `pnpm audit` |
 | Supply chain | Exact versions, releases older than 7 days, install scripts blocked, Actions pinned by SHA, images by digest | `pnpm-workspace.yaml`, `.npmrc`, Renovate without automerge |
 | Git | No push to `main` by any refspec, Conventional Commits with a `Refs:` footer | `.githooks/` (tested), branch protection where available |
 | CI | Every job aggregated in one required check, `ci-ok`; jobs for pieces that do not exist yet are skipped by bootstrap guards, never by hand | `.github/workflows/ci.yml` |
 | Coding agents | Agents cannot read `.env*`, push to `main`, force push or skip hooks; the auditor agent is read-only in fact, not by promise | `.claude/settings.json` plus PreToolUse hooks (tested) |
 | Process | One folder per demand with plan, record and validation; ADRs; a threat model per milestone; an issue queue with `status:*` and `gate:human` labels; an independent review that never runs in the session that wrote the code | `.sdd/`, `/next`, `/review`, `/auditar` |
+| Tests | Coverage floor of 80% on lines, functions, branches and statements; a new app or package with TypeScript cannot skip it | `vitest.config.mts` thresholds, `scripts/check-coverage.mjs` in `pnpm verify` and CI |
 | Docs | Docs never link to files that do not exist | `scripts/check-doc-refs.mjs` in `pnpm verify` |
 | Hidden Unicode | No zero-width, tag or bidirectional character hides an instruction from the reviewer or makes code read differently from how it runs | `scripts/check-unicode.mjs` in `pnpm verify` |
 
@@ -121,7 +122,7 @@ Optional packs on top of the core, applied with `--modules`. See [`modules/READM
 
 | Module | Status |
 |---|---|
-| `web-next` (Next.js) | Planned |
+| `web-next` (Next.js: accessibility, design system and web security contexts; lint and security headers to come) | Available, first delivery |
 | `api-nest` (NestJS) | Planned |
 | `prisma` (database) | Planned |
 | `llm` (OWASP Top 10 for LLM applications, prompt injection suite) | Available |
