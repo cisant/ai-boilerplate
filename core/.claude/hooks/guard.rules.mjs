@@ -5,6 +5,9 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import {
   ADMIN_MERGE_FLAG,
   COMMAND_PREFIXES,
+  COMMENTS_FIELD,
+  COMMENTS_FLAG,
+  COMMENTS_SHORT,
   COMMIT_NO_VERIFY_SHORT,
   ENV_ASSIGNMENT,
   ENV_EXAMPLE_PATTERN,
@@ -17,6 +20,7 @@ import {
   HIDDEN_CONTEXT_PATTERN,
   HIDDEN_PUSH_PATTERN,
   ISSUE_LABEL_ACTIONS,
+  JSON_FLAG,
   LABEL_FLAG_INLINE,
   LABEL_FLAG_MENTION,
   LABEL_FLAGS,
@@ -227,6 +231,31 @@ export const findAddedIssueLabels = (command) =>
     )
     .flatMap((words) => labelValues(words.slice(2)));
 
+const jsonFields = (args) =>
+  args
+    .flatMap((arg, index) => {
+      if (arg === JSON_FLAG) return [args[index + 1] ?? ''];
+      return arg.startsWith(`${JSON_FLAG}=`) ? [arg.slice(JSON_FLAG.length + 1)] : [];
+    })
+    .flatMap((value) => value.split(','))
+    .map((field) => field.trim());
+
+const readsComments = (args) =>
+  args.some(
+    (arg) => arg === COMMENTS_FLAG || arg.startsWith(`${COMMENTS_FLAG}=`) || COMMENTS_SHORT.test(arg),
+  ) || jsonFields(args).includes(COMMENTS_FIELD);
+
+/** `gh issue view` with the comments would show other accounts' comments to /next: it asks. */
+export function judgeIssueComments(command) {
+  const viewsComments = splitShell(command)
+    .map(stripPrefixes)
+    .some(
+      ([program, group, ...rest]) =>
+        program === 'gh' && group === 'issue' && rest.includes('view') && readsComments(rest),
+    );
+  return viewsComments ? ask(MESSAGES.issueComments) : null;
+}
+
 /** status:ready is set by an approver on GitHub, never by the agent; a label it cannot read asks. */
 export function judgeReadyLabel(command) {
   const labels = findAddedIssueLabels(command);
@@ -324,8 +353,8 @@ export function judgeBashCommand({ command, nodeMajor, wantedNodeMajor }) {
   if (mentionsEnvFile(command)) return deny(MESSAGES.envFile);
   const bypass = judgeGitBypass(command);
   if (bypass) return bypass;
-  const readyLabel = judgeReadyLabel(command);
-  if (readyLabel) return readyLabel;
+  const issueVerdict = judgeReadyLabel(command) ?? judgeIssueComments(command);
+  if (issueVerdict) return issueVerdict;
   const isWrongNode = wantedNodeMajor !== null && wantedNodeMajor !== nodeMajor && runsNode(command);
   if (isWrongNode) return deny(MESSAGES.nodeVersion(wantedNodeMajor, nodeMajor));
   return null;

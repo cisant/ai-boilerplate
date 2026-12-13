@@ -30,6 +30,13 @@ export const GH_ARGS = {
     '--jq',
     `.[] | select(.event == "labeled" and .label.name == "${READY_LABEL}") | {actor: .actor.login, at: .created_at}`,
   ],
+  comments: (issue) => [
+    'api',
+    '--paginate',
+    `repos/{owner}/{repo}/issues/${issue}/comments`,
+    '--jq',
+    '.[] | {author: .user.login, at: .created_at, body: .body}',
+  ],
   lastEditedAt: (issue) => [
     'api',
     'graphql',
@@ -52,6 +59,7 @@ export const USAGE = [
   '  node .claude/scripts/next-check.mjs approvers',
   '  node .claude/scripts/next-check.mjs identity',
   '  node .claude/scripts/next-check.mjs approval <issue>',
+  '  node .claude/scripts/next-check.mjs comments <issue>',
   `Os aprovadores vêm da linha "- Aprovadores:" do ${BRIEF_PATH} na ${PROTECTED_BRANCH} do GitHub, não da linha de comando.`,
 ].join('\n');
 
@@ -78,4 +86,7 @@ export const MESSAGES = {
   agentIsApprover: (login) =>
     `recusado: o gh está na conta ${login}, que é aprovadora no brief. Todo ${READY_LABEL} que o agente puser sairia como aprovação. Rode o modo autônomo numa conta separada (machine user), com o token fine-grained dela (contrato §3.2, "Credenciais").`,
   agentIdentity: (login) => `ok: o gh está na conta ${login}, que não é aprovadora no brief.`,
+  commentsSummary: ({ kept, leftOut, leftOutAfterReady }) =>
+    `ok: ${kept} comentário(s) de aprovadores abaixo. ${leftOut} de outras contas ficaram de fora, ${leftOutAfterReady} deles depois do último ${READY_LABEL}: não são lidos (contrato §3.2, "Quem aprova").`,
+  commentHeader: (author, at) => `--- ${author} em ${at}`,
 };

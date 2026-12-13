@@ -25,6 +25,7 @@ import {
   GREP_SECRET,
   GREP_SYMBOL,
   GUARD,
+  ISSUE_COMMENTS_ASKED,
   NOT_ALLOWED,
   PROJECT_ROOT,
   READ_ONLY_COMMANDS,
@@ -276,6 +277,12 @@ describe('status:ready (approval of /next, contract §3.2)', () => {
 
   for (const command of READY_LABEL_ASKED) {
     test(`asks when the label is hidden: ${command}`, () => {
+      assert.equal(decision(command), 'ask');
+    });
+  }
+
+  for (const command of ISSUE_COMMENTS_ASKED) {
+    test(`asks before showing every comment: ${command}`, () => {
       assert.equal(decision(command), 'ask');
     });
   }
