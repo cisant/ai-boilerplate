@@ -27,6 +27,7 @@ import {
   classifyFile,
   collectModuleRows,
   destinationPath,
+  displayTarget,
   fillPlaceholders,
   hashToRecord,
   parseArguments,
@@ -153,5 +154,5 @@ report.push(...listed(MESSAGES.bothChangedHeader, bothChanged));
 const existingPaths = [...projectChanged, ...templateChanged, ...bothChanged];
 report.push(...rowsToAddByHand({ moduleRows: collected.rows, existingPaths }).map(MESSAGES.rowsByHand));
 if (settings.owner === null) report.push(MESSAGES.missingOwner);
-if (!settings.dryRun) report.push(MESSAGES.nextSteps(relative(process.cwd(), target) || '.'));
+if (!settings.dryRun) report.push(MESSAGES.nextSteps(displayTarget({ cwd: process.cwd(), target })));
 process.stdout.write(`${report.join('\n')}\n`);

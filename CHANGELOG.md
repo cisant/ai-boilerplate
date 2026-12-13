@@ -190,13 +190,9 @@ version.
   the issue. The guard hook asks before `gh issue view` with `--comments`, `-c` or a `--json`
   list that has `comments`.
 
-## [0.1.0] - 2026-12-09
+## 0.1.0 - 2026-12-09
 
 ### Added
-
-- Releases are tagged. The READMEs install a pinned version
-  (`npx github:cisant/ai-boilerplate#v0.1.0`) and update by re-running the installer with the next
-  tag.
 
 - `core`: process (`.sdd/`), agent instructions (`AGENTS.md`, `CLAUDE.md`), Claude Code setup
   (permissions, guard hook, auditor, `/next`, `/review`, `/bootstrap`, `/auditar`), git hooks,
@@ -290,5 +286,4 @@ version.
   person is told, the criteria are explainable on request, and a person can review and change the
   result. `/bootstrap inicial` asks whether the product makes automated decisions about people.
 
-[Unreleased]: https://github.com/cisant/ai-boilerplate/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/cisant/ai-boilerplate/releases/tag/v0.1.0
+[Unreleased]: https://github.com/cisant/ai-boilerplate/commits/main
