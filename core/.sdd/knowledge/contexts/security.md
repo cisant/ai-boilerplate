@@ -20,7 +20,7 @@ que diz quais destas seções ela toca.
 
   | Vetor | Regra |
   |---|---|
-  | SQL | Consulta parametrizada ou o binding do ORM, sem exceção, nem para valor "interno" |
+  | SQL | Consulta parametrizada ou o binding do ORM, sem exceção, nem para valor "interno". No Prisma, o Semgrep barra `$queryRawUnsafe`, `$executeRawUnsafe` e o SQL cru montado como string |
   | Comando | Evite. Se inevitável: array de argumentos, sem shell, binário de uma lista fixa |
   | Caminho | Resolva e confirme que o final fica dentro da raiz permitida; recuse `..` e caminho absoluto vindo de fora |
   | Desserialização | Nunca para um tipo arbitrário: parse num schema validado |

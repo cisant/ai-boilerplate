@@ -12,7 +12,17 @@ version.
   `env.ts` and `*.env.ts`, the lint refuses `process.env`, `const { env } = process` and
   `import { env } from 'node:process'`, with failing fixtures and a conforming `*.env.ts` one. The
   safe fetch module and the env module each lift only their own restriction.
-
+- `core`: Semgrep rules against Prisma raw SQL (`security.md` §1). `prisma-raw-sql-unsafe` flags
+  every `$queryRawUnsafe` and `$executeRawUnsafe`; `prisma-raw-sql-built-string` flags
+  `$queryRaw`, `$executeRaw` and `Prisma.raw` called as a function with an interpolated or
+  concatenated string, and leaves the tagged template and `Prisma.sql` alone. They live in core:
+  the method names are Prisma's own, so they hold before the planned `prisma` module and in a
+  project that adds Prisma without it.
+- `core`: the coverage floor can no longer be skipped (`code.md` §9). `pnpm check:coverage`
+  (`scripts/check-coverage.mjs`, in `pnpm verify` and the CI `test` job) fails when an
+  `apps/*` or `packages/*` folder with TypeScript has no `test:coverage` script running Vitest with
+  `--coverage`, no `vitest.config`, or thresholds under 80 on any of lines, functions, branches
+  and statements. Before, such a package passed `pnpm test:coverage` and CI without a warning.
 - `core`: outbound HTTP only through the project's safe fetch module (`security.md` §9, SSRF).
   Outside `*.http.ts` (and its `*.http.test.ts`), the lint refuses the global `fetch`,
   `globalThis.fetch` and imports of `http`, `https`, `http2`, `undici`, `axios`, `got`, `ky` and
