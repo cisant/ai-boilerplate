@@ -8,6 +8,12 @@ version.
 
 ### Added
 
+- `core`: the coverage floor can no longer be skipped (`code.md` §9). `pnpm check:coverage`
+  (`scripts/check-coverage.mjs`, in `pnpm verify` and the CI `test` job) fails when an
+  `apps/*` or `packages/*` folder with TypeScript has no `test:coverage` script running Vitest with
+  `--coverage`, no `vitest.config`, or thresholds under 80 on any of lines, functions, branches
+  and statements. Before, such a package passed `pnpm test:coverage` and CI without a warning.
+
 - `modules/llm`: retention, deletion and privacy notice for AI logs (`llm.md` §4). Only metadata by
   default; stored prompts and responses get a short retention from the NFR with a deleting job,
   and join the data subject's deletion and export flows when the store is created. Phone numbers

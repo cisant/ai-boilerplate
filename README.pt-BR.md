@@ -62,6 +62,7 @@ nunca sobrescreve. Os arquivos que já existem saem numa lista para você juntar
 | CI | Todos os jobs agregados num check obrigatório, o `ci-ok`. Job de peça que ainda não existe é pulado pelas guardas de bootstrap, nunca à mão | `.github/workflows/ci.yml` |
 | Agentes de código | O agente não lê `.env*`, não dá push na `main`, não força push, não pula hook. O auditor é somente leitura de fato, não por promessa | `.claude/settings.json` e hooks PreToolUse (testados) |
 | Processo | Uma pasta por demanda com plano, registro e validação; ADRs; threat model por milestone; fila de issues com rótulos `status:*` e `gate:human`; revisão independente que nunca roda na sessão que escreveu o código | `.sdd/`, `/next`, `/review`, `/auditar` |
+| Testes | Piso de cobertura de 80% em linhas, funções, branches e statements; app ou pacote novo com TypeScript não escapa dele | `thresholds` do `vitest.config.mts`, `scripts/check-coverage.mjs` no `pnpm verify` e no CI |
 | Docs | Doc nunca aponta para arquivo que não existe | `scripts/check-doc-refs.mjs` no `pnpm verify` |
 | Unicode oculto | Nenhum caractere de largura zero, de tag ou bidirecional esconde instrução do revisor ou faz o código ler diferente do que roda | `scripts/check-unicode.mjs` no `pnpm verify` |
 

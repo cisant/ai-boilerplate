@@ -124,6 +124,10 @@ alertas estão em [`observability.md`](observability.md).
   em container), nunca mock do ORM.
 - **Piso de cobertura de 80%** em linhas, funções, branches e statements, no `vitest.config.mts` de
   cada pacote e app. Sobe, nunca desce. Cobertura é piso, não meta: branch importa mais que linha.
+  **Check:** `pnpm check:coverage` ([`scripts/check-coverage.mjs`](../../../scripts/check-coverage.mjs)),
+  no `pnpm verify` e no CI, falha se um `apps/*` ou `packages/*` com TypeScript não tem o script
+  `test:coverage` (Vitest com `--coverage`) e os quatro `thresholds` em 80 ou mais escritos no
+  próprio `vitest.config`. Sem isso, o `pnpm test:coverage` pularia o pacote em silêncio.
 - Critério de aceite tem teste que o exercita. Teste escrito antes do código no modo autônomo.
 - Proibido: `.skip`, `.only`, teste que passa sem afirmar nada.
 

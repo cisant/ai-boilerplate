@@ -52,6 +52,7 @@ Onde as coisas estão. As regras estão em [`EXECUTION-CONTRACT.md`](EXECUTION-C
 | `.semgrep/` | Regras próprias de SAST, com código de teste anotado | IMPLEMENTADO |
 | `scripts/check-doc-refs.mjs` | Falha se um link da documentação aponta para arquivo que não existe | IMPLEMENTADO |
 | `scripts/check-licenses.mjs` | Falha se um pacote instalado tem licença fora de `.github/license-policy.json` (`security.md` §5) | IMPLEMENTADO |
+| `scripts/check-coverage.mjs` | Falha se um app ou pacote com TypeScript não declara `test:coverage` e o piso de 80% no `vitest.config` (`code.md` §9) | IMPLEMENTADO |
 | `scripts/check-unicode.mjs` | Falha se um arquivo de texto tem caractere invisível ou bidirecional (`security.md` §7) | IMPLEMENTADO |
 | `scripts/next-loop.mjs` | Loop do modo autônomo (`pnpm next:loop`): uma sessão `claude -p` por issue, com o teto de tempo e custo do contrato §3.2 (`README.md`, "Rodar o modo autônomo") | IMPLEMENTADO |
 | `.github/renovate.json` | Atualização de dependências, Actions e imagens, sem automerge | IMPLEMENTADO |
@@ -69,7 +70,7 @@ typescript-eslint (regras com tipo) · Prettier · Vitest com `@vitest/coverage-
 nvm use                      # Node do .nvmrc
 corepack enable              # pnpm do packageManager
 pnpm install                 # também ativa os hooks de .githooks/ (script prepare)
-pnpm verify                  # §6: lint, formatação, typecheck, testes, ferramental, docs, Unicode, licenças, build
+pnpm verify                  # §6: lint, formatação, typecheck, testes, ferramental, docs, Unicode, licenças, piso de cobertura, build
 pnpm test:coverage           # testes com o piso de cobertura
 pnpm format                  # aplica o Prettier
 ```
