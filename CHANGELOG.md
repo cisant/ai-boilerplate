@@ -8,6 +8,14 @@ version.
 
 ### Added
 
+- `web-next` module, first delivery (#69): `--modules web-next` installs the accessibility, design
+  system and web security contexts into `.sdd/knowledge/contexts/` and adds one trigger row each to
+  `.sdd/knowledge/README.md`. The drafts were reviewed against the current core: `web-security.md`
+  points to `security.md` §1, §2, §3 and §8 instead of repeating them and adds `NEXT_PUBLIC_`
+  variables and the `middleware` as the place for headers; `accessibility.md` no longer assumes axe
+  in CI, which belongs to the planned opt-in `playwright` module. The module brings no app, no
+  dependency and no lint yet. The smoke job now also applies `web-next`.
+
 - `core`: `process.env` only in the env module (`code.md` §6 moves from judgment to lint). Outside
   `env.ts` and `*.env.ts`, the lint refuses `process.env`, `const { env } = process` and
   `import { env } from 'node:process'`, with failing fixtures and a conforming `*.env.ts` one. The

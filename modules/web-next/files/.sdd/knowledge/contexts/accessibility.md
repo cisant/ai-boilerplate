@@ -4,7 +4,8 @@ Toda superfície que o usuário vê é usável por qualquer pessoa: com teclado,
 um aparelho em condição ruim. O componente nasce acessível no design system
 ([`design-system.md`](design-system.md)); a feature não pode quebrar isso.
 
-**Meta:** WCAG 2.2 nível AA, salvo outra no `NON-FUNCTIONAL-REQUIREMENTS.md` → "Compatibilidade".
+**Meta:** WCAG 2.2 nível AA, salvo outra na linha "Meta de acessibilidade" de
+[`NON-FUNCTIONAL-REQUIREMENTS.md`](../../NON-FUNCTIONAL-REQUIREMENTS.md) → "Compatibilidade".
 Cobre a Lei Brasileira de Inclusão (Lei 13.146/2015, art. 63) e o European Accessibility Act para
 quem vende na União Europeia.
 
@@ -77,8 +78,9 @@ cor, posição ou forma nunca é o único sinal. **Acessibilidade é requisito, 
 
 ## §7 Testes
 
-- **Checagem automática (axe) na CI** pega mais ou menos um terço dos problemas: necessária, não
-  suficiente.
+- **Checagem automática** (axe ou equivalente, no navegador) pega mais ou menos um terço dos
+  problemas: necessária, não suficiente. Ela entra na CI quando o projeto escolhe uma ferramenta de
+  teste no navegador; até lá, as passadas manuais abaixo são a única evidência.
 - Teste de componente busca por papel e nome acessível (`getByRole`): testa o contrato de
   acessibilidade e o comportamento juntos.
 - **Passada manual por teclado** em toda demanda de interface: ordem e visibilidade do foco.
@@ -92,4 +94,5 @@ cor, posição ou forma nunca é o único sinal. **Acessibilidade é requisito, 
 - [ ] Nenhum significado só por cor; contraste na meta (§5).
 - [ ] Diálogo controla o foco (entra, fica preso, volta) e fecha com `Esc` (§2).
 - [ ] Mudança assíncrona anunciada (§6).
-- [ ] axe passa na CI; a passada só com teclado foi feita de fato (§7).
+- [ ] A checagem automática passa, se o projeto a tem; a passada só com teclado foi feita de fato
+      (§7).

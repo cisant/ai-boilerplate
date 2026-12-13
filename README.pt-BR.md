@@ -120,7 +120,7 @@ Pacotes opcionais por cima do núcleo, aplicados com `--modules`. Veja [`modules
 
 | Módulo | Estado |
 |---|---|
-| `web-next` (Next.js) | Planejado |
+| `web-next` (Next.js: contextos de acessibilidade, design system e segurança da web; lint e headers de segurança a seguir) | Disponível, primeira entrega |
 | `api-nest` (NestJS) | Planejado |
 | `prisma` (banco) | Planejado |
 | `llm` (OWASP Top 10 para aplicações com LLM, suíte de injeção de prompt) | Disponível |

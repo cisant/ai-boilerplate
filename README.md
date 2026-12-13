@@ -116,7 +116,7 @@ Optional packs on top of the core, applied with `--modules`. See [`modules/READM
 
 | Module | Status |
 |---|---|
-| `web-next` (Next.js) | Planned |
+| `web-next` (Next.js: accessibility, design system and web security contexts; lint and security headers to come) | Available, first delivery |
 | `api-nest` (NestJS) | Planned |
 | `prisma` (database) | Planned |
 | `llm` (OWASP Top 10 for LLM applications, prompt injection suite) | Available |
