@@ -46,9 +46,9 @@ Dependabot alerts and security updates. Releases are tags (`v<version>`), never 
 
 ## Modules
 
-See [`modules/README.md`](modules/README.md). `llm` is implemented and the smoke job applies it on
-top of the core; `web-next` has its accessibility, design system and web security contexts drafted in
-`modules/web-next/drafts/`; the rest is planned.
+See [`modules/README.md`](modules/README.md). `llm` and `web-next` are installable and the smoke job
+applies each on top of the core; `web-next` ships its accessibility, design system and web security
+contexts so far, with lint and the security headers helper to come; the rest is planned.
 
 ## Known gaps
 

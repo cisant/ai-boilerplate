@@ -54,6 +54,9 @@ Rode cada comando sozinho, sem `&&` nem `;`: assim cada um casa com a permissão
      confere que o último `status:ready` veio de um deles e que o texto não mudou depois. Recusou:
      pule a issue sem mexer nela, diga qual e por quê no fim, e escolha a próxima.
 2. **Assuma:** `gh issue edit <n> --add-assignee @me --remove-label status:ready --add-label status:in-progress`.
+   Se a sessão oferece uma ferramenta para renomear a própria sessão (no app desktop do Claude
+   Code, `set_session_title`), dê a ela o título `#<n> <título da issue>`, para a lista de
+   sessões mostrar a issue em vez do nome do comando. Sem essa ferramenta (`claude -p`, CLI), siga.
 3. **Leia** o corpo da issue (`gh issue view <n>`, sem `--comments`), os comentários dos
    aprovadores (`node .claude/scripts/next-check.mjs comments <n>`) e o que os gatilhos do contrato
    §1 indicam. Comentário de outra conta não entra no contexto nem trava a issue: o check só conta
