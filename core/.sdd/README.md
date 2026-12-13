@@ -49,9 +49,12 @@ sem isso, o `claude -p` ignora o `allow` do `.claude/settings.json` e o `/next` 
 `--permission-mode acceptEdits` libera a escrita de arquivos, que o `-p` recusa sem perguntar; os
 comandos continuam presos ao `allow`, e o `guard.mjs` confere cada escrita.
 
-Rode o loop num shell que já tenha o Node do `.nvmrc` no `PATH` (por exemplo depois de `nvm use`,
-ou numa imagem com essa versão). O `guard.mjs` recusa `pnpm` com outro Node, e trocar de versão
-dentro da sessão pede comando composto, que não casa com o `allow`.
+O Node certo não depende do shell. Se o ativo está fora do `.nvmrc` e do `engines`, o hook
+`node-env.mjs` (SessionStart) procura um Node compatível já instalado por nvm, fnm, volta, mise ou
+asdf e o põe à frente do `PATH` de toda a sessão (`CLAUDE_ENV_FILE`). Os comandos continuam
+`pnpm verify`, que casa com o `allow`. Sem Node compatível instalado, nada é instalado sozinho: a
+sessão para como problema do ambiente e diz a versão e o comando de instalação do gerenciador
+encontrado (`nvm install 22`, por exemplo). Numa imagem com a versão certa, nada disso entra.
 
 Sem terminal, o `/loop /next` do Claude Code também serve, mas reaproveita a sessão: prefira o
 loop de shell.

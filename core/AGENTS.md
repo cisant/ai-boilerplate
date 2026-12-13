@@ -62,6 +62,8 @@ Classifique primeiro:
   auditar, siga `.claude/agents/auditor-padroes.md` à mão, sem editar nada durante a auditoria.
 - **Os hooks de `.claude/hooks/` não protegem você.** Respeite por conta própria o que eles
   barram: push na `main`, force push, `--no-verify`, leitura de `.env*` (exceto `.env.example`).
+  O Node também é por sua conta: rode com o do `.nvmrc` e do `engines`; se não estiver instalado,
+  pare e peça ao dev, sem instalar.
 - **Plano:** apresente em mensagem e **PARE** até o dev aprovar.
 - **Perguntar ao dev:** use a ferramenta interativa que tiver. Sem nenhuma, pergunte em mensagem
   normal e **PARE** até a resposta.

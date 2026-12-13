@@ -192,6 +192,16 @@ version.
   `pnpm lint:root` and `pnpm format:check` are allowed by name: `pnpm test:*` does not match a
   script name with a colon.
 
+- `core`: a shell opened with another Node no longer stops the session (#87). A new SessionStart
+  hook, `.claude/hooks/node-env.mjs`, looks for an installed Node that fits both `.nvmrc` and
+  `engines.node` (nvm, fnm, volta, mise, asdf) and puts the highest one first in the `PATH` of
+  every later Bash command through `CLAUDE_ENV_FILE`, so commands stay `pnpm verify` and keep
+  matching the `allow` rules. The guard runs the same search instead of comparing only its own
+  Node's major, and now also holds the active Node to `engines.node`. With no compatible Node
+  installed, nothing is installed: the session is told, and the guard's block says, the version and
+  the install command of each manager found (or where to get Node when there is none), and `/next`
+  stops as an environment problem.
+
 ### Security
 
 - `/next` approval check (GHSA-prqc-pvpr-9545): the approver logins came from the command line,

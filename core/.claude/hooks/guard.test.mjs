@@ -26,6 +26,7 @@ import {
   GREP_SYMBOL,
   GUARD,
   ISSUE_COMMENTS_ASKED,
+  isolatedNodeEnv,
   NOT_ALLOWED,
   PROJECT_ROOT,
   READ_ONLY_COMMANDS,
@@ -37,7 +38,6 @@ import {
   SETTINGS,
   WRITING_COMMANDS,
 } from './guard-test.constants.mjs';
-import { nvmrcMajor } from './guard.rules.mjs';
 
 const runHook = ({ hook, input, env = GIT_ENV }) =>
   spawnSync(process.execPath, [hook], { input: JSON.stringify(input), env, encoding: 'utf8' });
@@ -137,22 +137,81 @@ describe('guard.mjs', () => {
     assert.equal(decisionOf(runHook({ hook: GUARD, input })), 'ask');
   });
 
-  test('blocks a Node runtime when .nvmrc pins another major', () => {
-    writeFileSync(join(sandbox, '.nvmrc'), '1');
-    const result = runHook({ hook: GUARD, input: bash({ command: 'pnpm test', cwd: sandbox }) });
-    assert.equal(decisionOf(result), 'deny');
-    assert.match(result.stderr, /nvm use/);
-  });
-
-  test('lets the command that switches Node through', () => {
-    writeFileSync(join(sandbox, '.nvmrc'), '1');
-    const command = '. "$NVM_DIR/nvm.sh"; nvm use; pnpm test';
-    assert.equal(decisionOf(runHook({ hook: GUARD, input: bash({ command, cwd: sandbox }) })), 'none');
-  });
-
   test('ignores input it cannot parse', () => {
     const result = spawnSync(process.execPath, [GUARD], { input: 'not json', encoding: 'utf8' });
     assert.equal(result.status, 0);
+  });
+});
+
+// The guard judges the Node the session's commands will use: the active one, or the installed one
+// that node-env.mjs put first in PATH. It blocks only when no installed Node fits the project.
+describe('Node of the project', () => {
+  // A major no machine has, so the active Node never fits it
+  const PINNED = '1';
+  let sandbox;
+  let project;
+  let home;
+
+  const installNvmNode = (version) => {
+    const bin = join(home, '.nvm', 'versions', 'node', version, 'bin');
+    mkdirSync(bin, { recursive: true });
+    writeFileSync(join(bin, 'node'), '');
+  };
+
+  const run = (command) =>
+    runHook({ hook: GUARD, input: bash({ command, cwd: project }), env: isolatedNodeEnv(home) });
+
+  before(() => {
+    sandbox = mkdtempSync(join(tmpdir(), 'guard-node-'));
+    project = join(sandbox, 'project');
+    home = join(sandbox, 'home');
+    mkdirSync(project);
+    mkdirSync(home);
+    writeFileSync(join(project, '.nvmrc'), PINNED);
+  });
+
+  after(() => {
+    rmSync(sandbox, { recursive: true, force: true });
+  });
+
+  test('blocks a Node runtime when no installed Node fits, and says how to get one', () => {
+    const result = run('pnpm test');
+    assert.equal(decisionOf(result), 'deny');
+    assert.match(result.stderr, /peça ao dev/);
+    assert.match(result.stderr, /nodejs\.org/);
+  });
+
+  test('lets a command without a Node runtime through', () => {
+    assert.equal(decisionOf(run('git status')), 'none');
+  });
+
+  test('lets the command that switches Node itself through', () => {
+    assert.equal(decisionOf(run('. "$NVM_DIR/nvm.sh"; nvm use; pnpm test')), 'none');
+  });
+
+  test('names the install command of the manager it finds', () => {
+    mkdirSync(join(home, '.nvm', 'versions', 'node'), { recursive: true });
+    const result = run('pnpm test');
+    assert.equal(decisionOf(result), 'deny');
+    assert.match(result.stderr, /nvm install 1/);
+  });
+
+  test('ignores an installed version folder without a node binary', () => {
+    mkdirSync(join(home, '.nvm', 'versions', 'node', 'v1.0.0'), { recursive: true });
+    assert.equal(decisionOf(run('pnpm test')), 'deny');
+  });
+
+  test('lets a Node runtime through when an installed Node fits (node-env.mjs puts it in PATH)', () => {
+    installNvmNode('v1.2.3');
+    assert.equal(decisionOf(run('pnpm verify')), 'none');
+  });
+
+  test('also holds the active Node to engines.node', () => {
+    const engineProject = join(sandbox, 'engines');
+    mkdirSync(engineProject);
+    writeFileSync(join(engineProject, 'package.json'), JSON.stringify({ engines: { node: '<1' } }));
+    const input = bash({ command: 'node -v', cwd: engineProject });
+    assert.equal(decisionOf(runHook({ hook: GUARD, input, env: isolatedNodeEnv(home) })), 'deny');
   });
 });
 
@@ -286,14 +345,6 @@ describe('status:ready (approval of /next, contract §3.2)', () => {
       assert.equal(decision(command), 'ask');
     });
   }
-});
-
-describe('nvmrcMajor', () => {
-  test('reads the major of the usual formats', () => {
-    assert.equal(nvmrcMajor('22\n'), '22');
-    assert.equal(nvmrcMajor('v22.11.0'), '22');
-    assert.equal(nvmrcMajor('lts/*'), null);
-  });
 });
 
 describe('readonly-bash.mjs (auditor)', () => {
@@ -431,6 +482,11 @@ describe('hook registrations', () => {
         command: settings.hooks.PreToolUse[0].hooks[0].command,
       },
       { name: 'readonly-bash (auditor)', script: 'readonly-bash.mjs', command: agentCommand },
+      {
+        name: 'node-env (settings.json, SessionStart)',
+        script: 'node-env.mjs',
+        command: settings.hooks.SessionStart[0].hooks[0].command,
+      },
     ];
   };
 
