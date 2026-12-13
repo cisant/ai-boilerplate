@@ -13,6 +13,7 @@ import {
   classifyFile,
   collectModuleRows,
   destinationPath,
+  displayTarget,
   fillPlaceholders,
   hashToRecord,
   parseArguments,
@@ -93,6 +94,12 @@ describe('apply rules', () => {
       destinationPath({ relativePath: '.sdd/DECISIONS/ADR-{{DATE}}-x.md', values: { DATE: '2026-01-01' } }),
       '.sdd/DECISIONS/ADR-2026-01-01-x.md',
     );
+  });
+
+  test('shows the target relative inside the current folder and absolute outside it', () => {
+    assert.equal(displayTarget({ cwd: '/work', target: '/work' }), '.');
+    assert.equal(displayTarget({ cwd: '/work', target: '/work/my-app' }), 'my-app');
+    assert.equal(displayTarget({ cwd: '/work/a/b/c', target: '/tmp/my-app' }), '/tmp/my-app');
   });
 });
 

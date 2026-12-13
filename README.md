@@ -16,15 +16,14 @@ Requirements: Node 22, pnpm 12 (`corepack enable`), git. Docker is optional (Sem
 run in CI).
 
 ```bash
-npx github:cisant/ai-boilerplate#v0.1.0 --target ./my-app --owner my-github-user
+npx github:cisant/ai-boilerplate --target ./my-app --owner my-github-user
 cd my-app
 git init -b main
 pnpm install
 pnpm verify
 ```
 
-`#v0.1.0` pins the release; without it you get whatever is on `main` today. Releases are listed in
-[`CHANGELOG.md`](CHANGELOG.md). Or clone the tag and run
+This installs what is on `main` today. Or clone the repository and run
 `node ai-boilerplate/apply.mjs --target ./my-app --owner my-github-user`.
 
 Then fill `.sdd/PROJECT-BRIEF.md` and, in Claude Code, run `/bootstrap inicial`: it lists leftover

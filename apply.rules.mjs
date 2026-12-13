@@ -1,5 +1,7 @@
 // Pure parts of the installer: argument parsing, placeholder filling and how an existing file stands
 // against the template. apply.mjs does the I/O.
+import { isAbsolute, relative } from 'node:path';
+
 import {
   DOTFILE_RENAMES,
   FILE_STATES,
@@ -90,6 +92,14 @@ export function placeholderValues({ settings, version, date, moduleRows }) {
     BOILERPLATE_VERSION: version,
     MODULES: settings.modules.length > 0 ? settings.modules.join(', ') : NO_MODULES,
   };
+}
+
+/** How to show the target in `cd`: relative while it is inside the current folder, absolute once it climbs out. */
+export function displayTarget({ cwd, target }) {
+  const fromCwd = relative(cwd, target);
+  if (fromCwd === '') return '.';
+  if (fromCwd.startsWith('..') || isAbsolute(fromCwd)) return target;
+  return fromCwd;
 }
 
 /** Path of a template file inside the project: placeholders filled and dot files given their dot back. */

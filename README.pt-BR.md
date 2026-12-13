@@ -20,15 +20,14 @@ Requisitos: Node 22, pnpm 12 (`corepack enable`) e git. Docker é opcional; Semg
 no CI.
 
 ```bash
-npx github:cisant/ai-boilerplate#v0.1.0 --target ./meu-app --owner meu-usuario-github
+npx github:cisant/ai-boilerplate --target ./meu-app --owner meu-usuario-github
 cd meu-app
 git init -b main
 pnpm install
 pnpm verify
 ```
 
-O `#v0.1.0` fixa a versão; sem ele, vem o que estiver na `main` hoje. As versões estão no
-[`CHANGELOG.md`](CHANGELOG.md). Ou clone a tag e rode
+Isso instala o que está na `main` hoje. Ou clone o repositório e rode
 `node ai-boilerplate/apply.mjs --target ./meu-app --owner meu-usuario-github`.
 
 Depois, preencha o `.sdd/PROJECT-BRIEF.md` e rode `/bootstrap inicial` no Claude Code. Ele lista os
