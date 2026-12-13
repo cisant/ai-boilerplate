@@ -8,6 +8,11 @@ version.
 
 ### Added
 
+- `core`: the coverage floor can no longer be skipped (`code.md` §9). `pnpm check:coverage`
+  (`scripts/check-coverage.mjs`, in `pnpm verify` and the CI `test` job) fails when an
+  `apps/*` or `packages/*` folder with TypeScript has no `test:coverage` script running Vitest with
+  `--coverage`, no `vitest.config`, or thresholds under 80 on any of lines, functions, branches
+  and statements. Before, such a package passed `pnpm test:coverage` and CI without a warning.
 - `core`: outbound HTTP only through the project's safe fetch module (`security.md` §9, SSRF).
   Outside `*.http.ts` (and its `*.http.test.ts`), the lint refuses the global `fetch`,
   `globalThis.fetch` and imports of `http`, `https`, `http2`, `undici`, `axios`, `got`, `ky` and
