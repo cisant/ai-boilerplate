@@ -13,6 +13,7 @@ import {
   TYPE_SELECTORS,
   ZOD_OBJECT_SELECTORS,
 } from './selectors.mjs';
+import { OUTBOUND_GLOBALS, OUTBOUND_IMPORTS, OUTBOUND_PROPERTIES } from './restricted-apis.mjs';
 import { DATE_SELECTORS, MONEY_SELECTORS, TEXT_SELECTORS } from './value-selectors.mjs';
 
 // §12 applies to every TypeScript file, types and constants included
@@ -24,6 +25,8 @@ const CONSTANT_FILES = ['**/*.constants.ts', '**/*.content.ts'];
 const TYPE_FILES = ['**/*.types.ts', '**/*.d.ts'];
 // Files whose whole content is the tool's config object
 const CONFIG_FILES = ['**/*.config.{ts,mts,cts}'];
+// The one outbound module (security.md §9) and its test, which needs a local server
+const HTTP_MODULE_FILES = ['**/*.http.ts', '**/*.http.test.ts'];
 
 /**
  * @param {{ rootDir: string, ignores?: string[] }} options
@@ -64,6 +67,10 @@ export function codeStandards({ rootDir, ignores = [] }) {
         '@typescript-eslint/no-misused-promises': 'error',
         '@typescript-eslint/switch-exhaustiveness-check': 'error',
         '@typescript-eslint/consistent-type-imports': 'error',
+        // security.md §9
+        'no-restricted-globals': ['error', ...OUTBOUND_GLOBALS],
+        'no-restricted-properties': ['error', ...OUTBOUND_PROPERTIES],
+        'no-restricted-imports': ['error', OUTBOUND_IMPORTS],
         'no-restricted-syntax': [
           'error',
           ...CONSTANT_SELECTORS,
@@ -99,6 +106,14 @@ export function codeStandards({ rootDir, ignores = [] }) {
     {
       files: CONFIG_FILES,
       rules: { 'no-restricted-syntax': ['error', ...TYPE_SELECTORS] },
+    },
+    {
+      files: HTTP_MODULE_FILES,
+      rules: {
+        'no-restricted-globals': 'off',
+        'no-restricted-properties': 'off',
+        'no-restricted-imports': 'off',
+      },
     },
     // Plain JS (tooling scripts, configs) has no type information
     { files: JS_FILES, extends: [tseslint.configs.disableTypeChecked] },

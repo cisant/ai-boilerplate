@@ -26,6 +26,7 @@ e explique o porquê em um comentário de uma linha. Regra que o lint garante n�
   | `*.content.ts` | Textos que o usuário lê |
   | `*.rules.ts` | Regra pura, sem I/O |
   | `*.test.ts` | Teste, ao lado do arquivo testado |
+  | `*.http.ts` | O módulo de busca segura, único que faz chamada HTTP de saída (§7) |
 
   Os módulos acrescentam sufixos da camada deles (`.queries.ts`, `.actions.ts`, `.controller.ts`).
 - **Helper é função burra:** recebe o dado pronto por parâmetro e faz uma tarefa. Quem chama busca,
@@ -101,10 +102,18 @@ e explique o porquê em um comentário de uma linha. Regra que o lint garante n�
 
 ## §7 Segurança no código
 
-**Lint:** `no-eval`, `no-new-func`. **Semgrep** ([`.semgrep/`](../../../.semgrep/code.yml)): execução
-de comando com interpolação, SQL cru do Prisma (`$queryRawUnsafe`, `$executeRawUnsafe`, e
+**Lint:** `no-eval`, `no-new-func`; chamada HTTP de saída (`fetch`, `globalThis.fetch`, import de
+`http`, `https`, `http2`, `undici`, `axios`, `got`, `ky`, `node-fetch`) só no módulo de busca segura
+`*.http.ts` e no teste dele. **Semgrep** ([`.semgrep/`](../../../.semgrep/code.yml)): execução de
+comando com interpolação, SQL cru do Prisma (`$queryRawUnsafe`, `$executeRawUnsafe`, e
 `$queryRaw`, `$executeRaw` ou `Prisma.raw` chamados como função com string montada) e outros
 padrões perigosos.
+
+**O módulo `*.http.ts`** é um só no projeto (ou um por app) e cumpre o contrato mínimo do
+[`security.md`](security.md) §9: lista de hosts e esquemas permitidos, faixas privadas e link-local
+bloqueadas depois de resolver o DNS, sem redirect automático (ou cada salto conferido de novo),
+timeout e limite de tamanho da resposta. O resto do código chama esse módulo; SDK de provedor com
+host fixo continua permitido.
 
 O resto (segredos, dados pessoais, autorização, dependências) está em
 [`security.md`](security.md).
@@ -126,6 +135,10 @@ alertas estão em [`observability.md`](observability.md).
   em container), nunca mock do ORM.
 - **Piso de cobertura de 80%** em linhas, funções, branches e statements, no `vitest.config.mts` de
   cada pacote e app. Sobe, nunca desce. Cobertura é piso, não meta: branch importa mais que linha.
+  **Check:** `pnpm check:coverage` ([`scripts/check-coverage.mjs`](../../../scripts/check-coverage.mjs)),
+  no `pnpm verify` e no CI, falha se um `apps/*` ou `packages/*` com TypeScript não tem o script
+  `test:coverage` (Vitest com `--coverage`) e os quatro `thresholds` em 80 ou mais escritos no
+  próprio `vitest.config`. Sem isso, o `pnpm test:coverage` pularia o pacote em silêncio.
 - Critério de aceite tem teste que o exercita. Teste escrito antes do código no modo autônomo.
 - Proibido: `.skip`, `.only`, teste que passa sem afirmar nada.
 

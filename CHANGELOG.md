@@ -14,6 +14,19 @@ version.
   concatenated string, and leaves the tagged template and `Prisma.sql` alone. They live in core:
   the method names are Prisma's own, so they hold before the planned `prisma` module and in a
   project that adds Prisma without it.
+- `core`: the coverage floor can no longer be skipped (`code.md` §9). `pnpm check:coverage`
+  (`scripts/check-coverage.mjs`, in `pnpm verify` and the CI `test` job) fails when an
+  `apps/*` or `packages/*` folder with TypeScript has no `test:coverage` script running Vitest with
+  `--coverage`, no `vitest.config`, or thresholds under 80 on any of lines, functions, branches
+  and statements. Before, such a package passed `pnpm test:coverage` and CI without a warning.
+- `core`: outbound HTTP only through the project's safe fetch module (`security.md` §9, SSRF).
+  Outside `*.http.ts` (and its `*.http.test.ts`), the lint refuses the global `fetch`,
+  `globalThis.fetch` and imports of `http`, `https`, `http2`, `undici`, `axios`, `got`, `ky` and
+  `node-fetch`, with failing fixtures and a conforming `*.http.ts` one. `security.md` §9 and
+  `code.md` §7 write the module's minimum contract: allowed hosts and schemes, private and
+  link-local ranges blocked after DNS resolution with the connection pinned to the checked address,
+  no automatic redirect (or every hop checked again), timeout and a response size cap counted on
+  the bytes read.
 
 - `modules/llm`: retention, deletion and privacy notice for AI logs (`llm.md` §4). Only metadata by
   default; stored prompts and responses get a short retention from the NFR with a deleting job,
