@@ -29,6 +29,9 @@ import {
   PROJECT_ROOT,
   READ_ONLY_COMMANDS,
   READONLY_BASH,
+  READY_LABEL_ALLOWED,
+  READY_LABEL_ASKED,
+  READY_LABEL_BLOCKED,
   REVIEW_ASK,
   SETTINGS,
   WRITING_COMMANDS,
@@ -252,6 +255,30 @@ describe('gh pr merge (merge step of /next, contract §3.2)', () => {
   test('checks a merge chained after another command', () => {
     assert.equal(merge({ command: 'gh pr checks 5 && gh pr merge 5 --squash', answers: UNPROTECTED }), 'ask');
   });
+});
+
+// The approval check trusts the actor of status:ready, so the agent must not be able to set it.
+describe('status:ready (approval of /next, contract §3.2)', () => {
+  const decision = (command) =>
+    decisionOf(runHook({ hook: GUARD, input: bash({ command, cwd: PROJECT_ROOT }) }));
+
+  for (const command of READY_LABEL_BLOCKED) {
+    test(`blocks: ${command}`, () => {
+      assert.equal(decision(command), 'deny');
+    });
+  }
+
+  for (const command of READY_LABEL_ALLOWED) {
+    test(`defers: ${command}`, () => {
+      assert.equal(decision(command), 'none');
+    });
+  }
+
+  for (const command of READY_LABEL_ASKED) {
+    test(`asks when the label is hidden: ${command}`, () => {
+      assert.equal(decision(command), 'ask');
+    });
+  }
 });
 
 describe('nvmrcMajor', () => {

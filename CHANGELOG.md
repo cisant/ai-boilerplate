@@ -173,6 +173,15 @@ version.
   `next-check.mjs approvers`, run by step 0 of `/next`. **Applied projects:** replace the "Quem
   aprova o quê" line of the brief with `- Aprovadores: <login>` and merge it to `main`; until
   then `/next` stops at step 0.
+- `/next` on an approver's account (GHSA-2m83-mp75-vjr2): a fine-grained token acts as the account
+  that created it, so on a maintainer's own account every `status:ready` the agent set counted as
+  an approval, held back only by an instruction. `next-check.mjs identity` refuses when the `gh`
+  login is an approver of the brief, and step 0 of `/next` stops with `NEXT: STOP`. The guard
+  hook denies `gh issue edit` and `gh issue create` adding `status:ready` (`--add-label`,
+  `--label`, `-l`, inline or in a list, also in a compound command) and asks when the label is
+  built by the shell or hidden in a subshell. The contract §3.2 requires a separate account
+  (machine user) for the agent. **Applied projects:** give the agent its own GitHub account with
+  write access and a fine-grained token, or `/next` stops at step 0.
 
 ## [0.1.0] - 2026-12-09
 

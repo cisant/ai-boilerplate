@@ -17,6 +17,7 @@ import {
 import {
   classicRequiresCheck,
   judgeApproval,
+  judgeIdentity,
   parseApprovers,
   parseLastEditedAt,
   parseReadyEvents,
@@ -110,6 +111,22 @@ describe('judgeApproval', () => {
     });
     assert.equal(verdict.ok, false);
     assert.match(verdict.reason, /mudou/);
+  });
+});
+
+describe('judgeIdentity', () => {
+  test('accepts an account that is not an approver', () => {
+    assert.equal(judgeIdentity({ login: 'agent-bot', approvers: ['owner'] }).ok, true);
+  });
+
+  test('refuses an approver account, case-insensitive', () => {
+    const verdict = judgeIdentity({ login: 'OWNER', approvers: ['owner'] });
+    assert.equal(verdict.ok, false);
+    assert.match(verdict.reason, /conta separada/);
+  });
+
+  test('refuses an empty login', () => {
+    assert.equal(judgeIdentity({ login: '', approvers: ['owner'] }).ok, false);
   });
 });
 
@@ -224,6 +241,24 @@ describe('next-check.mjs', () => {
     assert.equal(run({ args: ['approvers'], answers }).status, 1);
   });
 
+  test('identity passes when gh is on an account the brief does not name', () => {
+    const answers = { FAKE_GH_BRIEF: briefWith('- Aprovadores: owner'), FAKE_GH_USER: 'agent-bot\n' };
+    const result = run({ args: ['identity'], answers });
+    assert.equal(result.status, 0, result.stdout);
+  });
+
+  test('identity refuses when gh is on an approver account', () => {
+    const answers = { FAKE_GH_BRIEF: briefWith('- Aprovadores: owner'), FAKE_GH_USER: 'owner\n' };
+    const result = run({ args: ['identity'], answers });
+    assert.equal(result.status, 1, result.stdout);
+    assert.match(result.stdout, /aprovadora/);
+  });
+
+  test('identity refuses when gh cannot tell the account', () => {
+    const answers = { FAKE_GH_BRIEF: briefWith('- Aprovadores: owner'), FAKE_GH_USER: '' };
+    assert.equal(run({ args: ['identity'], answers }).status, 1);
+  });
+
   // The approver logins never come from the command line: an extra one is refused, not ignored.
   for (const args of [
     [],
@@ -231,6 +266,7 @@ describe('next-check.mjs', () => {
     ['approval', '7', 'outsider'],
     ['approval', '7;rm'],
     ['approvers', 'outsider'],
+    ['identity', 'outsider'],
     ['protection', 'extra'],
     ['merge'],
   ]) {
