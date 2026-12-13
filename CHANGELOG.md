@@ -145,6 +145,12 @@ version.
 
 ### Fixed
 
+- `core`: `/bootstrap inicial` interviews the dev before reporting (#86). On a real project it
+  skipped step 4 and turned everything the repository did not answer into "Lacunas para o dev".
+  Step 4 now says how to ask (the interactive question tool, or numbered questions in a message),
+  puts the agent's recommendation first in each question with the evidence behind it (taken as an
+  answer only when the dev picks it), stops until the answers arrive, refuses to go on without a
+  dev (`claude -p`), and allows a gap only for a question asked and left unanswered, quoting it.
 - Installer: re-applying no longer lists every existing file as a conflict (#60). A file identical
   to what the template would write is not a conflict. `.boilerplate.json` now records a hash of
   each file as it was applied, and the report groups existing files by what changed since:
