@@ -3,7 +3,7 @@
 // and without a broad `gh api` permission. Exit 0: ok. Exit 1: refused, with the reason on stdout.
 //   protection    main requires ci-ok (classic protection or ruleset); the guard runs it before `gh pr merge`
 //   approvers     the brief on main names the approvers in its "- Aprovadores:" line
-//   identity      the account gh uses is not one of those approvers
+//   identity      the account gh uses; a warning, not a refusal, when it is one of those approvers
 //   approval <n>  the last status:ready of issue <n> came from one of those approvers, text unedited since
 //   comments <n>  the comments of issue <n> by those approvers; the others are only counted
 import { spawnSync } from 'node:child_process';
