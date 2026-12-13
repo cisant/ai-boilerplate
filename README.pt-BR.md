@@ -35,7 +35,8 @@ rótulos do GitHub e liga a proteção da `main` onde o seu plano permitir. Em s
 leva a sua ideia ao `.sdd/PROJECT-BRIEF.md` preenchido e às issues da primeira milestone em
 `status:draft`, sem preencher o brief à mão. Você revisa as issues e troca `status:draft` por
 `status:ready` nas que aprova; o `/next` pega a partir daí. Ordem: `/bootstrap` → `/brainstorm` →
-`/next`.
+`/next`. Com o módulo `market-check`, rode `/market-check` antes de aprovar as issues, para
+confrontar a ideia com o mercado.
 
 ### Opções
 
@@ -127,6 +128,7 @@ Pacotes opcionais por cima do núcleo, aplicados com `--modules`. Veja [`modules
 | `api-nest` (NestJS) | Planejado |
 | `prisma` (banco) | Planejado |
 | `llm` (OWASP Top 10 para aplicações com LLM, suíte de injeção de prompt) | Disponível |
+| `market-check` (`/market-check`: a ideia do brief diante do mercado, relatório com fonte e tabela de notas fixa) | Disponível |
 
 ## Desligando uma peça
 

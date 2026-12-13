@@ -30,7 +30,7 @@ Onde as coisas estão. As regras estão em [`EXECUTION-CONTRACT.md`](EXECUTION-C
 | O threat model de uma milestone | [`threat-models/`](threat-models/README.md) |
 | Registro de tratamento, RIPD, encarregado e aviso de privacidade (LGPD) | [`lgpd/`](lgpd/README.md) |
 | O que uma demanda passada decidiu e entregou | `features/<AAAA-MM-DD>-<slug>/` (`ls` é a linha do tempo) |
-| A próxima demanda, quem está em quê | Issues do GitHub (`gh issue list`), nunca esta pasta |
+| A próxima demanda, quem está em quê | Issues do GitHub (`gh issue list`), nunca esta pasta |{{MODULE_LOOKUP_ROWS}}
 
 ## Apps e pacotes
 

@@ -31,6 +31,8 @@ labels and turns on branch protection where your plan allows it. Next, `/brainst
 idea to a filled `.sdd/PROJECT-BRIEF.md` and the first milestone's issues as `status:draft`, so you
 don't fill the brief by hand. You review the issues and swap `status:draft` for `status:ready` on
 the ones you approve; `/next` takes it from there. Order: `/bootstrap` → `/brainstorm` → `/next`.
+With the `market-check` module, run `/market-check` before approving the issues to check the idea
+against the market.
 
 ### Options
 
@@ -123,6 +125,7 @@ Optional packs on top of the core, applied with `--modules`. See [`modules/READM
 | `api-nest` (NestJS) | Planned |
 | `prisma` (database) | Planned |
 | `llm` (OWASP Top 10 for LLM applications, prompt injection suite) | Available |
+| `market-check` (`/market-check`: the brief's idea against the market, sourced report and fixed score table) | Available |
 
 ## Turning a piece off
 
