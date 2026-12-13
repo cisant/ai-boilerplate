@@ -119,10 +119,11 @@ falta.
 - **Credenciais.** O `gh` do agente usa um token *fine-grained* só deste repositório e com prazo de
   validade: escrita em Contents, Issues e Pull requests; leitura em Commit statuses e Actions.
   Nunca Administration (apaga o repositório e mexe na proteção da `main`), nunca o token pessoal
-  do dev. **O token é de uma conta separada** (machine user), que não está entre os aprovadores:
-  um token *fine-grained* age como a conta que o criou, e um `status:ready` posto pelo agente na
-  conta de um aprovador passaria como aprovação. O `/next` confere a conta no passo 0
-  (`next-check.mjs identity`), e o hook `guard.mjs` recusa `status:ready` posto pelo agente.
+  do dev. Um token *fine-grained* age como a conta que o criou: na conta de um aprovador, um
+  `status:ready` posto pelo agente passaria como aprovação, e quem impede é o hook `guard.mjs`,
+  que recusa esse rótulo. Dev sozinho roda o agente na própria conta, e o passo 0 só avisa
+  (`next-check.mjs identity`). **Quando outras pessoas escrevem issues no repositório**, dê ao
+  agente uma conta separada, fora dos aprovadores, para a aprovação não depender só do hook.
   Confira uma vez que `gh pr checks` responde com esse token: a API de Checks tem lacuna conhecida
   com token *fine-grained*, e check ausente impede o merge.
 - **Onde roda.** Em ambiente isolado (container, devcontainer ou sessão remota), sem credencial de

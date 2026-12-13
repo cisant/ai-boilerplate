@@ -175,13 +175,12 @@ version.
   then `/next` stops at step 0.
 - `/next` on an approver's account (GHSA-2m83-mp75-vjr2): a fine-grained token acts as the account
   that created it, so on a maintainer's own account every `status:ready` the agent set counted as
-  an approval, held back only by an instruction. `next-check.mjs identity` refuses when the `gh`
-  login is an approver of the brief, and step 0 of `/next` stops with `NEXT: STOP`. The guard
-  hook denies `gh issue edit` and `gh issue create` adding `status:ready` (`--add-label`,
-  `--label`, `-l`, inline or in a list, also in a compound command) and asks when the label is
-  built by the shell or hidden in a subshell. The contract §3.2 requires a separate account
-  (machine user) for the agent. **Applied projects:** give the agent its own GitHub account with
-  write access and a fine-grained token, or `/next` stops at step 0.
+  an approval, held back only by an instruction. The guard hook denies `gh issue edit` and
+  `gh issue create` adding `status:ready` (`--add-label`, `--label`, `-l`, inline or in a list,
+  also in a compound command) and asks when the label is built by the shell or hidden in a
+  subshell. `next-check.mjs identity`, run by step 0 of `/next`, warns when the `gh` login is an
+  approver of the brief; a solo maintainer runs `/next` on their own account. The contract §3.2
+  recommends a separate account for the agent when other people write issues in the repository.
 - `/next` and other accounts' comments (GHSA-mxfw-ph63-r8c5): the approval check covered the issue
   text, not its comments, and step 3 read "the whole issue", so a comment added after approval
   could change the scope or carry a prompt injection with the weight of the approved text.

@@ -122,10 +122,10 @@ describe('judgeIdentity', () => {
     assert.equal(judgeIdentity({ login: 'agent-bot', approvers: ['owner'] }).ok, true);
   });
 
-  test('refuses an approver account, case-insensitive', () => {
+  test('only warns on an approver account, case-insensitive', () => {
     const verdict = judgeIdentity({ login: 'OWNER', approvers: ['owner'] });
-    assert.equal(verdict.ok, false);
-    assert.match(verdict.reason, /conta separada/);
+    assert.equal(verdict.ok, true);
+    assert.match(verdict.reason, /^aviso: .*aprovadora/);
   });
 
   test('refuses an empty login', () => {
@@ -297,11 +297,11 @@ describe('next-check.mjs', () => {
     assert.equal(result.status, 0, result.stdout);
   });
 
-  test('identity refuses when gh is on an approver account', () => {
+  test('identity only warns when gh is on an approver account', () => {
     const answers = { FAKE_GH_BRIEF: briefWith('- Aprovadores: owner'), FAKE_GH_USER: 'owner\n' };
     const result = run({ args: ['identity'], answers });
-    assert.equal(result.status, 1, result.stdout);
-    assert.match(result.stdout, /aprovadora/);
+    assert.equal(result.status, 0, result.stdout);
+    assert.match(result.stdout, /^aviso: .*aprovadora/);
   });
 
   test('identity refuses when gh cannot tell the account', () => {

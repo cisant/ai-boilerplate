@@ -28,9 +28,9 @@ Rode cada comando sozinho, sem `&&` nem `;`: assim cada um casa com a permissão
    `node .claude/scripts/next-check.mjs approvers` responde `ok` (a linha "- Aprovadores:" do
    brief na `main` do GitHub) e o brief ("Forma de trabalho") tem o orçamento por issue. Faltou
    um: diga qual e termine com `NEXT: STOP`.
-   - **Conta do agente:** `node .claude/scripts/next-check.mjs identity`. Recusou: o `gh` está
-     numa conta aprovadora, e todo rótulo que você puser sairia como aprovação. É problema do
-     ambiente ("Parar").
+   - **Conta do agente:** `node .claude/scripts/next-check.mjs identity`. `aviso`: o `gh` está
+     numa conta aprovadora, e um rótulo que você puser sairia como aprovação; siga, sem pôr
+     `status:ready` em nada. Recusou: o `gh` não informa a conta, problema do ambiente ("Parar").
    - **Orçamento:** conta do início desta sessão. O loop informa no prompt de sistema o horário de
      início e os limites da issue, e encerra o processo ao atingir um deles. Sem essa informação
      (sessão aberta à mão), rode `date -u +%FT%TZ` agora e use os limites do brief. A hora atual,
@@ -126,7 +126,7 @@ Então:
 Quando o defeito não é da issue e voltaria na próxima:
 
 - o `gh` não autentica, o token expirou ou não tem a permissão que o contrato §3.2 lista;
-- o `gh` está na conta de um aprovador (`next-check.mjs identity` recusou);
+- o `gh` não informa a conta em uso (`next-check.mjs identity` recusou);
 - um comando que o ciclo exige é negado pela permissão ou bloqueado por hook, e não há caminho
   permitido para o mesmo passo;
 - o Node ativo não é o do `.nvmrc`;

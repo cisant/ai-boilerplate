@@ -105,13 +105,14 @@ export function parseApprovers(brief) {
 }
 
 /**
- * Contract §3.2, "Credenciais": the account the agent's gh uses is not an approver, or every label it
- * sets would count as an approval.
+ * Contract §3.2, "Credenciais": on an approver's account every label the agent sets looks like an
+ * approval. A solo maintainer runs that way, so it is a warning, not a refusal: the guard hook is what
+ * stops the agent from setting status:ready.
  * @param {{ login: string, approvers: string[] }} input
  */
 export function judgeIdentity({ login, approvers }) {
   if (login === '') return { ok: false, reason: MESSAGES.noLogin };
-  if (approvers.some(isSameLogin(login))) return { ok: false, reason: MESSAGES.agentIsApprover(login) };
+  if (approvers.some(isSameLogin(login))) return { ok: true, reason: MESSAGES.agentIsApprover(login) };
   return { ok: true, reason: MESSAGES.agentIdentity(login) };
 }
 
