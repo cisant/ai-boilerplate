@@ -70,5 +70,5 @@ export const MESSAGES = {
   corepack enable
   pnpm install                # also activates .githooks/
   pnpm verify
-  Fill .sdd/PROJECT-BRIEF.md, then run /bootstrap inicial in Claude Code.`,
+  In Claude Code, run /bootstrap inicial, then /brainstorm (fills .sdd/PROJECT-BRIEF.md and drafts the first issues).`,
 };

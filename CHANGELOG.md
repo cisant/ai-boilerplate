@@ -8,6 +8,17 @@ version.
 
 ### Added
 
+- `core`: `/brainstorm` (#88), from an idea still without a plan to a filled brief and the first
+  milestone's issues. It interviews the dev in one grouped round, proposes 2 or 3 product paths and
+  waits for the choice, fills only Produto, Limites e prioridades, Glossário and Perguntas abertas
+  (what the dev did not decide goes to Perguntas abertas), and creates the milestone and its issues
+  as `status:draft` only after the dev approves the list, with machine-checkable acceptance
+  criteria and the §5 size. It never sets `status:ready`. The brief's Produto section gets fields
+  for the main flow, user types and who pays, differentiator, launch region and stage, which later
+  commands read instead of asking. `/bootstrap inicial` no longer asks about the product and ends
+  pointing to `/brainstorm`; the READMEs and the installer's next steps teach the order
+  `/bootstrap` → `/brainstorm` → `/next` instead of filling the brief by hand.
+
 - `core`: commands the dev runs by hand go one at a time (#93). `AGENTS.md` ("Comportamento")
   tells the agent to send only the next command, in its own block, and wait for its result before
   the following one, instead of repeating the whole list at every step. The installer's next steps

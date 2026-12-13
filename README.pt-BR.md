@@ -30,9 +30,12 @@ pnpm verify
 Isso instala o que está na `main` hoje. Ou clone o repositório e rode
 `node ai-boilerplate/apply.mjs --target ./meu-app --owner meu-usuario-github`.
 
-Depois, preencha o `.sdd/PROJECT-BRIEF.md` e rode `/bootstrap inicial` no Claude Code. Ele lista os
-placeholders que sobraram, propõe os rótulos do GitHub e liga a proteção da `main` onde o seu plano
-permitir.
+Depois, no Claude Code, rode `/bootstrap inicial`. Ele lista os placeholders que sobraram, propõe os
+rótulos do GitHub e liga a proteção da `main` onde o seu plano permitir. Em seguida, `/brainstorm`
+leva a sua ideia ao `.sdd/PROJECT-BRIEF.md` preenchido e às issues da primeira milestone em
+`status:draft`, sem preencher o brief à mão. Você revisa as issues e troca `status:draft` por
+`status:ready` nas que aprova; o `/next` pega a partir daí. Ordem: `/bootstrap` → `/brainstorm` →
+`/next`.
 
 ### Opções
 

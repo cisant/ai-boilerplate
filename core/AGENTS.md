@@ -18,6 +18,8 @@ Classifique primeiro:
 - **Mudança (feature, correção, documentação)** → ciclo do §3 do contrato, no modo **assistido**
   (plano aprovado na conversa) ou **autônomo** (a issue com `status:ready` é a aprovação). Nunca
   escreva código sem `.sdd/features/<AAAA-MM-DD>-<slug>/`.
+- **Ideia ainda sem plano** (produto novo ou feature que é só ideia) →
+  [`/brainstorm`](.claude/commands/brainstorm.md): brief e issues da milestone em `status:draft`.
 - **Próxima issue da fila** → [`/next`](.claude/commands/next.md).
 - **Análise ou pergunta** → responda pelo `MAP.md` e pelo arquivo de `.sdd/knowledge/` que o
   assunto aciona. Só busque no código se a documentação não cobrir, e então com busca dirigida.

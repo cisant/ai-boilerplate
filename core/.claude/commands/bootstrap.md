@@ -24,11 +24,13 @@ segurança, não documentar tudo.
    - no modo `inicial`: placeholders que sobraram (`rg '\{\{[A-Z_]+\}\}'`), seções do brief vazias,
      metas vazias do `NON-FUNCTIONAL-REQUIREMENTS.md` e o inventário "Dados pessoais" do `MAP.md`.
 4. **No modo `inicial`, entreviste o dev** sobre o que o repositório não responde, numa rodada
-   agrupada (não uma pergunta por vez): o que o produto é e para quem; se trata dado pessoal ou
+   agrupada (não uma pergunta por vez): se trata dado pessoal ou
    sensível, e quais; se toma decisão automatizada sobre pessoas (crédito, preço, aprovação,
    moderação, perfil); quem é o encarregado (LGPD art. 41) e onde o contato dele aparece no
    produto; volume e tráfego de hoje e se já existem metas de latência e disponibilidade;
-   ambientes e quem promove deploy.
+   ambientes e quem promove deploy. O produto (o que é, para quem, fluxo principal) **não** é
+   pergunta daqui: é do [`/brainstorm`](brainstorm.md), que roda depois deste comando. Seções de
+   produto vazias no brief vão ao relatório como "preencher com o `/brainstorm`", não como lacuna.
    - **Como perguntar:** com a ferramenta interativa de perguntas (no Claude Code, a de múltipla
      escolha, que sempre oferece "Outro"). Sem ela, uma mensagem com as perguntas numeradas.
    - **Cada pergunta traz a sua recomendação:** a opção que você sugere, primeira e marcada como
@@ -59,7 +61,9 @@ segurança, não documentar tudo.
 8. **Pare e espere aprovação.**
 9. Aprovado: atualize `MAP.md` (`PLANEJADO` → `IMPLEMENTADO` com caminho, ou correção), o §6 do
    contrato se os comandos mudaram, e `knowledge/` só onde o código provou que estava errado. No
-   modo `inicial`, também o brief, o `NON-FUNCTIONAL-REQUIREMENTS.md`, o inventário "Dados
+   modo `inicial`, também o `NON-FUNCTIONAL-REQUIREMENTS.md`, o inventário "Dados
    pessoais" e o cabeçalho do `.sdd/lgpd/REGISTRO.md` com as respostas da entrevista, e só com
    elas.
 10. Se mudou mais que o `MAP.md`, registre como demanda em `.sdd/features/`.
+11. No modo `inicial`, termine dizendo que o próximo passo é o [`/brainstorm`](brainstorm.md): ele
+    preenche o produto no brief e cria as primeiras issues.
