@@ -320,12 +320,6 @@ export function runsNode(command) {
   });
 }
 
-/** Major of an .nvmrc value: "22", "v22.11.0", "22.22" → "22"; "lts/*" → null. */
-export function nvmrcMajor(raw) {
-  const match = /^v?(\d+)/.exec(raw.trim());
-  return match?.[1] ?? null;
-}
-
 /**
  * @param {{ toolName: string, toolInput: Record<string, unknown> }} input
  */
@@ -346,16 +340,18 @@ export function judgeFileTool({ toolName, toolInput }) {
 }
 
 /**
- * Everything about a Bash command except the push target, which needs git state.
- * @param {{ command: string, nodeMajor: string, wantedNodeMajor: string | null }} input
+ * Everything about a Bash command except the push target, which needs git state. `node` is what
+ * node-runtime.mjs resolved: the active Node is fine, an installed one is first in the session's PATH
+ * (node-env.mjs), or none fits.
+ * @param {{ command: string, node: { status: string, wanted?: string, active?: string, hint?: string } }} input
  */
-export function judgeBashCommand({ command, nodeMajor, wantedNodeMajor }) {
+export function judgeBashCommand({ command, node }) {
   if (mentionsEnvFile(command)) return deny(MESSAGES.envFile);
   const bypass = judgeGitBypass(command);
   if (bypass) return bypass;
   const issueVerdict = judgeReadyLabel(command) ?? judgeIssueComments(command);
   if (issueVerdict) return issueVerdict;
-  const isWrongNode = wantedNodeMajor !== null && wantedNodeMajor !== nodeMajor && runsNode(command);
-  if (isWrongNode) return deny(MESSAGES.nodeVersion(wantedNodeMajor, nodeMajor));
+  const isWrongNode = node.status === 'missing' && runsNode(command);
+  if (isWrongNode) return deny(MESSAGES.nodeMissing(node));
   return null;
 }

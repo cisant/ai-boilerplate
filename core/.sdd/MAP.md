@@ -48,7 +48,7 @@ Onde as coisas estão. As regras estão em [`EXECUTION-CONTRACT.md`](EXECUTION-C
 | `.github/workflows/ai-review.yml` | Revisão por IA no CI, desligada até a variável `AI_REVIEW_ENABLED` valer `true` | IMPLEMENTADO (desligado) |
 | `.github/scripts/` | `review-verdict.mjs`: transforma a primeira linha do relatório da revisão no resultado do check | IMPLEMENTADO |
 | `.githooks/` | `pre-push` recusa push na `main`; `commit-msg` confere Conventional Commits e o rodapé `Refs:`. Ativados pelo `prepare` | IMPLEMENTADO |
-| `.claude/` | Permissões e servidores MCP aprovados por nome (`settings.json`), hook `hooks/guard.mjs` (também mantém `ls` e `rg` dentro do projeto), leituras do modo autônomo (`scripts/next-check.mjs`: proteção da `main`, aprovadores do brief, conta do agente, aprovação da issue e comentários dos aprovadores), agente `auditor-padroes` com hook de Bash somente leitura, `/next`, `/review`, `/bootstrap`, `/auditar` | IMPLEMENTADO |
+| `.claude/` | Permissões e servidores MCP aprovados por nome (`settings.json`), hook `hooks/guard.mjs` (também mantém `ls` e `rg` dentro do projeto), hook `hooks/node-env.mjs` (no início da sessão, põe no `PATH` o Node instalado que atende ao `.nvmrc` e ao `engines`, ou diz o que instalar), leituras do modo autônomo (`scripts/next-check.mjs`: proteção da `main`, aprovadores do brief, conta do agente, aprovação da issue e comentários dos aprovadores), agente `auditor-padroes` com hook de Bash somente leitura, `/next`, `/review`, `/bootstrap`, `/auditar` | IMPLEMENTADO |
 | `.semgrep/` | Regras próprias de SAST, com código de teste anotado | IMPLEMENTADO |
 | `scripts/check-doc-refs.mjs` | Falha se um link da documentação aponta para arquivo que não existe | IMPLEMENTADO |
 | `scripts/check-licenses.mjs` | Falha se um pacote instalado tem licença fora de `.github/license-policy.json` (`security.md` §5) | IMPLEMENTADO |
@@ -67,7 +67,7 @@ typescript-eslint (regras com tipo) · Prettier · Vitest com `@vitest/coverage-
 ## Como executar
 
 ```
-nvm use                      # Node do .nvmrc
+nvm use                      # Node do .nvmrc (no Claude Code, o hook node-env.mjs já o põe no PATH se estiver instalado)
 corepack enable              # pnpm do packageManager
 pnpm install                 # também ativa os hooks de .githooks/ (script prepare)
 pnpm verify                  # §6: lint, formatação, typecheck, testes, ferramental, docs, Unicode, licenças, piso de cobertura, build

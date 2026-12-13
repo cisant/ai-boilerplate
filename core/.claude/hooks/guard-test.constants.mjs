@@ -1,9 +1,12 @@
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { NODE_MANAGERS } from './node-runtime.constants.mjs';
+
 export const HOOKS_DIR = dirname(fileURLToPath(import.meta.url));
 export const GUARD = join(HOOKS_DIR, 'guard.mjs');
 export const READONLY_BASH = join(HOOKS_DIR, 'readonly-bash.mjs');
+export const NODE_ENV_HOOK = join(HOOKS_DIR, 'node-env.mjs');
 export const PROJECT_ROOT = dirname(dirname(HOOKS_DIR));
 export const SETTINGS = join(PROJECT_ROOT, '.claude', 'settings.json');
 export const AUDITOR_AGENT = join(PROJECT_ROOT, '.claude', 'agents', 'auditor-padroes.md');
@@ -19,6 +22,13 @@ export const GIT_ENV = {
   GIT_AUTHOR_EMAIL: 'hook-test@example.invalid',
   GIT_COMMITTER_NAME: 'Hook Test',
   GIT_COMMITTER_EMAIL: 'hook-test@example.invalid',
+};
+
+// A home folder of the test's own, with no manager variable leaking in from the developer's shell
+export const isolatedNodeEnv = (home) => {
+  const env = { ...GIT_ENV, HOME: home };
+  for (const { rootEnv } of NODE_MANAGERS) delete env[rootEnv];
+  return env;
 };
 
 // Run from a feature branch, so only the refspec can make these reach main

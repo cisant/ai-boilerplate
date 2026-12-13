@@ -132,7 +132,8 @@ Quando o defeito não é da issue e voltaria na próxima:
 - o `gh` não informa a conta em uso (`next-check.mjs identity` recusou);
 - um comando que o ciclo exige é negado pela permissão ou bloqueado por hook, e não há caminho
   permitido para o mesmo passo;
-- o Node ativo não é o do `.nvmrc`;
+- nenhum Node instalado atende ao `.nvmrc` e ao `engines` (o hook `node-env.mjs` avisou no início
+  da sessão, ou o `guard.mjs` bloqueou com o comando de instalação): nada se instala sem o dev;
 - rede, registro de pacotes ou a API do GitHub fora do ar;
 - a CI não roda, ou falha num check sem relação com o diff (runner indisponível, serviço externo);
 - uma ferramenta falha sem mensagem de erro.

@@ -91,6 +91,16 @@
     ]
   },
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "root=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [ -f \"$root/.claude/hooks/node-env.mjs\" ] || root=\"$CLAUDE_PROJECT_DIR\"; node \"$root/.claude/hooks/node-env.mjs\" || exit 2"
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "Bash|Read|Edit|Write|MultiEdit|NotebookEdit|Grep",
