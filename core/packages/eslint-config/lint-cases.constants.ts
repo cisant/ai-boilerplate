@@ -2,6 +2,7 @@ import type { ConformingLintCase, LintCase } from './lint-cases.types';
 
 const RESTRICTED_SYNTAX = 'no-restricted-syntax';
 const OUTBOUND = 'Outbound HTTP goes through';
+const ENV = 'Read env only in the env module';
 
 // A cold ESLint loads typescript-eslint and builds the TS program; in CI that passes 5s
 export const ESLINT_WARM_UP_TIMEOUT_MS = 60_000;
@@ -57,6 +58,15 @@ export const VIOLATION_CASES: LintCase[] = [
   { fixture: 'outbound-fetch.ts', ruleId: 'no-restricted-globals', messageIncludes: OUTBOUND },
   { fixture: 'outbound-global-this.ts', ruleId: 'no-restricted-properties', messageIncludes: OUTBOUND },
   { fixture: 'outbound-import.ts', ruleId: 'no-restricted-imports', messageIncludes: OUTBOUND },
+  { fixture: 'env-access.ts', ruleId: 'no-restricted-properties', messageIncludes: ENV },
+  { fixture: 'env-destructure.ts', ruleId: 'no-restricted-properties', messageIncludes: ENV },
+  { fixture: 'env-import.ts', ruleId: 'no-restricted-imports', messageIncludes: ENV },
+  {
+    // The outbound module lifts only the outbound group: reading env there still fails
+    fixture: 'env-in-outbound.http.ts',
+    ruleId: 'no-restricted-properties',
+    messageIncludes: ENV,
+  },
 ];
 
 export const CONFORMING_CASES: ConformingLintCase[] = [
@@ -65,4 +75,5 @@ export const CONFORMING_CASES: ConformingLintCase[] = [
   { fixture: 'conforming.types.ts' },
   { fixture: 'conforming-values.ts' },
   { fixture: 'conforming-outbound.http.ts' },
+  { fixture: 'conforming.env.ts' },
 ];

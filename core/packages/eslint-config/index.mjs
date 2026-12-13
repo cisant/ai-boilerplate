@@ -13,7 +13,7 @@ import {
   TYPE_SELECTORS,
   ZOD_OBJECT_SELECTORS,
 } from './selectors.mjs';
-import { OUTBOUND_GLOBALS, OUTBOUND_IMPORTS, OUTBOUND_PROPERTIES } from './restricted-apis.mjs';
+import { ENV, OUTBOUND, restrictApis } from './restricted-apis.mjs';
 import { DATE_SELECTORS, MONEY_SELECTORS, TEXT_SELECTORS } from './value-selectors.mjs';
 
 // §12 applies to every TypeScript file, types and constants included
@@ -27,6 +27,8 @@ const TYPE_FILES = ['**/*.types.ts', '**/*.d.ts'];
 const CONFIG_FILES = ['**/*.config.{ts,mts,cts}'];
 // The one outbound module (security.md §9) and its test, which needs a local server
 const HTTP_MODULE_FILES = ['**/*.http.ts', '**/*.http.test.ts'];
+// The one module that reads process.env and validates it at boot (code.md §6)
+const ENV_MODULE_FILES = ['**/env.ts', '**/*.env.ts'];
 
 /**
  * @param {{ rootDir: string, ignores?: string[] }} options
@@ -67,10 +69,8 @@ export function codeStandards({ rootDir, ignores = [] }) {
         '@typescript-eslint/no-misused-promises': 'error',
         '@typescript-eslint/switch-exhaustiveness-check': 'error',
         '@typescript-eslint/consistent-type-imports': 'error',
-        // security.md §9
-        'no-restricted-globals': ['error', ...OUTBOUND_GLOBALS],
-        'no-restricted-properties': ['error', ...OUTBOUND_PROPERTIES],
-        'no-restricted-imports': ['error', OUTBOUND_IMPORTS],
+        // security.md §9 and code.md §6
+        ...restrictApis(OUTBOUND, ENV),
         'no-restricted-syntax': [
           'error',
           ...CONSTANT_SELECTORS,
@@ -107,14 +107,9 @@ export function codeStandards({ rootDir, ignores = [] }) {
       files: CONFIG_FILES,
       rules: { 'no-restricted-syntax': ['error', ...TYPE_SELECTORS] },
     },
-    {
-      files: HTTP_MODULE_FILES,
-      rules: {
-        'no-restricted-globals': 'off',
-        'no-restricted-properties': 'off',
-        'no-restricted-imports': 'off',
-      },
-    },
+    // Each owner module lifts only its own group
+    { files: HTTP_MODULE_FILES, rules: restrictApis(ENV) },
+    { files: ENV_MODULE_FILES, rules: restrictApis(OUTBOUND) },
     // Plain JS (tooling scripts, configs) has no type information
     { files: JS_FILES, extends: [tseslint.configs.disableTypeChecked] },
     { files: JS_FILES, languageOptions: { globals: globals.node } },

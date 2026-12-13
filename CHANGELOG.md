@@ -8,6 +8,11 @@ version.
 
 ### Added
 
+- `core`: `process.env` only in the env module (`code.md` §6 moves from judgment to lint). Outside
+  `env.ts` and `*.env.ts`, the lint refuses `process.env`, `const { env } = process` and
+  `import { env } from 'node:process'`, with failing fixtures and a conforming `*.env.ts` one. The
+  safe fetch module and the env module each lift only their own restriction.
+
 - `core`: outbound HTTP only through the project's safe fetch module (`security.md` §9, SSRF).
   Outside `*.http.ts` (and its `*.http.test.ts`), the lint refuses the global `fetch`,
   `globalThis.fetch` and imports of `http`, `https`, `http2`, `undici`, `axios`, `got`, `ky` and
