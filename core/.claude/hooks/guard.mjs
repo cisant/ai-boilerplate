@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // PreToolUse guard for Claude Code (registered in .claude/settings.json; runs for subagents too).
 // Blocks what a `deny` rule cannot express: push to main by any refspec, force push, --no-verify,
-// .env* through Bash, the wrong Node, `ls`/`rg` outside the project and `rg --pre`. Asks before an edit to the repository's own gates, and before
+// .env* through Bash, the wrong Node, `ls`/`rg` outside the project, `rg --pre` and an issue label
+// status:ready set by the agent. Asks before an edit to the repository's own gates, and before
 // `gh pr merge` unless GitHub itself requires ci-ok on main (the lock behind the allow rule).
 // Contract: exit 2 + stderr blocks; JSON with permissionDecision "ask" on stdout asks; exit 0 defers.
 import { spawnSync } from 'node:child_process';

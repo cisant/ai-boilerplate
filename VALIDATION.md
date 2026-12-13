@@ -71,6 +71,12 @@ baseline from `main` before the harness changes, a comparison from the branch of
 project folder must be the repository root (the hooks of `.claude/` need it, #37). Requirements:
 Node 22 and pnpm from `corepack`, `gh` signed in, `claude`.
 
+Since `next-check.mjs identity` (GHSA-2m83-mp75-vjr2), `/next` refuses to run on an approver's
+account. A run of a commit that has it needs a second GitHub account (machine user) with write
+access to the throwaway repository: you, as `<login>`, create the repository and seed the issues;
+`claude` runs with the `gh` of the second account, for example `GH_TOKEN` set to its token in the
+shell of step 2. The baseline commit `33abde5` predates this check.
+
 Creating the repository, the issues and running `claude` are actions on GitHub and paid model use:
 do them yourself, or approve each one when an agent proposes it.
 

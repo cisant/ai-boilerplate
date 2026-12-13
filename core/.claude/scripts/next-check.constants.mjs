@@ -16,6 +16,7 @@ export const GITHUB_LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 export const GH_ARGS = {
   branch: ['api', `repos/{owner}/{repo}/branches/${PROTECTED_BRANCH}`],
   rules: ['api', `repos/{owner}/{repo}/rules/branches/${PROTECTED_BRANCH}`],
+  user: ['api', 'user', '--jq', '.login'],
   brief: [
     'api',
     '-H',
@@ -49,6 +50,7 @@ export const USAGE = [
   'Uso:',
   '  node .claude/scripts/next-check.mjs protection',
   '  node .claude/scripts/next-check.mjs approvers',
+  '  node .claude/scripts/next-check.mjs identity',
   '  node .claude/scripts/next-check.mjs approval <issue>',
   `Os aprovadores vêm da linha "- Aprovadores:" do ${BRIEF_PATH} na ${PROTECTED_BRANCH} do GitHub, não da linha de comando.`,
 ].join('\n');
@@ -72,4 +74,8 @@ export const MESSAGES = {
   approverInvalid: (entry) =>
     `recusado: "${entry}" na linha "- Aprovadores:" do brief não é um login do GitHub (time e placeholder não servem); o modo autônomo precisa de ${APPROVERS_FORMAT}.`,
   approversFound: (approvers) => `ok: aprovadores do brief na ${PROTECTED_BRANCH}: ${approvers.join(', ')}.`,
+  noLogin: 'recusado: o gh não informou o login da conta em uso.',
+  agentIsApprover: (login) =>
+    `recusado: o gh está na conta ${login}, que é aprovadora no brief. Todo ${READY_LABEL} que o agente puser sairia como aprovação. Rode o modo autônomo numa conta separada (machine user), com o token fine-grained dela (contrato §3.2, "Credenciais").`,
+  agentIdentity: (login) => `ok: o gh está na conta ${login}, que não é aprovadora no brief.`,
 };

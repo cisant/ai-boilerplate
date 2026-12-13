@@ -45,6 +45,17 @@ export const PUSH_FLAGS_WITH_VALUE = [
 export const HIDDEN_CONTEXT_PATTERN = /\$\(|`|\b(?:ba|z|da)?sh\s+-c\b|\beval\b|\bxargs\b/;
 export const HIDDEN_PUSH_PATTERN = /\bgit\b[\s\S]*\bpush\b/;
 
+// status:ready is a human approval (contract §3.2, "Quem aprova"): the agent never sets it, even when
+// its gh account could. Only adding counts; `--remove-label` and `gh issue list --label` pass.
+export const READY_LABEL = 'status:ready';
+export const ISSUE_LABEL_ACTIONS = ['edit', 'create'];
+export const LABEL_FLAGS = ['--add-label', '--label', '-l'];
+export const LABEL_FLAG_INLINE = /^(?:--add-label=|--label=|-l=?)(.+)$/;
+// A label value the shell builds at run time ($VAR, $(...), `...`) cannot be read here
+export const SHELL_EXPANSION = /[$`]/;
+// A label flag inside a subshell or `sh -c` is not parsed; a comment body with backticks has none
+export const LABEL_FLAG_MENTION = /(^|[\s'"])(--add-label|--label|-l)/;
+
 // Read commands that run without asking (settings.json). An unattended /next can also comment on
 // issues, so a read reaching outside the project would be a way to publish a local secret.
 export const SCOPED_READ_COMMANDS = ['ls', 'rg'];
@@ -71,6 +82,8 @@ export const MESSAGES = {
   hiddenPush:
     'Push dentro de subshell, script ou aspas: o hook não consegue conferir o destino. Confirme que não é a main.',
   adminMerge: 'Bloqueado: gh pr merge --admin passa por cima dos checks obrigatórios (contrato §3.2).',
+  readyLabel: `Bloqueado: ${READY_LABEL} é a aprovação de um humano (contrato §3.2, "Quem aprova"). O agente não põe esse rótulo; um aprovador põe no GitHub.`,
+  hiddenLabel: `Rótulo dentro de subshell, script ou variável: o hook não consegue conferir se é ${READY_LABEL}, que o agente nunca põe. Confirme.`,
   mergeUnprotected: (detail) =>
     `Merge sem a main exigir o check ci-ok no GitHub: nada impede um merge vermelho além do agente (contrato §3.2). ${detail}`,
   gateEdit:
