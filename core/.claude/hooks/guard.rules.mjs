@@ -2,8 +2,10 @@
 // passes the facts in. Each function returns a verdict or null (no opinion).
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
+import { COMMIT_SHA, ISSUE_NUMBER } from '../scripts/next-check.constants.mjs';
 import {
   ADMIN_MERGE_FLAG,
+  CHECKED_MERGE_FLAGS,
   COMMAND_PREFIXES,
   COMMENTS_FIELD,
   COMMENTS_FLAG,
@@ -24,6 +26,7 @@ import {
   LABEL_FLAG_INLINE,
   LABEL_FLAG_MENTION,
   LABEL_FLAGS,
+  MATCH_HEAD_FLAG,
   MESSAGES,
   NO_VERIFY_FLAG,
   NODE_RUNTIMES,
@@ -37,6 +40,7 @@ import {
   SCOPED_READ_COMMANDS,
   SHELL_EXPANSION,
   SHELL_VARIABLE,
+  SQUASH_FLAGS,
   WRITE_TOOLS,
 } from './guard.constants.mjs';
 
@@ -207,6 +211,33 @@ export const findPrMerges = (command) =>
 /** `--admin` merges past the required checks: never. */
 export const judgePrMergeFlags = (merges) =>
   merges.some((args) => args.includes(ADMIN_MERGE_FLAG)) ? deny(MESSAGES.adminMerge) : null;
+
+/**
+ * The PR and SHA of the one merge that next-check.mjs merge can check: a single
+ * `gh pr merge <n> --squash --match-head-commit <full sha>`, with --delete-branch at most. Any other
+ * shape (a second merge, another flag, no number) is null and goes through the protection check.
+ * @param {string[][]} merges
+ * @returns {{ pr: string, sha: string } | null}
+ */
+export function findCheckedMerge(merges) {
+  if (merges.length !== 1) return null;
+  const args = (merges[0] ?? []).flatMap((arg) =>
+    arg.startsWith(`${MATCH_HEAD_FLAG}=`) ? [MATCH_HEAD_FLAG, arg.slice(MATCH_HEAD_FLAG.length + 1)] : [arg],
+  );
+  const shaAt = args.indexOf(MATCH_HEAD_FLAG);
+  if (shaAt === -1 || args.lastIndexOf(MATCH_HEAD_FLAG) !== shaAt) return null;
+  const sha = args[shaAt + 1] ?? '';
+  const rest = args.filter((_, index) => index !== shaAt && index !== shaAt + 1);
+  const numbers = rest.filter((arg) => !arg.startsWith('-'));
+  const flags = rest.filter((arg) => arg.startsWith('-'));
+  const isChecked =
+    COMMIT_SHA.test(sha) &&
+    numbers.length === 1 &&
+    ISSUE_NUMBER.test(numbers[0] ?? '') &&
+    flags.some((flag) => SQUASH_FLAGS.includes(flag)) &&
+    flags.every((flag) => CHECKED_MERGE_FLAGS.includes(flag));
+  return isChecked ? { pr: numbers[0] ?? '', sha } : null;
+}
 
 export const looksLikeHiddenPush = (command) =>
   HIDDEN_CONTEXT_PATTERN.test(command) && HIDDEN_PUSH_PATTERN.test(command);

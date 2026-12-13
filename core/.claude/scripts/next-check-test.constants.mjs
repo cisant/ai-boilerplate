@@ -13,8 +13,10 @@ case "$*" in
   *contents/.sdd/PROJECT-BRIEF.md*) printf '%s' "$FAKE_GH_BRIEF" ;;
   *issues/*/events*) printf '%s' "$FAKE_GH_EVENTS" ;;
   *issues/*/comments*) printf '%s' "$FAKE_GH_COMMENTS" ;;
+  *issues/*/labels*) printf '%s' "$FAKE_GH_LABELS" ;;
   "api user "*) printf '%s' "$FAKE_GH_USER" ;;
   *graphql*) printf '%s' "$FAKE_GH_EDITED" ;;
+  "pr view "*) printf '%s' "$FAKE_GH_PR" ;;
   *) exit 1 ;;
 esac
 `;
@@ -41,6 +43,47 @@ export const UNPROTECTED = {
   FAKE_GH_BRANCH: JSON.stringify({ protected: false, protection: { enabled: false } }),
   FAKE_GH_RULES: '[]',
 };
+export const HEAD_SHA = 'a'.repeat(40);
+export const OTHER_SHA = 'b'.repeat(40);
+const REPOSITORY_URL = 'https://github.com/acme/app';
+
+export const checkRun = ({ name, status = 'COMPLETED', conclusion = 'SUCCESS' }) => ({
+  __typename: 'CheckRun',
+  name,
+  status,
+  conclusion,
+});
+
+export const GREEN_CHECKS = [
+  checkRun({ name: 'lint' }),
+  checkRun({ name: 'build', conclusion: 'SKIPPED' }),
+  checkRun({ name: 'ci-ok' }),
+];
+
+/** A PR of /next ready to merge, with any field overridden. */
+export const pullRequestWith = (overrides = {}) => ({
+  number: 5,
+  state: 'OPEN',
+  isDraft: false,
+  baseRefName: 'main',
+  headRefOid: HEAD_SHA,
+  url: `${REPOSITORY_URL}/pull/5`,
+  labels: [{ name: 'type:feature' }],
+  closingIssuesReferences: [{ number: 7, url: `${REPOSITORY_URL}/issues/7` }],
+  statusCheckRollup: GREEN_CHECKS,
+  ...overrides,
+});
+
+// Unprotected main, the brief opting in, and PR #5 closing issue #7 approved by the owner
+export const MERGE_READY = {
+  ...UNPROTECTED,
+  FAKE_GH_BRIEF: `${briefWith('- Aprovadores: owner')}- Merge sem proteção de branch: sim\n`,
+  FAKE_GH_PR: JSON.stringify(pullRequestWith()),
+  FAKE_GH_LABELS: 'type:feature\nstatus:in-progress\n',
+  FAKE_GH_EVENTS: '{"actor":"owner","at":"2026-01-10T12:00:00Z"}\n',
+  FAKE_GH_EDITED: 'null',
+};
+
 export const RULESET_PROTECTED = {
   FAKE_GH_BRANCH: JSON.stringify({ protected: false, protection: { enabled: false } }),
   FAKE_GH_RULES: JSON.stringify([

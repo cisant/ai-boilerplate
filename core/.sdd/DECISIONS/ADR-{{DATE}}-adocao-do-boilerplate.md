@@ -24,7 +24,8 @@ elimina essa variação e deixa claro o que é padrão e o que é decisão local
   e a issue não tem `gate:human`. O `gh pr merge` roda sem pedir confirmação em
   `.claude/settings.json`; o hook `guard.mjs` pede quando a `main` não exige `ci-ok`. Um projeto
   que prefira merge sempre humano devolve `gh pr merge` para `ask`, muda o passo "Merge" do
-  `/next` e registra aqui.
+  `/next` e registra aqui. Sem proteção de branch, o merge só existe com o opt-in do brief, no
+  caminho conferido do ADR [`merge sem proteção de branch`](ADR-{{DATE}}-merge-sem-protecao-de-branch.md).
 - **Commits:** tipo e escopo em inglês, descrição em pt-BR, rodapé `Refs:`.
 - **Dependências:** versões exatas, release com pelo menos 7 dias (`minimumReleaseAge`), scripts
   de instalação bloqueados (`allowBuilds`).

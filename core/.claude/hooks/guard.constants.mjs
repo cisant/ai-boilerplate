@@ -30,6 +30,11 @@ export const FORCE_PUSH_FLAGS = ['--force', '-f', '--force-with-lease', '--force
 export const PUSH_ALL_FLAGS = ['--all', '--mirror'];
 export const NO_VERIFY_FLAG = '--no-verify';
 export const ADMIN_MERGE_FLAG = '--admin';
+// The only merge the guard lets through without protection: squash, locked to the checked head
+// (ADR "merge sem proteção de branch"). Any other flag (--auto, -R, --body) leaves this path.
+export const MATCH_HEAD_FLAG = '--match-head-commit';
+export const SQUASH_FLAGS = ['--squash', '-s'];
+export const CHECKED_MERGE_FLAGS = [...SQUASH_FLAGS, '--delete-branch', '-d'];
 export const COMMIT_NO_VERIFY_SHORT = /^-[a-zA-Z]*n[a-zA-Z]*$/;
 // Push flags whose next token is a value, not a refspec
 export const PUSH_FLAGS_WITH_VALUE = [
@@ -94,7 +99,7 @@ export const MESSAGES = {
     'Comentários de issue chegam ao /next só por node .claude/scripts/next-check.mjs comments <n>, que mostra os dos aprovadores do brief (contrato §3.2). Confirme para ler os de todos.',
   hiddenLabel: `Rótulo dentro de subshell, script ou variável: o hook não consegue conferir se é ${READY_LABEL}, que o agente nunca põe. Confirme.`,
   mergeUnprotected: (detail) =>
-    `Merge sem a main exigir o check ci-ok no GitHub: nada impede um merge vermelho além do agente (contrato §3.2). ${detail}`,
+    `Merge sem a main exigir o check ci-ok no GitHub: nada impede um merge vermelho além do agente (contrato §3.2). Sem a proteção, só passa direto gh pr merge <pr> --squash --match-head-commit <sha>, com o opt-in no brief e a conferência de next-check.mjs merge. ${detail}`,
   gateEdit:
     'Este arquivo é um portão do repositório (workflows, .claude, .githooks, .mcp.json ou contratos do .sdd). Confirme a mudança (contrato §2).',
   nodeVersion: (wanted, active) =>

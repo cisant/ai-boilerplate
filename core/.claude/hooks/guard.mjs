@@ -3,7 +3,8 @@
 // Blocks what a `deny` rule cannot express: push to main by any refspec, force push, --no-verify,
 // .env* through Bash, the wrong Node, `ls`/`rg` outside the project, `rg --pre` and an issue label
 // status:ready set by the agent. Asks before an edit to the repository's own gates, and before
-// `gh pr merge` unless GitHub itself requires ci-ok on main (the lock behind the allow rule).
+// `gh pr merge` unless GitHub itself requires ci-ok on main (the lock behind the allow rule) or,
+// when the brief opts in, next-check.mjs merge passed for the SHA the merge is locked to.
 // Contract: exit 2 + stderr blocks; JSON with permissionDecision "ask" on stdout asks; exit 0 defers.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
@@ -12,6 +13,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
+  findCheckedMerge,
   findPushes,
   findPrMerges,
   findScopedReads,
@@ -67,8 +69,11 @@ const respond = (verdict) => {
 };
 
 // Any failure (no gh, no network, no protection) asks: the merge is never let through on a guess.
-const judgeMerge = (cwd) => {
-  const result = spawnSync(process.execPath, [NEXT_CHECK, 'protection'], {
+// A merge locked to a SHA gets the full check, which passes without protection only on the opt-in.
+const judgeMerge = ({ cwd, merges }) => {
+  const checked = findCheckedMerge(merges);
+  const args = checked ? ['merge', checked.pr, checked.sha] : ['protection'];
+  const result = spawnSync(process.execPath, [NEXT_CHECK, ...args], {
     cwd,
     encoding: 'utf8',
     timeout: NEXT_CHECK_TIMEOUT_MS,
@@ -128,7 +133,7 @@ const judgeBash = ({ command, cwd }) => {
   if (looksLikeHiddenPush(command)) return { decision: 'ask', reason: MESSAGES.hiddenPush };
   const merges = findPrMerges(command);
   if (merges.length === 0) return null;
-  return judgePrMergeFlags(merges) ?? judgeMerge(cwd);
+  return judgePrMergeFlags(merges) ?? judgeMerge({ cwd, merges });
 };
 
 const input = readStdin();

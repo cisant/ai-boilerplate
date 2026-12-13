@@ -1,5 +1,5 @@
 ---
-description: Uma issue por sessão. Pega a próxima issue status:ready desbloqueada e leva até o PR; faz squash merge só com ci-ok verde, a main protegida e sem gate:human
+description: Uma issue por sessão. Pega a próxima issue status:ready desbloqueada e leva até o PR; faz squash merge só com ci-ok verde, sem gate:human e com a main protegida (ou, sem proteção, com o opt-in do brief e o merge conferido e travado no SHA)
 argument-hint: "[número da issue, opcional]"
 ---
 
@@ -40,7 +40,9 @@ Rode cada comando sozinho, sem `&&` nem `;`: assim cada um casa com a permissão
      sessão que o loop encerrou por tempo ou custo (as outras saídas tiram o `status:in-progress`).
      Comente na issue que o orçamento estourou e onde a branch parou, e rode
      `gh issue edit <n> --remove-label status:in-progress --add-label status:blocked --remove-assignee @me`.
-   - **Proteção da `main`:** `node .claude/scripts/next-check.mjs protection`. Recusou: esta sessão
+   - **Proteção da `main`:** `node .claude/scripts/next-check.mjs protection`. Recusou: rode
+     `node .claude/scripts/next-check.mjs merge-opt-in`. `ok`: o brief autoriza merge sem proteção,
+     e esta sessão só faz merge pelo caminho conferido do passo 12. Recusou também: esta sessão
      **não faz merge** (passo 12) e segue até o PR.
 1. **Escolha a issue.** A fila são as issues do GitHub com `status:ready`. Uma issue está
    **disponível** quando tem `status:ready`, não tem ninguém atribuído e todas as issues de
@@ -83,12 +85,19 @@ Rode cada comando sozinho, sem `&&` nem `;`: assim cada um casa com a permissão
 12. **Merge** (contrato §3.2, "Merge só atrás da proteção"):
     - **Com `gate:human`:** `gh issue edit <n> --remove-label status:in-progress --add-label status:awaiting-approval`,
       comente na issue o que o dev precisa ver e **não faça merge**.
-    - **Sem a proteção do passo 0:** o mesmo que `gate:human`, e o comentário diz que a `main` não
-      exige `ci-ok`.
+    - **Sem a proteção e sem o opt-in do passo 0:** o mesmo que `gate:human`, e o comentário diz
+      que a `main` não exige `ci-ok`.
     - **Sem `gate:human`, com a proteção e com `ci-ok` verde em `gh pr checks <pr>`:**
       `gh pr merge <pr> --squash --delete-branch` e confira que a issue fechou. Check pendente,
       ausente ou vermelho impede o merge. O hook `guard.mjs` confere a proteção de novo antes do
       merge e recusa `--admin`.
+    - **Sem `gate:human`, sem a proteção e com o opt-in do passo 0:**
+      `node .claude/scripts/next-check.mjs merge <pr>`. `ok`: rode exatamente o comando que ele
+      imprime, `gh pr merge <pr> --squash --delete-branch --match-head-commit <sha>`, e confira que a
+      issue fechou. O hook refaz a conferência para esse SHA e pede confirmação se ela não passar.
+      Recusou (check pendente, vermelho ou ausente, `gate:human`, issue sem aprovação válida, head
+      diferente): o mesmo que `gate:human`, e o comentário traz o motivo que o script deu. Nunca
+      faça o merge por outro caminho.
 13. **Fechamento de milestone**, se foi a última issue aberta dela: feche o threat model com o
     checklist do que foi atendido, crie as issues da próxima milestone como `status:draft` e uma
     issue de planejamento com `gate:human`. Nada vira `status:ready` sem aprovação do dev.
@@ -147,8 +156,9 @@ Então:
 ## Nunca
 
 - Push direto na `main`, push forçado, `--no-verify`.
-- Merge de PR com `gate:human`, com `ci-ok` vermelho, pendente ou ausente, sem a `main` exigir
-  `ci-ok`, ou com `--admin`.
+- Merge de PR com `gate:human`, com `ci-ok` vermelho, pendente ou ausente, com `--admin`, ou sem a
+  `main` exigir `ci-ok` fora do caminho conferido (opt-in do brief, `next-check.mjs merge` e
+  `--match-head-commit`).
 - Mais de uma issue na mesma sessão.
 - Desligar, pular ou afrouxar check, teste, regra de lint, `deny` ou hook.
 - Commitar segredo.

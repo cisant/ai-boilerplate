@@ -179,7 +179,10 @@ no playbook [`incidente.md`](../playbooks/incidente.md).
 - O auditor é somente leitura de fato: hook próprio que só deixa passar comandos de leitura.
 - Modo autônomo: só pega issue aprovada por quem o brief nomeia, com orçamento por issue, token
   *fine-grained* sem Administration e ambiente isolado; só faz merge com a `main` exigindo `ci-ok`
-  no GitHub (contrato §3.2, "Limites").
+  no GitHub (contrato §3.2, "Limites"). Onde o plano não oferece proteção, merge só com a linha de
+  opt-in do brief e pelo caminho conferido: `ci-ok` verde no SHA do head, nenhum check falhando ou
+  pendente, sem `gate:human`, issue aprovada, merge travado nesse SHA e o hook conferindo de novo.
+  Sem o GitHub barrar, quem garante é o script mais o hook (ADR "merge sem proteção de branch").
 - Revisão por IA no CI só com ADR que aceite o risco (ADR de adoção do boilerplate).
 
 ## §8 Autenticação e sessão

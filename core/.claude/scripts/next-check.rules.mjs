@@ -1,8 +1,22 @@
 // Pure decisions for next-check.mjs. No I/O here: the script calls gh and passes the parsed answers in.
-import { APPROVERS_LINE, ENFORCEMENT_EVERYONE, GITHUB_LOGIN, MESSAGES } from './next-check.constants.mjs';
+import {
+  APPROVERS_LINE,
+  COMMIT_SHA,
+  ENFORCEMENT_EVERYONE,
+  GATE_LABEL,
+  GITHUB_LOGIN,
+  MERGE_OPT_IN_LINE,
+  MERGE_OPT_IN_VALUE,
+  MESSAGES,
+  PASSING_CONCLUSIONS,
+  PENDING_STATES,
+  PROTECTED_BRANCH,
+  REQUIRED_CHECK,
+} from './next-check.constants.mjs';
 
 const isObject = (value) => typeof value === 'object' && value !== null;
 const listOf = (value) => (Array.isArray(value) ? value : []);
+const refuse = (reason) => ({ ok: false, reason });
 const namesCheck = (check) => (entry) => isObject(entry) && entry.context === check;
 // GitHub logins are case-insensitive
 const isSameLogin = (first) => (second) => first.toLowerCase() === second.toLowerCase();
@@ -129,4 +143,88 @@ export function judgeApproval({ readyEvents, lastEditedAt, approvers }) {
   if (lastEditedAt !== null && Date.parse(lastEditedAt) > Date.parse(last.at))
     return { ok: false, reason: MESSAGES.editedAfter(lastEditedAt, last.at) };
   return { ok: true, reason: MESSAGES.approved(last.actor, last.at) };
+}
+
+/**
+ * The brief's single "- Merge sem proteção de branch:" line, a person's decision. Only "sim" opts
+ * in; no line, two lines or any other value keep the default: no merge without branch protection.
+ * @param {string} brief
+ */
+export function parseMergeOptIn(brief) {
+  const lines = brief.split('\n').filter((line) => MERGE_OPT_IN_LINE.test(line));
+  if (lines.length === 0) return refuse(MESSAGES.optInOff(MESSAGES.optInMissing));
+  if (lines.length > 1) return refuse(MESSAGES.optInOff(MESSAGES.optInLineCount(lines.length)));
+  const value = (lines[0] ?? '').replace(MERGE_OPT_IN_LINE, '').trim();
+  if (value.toLowerCase() !== MERGE_OPT_IN_VALUE)
+    return refuse(MESSAGES.optInOff(MESSAGES.optInValue(value)));
+  return { ok: true, reason: MESSAGES.optInOn };
+}
+
+const checkName = (entry) => (entry.__typename === 'CheckRun' ? entry.name : entry.context);
+
+// A check run is pending until it completes; anything not understood counts as failing
+const checkState = (entry) => {
+  if (entry.__typename === 'CheckRun' && entry.status !== 'COMPLETED') return 'pending';
+  if (entry.__typename === 'CheckRun')
+    return PASSING_CONCLUSIONS.includes(entry.conclusion) ? 'passed' : 'failed';
+  if (entry.state === 'SUCCESS') return 'passed';
+  return PENDING_STATES.includes(entry.state) ? 'pending' : 'failed';
+};
+
+/**
+ * The checks of the PR's head commit (`statusCheckRollup`): none failing, none pending, and the
+ * required check a finished check run with SUCCESS. A commit status with that name does not count:
+ * anyone with write access to statuses can post one.
+ */
+export function judgeChecks({ rollup, check }) {
+  const entries = listOf(rollup).filter(isObject);
+  const namesIn = (state) => entries.filter((entry) => checkState(entry) === state).map(checkName);
+  const failing = namesIn('failed');
+  if (failing.length > 0) return refuse(MESSAGES.checksFailing(failing));
+  const pending = namesIn('pending');
+  if (pending.length > 0) return refuse(MESSAGES.checksPending(pending));
+  const required = entries.filter((entry) => entry.__typename === 'CheckRun' && entry.name === check);
+  if (required.length === 0) return refuse(MESSAGES.requiredMissing);
+  const notSuccess = required.find((entry) => entry.conclusion !== 'SUCCESS');
+  if (notSuccess) return refuse(MESSAGES.requiredNotSuccess(notSuccess.conclusion));
+  return { ok: true };
+}
+
+const labelNames = (labels) =>
+  listOf(labels).map((label) => String(isObject(label) ? label.name : label).toLowerCase());
+
+/**
+ * The PR as `gh pr view --json` gives it, before a merge without branch protection: open, not a
+ * draft, into main, at the head SHA that was checked (when one is given), without gate:human,
+ * closing exactly one issue of this repository, and with green checks on that head.
+ * @param {{ pullRequest: unknown, sha: string | null }} input
+ * @returns {{ ok: true, issue: string, head: string } | { ok: false, reason: string }}
+ */
+export function judgePullRequest({ pullRequest, sha }) {
+  const pr = isObject(pullRequest) ? pullRequest : {};
+  if (pr.state !== 'OPEN') return refuse(MESSAGES.prNotOpen(pr.state));
+  if (pr.isDraft === true) return refuse(MESSAGES.prDraft);
+  if (pr.baseRefName !== PROTECTED_BRANCH) return refuse(MESSAGES.prBase(pr.baseRefName));
+  const head = String(pr.headRefOid ?? '');
+  if (!COMMIT_SHA.test(head) || (sha !== null && head !== sha))
+    return refuse(MESSAGES.shaMismatch(head, sha));
+  if (labelNames(pr.labels).includes(GATE_LABEL)) return refuse(MESSAGES.prGate);
+
+  const closing = listOf(pr.closingIssuesReferences);
+  if (closing.length !== 1) return refuse(MESSAGES.closingCount(closing.length));
+  const issue = isObject(closing[0]) ? closing[0] : {};
+  const repositoryUrl = String(pr.url ?? '').replace(/\/pull\/\d+$/, '');
+  const isSameRepository =
+    Number.isInteger(issue.number) && issue.url === `${repositoryUrl}/issues/${issue.number}`;
+  if (!isSameRepository) return refuse(MESSAGES.closingOtherRepo(issue.url));
+
+  const checks = judgeChecks({ rollup: pr.statusCheckRollup, check: REQUIRED_CHECK });
+  if (!checks.ok) return checks;
+  return { ok: true, issue: String(issue.number), head };
+}
+
+/** The labels of the issue the PR closes, one per line as the --jq filter prints them. */
+export function judgeIssueLabels({ issue, output }) {
+  const labels = output.split('\n').map((line) => line.trim().toLowerCase());
+  return labels.includes(GATE_LABEL) ? refuse(MESSAGES.issueGate(issue)) : { ok: true };
 }

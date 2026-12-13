@@ -6,9 +6,15 @@
 //   identity      the account gh uses; a warning, not a refusal, when it is one of those approvers
 //   approval <n>  the last status:ready of issue <n> came from one of those approvers, text unedited since
 //   comments <n>  the comments of issue <n> by those approvers; the others are only counted
+//   merge-opt-in  the brief on main lets /next merge without branch protection
+//   merge <pr> [<sha>]
+//                 main requires ci-ok, or else: the opt-in, and PR <pr> at head <sha> with ci-ok
+//                 green, no check failing or pending, no gate:human, closing one approved issue.
+//                 The guard runs it with the SHA of `gh pr merge --match-head-commit`
 import { spawnSync } from 'node:child_process';
 
 import {
+  COMMIT_SHA,
   GH_ARGS,
   GH_TIMEOUT_MS,
   ISSUE_NUMBER,
@@ -21,9 +27,12 @@ import {
   formatApproverComments,
   judgeApproval,
   judgeIdentity,
+  judgeIssueLabels,
+  judgePullRequest,
   parseApprovers,
   parseComments,
   parseLastEditedAt,
+  parseMergeOptIn,
   parseReadyEvents,
   rulesetRequiresCheck,
   selectApproverComments,
@@ -62,7 +71,8 @@ const checkProtection = () => {
   return { ok: isProtected, reason: isProtected ? MESSAGES.protected : MESSAGES.unprotected };
 };
 
-const readApprovers = () => parseApprovers(gh({ what: 'o brief na main', args: GH_ARGS.brief }));
+const readBrief = () => gh({ what: 'o brief na main', args: GH_ARGS.brief });
+const readApprovers = () => parseApprovers(readBrief());
 
 const checkApprovers = () => {
   const brief = readApprovers();
@@ -95,25 +105,73 @@ const checkComments = ({ issue }) => {
   return { ok: true, reason: formatApproverComments(selection) };
 };
 
-const checkApproval = ({ issue }) => {
-  const brief = readApprovers();
-  if (!brief.ok) return brief;
+const judgeIssueApproval = ({ issue, approvers }) => {
   const readyEvents = readReadyEvents(issue);
   const lastEditedAt = parseLastEditedAt(
     gh({ what: 'a última edição da issue', args: GH_ARGS.lastEditedAt(issue) }),
   );
-  return judgeApproval({ readyEvents, lastEditedAt, approvers: brief.approvers });
+  return judgeApproval({ readyEvents, lastEditedAt, approvers });
+};
+
+const checkApproval = ({ issue }) => {
+  const brief = readApprovers();
+  if (!brief.ok) return brief;
+  return judgeIssueApproval({ issue, approvers: brief.approvers });
+};
+
+const checkMergeOptIn = () => parseMergeOptIn(readBrief());
+
+// A protection that cannot be read (a plan without rulesets may refuse that endpoint) counts as
+// none: the full check below is stricter than trusting GitHub.
+const isMainProtected = () => {
+  try {
+    return checkProtection().ok;
+  } catch (error) {
+    if (error instanceof GhError) return false;
+    throw error;
+  }
+};
+
+// Without protection, GitHub accepts any merge: every condition of /next is checked here instead.
+const checkMerge = ({ pr, sha }) => {
+  if (isMainProtected()) return { ok: true, reason: MESSAGES.mergeProtected };
+  const brief = readBrief();
+  const optIn = parseMergeOptIn(brief);
+  if (!optIn.ok) return optIn;
+  const approvers = parseApprovers(brief);
+  if (!approvers.ok) return approvers;
+
+  const pullRequest = parse({
+    what: 'o PR',
+    read: () => JSON.parse(gh({ what: 'o PR', args: GH_ARGS.pullRequest(pr) })),
+  });
+  const verdict = judgePullRequest({ pullRequest, sha });
+  if (!verdict.ok) return verdict;
+  const { issue, head } = verdict;
+
+  const labels = judgeIssueLabels({
+    issue,
+    output: gh({ what: 'os rótulos da issue', args: GH_ARGS.issueLabels(issue) }),
+  });
+  if (!labels.ok) return labels;
+  const approval = judgeIssueApproval({ issue, approvers: approvers.approvers });
+  if (!approval.ok) return approval;
+  return { ok: true, reason: MESSAGES.mergeReady({ pr, issue, sha: head }) };
 };
 
 const run = (args) => {
-  const [command, issue] = args;
+  const [command, target, sha] = args;
   if (command === 'protection' && args.length === 1) return checkProtection();
   if (command === 'approvers' && args.length === 1) return checkApprovers();
   if (command === 'identity' && args.length === 1) return checkIdentity();
+  if (command === 'merge-opt-in' && args.length === 1) return checkMergeOptIn();
   // An approver login on the command line is refused, not ignored: it would be model-controlled.
-  const hasIssue = args.length === 2 && ISSUE_NUMBER.test(issue ?? '');
-  if (command === 'approval' && hasIssue) return checkApproval({ issue });
-  if (command === 'comments' && hasIssue) return checkComments({ issue });
+  const hasNumber = ISSUE_NUMBER.test(target ?? '');
+  if (command === 'approval' && args.length === 2 && hasNumber) return checkApproval({ issue: target });
+  if (command === 'comments' && args.length === 2 && hasNumber) return checkComments({ issue: target });
+  if (command === 'merge' && args.length === 2 && hasNumber) return checkMerge({ pr: target, sha: null });
+  const hasSha = COMMIT_SHA.test(sha ?? '');
+  if (command === 'merge' && args.length === 3 && hasNumber && hasSha) return checkMerge({ pr: target, sha });
   return null;
 };
 

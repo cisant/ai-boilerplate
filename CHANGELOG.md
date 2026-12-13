@@ -55,6 +55,18 @@ version.
 
 ### Changed
 
+- `core`: `/next` can merge without branch protection, only on an explicit opt-in (loosened gate,
+  ADR `merge-sem-protecao-de-branch`). A private repository on GitHub Free has neither branch
+  protection nor rulesets, so `/next` never merged there, not even an approved issue with green CI.
+  The default is unchanged. With `- Merge sem proteção de branch: sim` in the brief on `main` (read
+  by `next-check.mjs merge-opt-in`), `next-check.mjs merge <pr>` checks `ci-ok` as a check run with
+  `success` on the PR's exact head SHA, no check failing or pending, no `gate:human` on the PR or
+  the issue, and the one issue it closes approved by an approver and unedited since `status:ready`.
+  The merge is `gh pr merge <pr> --squash --delete-branch --match-head-commit <sha>`; `guard.mjs`
+  lets only that shape through, after running the same check for that SHA, and still blocks
+  `--admin`. Without GitHub enforcing, the guarantee is the script plus the hook, where the hook
+  runs. Contract §3.2, `security.md` §7, `next.md`, the brief template, the adoption ADR and both
+  READMEs say so.
 - `core`: the autonomous loop is a tested script, `pnpm next:loop --hours <h> --cost <usd>`
   (`scripts/next-loop.mjs`), instead of a bash snippet copied from three docs (#61). The time cap is
   a Node timer that ends the session's whole process group, so macOS no longer needs GNU

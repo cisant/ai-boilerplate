@@ -48,7 +48,7 @@ Onde as coisas estão. As regras estão em [`EXECUTION-CONTRACT.md`](EXECUTION-C
 | `.github/workflows/ai-review.yml` | Revisão por IA no CI, desligada até a variável `AI_REVIEW_ENABLED` valer `true` | IMPLEMENTADO (desligado) |
 | `.github/scripts/` | `review-verdict.mjs`: transforma a primeira linha do relatório da revisão no resultado do check | IMPLEMENTADO |
 | `.githooks/` | `pre-push` recusa push na `main`; `commit-msg` confere Conventional Commits e o rodapé `Refs:`. Ativados pelo `prepare` | IMPLEMENTADO |
-| `.claude/` | Permissões e servidores MCP aprovados por nome (`settings.json`), hook `hooks/guard.mjs` (também mantém `ls` e `rg` dentro do projeto), leituras do modo autônomo (`scripts/next-check.mjs`: proteção da `main`, aprovadores do brief, conta do agente, aprovação da issue e comentários dos aprovadores), agente `auditor-padroes` com hook de Bash somente leitura, `/next`, `/review`, `/bootstrap`, `/auditar` | IMPLEMENTADO |
+| `.claude/` | Permissões e servidores MCP aprovados por nome (`settings.json`), hook `hooks/guard.mjs` (também mantém `ls` e `rg` dentro do projeto), leituras do modo autônomo (`scripts/next-check.mjs`: proteção da `main`, aprovadores do brief, conta do agente, aprovação da issue, comentários dos aprovadores, opt-in de merge sem proteção e a conferência do PR antes desse merge), agente `auditor-padroes` com hook de Bash somente leitura, `/next`, `/review`, `/bootstrap`, `/auditar` | IMPLEMENTADO |
 | `.semgrep/` | Regras próprias de SAST, com código de teste anotado | IMPLEMENTADO |
 | `scripts/check-doc-refs.mjs` | Falha se um link da documentação aponta para arquivo que não existe | IMPLEMENTADO |
 | `scripts/check-licenses.mjs` | Falha se um pacote instalado tem licença fora de `.github/license-policy.json` (`security.md` §5) | IMPLEMENTADO |
@@ -96,4 +96,5 @@ Inventário exigido pelo `security.md` §4. Campo pessoal novo entra aqui no mes
 
 - **Proteção da `main` no GitHub.** Em repositório público, ou privado em plano pago, configure a
   proteção exigindo o check `ci-ok` (o `/bootstrap` faz isso com `gh api`). Até lá, o push direto
-  na `main` só é barrado pelos hooks locais, e só onde estão ativos.
+  na `main` só é barrado pelos hooks locais, e só onde estão ativos, e o `/next` só faz merge com o
+  opt-in do brief, pelo caminho conferido (ADR "merge sem proteção de branch").
