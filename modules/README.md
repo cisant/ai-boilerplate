@@ -18,7 +18,8 @@ boilerplate's CI runs the smoke test with each installable module.
 
 | Module | Status | Adds |
 |---|---|---|
-| [`web-next`](web-next/README.md) | Planned, contexts drafted | Next.js app: CSP with nonce, Origin check, env schema, logger with redaction, Sentry and PostHog with privacy, accessibility rules and design system context, design tokens, Playwright with axe, Lighthouse and visual baselines |
+| [`web-next`](web-next/README.md) | Implemented: contexts | Next.js app: accessibility, design system and web security contexts. Planned next: lint with `jsx-a11y` and the Next plugin, CSP with nonce and security headers |
+| `playwright` | Planned | Browser tests with axe for accessibility, and a CI job in `ci-ok`, opted into with `--modules web-next,playwright` |
 | `api-nest` | Planned | NestJS API: domain errors and envelope, deny-by-default auth guard, helmet, deterministic OpenAPI, layer rules with dependency-cruiser, live validation |
 | `prisma` | Planned | `packages/db`, raw unsafe queries blocked by lint (the Semgrep rules are already in `core/.semgrep/`), separate migration role, idempotent seed playbook, Testcontainers |
 | [`llm`](llm/README.md) | Implemented | Context following the OWASP Top 10 for LLM applications, `packages/llm-evals` with the prompt injection suite, LLM threat model template |

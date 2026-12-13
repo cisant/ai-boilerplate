@@ -1,7 +1,8 @@
 # Segurança da web
 
-Acrescenta ao `security.md` do core o que é próprio de navegador. A implementação (CSP com nonce,
-checagem de Origin, headers) é a do módulo.
+Acrescenta a [`security.md`](security.md) o que é próprio do navegador e de um app Next. O que vale
+para qualquer código (entrada validada na fronteira, autorização no servidor, segredos, sessão,
+chamadas de saída) continua lá e não se repete aqui.
 
 ## §1 Saída e renderização
 
@@ -10,9 +11,11 @@ checagem de Origin, headers) é a do módulo.
 - **HTML cru é proibido por padrão** (`dangerouslySetInnerHTML` e afins). Se uma demanda precisar
   mesmo, a entrada passa por sanitizador mantido, com comentário do porquê e aprovação na revisão.
 - **URL vinda de fora tem o esquema conferido** antes de virar link ou redirect (nada de
-  `javascript:`).
-- O cliente nunca monta HTML, SQL nem comando para mandar a uma camada confiável: a camada
-  confiável valida de qualquer jeito.
+  `javascript:`), depois de canonicalizada (`security.md` §1).
+- Validação no cliente é conforto de quem usa, nunca controle: o servidor valida de novo
+  (`security.md` §1 e §2).
+- **Variável com prefixo público (`NEXT_PUBLIC_`) vai para o bundle**: nunca segredo nem token
+  (`security.md` §3).
 
 ## §2 CSRF, CORS e headers
 
@@ -21,11 +24,15 @@ checagem de Origin, headers) é a do módulo.
 - **CORS** com lista explícita de origens. Nunca reflita o `Origin` recebido, nunca `*` com
   credenciais.
 - **Headers de segurança** em toda resposta do projeto: HSTS, Content Security Policy,
-  `X-Content-Type-Options: nosniff`, `Referrer-Policy` e proteção contra framing.
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy` e proteção contra framing. No Next, o lugar
+  é o `middleware` do app, que monta a CSP com um nonce por requisição.
 - **`/.well-known/security.txt`** (RFC 9116) com `Contact` apontando para o reporte do
-  `SECURITY.md` e um `Expires` de no máximo um ano, renovado antes de vencer.
+  [`SECURITY.md`](../../../SECURITY.md) e um `Expires` de no máximo um ano, renovado antes de
+  vencer.
 
 ## §3 Sessão no navegador
+
+Os detalhes de cookie que o `security.md` §8 deixa para o módulo:
 
 - Cookie de sessão `HttpOnly`, `Secure` e o `SameSite` mais estrito que o fluxo permitir.
 - Token de sessão nunca em `localStorage` nem em variável de ambiente pública (vai para o bundle).
@@ -33,6 +40,7 @@ checagem de Origin, headers) é a do módulo.
 ## Checklist
 
 - [ ] Nenhum HTML cru novo; URL vinda de fora com esquema conferido (§1).
+- [ ] Nenhum segredo em variável `NEXT_PUBLIC_` (§1).
 - [ ] Rota nova que muda estado protegida contra CSRF; CORS igual ou mais estreito (§2).
 - [ ] Headers de segurança presentes na resposta nova (§2).
 - [ ] Sessão só em cookie `HttpOnly` e `Secure` (§3).
