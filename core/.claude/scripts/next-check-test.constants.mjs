@@ -10,6 +10,7 @@ const FAKE_GH = `#!/bin/sh
 case "$*" in
   *rules/branches/main*) printf '%s' "$FAKE_GH_RULES" ;;
   *branches/main*) printf '%s' "$FAKE_GH_BRANCH" ;;
+  *contents/.sdd/PROJECT-BRIEF.md*) printf '%s' "$FAKE_GH_BRIEF" ;;
   *issues/*/events*) printf '%s' "$FAKE_GH_EVENTS" ;;
   *graphql*) printf '%s' "$FAKE_GH_EDITED" ;;
   *) exit 1 ;;
@@ -29,6 +30,9 @@ export const branchWith = ({ contexts, enforcement = 'everyone', enabled = true 
     protected: enabled,
     protection: { enabled, required_status_checks: { enforcement_level: enforcement, contexts } },
   });
+
+export const briefWith = (approversLine) =>
+  `# Brief do projeto\n\n## Forma de trabalho\n\n${approversLine}\n- Orçamento do modo autônomo por issue: 1 hora e US$ 10.\n`;
 
 export const PROTECTED = { FAKE_GH_BRANCH: branchWith({ contexts: ['ci-ok'] }), FAKE_GH_RULES: '[]' };
 export const UNPROTECTED = {

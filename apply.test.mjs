@@ -8,6 +8,7 @@ import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { FILE_STATES, MANIFEST_FILE } from './apply.constants.mjs';
+import { parseApprovers } from './core/.claude/scripts/next-check.rules.mjs';
 import {
   classifyFile,
   collectModuleRows,
@@ -203,6 +204,13 @@ describe('apply.mjs', () => {
     assert.match(readFileSync(join(target, '.github/CODEOWNERS'), 'utf8'), /@octocat/);
     assert.equal(JSON.parse(readFileSync(join(target, '.boilerplate.json'), 'utf8')).modules.length, 0);
     assert.ok(statSync(join(target, '.githooks/pre-push')).mode & 0o100, 'hooks stay executable');
+  });
+
+  test('writes --owner as the approver the /next check reads from the brief', () => {
+    const target = join(sandbox, 'approver-app');
+    assert.equal(apply(['--target', target, '--owner', 'octocat']).status, 0);
+    const brief = readFileSync(join(target, '.sdd/PROJECT-BRIEF.md'), 'utf8');
+    assert.deepEqual(parseApprovers(brief), { ok: true, approvers: ['octocat'] });
   });
 
   test('never overwrites an existing file and lists it', () => {

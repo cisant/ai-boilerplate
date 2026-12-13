@@ -1,5 +1,5 @@
 // Pure decisions for next-check.mjs. No I/O here: the script calls gh and passes the parsed answers in.
-import { ENFORCEMENT_EVERYONE, MESSAGES } from './next-check.constants.mjs';
+import { APPROVERS_LINE, ENFORCEMENT_EVERYONE, GITHUB_LOGIN, MESSAGES } from './next-check.constants.mjs';
 
 const isObject = (value) => typeof value === 'object' && value !== null;
 const listOf = (value) => (Array.isArray(value) ? value : []);
@@ -41,6 +41,26 @@ export const parseLastEditedAt = (output) => {
   const value = output.trim();
   return value === '' || value === 'null' ? null : value;
 };
+
+/**
+ * The logins of the brief's single "- Aprovadores:" line, comma-separated, an optional @ dropped.
+ * A team, a placeholder or a second line refuses: the check must not guess who approves.
+ * @param {string} brief
+ * @returns {{ ok: true, approvers: string[] } | { ok: false, reason: string }}
+ */
+export function parseApprovers(brief) {
+  const lines = brief.split('\n').filter((line) => APPROVERS_LINE.test(line));
+  if (lines.length !== 1) return { ok: false, reason: MESSAGES.approversLineCount(lines.length) };
+  const approvers = lines[0]
+    .replace(APPROVERS_LINE, '')
+    .split(',')
+    .map((entry) => entry.trim().replace(/^@/, ''))
+    .filter((entry) => entry !== '');
+  if (approvers.length === 0) return { ok: false, reason: MESSAGES.approversEmpty };
+  const invalid = approvers.find((login) => !GITHUB_LOGIN.test(login));
+  if (invalid !== undefined) return { ok: false, reason: MESSAGES.approverInvalid(invalid) };
+  return { ok: true, approvers };
+}
 
 /**
  * Contract §3.2, "Quem aprova": the last status:ready came from an approver and the text did not

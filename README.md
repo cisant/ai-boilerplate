@@ -87,7 +87,9 @@ It runs unattended and reads issues other people write, so it has hard limits
 - **It refuses to start** until `pnpm verify` exists, CI runs the `ci-ok` check on every PR and the
   brief names the approvers and a per-issue budget.
 - **Only approved issues.** It takes an issue only if the last `status:ready` was set by an approver
-  and the text has not been edited since. Anything else is skipped untouched.
+  and the text has not been edited since. Anything else is skipped untouched. The approvers are
+  read by a script from the brief's `- Aprovadores:` line on `main` on GitHub, never typed by the
+  agent.
 - **Budget per issue**, in wall-clock time and model cost, enforced by the loop (`timeout`,
   `--max-budget-usd`) and shown to the model. An issue left by a session the loop ended is marked
   `status:blocked` by the next `/next`.

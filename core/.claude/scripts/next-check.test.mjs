@@ -11,11 +11,13 @@ import {
   RULESET_PROTECTED,
   UNPROTECTED,
   branchWith,
+  briefWith,
   fakeGhEnv,
 } from './next-check-test.constants.mjs';
 import {
   classicRequiresCheck,
   judgeApproval,
+  parseApprovers,
   parseLastEditedAt,
   parseReadyEvents,
   rulesetRequiresCheck,
@@ -111,6 +113,31 @@ describe('judgeApproval', () => {
   });
 });
 
+describe('parseApprovers', () => {
+  test('reads the logins of the approvers line, with or without @', () => {
+    assert.deepEqual(parseApprovers(briefWith('- Aprovadores: owner, @Second-Owner')), {
+      ok: true,
+      approvers: ['owner', 'Second-Owner'],
+    });
+  });
+
+  for (const [name, brief, reason] of [
+    ['no approvers line', '# Brief\n\n- Quem aprova: owner\n', /0 linhas/],
+    ['two approvers lines', briefWith('- Aprovadores: owner\n- Aprovadores: outsider'), /2 linhas/],
+    ['an empty line', briefWith('- Aprovadores:  , '), /vazia/],
+    ['a placeholder', briefWith('- Aprovadores: <login>'), /<login>/],
+    ['a team', briefWith('- Aprovadores: acme/maintainers'), /acme\/maintainers/],
+    ['free text', briefWith('- Aprovadores: owner e o time'), /owner e o time/],
+  ]) {
+    test(`refuses ${name}, saying what is missing`, () => {
+      const verdict = parseApprovers(brief);
+      assert.equal(verdict.ok, false);
+      assert.match(verdict.reason, reason);
+      assert.match(verdict.reason, /Aprovadores: login1, login2/);
+    });
+  }
+});
+
 describe('parsers', () => {
   test('reads the events --jq output in time order', () => {
     const output = `{"actor":"b","at":"2026-01-02T00:00:00Z"}\n{"actor":"a","at":"2026-01-01T00:00:00Z"}\n`;
@@ -157,21 +184,56 @@ describe('next-check.mjs', () => {
     });
   }
 
-  test('approval passes an issue approved by an approver', () => {
-    const answers = { FAKE_GH_EVENTS: `{"actor":"owner","at":"${READY_AT}"}\n`, FAKE_GH_EDITED: 'null' };
-    const result = run({ args: ['approval', '7', 'owner'], answers });
+  const approvedBy = (actor) => ({
+    FAKE_GH_BRIEF: briefWith('- Aprovadores: owner'),
+    FAKE_GH_EVENTS: `{"actor":"${actor}","at":"${READY_AT}"}\n`,
+    FAKE_GH_EDITED: 'null',
+  });
+
+  test('approval passes an issue approved by an approver of the brief', () => {
+    const result = run({ args: ['approval', '7'], answers: approvedBy('owner') });
     assert.equal(result.status, 0, result.stdout);
   });
 
-  test('approval refuses an issue edited after approval', () => {
-    const answers = {
-      FAKE_GH_EVENTS: `{"actor":"owner","at":"${READY_AT}"}\n`,
-      FAKE_GH_EDITED: '2026-01-10T13:00:00Z',
-    };
-    assert.equal(run({ args: ['approval', '7', 'owner'], answers }).status, 1);
+  test('approval refuses a status:ready from someone the brief does not name', () => {
+    const result = run({ args: ['approval', '7'], answers: approvedBy('outsider') });
+    assert.equal(result.status, 1, result.stdout);
+    assert.match(result.stdout, /outsider/);
   });
 
-  for (const args of [[], ['approval'], ['approval', '7'], ['approval', '7;rm', 'owner'], ['merge']]) {
+  test('approval refuses an issue edited after approval', () => {
+    const answers = { ...approvedBy('owner'), FAKE_GH_EDITED: '2026-01-10T13:00:00Z' };
+    assert.equal(run({ args: ['approval', '7'], answers }).status, 1);
+  });
+
+  test('approval refuses when the brief names no approver', () => {
+    const answers = { ...approvedBy('owner'), FAKE_GH_BRIEF: briefWith('- Aprovadores: <login>') };
+    const result = run({ args: ['approval', '7'], answers });
+    assert.equal(result.status, 1, result.stdout);
+    assert.match(result.stdout, /Aprovadores: login1, login2/);
+  });
+
+  test('approvers lists the approvers of the brief', () => {
+    const result = run({ args: ['approvers'], answers: approvedBy('owner') });
+    assert.equal(result.status, 0, result.stdout);
+    assert.match(result.stdout, /owner/);
+  });
+
+  test('approvers refuses a brief without the approvers line', () => {
+    const answers = { FAKE_GH_BRIEF: '# Brief\n' };
+    assert.equal(run({ args: ['approvers'], answers }).status, 1);
+  });
+
+  // The approver logins never come from the command line: an extra one is refused, not ignored.
+  for (const args of [
+    [],
+    ['approval'],
+    ['approval', '7', 'outsider'],
+    ['approval', '7;rm'],
+    ['approvers', 'outsider'],
+    ['protection', 'extra'],
+    ['merge'],
+  ]) {
     test(`refuses bad usage: ${args.join(' ') || '(none)'}`, () => {
       assert.equal(run({ args, answers: PROTECTED }).status, 2);
     });

@@ -106,7 +106,10 @@ falta.
 
 - **Quem aprova.** Só entra na fila a issue cujo último `status:ready` foi posto por um aprovador
   do brief, e cujo texto não mudou depois disso. Um terceiro não aprova a própria issue. O `/next`
-  confere as duas coisas antes de pegar a issue e pula a que falhar, sem mexer nela.
+  confere as duas coisas antes de pegar a issue e pula a que falhar, sem mexer nela. Os
+  aprovadores vêm da linha "- Aprovadores:" do brief na `main` do GitHub, lida pelo
+  `next-check.mjs`, nunca de um login que o agente passe nem de uma cópia local que ele possa
+  editar.
 - **Orçamento por issue.** Tempo de relógio desde o início da sessão (o processo `claude -p` do
   loop) e custo de modelo, com os tetos do brief. O loop aplica os dois tetos e encerra a sessão
   ao atingir um deles; o modelo recebe o início e os limites para não começar o que não cabe. Uma

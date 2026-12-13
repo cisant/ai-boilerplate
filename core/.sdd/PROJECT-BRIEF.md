@@ -14,8 +14,10 @@ O que é, para quem, e o problema que resolve. Duas a cinco frases.
 
 ## Forma de trabalho
 
-- Quem aprova o quê (`gate:human` e o `status:ready` do modo autônomo, por login do GitHub):
-  {{OWNER}}.
+- Aprovadores: {{OWNER}}
+  Quem aprova o `gate:human` e o `status:ready` do modo autônomo: logins do GitHub separados por
+  vírgula, nesta linha e neste formato (time não serve). O `/next` lê a lista daqui, na `main` do
+  GitHub (`next-check.mjs approvers`).
 - Orçamento do modo autônomo por issue (contrato §3.2): horas de relógio e custo máximo de modelo.
   Sem os dois números, o `/next` não roda.
 - Cadência de milestones e como uma milestone fecha (passo "Fechamento de milestone" do `/next`).

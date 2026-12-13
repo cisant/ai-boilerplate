@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Read-only checks of the autonomous mode (contract §3.2), so `/next` runs them without a prompt
 // and without a broad `gh api` permission. Exit 0: ok. Exit 1: refused, with the reason on stdout.
-//   protection          main requires ci-ok (classic protection or ruleset); the guard runs it before `gh pr merge`
-//   approval <n> <a...> the last status:ready of issue <n> came from one of the approvers, text unedited since
+//   protection    main requires ci-ok (classic protection or ruleset); the guard runs it before `gh pr merge`
+//   approvers     the brief on main names the approvers in its "- Aprovadores:" line
+//   approval <n>  the last status:ready of issue <n> came from one of those approvers, text unedited since
 import { spawnSync } from 'node:child_process';
 
 import {
@@ -16,6 +17,7 @@ import {
 import {
   classicRequiresCheck,
   judgeApproval,
+  parseApprovers,
   parseLastEditedAt,
   parseReadyEvents,
   rulesetRequiresCheck,
@@ -54,7 +56,17 @@ const checkProtection = () => {
   return { ok: isProtected, reason: isProtected ? MESSAGES.protected : MESSAGES.unprotected };
 };
 
-const checkApproval = ({ issue, approvers }) => {
+const readApprovers = () => parseApprovers(gh({ what: 'o brief na main', args: GH_ARGS.brief }));
+
+const checkApprovers = () => {
+  const brief = readApprovers();
+  if (!brief.ok) return brief;
+  return { ok: true, reason: MESSAGES.approversFound(brief.approvers) };
+};
+
+const checkApproval = ({ issue }) => {
+  const brief = readApprovers();
+  if (!brief.ok) return brief;
   const readyEvents = parse({
     what: 'os eventos da issue',
     read: () => parseReadyEvents(gh({ what: 'os eventos da issue', args: GH_ARGS.readyEvents(issue) })),
@@ -62,13 +74,16 @@ const checkApproval = ({ issue, approvers }) => {
   const lastEditedAt = parseLastEditedAt(
     gh({ what: 'a última edição da issue', args: GH_ARGS.lastEditedAt(issue) }),
   );
-  return judgeApproval({ readyEvents, lastEditedAt, approvers });
+  return judgeApproval({ readyEvents, lastEditedAt, approvers: brief.approvers });
 };
 
-const run = ([command, issue, ...approvers]) => {
-  if (command === 'protection') return checkProtection();
-  const isValidApproval = command === 'approval' && ISSUE_NUMBER.test(issue ?? '') && approvers.length > 0;
-  if (isValidApproval) return checkApproval({ issue, approvers });
+const run = (args) => {
+  const [command, issue] = args;
+  if (command === 'protection' && args.length === 1) return checkProtection();
+  if (command === 'approvers' && args.length === 1) return checkApprovers();
+  // An approver login on the command line is refused, not ignored: it would be model-controlled.
+  const isValidApproval = command === 'approval' && args.length === 2 && ISSUE_NUMBER.test(issue ?? '');
+  if (isValidApproval) return checkApproval({ issue });
   return null;
 };
 
