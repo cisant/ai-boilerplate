@@ -105,7 +105,9 @@ e explique o porquê em um comentário de uma linha. Regra que o lint garante n�
 **Lint:** `no-eval`, `no-new-func`; chamada HTTP de saída (`fetch`, `globalThis.fetch`, import de
 `http`, `https`, `http2`, `undici`, `axios`, `got`, `ky`, `node-fetch`) só no módulo de busca segura
 `*.http.ts` e no teste dele. **Semgrep** ([`.semgrep/`](../../../.semgrep/code.yml)): execução de
-comando com interpolação e outros padrões perigosos.
+comando com interpolação, SQL cru do Prisma (`$queryRawUnsafe`, `$executeRawUnsafe`, e
+`$queryRaw`, `$executeRaw` ou `Prisma.raw` chamados como função com string montada) e outros
+padrões perigosos.
 
 **O módulo `*.http.ts`** é um só no projeto (ou um por app) e cumpre o contrato mínimo do
 [`security.md`](security.md) §9: lista de hosts e esquemas permitidos, faixas privadas e link-local

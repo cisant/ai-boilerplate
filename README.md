@@ -51,7 +51,7 @@ copied.
 | Code | One responsibility per file, constants and types in their own files, error messages as constants, no `else` after `return`, no nested ternaries, no `any`, no floating promises, exhaustive `switch` | ESLint with type information, `eslint-disable` turned off (`noInlineConfig`), a fixture per rule proving it fires |
 | Types | `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax` | `tsc` in `pnpm verify` and CI |
 | Validation | Zod at every boundary, schemas declare their type (`satisfies z.ZodType<T>`) | Lint rule plus the auditor |
-| Security | Shell commands with interpolation, `shell: true`, `Math.random` for secrets, `===` on signatures; outbound HTTP only through one safe fetch module (`*.http.ts`, SSRF) | Semgrep rules with annotated tests; lint rule with fixtures; gitleaks; `pnpm audit` |
+| Security | Shell commands with interpolation, `shell: true`, `Math.random` for secrets, `===` on signatures, Prisma raw SQL built as a string (`$queryRawUnsafe`, `$executeRawUnsafe`); outbound HTTP only through one safe fetch module (`*.http.ts`, SSRF) | Semgrep rules with annotated tests; lint rule with fixtures; gitleaks; `pnpm audit` |
 | Supply chain | Exact versions, releases older than 7 days, install scripts blocked, Actions pinned by SHA, images by digest | `pnpm-workspace.yaml`, `.npmrc`, Renovate without automerge |
 | Git | No push to `main` by any refspec, Conventional Commits with a `Refs:` footer | `.githooks/` (tested), branch protection where available |
 | CI | Every job aggregated in one required check, `ci-ok`; jobs for pieces that do not exist yet are skipped by bootstrap guards, never by hand | `.github/workflows/ci.yml` |

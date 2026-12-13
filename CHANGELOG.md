@@ -8,6 +8,12 @@ version.
 
 ### Added
 
+- `core`: Semgrep rules against Prisma raw SQL (`security.md` §1). `prisma-raw-sql-unsafe` flags
+  every `$queryRawUnsafe` and `$executeRawUnsafe`; `prisma-raw-sql-built-string` flags
+  `$queryRaw`, `$executeRaw` and `Prisma.raw` called as a function with an interpolated or
+  concatenated string, and leaves the tagged template and `Prisma.sql` alone. They live in core:
+  the method names are Prisma's own, so they hold before the planned `prisma` module and in a
+  project that adds Prisma without it.
 - `core`: the coverage floor can no longer be skipped (`code.md` §9). `pnpm check:coverage`
   (`scripts/check-coverage.mjs`, in `pnpm verify` and the CI `test` job) fails when an
   `apps/*` or `packages/*` folder with TypeScript has no `test:coverage` script running Vitest with
