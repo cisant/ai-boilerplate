@@ -63,10 +63,11 @@ export const MESSAGES = {
     `Module "${module}" adds rows to "${key}", which is not one of: ${Object.keys(MODULE_ROW_TARGETS).join(', ')}.`,
   rowsByHand: ({ file, rows }) =>
     `${file} already existed: add these rows to its table by hand:\n${rows.map((row) => `  ${row}`).join('\n')}`,
-  nextSteps: (target) => `Next steps:
+  nextSteps: (target) => `Next steps, in order. An agent relaying them gives the dev only the next one and waits for its result:
   cd ${target}
   git init -b main            # if it is not a repository yet
-  nvm use && corepack enable
+  nvm use
+  corepack enable
   pnpm install                # also activates .githooks/
   pnpm verify
   In Claude Code, run /bootstrap inicial, then /brainstorm (fills .sdd/PROJECT-BRIEF.md and drafts the first issues).`,

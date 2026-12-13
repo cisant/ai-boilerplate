@@ -19,6 +19,11 @@ version.
   pointing to `/brainstorm`; the READMEs and the installer's next steps teach the order
   `/bootstrap` → `/brainstorm` → `/next` instead of filling the brief by hand.
 
+- `core`: commands the dev runs by hand go one at a time (#93). `AGENTS.md` ("Comportamento")
+  tells the agent to send only the next command, in its own block, and wait for its result before
+  the following one, instead of repeating the whole list at every step. The installer's next steps
+  say the same to an agent relaying them, and `nvm use` and `corepack enable` are now two lines.
+
 - `web-next` module, first delivery (#69): `--modules web-next` installs the accessibility, design
   system and web security contexts into `.sdd/knowledge/contexts/` and adds one trigger row each to
   `.sdd/knowledge/README.md`. The drafts were reviewed against the current core: `web-security.md`
