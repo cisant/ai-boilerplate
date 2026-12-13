@@ -44,6 +44,33 @@ rules:
           metavariable: $NAME
           regex: (?i).*(token|secret|password|nonce|salt|otp|code).*
 
+  # Prisma's own method names: nothing else matches them, so the rules hold in core before any
+  # database module exists, and in a project that adds Prisma without one.
+  - id: prisma-raw-sql-unsafe
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      $queryRawUnsafe e $executeRawUnsafe recebem o SQL como string: um valor montado nela vira SQL
+      (security.md §1). Use o tagged template $queryRaw`... ${valor}` ou Prisma.sql, que viram
+      consulta parametrizada.
+    pattern-either:
+      - pattern: '$DB.$queryRawUnsafe(...)'
+      - pattern: '$DB.$executeRawUnsafe(...)'
+
+  - id: prisma-raw-sql-built-string
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      $queryRaw, $executeRaw ou Prisma.raw chamado como função com string montada: o valor vira SQL,
+      não parâmetro (security.md §1). Use o tagged template $queryRaw`... ${valor}` ou Prisma.sql.
+    pattern-either:
+      - pattern: '$DB.$queryRaw(`...${...}...`, ...)'
+      - pattern: '$DB.$executeRaw(`...${...}...`, ...)'
+      - pattern: '$DB.$queryRaw($A + $B, ...)'
+      - pattern: '$DB.$executeRaw($A + $B, ...)'
+      - pattern: 'Prisma.raw(`...${...}...`)'
+      - pattern: 'Prisma.raw($A + $B)'
+
   - id: timing-unsafe-secret-comparison
     languages: [typescript, javascript]
     severity: ERROR

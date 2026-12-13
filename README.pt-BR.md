@@ -56,7 +56,7 @@ nunca sobrescreve. Os arquivos que já existem saem numa lista para você juntar
 | Código | Uma responsabilidade por arquivo, constantes e tipos em arquivos próprios, mensagem de erro em constante, sem `else` depois de `return`, sem ternário aninhado, sem `any`, sem promise solta, `switch` exaustivo | ESLint com tipos, `eslint-disable` desligado (`noInlineConfig`), um fixture por regra provando que ela dispara |
 | Tipos | `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax` | `tsc` no `pnpm verify` e no CI |
 | Validação | Zod em toda fronteira, schema declara o tipo (`satisfies z.ZodType<T>`) | Regra de lint e o auditor |
-| Segurança | Comando de shell com interpolação, `shell: true`, `Math.random` para segredo, `===` em assinatura | Regras de Semgrep com testes anotados; gitleaks; `pnpm audit` |
+| Segurança | Comando de shell com interpolação, `shell: true`, `Math.random` para segredo, `===` em assinatura, SQL cru do Prisma montado como string (`$queryRawUnsafe`, `$executeRawUnsafe`) | Regras de Semgrep com testes anotados; gitleaks; `pnpm audit` |
 | Supply chain | Versões exatas, releases com mais de 7 dias, scripts de instalação bloqueados, Actions fixadas por SHA, imagens por digest | `pnpm-workspace.yaml`, `.npmrc`, Renovate sem automerge |
 | Git | Nenhum push na `main` por qualquer refspec, Conventional Commits com rodapé `Refs:` | `.githooks/` (testados), proteção de branch onde houver |
 | CI | Todos os jobs agregados num check obrigatório, o `ci-ok`. Job de peça que ainda não existe é pulado pelas guardas de bootstrap, nunca à mão | `.github/workflows/ci.yml` |

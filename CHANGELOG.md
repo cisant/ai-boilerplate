@@ -8,6 +8,13 @@ version.
 
 ### Added
 
+- `core`: Semgrep rules against Prisma raw SQL (`security.md` §1). `prisma-raw-sql-unsafe` flags
+  every `$queryRawUnsafe` and `$executeRawUnsafe`; `prisma-raw-sql-built-string` flags
+  `$queryRaw`, `$executeRaw` and `Prisma.raw` called as a function with an interpolated or
+  concatenated string, and leaves the tagged template and `Prisma.sql` alone. They live in core:
+  the method names are Prisma's own, so they hold before the planned `prisma` module and in a
+  project that adds Prisma without it.
+
 - `modules/llm`: retention, deletion and privacy notice for AI logs (`llm.md` §4). Only metadata by
   default; stored prompts and responses get a short retention from the NFR with a deleting job,
   and join the data subject's deletion and export flows when the store is created. Phone numbers

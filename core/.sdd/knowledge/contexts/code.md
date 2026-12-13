@@ -102,7 +102,9 @@ e explique o porquê em um comentário de uma linha. Regra que o lint garante n�
 ## §7 Segurança no código
 
 **Lint:** `no-eval`, `no-new-func`. **Semgrep** ([`.semgrep/`](../../../.semgrep/code.yml)): execução
-de comando com interpolação e outros padrões perigosos.
+de comando com interpolação, SQL cru do Prisma (`$queryRawUnsafe`, `$executeRawUnsafe`, e
+`$queryRaw`, `$executeRaw` ou `Prisma.raw` chamados como função com string montada) e outros
+padrões perigosos.
 
 O resto (segredos, dados pessoais, autorização, dependências) está em
 [`security.md`](security.md).
