@@ -557,23 +557,31 @@ describe('apply.mjs', () => {
     assert.equal(readFileSync(join(target, '.github/license-policy.json'), 'utf8'), core('.github/license-policy.json'));
   });
 
-  test('the playwright module adds its job behind its guard, to the needs of ci-ok, with its exceptions and gate', () => {
+  test('the playwright module adds its context and its job behind a guard on apps only, with no package, exception or gate', () => {
     const target = join(sandbox, 'playwright-app');
     const result = apply(['--target', target, '--owner', 'octocat', '--modules', 'web,playwright']);
 
     assert.equal(result.status, 0, result.stderr);
     const workflow = readFileSync(join(target, '.github/workflows/ci.yml'), 'utf8');
     assert.match(workflow, /\n {6}playwright: \$\{\{ steps\.detect\.outputs\.playwright \}\}\n/);
-    assert.match(workflow, /\n {12}echo "playwright=\$\(git ls-files '\*playwright\.config\.\*' \| grep -q \. && echo true/);
+    assert.match(
+      workflow,
+      /\n {12}echo "playwright=\$\(git ls-files 'apps\/\*\/playwright\.config\.\*' \| grep -q \. && echo true/,
+    );
     assert.match(
       workflow,
       /\n {2}playwright:\n {4}name: playwright\n {4}needs: detect\n {4}if: needs\.detect\.outputs\.playwright == 'true'\n[\s\S]*\n {6}- run: pnpm test:e2e\n\n {2}ci-ok:\n/,
     );
     assert.match(workflow, /\n {6}- trivy\n {6}- playwright\n/);
-    // axe-core twice: web brings it to the lint, playwright to the browser tests, each with its reason
-    assert.deepEqual(readExceptedPackages(target), [...CORE_EXCEPTED, 'axe-core', 'axe-core', '@axe-core/playwright']);
-    assert.match(readFileSync(join(target, '.github/CODEOWNERS'), 'utf8'), /\n\/packages\/browser-a11y\/ +@octocat\n/);
-    assert.ok(existsSync(join(target, 'packages/browser-a11y/playwright.config.ts')));
+    assert.match(
+      readFileSync(join(target, '.sdd/knowledge/README.md'), 'utf8'),
+      /\n\| \[`contexts\/playwright\.md`\]\(contexts\/playwright\.md\) \|/,
+    );
+    assert.ok(existsSync(join(target, '.sdd/knowledge/contexts/playwright.md')));
+    // axe-core once, the lint's of web: the browser tests' axe is the app's, which records its own
+    assert.deepEqual(readExceptedPackages(target), [...CORE_EXCEPTED, 'axe-core']);
+    assert.doesNotMatch(readFileSync(join(target, '.github/CODEOWNERS'), 'utf8'), /browser-a11y/);
+    assert.ok(!existsSync(join(target, 'packages/browser-a11y')));
   });
 
   test('without a module that declares gates, CODEOWNERS and the gate lists stay as the core has them', () => {

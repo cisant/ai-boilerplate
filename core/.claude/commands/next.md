@@ -79,7 +79,8 @@ Rode cada comando sozinho, sem `&&` nem `;`: assim cada um casa com a permissão
    ela, vá para "Parar". Nunca afrouxe check, teste ou regra para passar.
 8. **Validação real**, se a issue muda tela, rota ou fluxo: suba o sistema com `pnpm dev`, em
    segundo plano, e siga o roteiro do `VALIDATION.md` com o navegador que a sessão tiver (o
-   Playwright do projeto ou uma ferramenta de navegador). Em "Execução", registre o que viu de fato
+   Playwright do projeto, como diz o contexto `playwright.md` do módulo de mesmo nome, ou uma
+   ferramenta de navegador). Em "Execução", registre o que viu de fato
    em cada linha: o texto, a classe ou o token, o estado, o elemento presente ou ausente. Em cada
    caso de interface, guarde o print na pasta `prints/` da demanda. O observado diverge do
    esperado: é falha do passo 7, com a mesma contagem de tentativas. Sem navegador, ou sem como

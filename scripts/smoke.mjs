@@ -4,7 +4,8 @@
 // It applies from a copy of what npm packs, which also holds the fixture modules (lint-fixture,
 // ci-fixture).
 // A module with a lint block also gets a planted violation that its block must fail, one with a CI
-// job a planted test failure that pnpm test:e2e must report, one with a check in pnpm test:tooling
+// job a planted test failure that pnpm test:e2e must report (playwright: the files that turn its
+// job on and leave it off), one with a check in pnpm test:tooling
 // a planted file it must fail (the database module's destructive migration), and a module with
 // gates has each one checked in CODEOWNERS and the gate:human list. With and without code-style, a style violation, a
 // commit message out of format and a package without the coverage floor show whether the style
@@ -48,12 +49,16 @@ const PLANTED_E2E = {
     content: "import { test } from 'node:test';\n\ntest('planted e2e failure', () => {\n  throw new Error('planted');\n});\n",
     marker: 'planted e2e failure',
   },
-  // An image without alt, checked in Chromium by the module's helper: axe names the rule
+};
+
+// Per module whose CI job turns on only for some files: the guard, a tracked file that must leave
+// it off and one that must turn it on, checked with the detect command the CI runs (#131: the
+// playwright job runs only for an app's Playwright config, never for a package's)
+const PLANTED_GUARD = {
   playwright: {
-    file: 'packages/browser-a11y/planted.spec.ts',
-    content:
-      "import { test } from '@playwright/test';\n\nimport { expectAccessible } from './index';\n\ntest('planted inaccessible page', async ({ page }) => {\n  await page.setContent('<img src=\"planted.png\">');\n  await expectAccessible(page);\n});\n",
-    marker: 'image-alt',
+    guard: 'playwright',
+    off: 'packages/planted/playwright.config.ts',
+    on: 'apps/planted/playwright.config.ts',
   },
 };
 
@@ -116,17 +121,6 @@ for (const module of moduleList.split(',').filter(Boolean)) {
 
 step({ title: 'pnpm install', command: 'pnpm', args: ['install'] });
 
-// The browser the playwright module's tests run in, as its README tells the dev to install once.
-// On the CI runner Playwright also installs the system libraries Chromium needs.
-if (moduleList.split(',').includes('playwright')) {
-  step({
-    title: 'playwright install chromium',
-    command: 'pnpm',
-    args: ['exec', 'playwright', 'install', ...(process.env.CI ? ['--with-deps'] : []), 'chromium'],
-    cwd: join(project, 'packages', 'browser-a11y'),
-  });
-}
-
 // Claude Code puts parallel sessions' worktrees in .claude/worktrees/: their files are not the
 // project's and must not fail its gates (#101). Each planted file breaks one gate.
 const worktree = join(project, '.claude', 'worktrees', 'parallel-session');
@@ -138,6 +132,27 @@ writeFileSync(join(worktree, 'hidden.ts'), `export const hidden = 'a${String.fro
 
 step({ title: 'pnpm verify', command: 'pnpm', args: ['verify'] });
 step({ title: 'pnpm test:coverage', command: 'pnpm', args: ['test:coverage'] });
+
+// The guard reads tracked files, as on the CI runner: each planted file is added, then its folder,
+// made only for it, taken away
+const guardIsOn = (detect, file) => {
+  mkdirSync(dirname(join(project, file)), { recursive: true });
+  writeFileSync(join(project, file), 'export default {};\n');
+  spawnSync('git', ['add', file], { cwd: project });
+  const on = spawnSync('sh', ['-c', detect], { cwd: project }).status === 0;
+  spawnSync('git', ['rm', '-q', '--cached', file], { cwd: project });
+  rmSync(dirname(join(project, file)), { recursive: true, force: true });
+  return on;
+};
+
+for (const [module, { guard, off, on }] of Object.entries(PLANTED_GUARD)) {
+  if (!moduleList.split(',').includes(module)) continue;
+  const manifest = JSON.parse(readFileSync(join(dirname(applyScript), 'modules', module, 'module.json'), 'utf8'));
+  const detect = manifest.ci.detect[guard];
+  const title = `the ${module} job stays off for ${off} and turns on for ${on}`;
+  process.stdout.write(`\n▶ ${title}\n`);
+  if (guardIsOn(detect, off) || !guardIsOn(detect, on)) stepFailed(title);
+}
 
 // A module's lint block reaches the project's lint (#70): what the block forbids fails it
 for (const [module, { file, content, ruleId }] of Object.entries(PLANTED_LINT)) {
