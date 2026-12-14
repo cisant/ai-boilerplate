@@ -41,7 +41,7 @@ Rode cada comando sozinho, sem `&&` nem `;`: assim cada um casa com a permissão
      Comente na issue que o orçamento estourou e onde a branch parou, e rode
      `gh issue edit <n> --remove-label status:in-progress --add-label status:blocked --remove-assignee @me`.
    - **Proteção da `main`:** `node .claude/scripts/next-check.mjs protection`. Recusou: esta sessão
-     **não faz merge** (passo 12) e segue até o PR.
+     **não faz merge** (passo 11) e segue até o PR.
 1. **Escolha a issue.** A fila são as issues do GitHub com `status:ready`. Uma issue está
    **disponível** quando tem `status:ready`, não tem ninguém atribuído e todas as issues de
    "Blocked by #N" estão fechadas. Épicos não levam rótulo `status:` e nunca entram na fila.
@@ -74,16 +74,13 @@ Rode cada comando sozinho, sem `&&` nem `;`: assim cada um casa com a permissão
    mesma falha. Antes de cada uma, compare a hora atual com o início: se a tentativa não cabe no
    tempo que resta, não comece. Na 4ª, ou sem orçamento para ela, vá para "Parar". Nunca afrouxe
    check, teste ou regra para passar.
-8. **Audite, se um gatilho casar** (contrato §6: segurança, portão, dependência nova): `/auditar`
-   no escopo da entrega, dizendo que o `pnpm verify` passou. Corrija Alta e Média; o que exigir
-   decisão vai para "Parar". Sem gatilho, siga.
-9. **Registre** o `RECORD.md` com a evidência de cada critério e quantos comentários de outras
+8. **Registre** o `RECORD.md` com a evidência de cada critério e quantos comentários de outras
    contas ficaram de fora no passo 3, em commit próprio.
-10. **PR:** `git push -u origin <branch>` e `gh pr create` com título em Conventional Commits, corpo
-    no template (checklists preenchidos com evidência) e `Closes #<n>`.
-11. **Espere a CI:** `gh pr checks <pr> --watch`. Check falhou: `gh run view <run-id> --log-failed`,
+9. **PR:** `git push -u origin <branch>` e `gh pr create` com título em Conventional Commits, corpo
+   no template (checklists preenchidos com evidência) e `Closes #<n>`.
+10. **Espere a CI:** `gh pr checks <pr> --watch`. Check falhou: `gh run view <run-id> --log-failed`,
     corrija na mesma branch e volte ao passo 7.
-12. **Merge** (contrato §3.2, "Merge só atrás da proteção"):
+11. **Merge** (contrato §3.2, "Merge só atrás da proteção"):
     - **Com `gate:human`:** `gh issue edit <n> --remove-label status:in-progress --add-label status:awaiting-approval`,
       comente na issue o que o dev precisa ver e **não faça merge**.
     - **Sem a proteção do passo 0:** o mesmo que `gate:human`, e o comentário diz que a `main` não
@@ -92,10 +89,10 @@ Rode cada comando sozinho, sem `&&` nem `;`: assim cada um casa com a permissão
       `gh pr merge <pr> --squash --delete-branch` e confira que a issue fechou. Check pendente,
       ausente ou vermelho impede o merge. O hook `guard.mjs` confere a proteção de novo antes do
       merge e recusa `--admin`.
-13. **Fechamento de milestone**, se foi a última issue aberta dela: feche o threat model com o
+12. **Fechamento de milestone**, se foi a última issue aberta dela: feche o threat model com o
     checklist do que foi atendido, crie as issues da próxima milestone como `status:draft` e uma
     issue de planejamento com `gate:human`. Nada vira `status:ready` sem aprovação do dev.
-14. **Fim:** resuma o que fez com a issue e termine com `NEXT: CONTINUE`. Não pegue outra issue
+13. **Fim:** resuma o que fez com a issue e termine com `NEXT: CONTINUE`. Não pegue outra issue
     nesta sessão.
 
 ## Parar
@@ -115,7 +112,6 @@ Quando:
 - a execução precisar sair do que a issue pede;
 - a mesma falha do código ou dos testes da issue persistir depois de 3 tentativas;
 - o orçamento da issue estourar;
-- o `/auditar` apontar algo que exige decisão;
 - for preciso qualquer ação de alto risco do contrato §2.
 
 Então:

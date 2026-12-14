@@ -25,9 +25,6 @@ Classifique primeiro:
   assunto aciona. Só busque no código se a documentação não cobrir, e então com busca dirigida.
 - **Revisão** → [`/review`](.claude/commands/review.md), sob
   [`.sdd/REVIEW-CONTRACT.md`](.sdd/REVIEW-CONTRACT.md), **numa sessão que não escreveu o código**.
-- **Auditoria de padrões** → [`/auditar`](.claude/skills/auditar/SKILL.md) (agente
-  [`auditor-padroes`](.claude/agents/auditor-padroes.md), somente leitura), quando a entrega casa
-  com um gatilho do contrato §6 (segurança, portão, dependência nova).
 - **Mapa desatualizado** → [`/bootstrap`](.claude/commands/bootstrap.md).
 
 ## Comportamento
@@ -60,16 +57,14 @@ Classifique primeiro:
   release, e os dos módulos) entram **por gatilho**, pela tabela de
   [`.sdd/knowledge/README.md`](.sdd/knowledge/README.md).
 - **Antes de dizer que terminou:** `pnpm verify` verde e o diff atendendo os dois arquivos acima e
-  os contextos acionados (os checklists deles são referência), e `/auditar` se um gatilho do
-  contrato §6 casar.
+  os contextos acionados (os checklists deles são referência).
 - **`eslint-disable` não funciona** (`noInlineConfig`): se uma regra atrapalha um caso legítimo,
   mude a regra e a seção do `code.md` juntas, no mesmo PR, ou pergunte.
 
 ## Notas para agentes sem o ferramental do Claude Code
 
 - **Slash commands não existem para você.** Para revisar, puxar a próxima issue ou atualizar o
-  mapa, leia `.claude/commands/review.md`, `next.md` ou `bootstrap.md` e siga à mão. Para
-  auditar, siga `.claude/agents/auditor-padroes.md` à mão, sem editar nada durante a auditoria.
+  mapa, leia `.claude/commands/review.md`, `next.md` ou `bootstrap.md` e siga à mão.
 - **Os hooks de `.claude/hooks/` não protegem você.** Respeite por conta própria o que eles
   barram: push na `main`, force push, `--no-verify`, leitura de `.env*` (exceto `.env.example`).
   O Node também é por sua conta: rode com o do `.nvmrc` e do `engines`; se não estiver instalado,

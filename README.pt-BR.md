@@ -92,21 +92,19 @@ com o próprio.
 | Unicode oculto | Nenhum caractere de largura zero, de tag ou bidirecional esconde instrução do revisor ou faz o código ler diferente do que roda | `scripts/check-unicode.mjs` no `pnpm verify` | Ferramenta |
 | Docs | Doc nunca aponta para arquivo que não existe | `scripts/check-doc-refs.mjs` no `pnpm verify` | Ferramenta |
 | Tipos | `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax` | `tsc` no `pnpm verify` e no CI | Ferramenta |
-| Processo | Uma pasta por demanda com plano, registro e validação; ADRs; threat model por milestone; fila de issues com rótulos `status:*` e `gate:human`; revisão independente que nunca roda na sessão que escreveu o código | `.sdd/`, `/next`, `/review`, `/auditar` | Pergunta no momento certo |
+| Processo | Uma pasta por demanda com plano, registro e validação; ADRs; threat model por milestone; fila de issues com rótulos `status:*` e `gate:human`; revisão independente que nunca roda na sessão que escreveu o código | `.sdd/`, `/next`, `/review` | Pergunta no momento certo |
 | Git | Nenhum push na `main` por qualquer refspec | `.githooks/` (testados), proteção de branch onde houver | Trava |
 | CI | Todos os jobs agregados num check obrigatório, o `ci-ok`. Job de peça que ainda não existe é pulado pelas guardas de bootstrap, nunca à mão | `.github/workflows/ci.yml` | Trava |
-| Agentes de código | O agente não lê `.env*`, não dá push na `main`, não força push, não pula hook. O auditor é somente leitura de fato, não por promessa | `.claude/settings.json` e hooks PreToolUse (testados) | Trava |
+| Agentes de código | O agente não lê `.env*`, não dá push na `main`, não força push, não pula hook | `.claude/settings.json` e hooks PreToolUse (testados) | Trava |
 | Código | Uma responsabilidade por arquivo, constantes e tipos em arquivos próprios, mensagem de erro em constante, sem `else` depois de `return`, sem ternário aninhado, sem `any`, sem promise solta, `switch` exaustivo | ESLint com tipos, `eslint-disable` desligado (`noInlineConfig`), um fixture por regra provando que ela dispara | Padrão |
-| Validação | Zod em toda fronteira, schema declara o tipo (`satisfies z.ZodType<T>`), `process.env` lido só no módulo de env (`env.ts`) | Regras de lint e o auditor | Padrão |
+| Validação | Zod em toda fronteira, schema declara o tipo (`satisfies z.ZodType<T>`), `process.env` lido só no módulo de env (`env.ts`) | Regras de lint e o `/review` | Padrão |
 | Testes | Piso de cobertura de 80% em linhas, funções, branches e statements; app ou pacote novo com TypeScript não escapa dele | `thresholds` do `vitest.config.mts`, `scripts/check-coverage.mjs` no `pnpm verify` e no CI | Padrão |
 | Commits | Conventional Commits com rodapé `Refs:` | `.githooks/commit-msg` (testado) | Padrão |
 
 ## Modo autônomo
 
 O `/next` pega a próxima issue `status:ready` da fila do GitHub e a leva até o PR: plano, testes dos
-critérios de aceite primeiro, código, `pnpm verify`, `/auditar` quando a mudança toca segurança,
-um portão ou dependência nova, e o PR. Ele trata uma issue por
-sessão e termina com `NEXT: CONTINUE` ou `NEXT: STOP`. Rode você mesmo, uma issue por vez, ou em
+critérios de aceite primeiro, código, `pnpm verify` e o PR. Ele trata uma issue por sessão e termina com `NEXT: CONTINUE` ou `NEXT: STOP`. Rode você mesmo, uma issue por vez, ou em
 loop com uma sessão nova por issue, para o contexto nunca crescer, com o orçamento por issue do
 brief:
 

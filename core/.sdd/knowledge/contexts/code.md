@@ -5,7 +5,7 @@ em `knowledge/contexts/` com as regras da stack deles.
 
 Cada seção diz **o que o lint garante** (rodando `pnpm lint`, com a prova em
 [`packages/eslint-config/lint-fixtures/`](../../../packages/eslint-config/eslint-config.test.ts)) e
-**o que é julgamento** (conferido pela revisão e, por gatilho, pelo `/auditar`). As mensagens de erro do lint citam
+**o que é julgamento** (conferido pela revisão, o `/review`). As mensagens de erro do lint citam
 a seção daqui.
 
 **O que vale sempre e o que vale com o módulo.** O **Lint** de cada seção é o do núcleo: correção e
