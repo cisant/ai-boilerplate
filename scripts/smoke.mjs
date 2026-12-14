@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // End-to-end proof: applies the boilerplate to a throwaway project, installs it and runs that
 // project's own gates. What passes here is what a new project gets on its first `pnpm verify`.
-// It applies from a copy of what npm packs, which also holds the fixture modules (lint-fixture).
-// A module with a lint block also gets a planted violation that its block must fail, and a module
-// with gates has each one checked in CODEOWNERS and the gate:human list.
+// It applies from a copy of what npm packs, which also holds the fixture modules (lint-fixture,
+// ci-fixture).
+// A module with a lint block also gets a planted violation that its block must fail, one with a CI
+// job a planted test failure that pnpm test:e2e must report, and a module with gates has each one
+// checked in CODEOWNERS and the gate:human list.
 // Usage: node scripts/smoke.mjs [--modules a,b] [--keep]
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -24,6 +26,16 @@ const PLANTED_LINT = {
     file: 'apps/web/app/planted.jsx',
     content: 'export const Note = ({ html }) => <div dangerouslySetInnerHTML={{ __html: html }} />;\n',
     ruleId: 'web-security/no-raw-html',
+  },
+};
+
+// Per module with a CI job: a failing test it plants and the text that must show in the failure of
+// the project's pnpm test:e2e, the task the job runs.
+const PLANTED_E2E = {
+  'ci-fixture': {
+    file: 'packages/ci-fixture/planted.test.mjs',
+    content: "import { test } from 'node:test';\n\ntest('planted e2e failure', () => {\n  throw new Error('planted');\n});\n",
+    marker: 'planted e2e failure',
   },
 };
 
@@ -97,6 +109,17 @@ for (const [module, { file, content, ruleId }] of Object.entries(PLANTED_LINT)) 
   const lint = spawnSync('pnpm', ['exec', 'eslint', file], { cwd: project, encoding: 'utf8' });
   process.stdout.write(lint.stdout);
   if (lint.status === 0 || !lint.stdout.includes(ruleId)) stepFailed(title);
+}
+
+// A module's CI job runs pnpm test:e2e, which pnpm verify also runs (#73): a planted failure fails it
+for (const [module, { file, content, marker }] of Object.entries(PLANTED_E2E)) {
+  if (!moduleList.split(',').includes(module)) continue;
+  const title = `pnpm test:e2e fails a planted ${module} failure`;
+  process.stdout.write(`\n▶ ${title}\n`);
+  writeFileSync(join(project, file), content);
+  const e2e = spawnSync('pnpm', ['test:e2e'], { cwd: project, encoding: 'utf8' });
+  process.stdout.write(e2e.stdout);
+  if (e2e.status === 0 || !e2e.stdout.includes(marker)) stepFailed(title);
 }
 
 process.stdout.write(`\n✔ Smoke test passed${keep ? `. Project kept at ${project}` : ''}.\n`);

@@ -7,7 +7,7 @@
   },
   "scripts": {
     "prepare": "if git rev-parse --git-dir >/dev/null 2>&1; then git config core.hooksPath .githooks; fi",
-    "verify": "turbo run lint //#lint:root //#format:check typecheck test:coverage //#test:tooling //#check:doc-refs //#check:unicode //#check:licenses //#check:coverage build",
+    "verify": "turbo run lint //#lint:root //#format:check typecheck test:coverage test:e2e //#test:tooling //#check:doc-refs //#check:unicode //#check:licenses //#check:coverage build",
     "lint": "turbo run lint //#lint:root",
     "lint:root": "eslint . --max-warnings 0",
     "format": "prettier . --write",
@@ -15,6 +15,7 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test //#test:tooling",
     "test:coverage": "turbo run test:coverage",
+    "test:e2e": "turbo run test:e2e",
     "test:tooling": "node --test .githooks/*.test.mjs .claude/hooks/*.test.mjs .claude/scripts/*.test.mjs .github/scripts/*.test.mjs scripts/*.test.mjs",
     "check:doc-refs": "node scripts/check-doc-refs.mjs",
     "check:unicode": "node scripts/check-unicode.mjs",

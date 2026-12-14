@@ -7,15 +7,15 @@ applied project. **Planned** is the roadmap.
 
 | Path | What it does | Status |
 |---|---|---|
-| `apply.mjs`, `apply.rules.mjs`, `apply.constants.mjs` | Copies `core/` and modules, fills placeholders, adds each module's rows (`module.json` `rows`) to the core tables its lint blocks (`module.json` `lint`) to `eslint.config.mjs` and its gates (`module.json` `gates`) to `.github/CODEOWNERS` and the `gate:human` lists, never overwrites (groups each existing file by what changed since it was applied, and prints the rows, lint lines or gate lines a file that already existed did not get), writes `.boilerplate.json` with a hash per applied file | Implemented |
+| `apply.mjs`, `apply.rules.mjs`, `apply.constants.mjs` | Copies `core/` and modules, fills placeholders, adds each module's rows (`module.json` `rows`) to the core tables, its lint blocks (`module.json` `lint`) to `eslint.config.mjs`, its gates (`module.json` `gates`) to `.github/CODEOWNERS` and the `gate:human` lists, its CI guards and jobs (`module.json` `ci`) to `.github/workflows/ci.yml` and the `needs` of `ci-ok`, and its license exceptions (`module.json` `licenseExceptions`) to `.github/license-policy.json`, never overwrites (groups each existing file by what changed since it was applied, and prints the rows, lint lines, gate lines, CI lines or exceptions a file that already existed did not get), writes `.boilerplate.json` with a hash per applied file | Implemented |
 | `apply.test.mjs` | Installer tests (`node:test`) | Implemented |
-| `scripts/smoke.mjs` | Applies to a throwaway project (core alone, or with `--modules`), installs, runs `pnpm verify` and `pnpm test:coverage`; with a module that brings lint (`lint-fixture`, `web-next`), also expects its lint block to fail a planted violation | Implemented |
-| `scripts/boilerplate-copy.mjs`, `scripts/fixtures/modules/` | A copy of what npm packs plus the fixture modules, which only the tests and the smoke test can apply (`lint-fixture`: a lint block) | Implemented |
+| `scripts/smoke.mjs` | Applies to a throwaway project (core alone, or with `--modules`), installs, runs `pnpm verify` and `pnpm test:coverage`; with a module that brings lint (`lint-fixture`, `web-next`), also expects its lint block to fail a planted violation, and with one that brings a CI job (`ci-fixture`), expects `pnpm test:e2e` to fail a planted test | Implemented |
+| `scripts/boilerplate-copy.mjs`, `scripts/fixtures/modules/` | A copy of what npm packs plus the fixture modules, which only the tests and the smoke test can apply (`lint-fixture`: a lint block; `ci-fixture`: a CI job behind its guard, a `test:e2e` package and a license exception) | Implemented |
 | `scripts/check-private-terms.mjs` | Pre-commit check against the maintainer's `.private-terms` list | Implemented |
 | `VALIDATION.md`, `eval/next/`, `scripts/next-eval.mjs` | Measures `/next` before and after a harness change: the fixed issue set, the run in a throwaway repository, the metrics table. Baseline not recorded yet | Implemented |
 | `.githooks/pre-commit` | Private terms, then `core/scripts/check-unicode.mjs` over the whole repository (also a step of the `test` job) | Implemented |
-| `.github/renovate.json` | Updates this repository and the pins `core/` and `modules/` ship (7-day release age, no automerge) | Implemented |
-| `.github/workflows/ci.yml` | `test`, `smoke` (core alone, with each installable module and with the `lint-fixture` module), `semgrep rules`, `gitleaks`, aggregated in `ci-ok` | Implemented |
+| `.github/renovate.json` | Updates this repository and the pins `core/` and `modules/` ship, the actions of the modules' CI jobs in `modules/*/ci/` included (7-day release age, no automerge) | Implemented |
+| `.github/workflows/ci.yml` | `test`, `smoke` (core alone, with each installable module and with the `lint-fixture` and `ci-fixture` modules), `semgrep rules`, `gitleaks`, aggregated in `ci-ok` | Implemented |
 
 ## Repository settings
 
@@ -40,7 +40,8 @@ Dependabot alerts and security updates. Releases are tags (`v<version>`), never 
 | Formatting | Prettier (`.prettierrc.json`), checked in `pnpm verify` and CI | Implemented |
 | Claude Code | `.claude/settings.json` (MCP servers only by explicit list; the writes `/next` needs run without a prompt), `hooks/guard.mjs` (also checks that `main` requires `ci-ok` before `gh pr merge`), `hooks/node-env.mjs` (SessionStart: puts the installed Node that fits `.nvmrc` and `engines` first in the session's `PATH`, or says what to install), `scripts/next-check.mjs` (reads of the protection, the brief's approvers, the agent's account, the issue approval and the approvers' comments), read-only auditor with its own hook, `/next` (one issue per session), `/review`, `/bootstrap`, `/brainstorm` (from an idea to the brief and draft issues), `/auditar` | Implemented |
 | Git hooks | `.githooks/pre-push` (main), `.githooks/commit-msg` (Conventional Commits + `Refs:`), activated by `prepare` | Implemented |
-| CI | `.github/workflows/ci.yml` with bootstrap guards and `ci-ok`; `ai-review.yml` off by default | Implemented |
+| CI | `.github/workflows/ci.yml` with bootstrap guards and `ci-ok`, where a module adds its jobs behind a guard; `ai-review.yml` off by default | Implemented |
+| End-to-end tests | `pnpm test:e2e` (turbo, in `pnpm verify`): runs the `test:e2e` script a module's package brings; nothing to run in the core alone | Implemented |
 | Supply chain | Exact versions, `minimumReleaseAge` 7 days, `allowBuilds`, `pnpm audit`, license allowlist (`.github/license-policy.json`, `scripts/check-licenses.mjs`), SBOM artifact per CI run, Trivy on images, Renovate without automerge, Actions by SHA | Implemented |
 | Docs integrity | `scripts/check-doc-refs.mjs`: no markdown link to a missing file | Implemented |
 | Hidden Unicode | `scripts/check-unicode.mjs`: no zero-width, tag or bidirectional character in a text file (`pnpm verify`, CI) | Implemented |

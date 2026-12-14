@@ -1,0 +1,12 @@
+{
+  "ci": {
+    "detect": { "ci_fixture": "test -f packages/ci-fixture/package.json" },
+    "jobs": { "ci-fixture": "ci/ci-fixture.yml" }
+  },
+  "licenseExceptions": [
+    {
+      "package": "ci-fixture-excepted",
+      "reason": "Fixture of the installer: proves a module's exception reaches the policy. No such package is installed"
+    }
+  ]
+}

@@ -3,14 +3,19 @@
 import { isAbsolute, relative } from 'node:path';
 
 import {
+  CI_NAME,
   CODEOWNERS_OWNER_COLUMN,
   DOTFILE_RENAMES,
   FILE_STATES,
   GATE_PATH,
   GITHUB_OWNER,
+  LICENSE_EXCEPTIONS_ANCHOR,
   MESSAGES,
+  MODULE_CI_PLACEHOLDERS,
+  MODULE_CI_TARGET,
   MODULE_GATE_LIST,
   MODULE_GATE_OWNERS,
+  MODULE_LICENSE_TARGET,
   MODULE_LINT_FIELDS,
   MODULE_LINT_TARGET,
   MODULE_ROW_TARGETS,
@@ -110,6 +115,81 @@ export function lintToAddByHand({ moduleLint, existingPaths }) {
   return [{ file: MODULE_LINT_TARGET, lines }];
 }
 
+const ciOutputLine = (name) => `      ${name}: \${{ steps.detect.outputs.${name} }}`;
+const ciDetectLine = ([name, check]) => `            echo "${name}=$(${check} && echo true || echo false)"`;
+// A blank line before each job, its name at the jobs level and its body one level in
+const ciJobLines = ([name, body]) => [
+  '',
+  `  ${name}:`,
+  ...body
+    .trimEnd()
+    .split('\n')
+    .map((line) => (line === '' ? '' : `    ${line}`)),
+];
+const ciNeedsLine = (name) => `      - ${name}`;
+
+/**
+ * The lines the modules add to the CI workflow, merged by placeholder, or { error }.
+ * `ci.jobs` maps each job name to its body, already read from the module's file.
+ * @param {{ module: string, ci?: { detect?: Record<string, string>, jobs?: Record<string, string> } }[]} modules
+ */
+export function collectModuleCi(modules) {
+  const { outputs, detect, jobs, needs } = MODULE_CI_PLACEHOLDERS;
+  const merged = { [outputs]: [], [detect]: [], [jobs]: [], [needs]: [] };
+  for (const { module, ci } of modules) {
+    const { detect: guards = {}, jobs: bodies = {}, ...unknown } = ci ?? {};
+    const [field] = Object.keys(unknown);
+    if (field) return { error: MESSAGES.unknownCiField(module, field) };
+    const invalid = [...Object.keys(guards), ...Object.keys(bodies)].find((name) => !CI_NAME.test(name));
+    if (invalid !== undefined) return { error: MESSAGES.invalidCiName(module, invalid) };
+    merged[outputs].push(...Object.keys(guards).map(ciOutputLine));
+    merged[detect].push(...Object.entries(guards).map(ciDetectLine));
+    merged[jobs].push(...Object.entries(bodies).flatMap(ciJobLines));
+    merged[needs].push(...Object.keys(bodies).map(ciNeedsLine));
+  }
+  return { lines: merged };
+}
+
+/** The module CI a workflow that already existed in the target did not get. */
+export function ciToAddByHand({ moduleCi, existingPaths }) {
+  const lines = Object.values(moduleCi).flat();
+  if (lines.length === 0 || !existingPaths.includes(MODULE_CI_TARGET)) return [];
+  return [{ file: MODULE_CI_TARGET, lines }];
+}
+
+const isFilled = (value) => typeof value === 'string' && value.trim() !== '';
+
+/**
+ * The license exceptions of every module, each with its package and reason, or { error }.
+ * @param {{ module: string, manifest: { licenseExceptions?: Array<{ package?: unknown, reason?: unknown }> } }[]} modules
+ */
+export function collectModuleLicenseExceptions(modules) {
+  const exceptions = [];
+  for (const { module, manifest } of modules) {
+    for (const { package: name, reason } of manifest.licenseExceptions ?? []) {
+      if (!isFilled(name) || !isFilled(reason)) return { error: MESSAGES.incompleteLicenseException(module) };
+      exceptions.push({ package: name, reason });
+    }
+  }
+  return { exceptions };
+}
+
+/**
+ * The license policy with the module exceptions in place of its empty list, laid out as Prettier
+ * writes it, so the project's format check passes.
+ */
+export function addLicenseExceptions({ text, exceptions }) {
+  if (exceptions.length === 0) return text;
+  const list = JSON.stringify(exceptions, null, 2).replaceAll('\n', '\n  ');
+  return text.replace(LICENSE_EXCEPTIONS_ANCHOR, `"exceptions": ${list}`);
+}
+
+/** The license exceptions a policy that already existed in the target did not get. */
+export function licenseToAddByHand({ exceptions, existingPaths }) {
+  if (exceptions.length === 0 || !existingPaths.includes(MODULE_LICENSE_TARGET)) return [];
+  return [{ file: MODULE_LICENSE_TARGET, exceptions }];
+}
+
 /**
  * The paths the modules add as gates, in module order, or { error }.
  * @param {{ module: string, manifest: { gates?: unknown } }[]} modules
@@ -148,7 +228,7 @@ export function gatesToAddByHand({ paths, owner, existingPaths }) {
 
 /**
  * The values each {{PLACEHOLDER}} becomes. OWNER stays a placeholder when none was given.
- * `moduleLines`: the lines modules add, by placeholder (table rows and lint), each appended on its own line.
+ * `moduleLines`: the lines modules add, by placeholder (table rows, lint and CI), each appended on its own line.
  * `gatePaths`: the paths modules add as gates, a CODEOWNERS line each and an entry each in the gate lists.
  */
 export function placeholderValues({ settings, version, date, moduleLines, gatePaths = [] }) {

@@ -8,6 +8,26 @@ version.
 
 ### Added
 
+- Installer: a module can bring CI jobs and license exceptions (#73, first of two pull requests;
+  the `playwright` module comes next). A new `ci` field in `module.json` names the guards (`detect`:
+  output name and the shell test that turns it on) and the jobs (`jobs`: name and a YAML file of the
+  module with the job's body). The installer adds each guard to the outputs of the `detect` job,
+  writes each job after the core jobs and lists it in the `needs` of `ci-ok`, which is now a block
+  list. A new `licenseExceptions` field lists `{ package, reason }` for the module's dependencies
+  outside the license policy; the installer writes them in the `exceptions` of
+  `.github/license-policy.json`, only in a project that applies the module, and the core keeps none.
+  The core gets a `test:e2e` task (turbo, root script and `pnpm verify`), which runs the `test:e2e`
+  script of any package and has nothing to run in the core alone: the module's job runs
+  `pnpm test:e2e`, and a core test requires `pnpm verify` to run every project script the CI runs.
+  Without a module that brings CI, the workflow and the policy come out as the core has them, with
+  no placeholder left; a project applied before gets the lines and the exceptions to add by hand.
+  A fixture module, `ci-fixture`, proves it in `apply.test.mjs` and in a new `smoke (ci-fixture)`
+  job, which also expects `pnpm test:e2e` to fail a planted test. Renovate now updates the actions
+  pinned in `modules/*/ci/`. Which projects notice it after re-applying: every project gets
+  `.github/workflows/ci.yml`, `package.json`, `turbo.json`, `.sdd/MAP.md` and
+  `.sdd/EXECUTION-CONTRACT.md` under "changed only in the template" (the block `needs` list, the
+  module comment, the `test:e2e` task and its mention in the docs), with nothing that changes what
+  the CI checks.
 - Installer: a module can declare its own gates (#114). A new `gates` field in `module.json` lists
   paths in the project; the installer gives each a line in `.github/CODEOWNERS` and an entry in
   the `gate:human` list of `.sdd/EXECUTION-CONTRACT.md` §3.2 and of the lists that mirror it

@@ -18,6 +18,10 @@
       "dependsOn": ["^build"],
       "outputs": ["coverage/**"]
     },
+    // Browser and end-to-end tests a module brings (the module's CI job runs pnpm test:e2e)
+    "test:e2e": {
+      "dependsOn": ["^build"]
+    },
     "//#lint:root": {},
     "//#format:check": {},
     "//#test:tooling": {},

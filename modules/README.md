@@ -4,7 +4,7 @@ Optional packs applied on top of `core/` with `--modules`. Each module is a fold
 
 - `files/`: copied into the project like `core/` (placeholders filled, nothing overwritten). A
   module is installable once this folder exists.
-- `module.json` (optional), with three fields:
+- `module.json` (optional), with these fields:
   - `rows`: the rows the module adds to tables of `core` files, by placeholder.
     `MODULE_CONTEXT_ROWS` goes to the trigger table of `.sdd/knowledge/README.md`,
     `MODULE_PACKAGE_ROWS` to "Apps e pacotes" and `MODULE_LOOKUP_ROWS` to "Onde procurar" in
@@ -22,6 +22,19 @@ Optional packs applied on top of `core/` with `--modules`. Each module is a fold
     package so its folder does not start with the name of another package's folder: Vitest takes
     `packages/eslint-config-web` for part of `packages/eslint-config`, whose coverage then counts
     the module's files.
+  - `ci`: the module's jobs in the project's `.github/workflows/ci.yml`. `detect` maps each guard
+    to the shell test that turns it on (`{ "e2e": "git ls-files '*playwright.config.*' | grep -q ." }`):
+    the installer adds it to the outputs of the `detect` job, as `true` or `false`. `jobs` maps each
+    job name to a YAML file of the module, outside `files/` (`ci/<job>.yml`), with the job's body:
+    the installer writes it after the core jobs and adds the name to the `needs` of `ci-ok`. The job
+    reads its guard (`needs: detect` and `if: needs.detect.outputs.<guard> == 'true'`), pins its
+    actions by SHA as the core does (Renovate updates `modules/*/ci/`), and runs only project
+    scripts that `pnpm verify` also runs, as a core test checks: the browser and end-to-end tests
+    go in a package's `test:e2e` script, which `pnpm verify` and `pnpm test:e2e` run.
+  - `licenseExceptions`: `{ "package", "reason" }` for each dependency of the module whose license
+    is outside the core's `.github/license-policy.json`. The installer writes them in its
+    `exceptions` only in a project that applies the module; the core keeps none. The reason says
+    why the license is acceptable there (how the package is used, and that it does not ship).
   - `gates`: the paths the module adds as gates, such as `["packages/web-lint/"]`: a file or
     folder in the project whose change alters what the agent does or what CI and lint block, like
     the module's lint package. Each gets a line in `.github/CODEOWNERS` and an entry in the
@@ -32,12 +45,14 @@ Optional packs applied on top of `core/` with `--modules`. Each module is a fold
     a folder with `/`.
 
   When the file already existed (the module joins a project applied before), the installer prints
-  the rows, the lint lines or the gate lines to add by hand. No placeholder is left in a project,
-  with or without modules.
+  the rows, the lint lines, the gate lines, the CI lines or the exceptions to add by hand. No
+  placeholder is left in a project, with or without modules.
 - `README.md`: what it adds, which `core` files it extends and how.
 
 A module only adds. It brings its own `.sdd/knowledge/contexts/<area>.md`, lint blocks, CI jobs
-behind a bootstrap guard and rows for the core tables, and it never loosens a `core` rule. The
+behind a bootstrap guard and rows for the core tables, and it never loosens a `core` rule. A
+license exception covers only the module's own packages, by name, with the reason the policy asks
+for; the core's list of allowed licenses does not change. The
 boilerplate's CI runs the smoke test with each installable module.
 
 | Module | Status | Adds |

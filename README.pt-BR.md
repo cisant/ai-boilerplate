@@ -121,8 +121,10 @@ Ele roda sem ninguém olhando e lê issues que outras pessoas escrevem, então t
 ## Módulos
 
 Pacotes opcionais por cima do núcleo, aplicados com `--modules`. Um módulo só acrescenta: os
-contextos dele, as linhas dele nas tabelas do núcleo e os blocos de lint dele depois dos do núcleo
-no `eslint.config.mjs`. Veja [`modules/README.md`](modules/README.md).
+contextos dele, as linhas dele nas tabelas do núcleo, os blocos de lint dele depois dos do núcleo
+no `eslint.config.mjs`, os jobs de CI dele atrás de uma guarda do `detect` e no `needs` do `ci-ok`,
+e uma exceção de licença, com o motivo, para cada dependência dele fora da política do núcleo. Veja
+[`modules/README.md`](modules/README.md).
 
 | Módulo | Estado |
 |---|---|
