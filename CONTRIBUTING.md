@@ -9,6 +9,26 @@ project needed it. Read [`README.md`](README.md) and [`MAP.md`](MAP.md) first.
 - The files copied into projects (`core/.sdd/`, `core/AGENTS.md`, `core/.claude/`): Brazilian
   Portuguese. That is a deliberate choice, explained in the README.
 
+## Instruction before mechanism
+
+The kit remembers what matters even when the dev or the agent forgets, through the three layers of
+the README's criterion: a tool for what the agent has no way to know, a question at the right
+moment for what it knows but forgets, a lock for what cannot be undone.
+
+A new mechanism (code, a package, a check, a hook, a CI job, an installer option) goes in only when
+the mistake it stops is silent, irreversible or destroys data, and an instruction does not hold it.
+Otherwise the contribution is the instruction: a line in a context, a question in a template or
+command at a point the loop passes through anyway (defining the issue, the plan, before saying it
+is done, the review). The pull request that adds a mechanism says which of the three kinds of
+mistake it stops and why an instruction is not enough.
+
+- **A pattern a project may or may not want becomes an option**, a module the adopter picks, never
+  something the core imposes.
+- **The core imposes no framework.** The kit is TypeScript on a pnpm and turbo monorepo with
+  Vitest; Next, Nest or Prisma are sections of an area module (web, database, LLM).
+- **Removal is for what has no value under any choice.** Anything a project might still want
+  becomes an option instead.
+
 ## What a good contribution looks like
 
 - **A rule comes with its proof.** A new lint rule ships with a failing fixture and a passing one

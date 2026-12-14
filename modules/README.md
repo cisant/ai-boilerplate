@@ -1,6 +1,16 @@
 # Modules
 
-Optional packs applied on top of `core/` with `--modules`. Each module is a folder with:
+Optional packs applied on top of `core/` with `--modules`. A module brings the context of one area
+(web, database, LLM): what to remember there, read by trigger. A framework is a section of the
+area's module, never a module of its own, so a project that picks another framework still gets
+the area.
+
+A package, a check or a CI job in a module follows the same rule as in the core
+([`CONTRIBUTING.md`](../CONTRIBUTING.md), "Instruction before mechanism"): it goes in only when the
+mistake it stops is silent, irreversible or destroys data and an instruction does not hold it.
+Otherwise the module brings the instruction in its context.
+
+Each module is a folder with:
 
 - `files/`: copied into the project like `core/` (placeholders filled, nothing overwritten). A
   module is installable once this folder exists.
