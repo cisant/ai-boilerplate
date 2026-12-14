@@ -237,6 +237,25 @@ version.
   `scripts/fixtures/semgrep/code.ts`, and only this repository's `semgrep rules` job tests the
   rules against it; the project's `semgrep` job keeps the scan. An applied project keeps its copy,
   since the installer never deletes: remove `.semgrep/code.ts` and the deleted fixtures by hand.
+- The `playwright` module serves the real validation of `/next` (#131, from the #136 epic).
+  `packages/browser-a11y`, a four line wrapper of `AxeBuilder` with its own tests, coverage floor,
+  gate and two MPL-2.0 license exceptions, leaves. The module brings
+  `.sdd/knowledge/contexts/playwright.md` instead, read by trigger: how an app turns Playwright on
+  (its dependencies, `test:e2e` script, `playwright.config.ts` with a `webServer` that reuses
+  `pnpm dev`, its own license exception for `@axe-core/playwright`, Chromium once per machine); how
+  `/next` turns the `VALIDATION.md` script into the demand's test, saves each case's screenshot in
+  `prints/` and runs axe on the WCAG 2.2 AA tags in the same page, with the `AxeBuilder` code, and
+  takes the screenshot lines out before the code commit, so the test stays as the demand's
+  regression and `pnpm verify` does not rewrite the committed screenshots; and what every screen
+  test does. `next.md` step 8 points to it. The `playwright` CI job turns on only for an
+  `apps/*/playwright.config.*`, and installs Chromium in each such app: a project with the module
+  and no app gets no job, and its `pnpm verify` stays green without Chromium. `pnpm verify` keeps
+  an app's browser tests instead of skipping them when Chromium is missing, since a green verify
+  that did not run them proves nothing. The smoke test no longer installs Chromium for the module,
+  and checks that its guard stays off for a package's Playwright config and turns on for an app's.
+  An applied project keeps the old package, since the installer never deletes: remove
+  `packages/browser-a11y`, its `CODEOWNERS` line, its entry in the `gate:human` lists and its two
+  exceptions, and update the `detect` line of `ci.yml`.
 
 ### Fixed
 
