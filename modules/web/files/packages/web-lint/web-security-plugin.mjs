@@ -1,6 +1,6 @@
 // The module's own rules, as a local plugin. They work like no-restricted-syntax, but under their own
-// names: no-restricted-syntax is the core's, and setting it here would replace the core's selectors
-// in the apps.
+// names: no-restricted-syntax is the code-style module's, and setting it here would replace its
+// selectors in the apps.
 import {
   PUBLIC_SECRET_MESSAGE,
   PUBLIC_SECRET_SELECTORS,

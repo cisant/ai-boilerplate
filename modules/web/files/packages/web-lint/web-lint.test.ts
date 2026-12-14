@@ -16,12 +16,17 @@ const isOn = (setting: Linter.RuleEntry | undefined) => {
 };
 
 describe('web lint (.sdd/knowledge/contexts/accessibility.md and web-security.md)', () => {
+  // The root config matches only apps/; here lint-fixtures/ is the apps folder, with web/ (Next) and
+  // spa/ (no next) as its apps
+  const fixturesConfig = webStandards({
+    rootDir: repositoryRoot,
+    appsDir: relative(repositoryRoot, fixturesDir),
+  });
   const eslint = new ESLint({
     cwd: repositoryRoot,
     // ignore: false lints lint-fixtures/, which the config skips on purpose
     ignore: false,
-    // The root config matches only apps/; here lint-fixtures/ is the apps folder and web/ its one app
-    overrideConfig: webStandards({ rootDir: repositoryRoot, appsDir: relative(repositoryRoot, fixturesDir) }),
+    overrideConfig: fixturesConfig,
   });
 
   const lintFixture = async (fixture: string) => {
@@ -35,9 +40,8 @@ describe('web lint (.sdd/knowledge/contexts/accessibility.md and web-security.md
   }, ESLINT_WARM_UP_TIMEOUT_MS);
 
   test('every rule the module turns on has a violation case', () => {
-    const rules = webStandards({ rootDir: repositoryRoot }).flatMap((config) =>
-      Object.entries(config.rules ?? {}),
-    );
+    // With the fixtures' Next app, the config holds every rule, the Next plugin's included
+    const rules = fixturesConfig.flatMap((config) => Object.entries(config.rules ?? {}));
     const proven = new Set(VIOLATION_CASES.map(({ ruleId }) => ruleId));
     const unproven = rules.filter(([ruleId, setting]) => isOn(setting) && !proven.has(ruleId));
 

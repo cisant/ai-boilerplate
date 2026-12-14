@@ -28,7 +28,7 @@ Each module is a folder with:
     `codeStandards()` does; each becomes `config.push(...<block>);` after it. A block adds rules
     and never sets one the core sets: a later block replaces the core's setting of that rule for
     the files it matches, which would loosen it. A rule of the module's own goes in a local plugin
-    under its own name, as `web-next` does, never in `no-restricted-syntax`, which `code-style`
+    under its own name, as `web` does, never in `no-restricted-syntax`, which `code-style`
     sets per kind of file and a second module would replace. Name the
     package so its folder does not start with the name of another package's folder: Vitest takes
     `packages/eslint-config-web` for part of `packages/eslint-config`, whose coverage then counts
@@ -68,9 +68,8 @@ boilerplate's CI runs the smoke test with each installable module.
 
 | Module | Status | Adds |
 |---|---|---|
-| [`web-next`](web-next/README.md) | Implemented | Next.js app: accessibility, design system and web security contexts, `packages/web-lint` (`jsx-a11y-x`, the Next plugin, raw HTML and secret `NEXT_PUBLIC_` names) on `apps/**`, and `packages/security-headers` (CSP with a nonce per request, HSTS, `nosniff`, `Referrer-Policy`, framing protection) for the app's proxy |
-| [`playwright`](playwright/README.md) | Implemented | Browser tests with axe for accessibility, opted into with `--modules web-next,playwright`: `packages/browser-a11y` (`expectAccessible(page)`, the WCAG 2.2 AA rules of axe, failing with the list of violations), run by `pnpm test:e2e` and `pnpm verify`, and a `playwright` CI job behind its guard, in the `needs` of `ci-ok` |
-| `api-nest` | Planned | NestJS API: domain errors and envelope, deny-by-default auth guard, helmet, deterministic OpenAPI, layer rules with dependency-cruiser, live validation |
+| [`web`](web/README.md) | Implemented | Web apps, any framework, with a Next.js section: accessibility, design system and web security contexts, `packages/web-lint` (`jsx-a11y-x`, raw HTML and secret names behind a public prefix on `apps/**`, the Next plugin only in the apps that depend on `next`), and `packages/security-headers` (CSP with a nonce per request, HSTS, `nosniff`, `Referrer-Policy`, framing protection) for wherever the app builds its responses |
+| [`playwright`](playwright/README.md) | Implemented | Browser tests with axe for accessibility, opted into with `--modules web,playwright`: `packages/browser-a11y` (`expectAccessible(page)`, the WCAG 2.2 AA rules of axe, failing with the list of violations), run by `pnpm test:e2e` and `pnpm verify`, and a `playwright` CI job behind its guard, in the `needs` of `ci-ok` |
 | `database` | Planned | Any relational database, with a Prisma section. A database context and playbooks for migrations and data operations written for any ORM: forward-only migrations, expand and contract, what is destructive and what it requires, database roles, data operations with a dry run and counts before and after, personal data at rest. The Prisma section holds only what is Prisma's: the stable version, `migrate dev --create-only`, a rename that becomes a `DROP`, what the CLI refuses an agent. A test reads the SQL of the versioned migrations and fails a destructive one without an ADR; it checks Prisma's migrations folder and takes another folder without a rewrite. No package, query lint or Testcontainers (#120). The Prisma raw SQL Semgrep rules and the Prisma CLI guard (#121) stay in the core, since those names match nothing else |
 | [`market-check`](market-check/README.md) | Implemented | The `/market-check` skill: checks the brief's idea against the market after `/brainstorm`, report with a source on every claim and a fixed score table in `docs/research/market-check/` |
 | [`llm`](llm/README.md) | Implemented | Context following the OWASP Top 10 for LLM applications, `packages/llm-evals` with the prompt injection suite, LLM threat model template |
