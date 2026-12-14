@@ -12,6 +12,11 @@ Closes #
 | --- | --- |
 |  |  |
 
+## Validação real
+
+<!-- Se a demanda muda tela, rota ou fluxo: o print de cada caso de interface do VALIDATION.md, e os
+casos em "Fora da validação", que o dev confere rodando. "Não se aplica" se não muda. -->
+
 ## Definição de pronto
 
 - [ ] Critérios de aceite atendidos, cada um com o teste que o prova (tabela acima)
@@ -19,6 +24,7 @@ Closes #
 - [ ] `pnpm test:coverage` acima do piso
 - [ ] Os comandos dos módulos que a mudança aciona (contrato §6) verdes
 - [ ] `.sdd/features/<data>-<slug>/` com `PLAN.md` e `RECORD.md`, em commits próprios
+- [ ] Mudou tela, rota ou fluxo: `VALIDATION.md` com a Execução preenchida e o print de cada caso de interface
 - [ ] Docs atualizadas quando aplicável (`MAP.md`, `knowledge/`, ADR, threat model)
 - [ ] Textos voltados ao usuário em pt-BR e sem travessão
 - [ ] Nenhum check, teste, regra de lint, `deny` ou hook desligado, pulado ou afrouxado

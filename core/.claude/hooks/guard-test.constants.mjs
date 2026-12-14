@@ -192,6 +192,8 @@ export const AUTONOMOUS_ALLOW = [
   'Bash(git rev-parse:*)',
   // The model compares the clock with the start the loop gives it (budget, contract §3.2)
   'Bash(date -u:*)',
+  // The real validation starts the system to follow the VALIDATION.md script (contract §6)
+  'Bash(pnpm dev:*)',
 ];
 
 // /review runs with the dev present, and these can run a program: `git fetch --upload-pack`, the

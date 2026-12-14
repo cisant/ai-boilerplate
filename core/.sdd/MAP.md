@@ -70,6 +70,7 @@ typescript-eslint (regras com tipo) · Prettier · Vitest com `@vitest/coverage-
 nvm use                      # Node do .nvmrc (no Claude Code, o hook node-env.mjs já o põe no PATH se estiver instalado)
 corepack enable              # pnpm do packageManager
 pnpm install                 # também ativa os hooks de .githooks/ (script prepare)
+pnpm dev                     # sobe os apps em desenvolvimento (a validação real do contrato §6 usa)
 pnpm verify                  # §6, o mesmo que o CI: lint, formatação, typecheck, testes com cobertura, ferramental, docs, Unicode, licenças, build
 pnpm test:coverage           # testes com os thresholds de cobertura de cada pacote
 pnpm test:e2e                # testes de navegador e ponta a ponta que um módulo traga (também no verify)
