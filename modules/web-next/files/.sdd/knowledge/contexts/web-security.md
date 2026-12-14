@@ -4,18 +4,31 @@ Acrescenta a [`security.md`](security.md) o que é próprio do navegador e de um
 para qualquer código (entrada validada na fronteira, autorização no servidor, segredos, sessão,
 chamadas de saída) continua lá e não se repete aqui.
 
+O lint do módulo (`packages/web-lint`) roda nos apps de `apps/`, com a prova em
+[`packages/web-lint/lint-fixtures/`](../../../packages/web-lint/web-lint.test.ts). As regras
+próprias estão na linha **Lint:** de cada seção. O plugin do Next (`@next/next/*`, no conjunto
+`core-web-vitals`) também vale nos apps: barra, entre outros, script de terceiro síncrono, polyfill
+servido por terceiro e `<a>` para página interna.
+
 ## §1 Saída e renderização
 
 - **Escape depende do contexto**: HTML, atributo, URL, script e estilo têm cada um o seu. Use o
   escape do framework; nunca o contorne.
 - **HTML cru é proibido por padrão** (`dangerouslySetInnerHTML` e afins). Se uma demanda precisar
-  mesmo, a entrada passa por sanitizador mantido, com comentário do porquê e aprovação na revisão.
+  mesmo, a entrada passa por sanitizador mantido, e a exceção muda a regra do lint e esta seção no
+  mesmo PR, com o porquê e aprovação na revisão (`eslint-disable` não funciona).
 - **URL vinda de fora tem o esquema conferido** antes de virar link ou redirect (nada de
   `javascript:`), depois de canonicalizada (`security.md` §1).
 - Validação no cliente é conforto de quem usa, nunca controle: o servidor valida de novo
   (`security.md` §1 e §2).
 - **Variável com prefixo público (`NEXT_PUBLIC_`) vai para o bundle**: nunca segredo nem token
   (`security.md` §3).
+
+**Lint:** `web-security/no-raw-html` (`dangerouslySetInnerHTML` no JSX ou num objeto de props,
+atribuição a `innerHTML` ou `outerHTML`, `insertAdjacentHTML`, `document.write`) e
+`web-security/no-public-secret` (nome `NEXT_PUBLIC_` com `SECRET`, `TOKEN`, `PASSWORD`, `PASSWD`,
+`PRIVATE`, `CREDENTIAL` ou `SERVICE_ROLE`, como identificador ou string). O lint só lê nomes: um
+segredo num nome neutro continua sendo julgamento.
 
 ## §2 CSRF, CORS e headers
 

@@ -4,6 +4,13 @@
       "| [`contexts/accessibility.md`](contexts/accessibility.md) | toca interface: tela, componente, formulário, rota do app ou texto que o usuário vê |",
       "| [`contexts/design-system.md`](contexts/design-system.md) | cria ou muda componente, token, estilo ou layout de tela |",
       "| [`contexts/web-security.md`](contexts/web-security.md) | renderiza conteúdo de fora, cria rota, action ou formulário que muda estado, ou mexe em cookie, sessão no navegador, CORS, headers, `middleware` ou variável `NEXT_PUBLIC_` |"
+    ],
+    "MODULE_PACKAGE_ROWS": [
+      "| `packages/web-lint` | Lint dos apps Next de `apps/`, empurrado pelo `eslint.config.mjs` (`webStandards()`): acessibilidade (`eslint-plugin-jsx-a11y-x`), o plugin do Next e as regras próprias de `web-security.md` §1 (`selectors.mjs`), com a prova de cada regra em `lint-fixtures/` e `web-lint.test.ts` | IMPLEMENTADO |"
     ]
+  },
+  "lint": {
+    "imports": ["import { webStandards } from './packages/web-lint/index.mjs';"],
+    "blocks": ["webStandards({ rootDir: import.meta.dirname })"]
   }
 }

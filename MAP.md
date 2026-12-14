@@ -9,7 +9,7 @@ applied project. **Planned** is the roadmap.
 |---|---|---|
 | `apply.mjs`, `apply.rules.mjs`, `apply.constants.mjs` | Copies `core/` and modules, fills placeholders, adds each module's rows (`module.json` `rows`) to the core tables and its lint blocks (`module.json` `lint`) to `eslint.config.mjs`, never overwrites (groups each existing file by what changed since it was applied, and prints the rows or lint lines a file that already existed did not get), writes `.boilerplate.json` with a hash per applied file | Implemented |
 | `apply.test.mjs` | Installer tests (`node:test`) | Implemented |
-| `scripts/smoke.mjs` | Applies to a throwaway project (core alone, or with `--modules`), installs, runs `pnpm verify` and `pnpm test:coverage`; with the `lint-fixture` module, also expects its lint block to fail a planted violation | Implemented |
+| `scripts/smoke.mjs` | Applies to a throwaway project (core alone, or with `--modules`), installs, runs `pnpm verify` and `pnpm test:coverage`; with a module that brings lint (`lint-fixture`, `web-next`), also expects its lint block to fail a planted violation | Implemented |
 | `scripts/boilerplate-copy.mjs`, `scripts/fixtures/modules/` | A copy of what npm packs plus the fixture modules, which only the tests and the smoke test can apply (`lint-fixture`: a lint block) | Implemented |
 | `scripts/check-private-terms.mjs` | Pre-commit check against the maintainer's `.private-terms` list | Implemented |
 | `VALIDATION.md`, `eval/next/`, `scripts/next-eval.mjs` | Measures `/next` before and after a harness change: the fixed issue set, the run in a throwaway repository, the metrics table. Baseline not recorded yet | Implemented |
@@ -49,7 +49,9 @@ Dependabot alerts and security updates. Releases are tags (`v<version>`), never 
 
 See [`modules/README.md`](modules/README.md). `llm` and `web-next` are installable and the smoke job
 applies each on top of the core; `web-next` ships its accessibility, design system and web security
-contexts so far, with lint and the security headers helper to come; the rest is planned.
+contexts and `packages/web-lint`, the lint of the apps under `apps/` (`jsx-a11y-x`, the Next plugin
+and its own rules on raw HTML and secret `NEXT_PUBLIC_` names), with the security headers helper to
+come; the rest is planned.
 
 ## Known gaps
 

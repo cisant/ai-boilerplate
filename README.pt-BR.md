@@ -126,7 +126,7 @@ no `eslint.config.mjs`. Veja [`modules/README.md`](modules/README.md).
 
 | Módulo | Estado |
 |---|---|
-| `web-next` (Next.js: contextos de acessibilidade, design system e segurança da web; lint e headers de segurança a seguir) | Disponível, primeira entrega |
+| `web-next` (Next.js: contextos de acessibilidade, design system e segurança da web, e o lint de `apps/**` com regras de acessibilidade, do Next e de segurança da web; headers de segurança a seguir) | Disponível, em entregas |
 | `api-nest` (NestJS) | Planejado |
 | `prisma` (banco) | Planejado |
 | `llm` (OWASP Top 10 para aplicações com LLM, suíte de injeção de prompt) | Disponível |

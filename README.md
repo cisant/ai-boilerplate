@@ -123,7 +123,7 @@ rows in the core tables and its lint blocks after the core's in `eslint.config.m
 
 | Module | Status |
 |---|---|
-| `web-next` (Next.js: accessibility, design system and web security contexts; lint and security headers to come) | Available, first delivery |
+| `web-next` (Next.js: accessibility, design system and web security contexts, and the lint of `apps/**` with accessibility, Next and web security rules; security headers to come) | Available, in deliveries |
 | `api-nest` (NestJS) | Planned |
 | `prisma` (database) | Planned |
 | `llm` (OWASP Top 10 for LLM applications, prompt injection suite) | Available |

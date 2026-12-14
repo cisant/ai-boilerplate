@@ -17,7 +17,11 @@ Optional packs applied on top of `core/` with `--modules`. Each module is a fold
     package brings its own. `blocks` are expressions that give an array of config objects, as
     `codeStandards()` does; each becomes `config.push(...<block>);` after it. A block adds rules
     and never sets one the core sets: a later block replaces the core's setting of that rule for
-    the files it matches, which would loosen it.
+    the files it matches, which would loosen it. A rule of the module's own goes in a local plugin
+    under its own name, as `web-next` does, never in the core's `no-restricted-syntax`. Name the
+    package so its folder does not start with the name of another package's folder: Vitest takes
+    `packages/eslint-config-web` for part of `packages/eslint-config`, whose coverage then counts
+    the module's files.
 
   When the file already existed (the module joins a project applied before), the installer prints
   the rows or the lint lines to add by hand. No placeholder is left in a project, with or without
@@ -30,7 +34,7 @@ boilerplate's CI runs the smoke test with each installable module.
 
 | Module | Status | Adds |
 |---|---|---|
-| [`web-next`](web-next/README.md) | Implemented: contexts | Next.js app: accessibility, design system and web security contexts. Planned next: lint with `jsx-a11y` and the Next plugin, CSP with nonce and security headers |
+| [`web-next`](web-next/README.md) | Implemented: contexts and lint | Next.js app: accessibility, design system and web security contexts, and `packages/web-lint` (`jsx-a11y-x`, the Next plugin, raw HTML and secret `NEXT_PUBLIC_` names) on `apps/**`. Planned next: CSP with nonce and security headers |
 | `playwright` | Planned | Browser tests with axe for accessibility, and a CI job in `ci-ok`, opted into with `--modules web-next,playwright` |
 | `api-nest` | Planned | NestJS API: domain errors and envelope, deny-by-default auth guard, helmet, deterministic OpenAPI, layer rules with dependency-cruiser, live validation |
 | `prisma` | Planned | `packages/db`, raw unsafe queries blocked by lint (the Semgrep rules are already in `core/.semgrep/`), separate migration role, idempotent seed playbook, Testcontainers |

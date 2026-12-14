@@ -13,6 +13,12 @@ Princípios: **semântica primeiro, ARIA por último**: o elemento nativo já tr
 teclado. **Teclado é o piso**: o que não se faz com teclado está quebrado. **Nada só por um canal**:
 cor, posição ou forma nunca é o único sinal. **Acessibilidade é requisito, não fase.**
 
+Cada seção diz **o que o lint garante**: o conjunto recomendado do `eslint-plugin-jsx-a11y-x` (as
+regras `jsx-a11y-x/*`), que o `packages/web-lint` liga nos apps de `apps/`, com a prova em
+[`packages/web-lint/lint-fixtures/`](../../../packages/web-lint/web-lint.test.ts). O lint lê o JSX
+escrito; o que depende do que aparece na tela (contraste, ordem do foco, anúncio) é julgamento e
+teste (§7). Regra que atrapalha um caso legítimo muda aqui e no lint, no mesmo PR.
+
 ## §1 Estrutura e semântica
 
 - O elemento que diz o que é: `button` para ação, `a` para navegação, lista para lista, heading
@@ -22,6 +28,11 @@ cor, posição ou forma nunca é o único sinal. **Acessibilidade é requisito, 
   tamanho da fonte.
 - Landmarks (`header`, `nav`, `main`, `footer`) existem, com um `main` só.
 - Toda página tem título único e descritivo, e o idioma do conteúdo declarado.
+
+**Lint:** `aria-role`, `aria-props`, `aria-proptypes`, `aria-unsupported-elements`,
+`role-has-required-aria-props`, `role-supports-aria-props`, `no-redundant-roles`,
+`no-interactive-element-to-noninteractive-role`, `no-noninteractive-element-to-interactive-role`,
+`heading-has-content`, `html-has-lang`, `scope`.
 
 ## §2 Teclado e foco
 
@@ -37,6 +48,11 @@ cor, posição ou forma nunca é o único sinal. **Acessibilidade é requisito, 
   do design system.
 - Link para pular ao conteúdo quando há navegação repetida.
 
+**Lint:** `click-events-have-key-events`, `mouse-events-have-key-events`,
+`interactive-supports-focus`, `no-noninteractive-element-interactions`,
+`no-static-element-interactions`, `no-noninteractive-tabindex`, `tabindex-no-positive`,
+`aria-activedescendant-has-tabindex`, `no-access-key`, `no-autofocus`.
+
 ## §3 Formulários
 
 - **Todo campo tem label associado no código.** Placeholder não é label.
@@ -47,6 +63,8 @@ cor, posição ou forma nunca é o único sinal. **Acessibilidade é requisito, 
 - Nunca bloqueie colar; nenhuma restrição invisível de entrada.
 - `autocomplete` nos campos de dado pessoal.
 
+**Lint:** `label-has-associated-control`, `autocomplete-valid`.
+
 ## §4 Conteúdo e mídia
 
 - Imagem com significado tem descrição do significado; decorativa fica oculta para tecnologia
@@ -56,6 +74,9 @@ cor, posição ou forma nunca é o único sinal. **Acessibilidade é requisito, 
   mais" na mesma página.
 - Vídeo e áudio gravados têm legenda; nada de som em autoplay.
 - Texto é texto, nunca imagem de texto.
+
+**Lint:** `alt-text`, `img-redundant-alt`, `anchor-has-content`, `anchor-is-valid`,
+`iframe-has-title`, `media-has-caption`.
 
 ## §5 Visual
 
@@ -68,6 +89,8 @@ cor, posição ou forma nunca é o único sinal. **Acessibilidade é requisito, 
 - `prefers-reduced-motion` respeitado; nada pisca rápido.
 - Nada importante só no hover; o conteúdo do hover também se alcança e se fecha por teclado.
 
+**Lint:** `no-distracting-elements` (`marquee` e `blink`).
+
 ## §6 Comportamento dinâmico
 
 - **Anuncie o que muda fora do fluxo** (resultado assíncrono, toast, resumo de validação, fim de
@@ -78,6 +101,8 @@ cor, posição ou forma nunca é o único sinal. **Acessibilidade é requisito, 
 
 ## §7 Testes
 
+- **O lint é a primeira camada**, no `pnpm verify`: pega no código o que é estático (as linhas
+  **Lint:** acima) e nada do que só aparece rodando.
 - **Checagem automática** (axe ou equivalente, no navegador) pega mais ou menos um terço dos
   problemas: necessária, não suficiente. Ela entra na CI quando o projeto escolhe uma ferramenta de
   teste no navegador; até lá, as passadas manuais abaixo são a única evidência.
