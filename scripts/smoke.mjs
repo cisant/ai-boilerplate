@@ -4,8 +4,9 @@
 // It applies from a copy of what npm packs, which also holds the fixture modules (lint-fixture,
 // ci-fixture).
 // A module with a lint block also gets a planted violation that its block must fail, one with a CI
-// job a planted test failure that pnpm test:e2e must report, and a module with gates has each one
-// checked in CODEOWNERS and the gate:human list. With and without code-style, a style violation, a
+// job a planted test failure that pnpm test:e2e must report, one with a check in pnpm test:tooling
+// a planted file it must fail (the database module's destructive migration), and a module with
+// gates has each one checked in CODEOWNERS and the gate:human list. With and without code-style, a style violation, a
 // commit message out of format and a package without the coverage floor show whether the style
 // standard is on.
 // Usage: node scripts/smoke.mjs [--modules a,b] [--keep]
@@ -53,6 +54,17 @@ const PLANTED_E2E = {
     content:
       "import { test } from '@playwright/test';\n\nimport { expectAccessible } from './index';\n\ntest('planted inaccessible page', async ({ page }) => {\n  await page.setContent('<img src=\"planted.png\">');\n  await expectAccessible(page);\n});\n",
     marker: 'image-alt',
+  },
+};
+
+// Per module with a check in scripts/*.test.mjs: a file it plants and the text that must show in the
+// failure of the project's pnpm test:tooling, which pnpm verify runs. The file is removed afterwards.
+const PLANTED_TOOLING = {
+  // What Prisma generates for a renamed field, without the ADR marker (#123)
+  database: {
+    file: 'prisma/migrations/20261214000000_planted/migration.sql',
+    content: 'ALTER TABLE "User" DROP COLUMN "name",\nADD COLUMN "fullName" TEXT;\n',
+    marker: 'prisma/migrations/20261214000000_planted/migration.sql:1 → DROP',
   },
 };
 
@@ -188,6 +200,19 @@ for (const [module, { file, content, marker }] of Object.entries(PLANTED_E2E)) {
   const e2e = spawnSync('pnpm', ['test:e2e'], { cwd: project, encoding: 'utf8' });
   process.stdout.write(e2e.stdout);
   if (e2e.status === 0 || !e2e.stdout.includes(marker)) stepFailed(title);
+}
+
+// A module's check runs in pnpm test:tooling, which pnpm verify also runs: a planted file fails it
+for (const [module, { file, content, marker }] of Object.entries(PLANTED_TOOLING)) {
+  if (!moduleList.split(',').includes(module)) continue;
+  const title = `pnpm test:tooling fails a planted ${module} violation`;
+  process.stdout.write(`\n▶ ${title}\n`);
+  mkdirSync(dirname(join(project, file)), { recursive: true });
+  writeFileSync(join(project, file), content);
+  const tooling = spawnSync('pnpm', ['test:tooling'], { cwd: project, encoding: 'utf8' });
+  process.stdout.write(tooling.stdout);
+  rmSync(join(project, file), { force: true });
+  if (tooling.status === 0 || !tooling.stdout.includes(marker)) stepFailed(title);
 }
 
 process.stdout.write(`\n✔ Smoke test passed${keep ? `. Project kept at ${project}` : ''}.\n`);

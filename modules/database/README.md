@@ -2,8 +2,8 @@
 
 For a product with a relational database, whatever the ORM or migration tool. Apply with
 `--modules database`; the smoke job of this repository applies it on top of the core and runs the
-project's own gates. The module brings instructions, not a database client: no package, no query
-lint, no database in CI (#120). What is specific to an ORM (today, Prisma) lives in its own section
+project's own gates. The module brings instructions and one check, not a database client: no
+package, no query lint, no database in CI (#120). What is specific to an ORM (today, Prisma) lives in its own section
 of the context; everything else holds for any ORM.
 
 ## What it adds
@@ -12,6 +12,7 @@ of the context; everything else holds for any ORM.
 |---|---|
 | `.sdd/knowledge/contexts/database.md` | What a relational database adds to the core: forward-only versioned migrations with the generated SQL read in the pull request, one step of expand and contract per migration; what is destructive (drops, truncation, narrowing type changes, renames) and what it requires (its own release, an ADR, a backup with a tested restore, `gate:human` on the issue, a person running it); database roles (the app with a DML-only role, migrations with another); access (one client per process, bounded pool and timeouts, short transactions, a limit on every list, minimal columns, the query plan on a hot path); data operations; personal data at rest (inventory, deletion reaching child tables, fake seed data). §7 holds only what is Prisma's: the exact stable version (the `latest` dist-tag can be a release candidate), audit and licenses before adopting, what changes in Prisma 7, `migrate dev --create-only`, the rename that becomes a `DROP` and `@map`, what the core's guard refuses the agent, and the commands of each playbook step. Ends in a checklist |
 | `.sdd/knowledge/playbooks/migracao.md` | Creating, reviewing and applying a migration step by step, who applies it where, the order against the code deploy, what to check afterwards, and how to go forward when one fails (an applied migration is not undone by reverting code) |
+| `scripts/destructive-migrations.test.mjs`, `.rules.mjs`, `.constants.mjs` | A `node:test` check, with no dependency, that reads the SQL of every migration under `prisma/migrations/*/migration.sql`, committed or new, and fails a destructive command (`DROP` of a table, column, schema, type, view or constraint, `TRUNCATE`, `DELETE` or `UPDATE` without `WHERE`, `RENAME` of a table or column, a column type change, `SET NOT NULL`, `ADD COLUMN ... NOT NULL` without `DEFAULT`) with the file, the line and what to do. Comments do not count. A migration passes with a `-- destrutiva: <path of the ADR>` line whose ADR exists in `.sdd/DECISIONS/` or in a demand's `DECISIONS/`. Another migration tool's folder is one more pattern in `MIGRATION_FILES` (#123) |
 | `.sdd/knowledge/playbooks/operacao-de-dados.md` | Seed, backfill, load and data fix as reviewed code: dry run by default, idempotent batches that resume, counts before and after, a copy of the rows a fix changes, production data never outside production |
 
 ## How it extends the core
@@ -25,7 +26,14 @@ of the context; everything else holds for any ORM.
 - The Prisma raw SQL Semgrep rules and the Prisma CLI guard in `guard.mjs` (#121) stay in the core,
   since those names match nothing else: they hold with or without this module. The guard's message
   points to the playbook index, which lists `migracao.md` once the module is applied.
-- No new dependency and no gate: `.sdd/knowledge/` already is one.
+- The project's `test:tooling` already runs `scripts/*.test.mjs`, so the migration check enters
+  `pnpm verify` and the CI `test` job with no new root script. Renaming a field makes the ORM
+  generate a `DROP` that passes review when nobody reads the SQL: that is data lost in silence, and
+  `release.md` §3 alone, an instruction, does not hold it.
+- `gates` lists the three `scripts/destructive-migrations.*` files, so each gets a `CODEOWNERS` line
+  and an entry in the `gate:human` list. No new dependency; `.sdd/knowledge/` already is a gate.
+- The cases of its test live in strings, never under a `prisma/migrations/` folder, which the copy
+  in the project would read as its own migrations.
 
 ## What the project still decides
 

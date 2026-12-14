@@ -59,8 +59,8 @@ and the security headers for wherever the app builds its responses; `playwright`
 `packages/browser-a11y`, axe on the WCAG 2.2 AA rules in Chromium, run by `pnpm test:e2e` and a
 `playwright` CI job in `ci-ok`; `database` (any relational database, with a Prisma section) ships
 `contexts/database.md` and the `migracao.md` and `operacao-de-dados.md` playbooks, listed in the
-core's playbook index through `MODULE_PLAYBOOK_ROWS`; its test that fails a destructive migration
-without an ADR is planned (#123).
+core's playbook index through `MODULE_PLAYBOOK_ROWS`, and `scripts/destructive-migrations.test.mjs`,
+a gate run by `pnpm test:tooling` that fails a destructive migration without an ADR (#123).
 
 ## Known gaps
 
