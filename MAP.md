@@ -57,7 +57,8 @@ own rules on raw HTML and secret names behind a public prefix in every app, the 
 the apps that depend on `next`), and `packages/security-headers`, the CSP with a nonce per request
 and the security headers for wherever the app builds its responses; `playwright` ships
 `packages/browser-a11y`, axe on the WCAG 2.2 AA rules in Chromium, run by `pnpm test:e2e` and a
-`playwright` CI job in `ci-ok`; the rest is planned.
+`playwright` CI job in `ci-ok`; `database` (any relational database, with a Prisma section) is
+planned.
 
 ## Known gaps
 
