@@ -82,6 +82,35 @@ describe('.gitattributes', () => {
   }
 });
 
+describe('pnpm verify and the CI', () => {
+  // Built-in pnpm commands the CI runs that need the registry, not project checks
+  const CI_ONLY = new Set(['audit', 'sbom']);
+  const { scripts } = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8'));
+  const turboTasks = (command) => command.replace(/^turbo run /, '').split(/\s+/);
+  const verifyTasks = new Set(turboTasks(scripts.verify));
+  const ciScripts = [
+    ...readFileSync(join(REPO_ROOT, '.github', 'workflows', 'ci.yml'), 'utf8').matchAll(
+      /run: pnpm ([\w:-]+)/g,
+    ),
+  ]
+    .map((match) => match[1] ?? '')
+    .filter((script) => !CI_ONLY.has(script));
+
+  test('the CI runs project scripts', () => {
+    assert.ok(ciScripts.includes('test:coverage'), `parsed: ${ciScripts.join(', ')}`);
+  });
+
+  // A green verify must mean a green ci-ok: every check the CI runs is in verify too
+  for (const script of new Set(ciScripts)) {
+    test(`verify runs what the CI runs with pnpm ${script}`, () => {
+      const command = scripts[script] ?? '';
+      const tasks = command.startsWith('turbo run ') ? turboTasks(command) : [`//#${script}`];
+      const missing = tasks.filter((task) => !verifyTasks.has(task));
+      assert.deepEqual(missing, [], `pnpm ${script} runs ${missing.join(', ')}, which pnpm verify does not`);
+    });
+  }
+});
+
 describe('.github/CODEOWNERS', () => {
   const contract = readFileSync(join(REPO_ROOT, '.sdd', 'EXECUTION-CONTRACT.md'), 'utf8');
   const gateParagraph =

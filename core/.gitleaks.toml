@@ -1,0 +1,8 @@
+# gitleaks reads this file from the repository root, locally and in CI. Every default rule stays on.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Installer manifest: sha256 hashes of the applied boilerplate files, keyed by path. Paths such as env-access.ts or restricted-apis.mjs make the generic-api-key rule read a hash as a key. The installer rewrites this file; it never holds a secret."
+# Matches the root manifest whether gitleaks reports paths relative (git mode) or absolute (dir mode).
+paths = ['''(^|/)\.boilerplate\.json$''']

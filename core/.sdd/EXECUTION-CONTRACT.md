@@ -153,7 +153,7 @@ falta.
 pessoal sensível; baseline visual; dependência nova; ou um dos portões, os arquivos que mudam o que
 o agente faz e o que o CI e o lint barram: `.github/`, `.claude/`, `.githooks/`, `AGENTS.md`,
 `CLAUDE.md`, `.mcp.json`, `.sdd/EXECUTION-CONTRACT.md`, `.sdd/REVIEW-CONTRACT.md`,
-`.sdd/knowledge/`, `.semgrep/`, `eslint.config.mjs`, `packages/eslint-config/`. Todo portão está no
+`.sdd/knowledge/`, `.semgrep/`, `.gitleaks.toml`, `eslint.config.mjs`, `packages/eslint-config/`. Todo portão está no
 `.github/CODEOWNERS`, e um teste confere.
 
 **Rótulos.** `status:` draft, ready, in-progress, blocked, awaiting-approval · `gate:human` ·
@@ -206,8 +206,7 @@ Dívida que sobrevive à entrega vai para `MAP.md` → "Dívidas conhecidas".
 
 | Comando | Quando | O que faz |
 |---|---|---|
-| `pnpm verify` | **toda** entrega | lint, formatação, typecheck, testes, testes do ferramental, links da documentação, Unicode oculto, licenças, piso de cobertura declarado em cada pacote e build |
-| `pnpm test:coverage` | mexeu em código de pacote ou app | testes com o piso de cobertura (`code.md` §9) |
+| `pnpm verify` | **toda** entrega | o que o CI roda, menos `pnpm audit`: lint, formatação, typecheck, testes com o piso de cobertura (`code.md` §9), testes do ferramental, links da documentação, Unicode oculto, licenças, piso de cobertura declarado em cada pacote e build. Um teste do ferramental confere que nada do `ci.yml` fica de fora |
 
 Os módulos aplicados acrescentam linhas a esta tabela (e2e, validação real, Lighthouse). Rode com o
 Node do `.nvmrc` e o pnpm do `packageManager` (`MAP.md` → "Como executar").
