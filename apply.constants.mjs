@@ -26,6 +26,7 @@ export const MODULE_ROW_TARGETS = {
   MODULE_LIMIT_ROWS: '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md',
   MODULE_COST_ROWS: '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md',
   MODULE_RETENTION_ROWS: '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md',
+  MODULE_PLAYBOOK_ROWS: '.sdd/knowledge/playbooks/README.md',
 };
 // Lint a module adds to the root lint config (module.json "lint"): each field fills a placeholder
 // that sits at the end of a line, so it vanishes when no module brings lint.
