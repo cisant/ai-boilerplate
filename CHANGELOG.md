@@ -109,6 +109,20 @@ version.
   `lint-fixture`, whose block the CI's `smoke (lint-fixture)` job expects to fail a planted
   violation. This is what the `web-next` lint (#71), `prisma` and `api-nest` build on.
 
+### Changed
+
+- The kit's criterion is written down (#124, first of the #136 epic). Both READMEs replace "each
+  rule is enforced by a tool where a tool can enforce it", which every session read as license to
+  turn a rule into a package, a check or a CI job, with three layers: a tool for what the agent has
+  no way to know, a question at the right moment for what it knows but forgets, a lock for what
+  cannot be undone. They state the toolchain the core assumes (TypeScript, a pnpm and turbo
+  monorepo, Vitest) and that it imposes no framework, and the "What you get" table names each
+  row's layer, with the style rows marked as the kit's standard. `CONTRIBUTING.md` gets the rule
+  for proposing a mechanism: only when the mistake is silent, irreversible or destroys data and an
+  instruction does not hold it; a pattern a project may not want becomes an option.
+  `modules/README.md` says a module brings an area's context with the framework as a section,
+  under the same rule. Docs only: no applied project changes.
+
 ### Fixed
 
 - `core`: `pnpm verify` no longer fails at random on a `_tmp_<pid>_<hex>` file (#110).
