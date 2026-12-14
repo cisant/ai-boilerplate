@@ -7,8 +7,32 @@ starts with the rules that older projects only learned the hard way: strict Type
 that prove they fire, a security CI that blocks merges, git and Claude Code hooks that refuse a
 push to `main`, and a spec-driven workflow that humans and coding agents follow the same way.
 
-It was extracted from real projects and keeps only what held up in them. Each rule is enforced by a
-tool where a tool can enforce it, and written down where it is judgment.
+It was extracted from real projects and keeps only what held up in them. The kit remembers what
+matters even when you forget, and lets an agentic loop build from well-defined demands.
+
+## The criterion
+
+Everything the kit remembers goes in through one of three layers, picked by the kind of mistake:
+
+- **A tool**, for what the agent has no way to know: a vulnerable package, a committed secret, an
+  invisible character.
+- **A question at the right moment**, for what the agent knows but forgets: the negative case, the
+  failure halfway through, the real validation. The moment is a point the loop passes through
+  anyway: defining the issue, the plan, before saying it is done, the review.
+- **A lock**, for what cannot be undone: a push to `main`, a destructive operation, loosening a
+  gate, a merge without CI.
+
+Code, a package, a check, a hook, a CI job or an installer option goes in only when the mistake is
+silent, irreversible or destroys data, and an instruction does not hold it. A pattern a project may
+or may not want becomes an option, never an imposition. How to propose a new mechanism is in
+[`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## What the kit assumes
+
+The kit is TypeScript. The core's toolchain is the kit's choice, and it assumes a pnpm and turbo
+monorepo with Vitest for tests. It imposes no framework: Next, Nest or Prisma come as a section of an
+area module (web, database, LLM), never as a requirement of the core. The style standard is the
+adopter's choice: the kit's or their own.
 
 ## Quickstart
 
@@ -32,7 +56,9 @@ idea to a filled `.sdd/PROJECT-BRIEF.md` and the first milestone's issues as `st
 don't fill the brief by hand. You review the issues and swap `status:draft` for `status:ready` on
 the ones you approve; `/next` takes it from there. Order: `/bootstrap` → `/brainstorm` → `/next`.
 With the `market-check` module, run `/market-check` before approving the issues to check the idea
-against the market.
+against the market. The core lints only correctness and security; the kit's style standard (style
+lint, commit message hook, coverage floor in every package) is the `code-style` module, and
+`/bootstrap inicial` asks "our standard or yours" when it is missing.
 
 ### Options
 
@@ -51,20 +77,25 @@ copied.
 
 ## What you get
 
-| Area | What | Enforced by |
-|---|---|---|
-| Code | One responsibility per file, constants and types in their own files, error messages as constants, no `else` after `return`, no nested ternaries, no `any`, no floating promises, exhaustive `switch` | ESLint with type information, `eslint-disable` turned off (`noInlineConfig`), a fixture per rule proving it fires |
-| Types | `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax` | `tsc` in `pnpm verify` and CI |
-| Validation | Zod at every boundary, schemas declare their type (`satisfies z.ZodType<T>`), `process.env` read only in the env module (`env.ts`) | Lint rules plus the auditor |
-| Security | Shell commands with interpolation, `shell: true`, `Math.random` for secrets, `===` on signatures, Prisma raw SQL built as a string (`$queryRawUnsafe`, `$executeRawUnsafe`); outbound HTTP only through one safe fetch module (`*.http.ts`, SSRF) | Semgrep rules with annotated tests; lint rule with fixtures; gitleaks; `pnpm audit` |
-| Supply chain | Exact versions, releases older than 7 days, install scripts blocked, Actions pinned by SHA, images by digest | `pnpm-workspace.yaml`, `.npmrc`, Renovate without automerge |
-| Git | No push to `main` by any refspec, Conventional Commits with a `Refs:` footer | `.githooks/` (tested), branch protection where available |
-| CI | Every job aggregated in one required check, `ci-ok`; jobs for pieces that do not exist yet are skipped by bootstrap guards, never by hand | `.github/workflows/ci.yml` |
-| Coding agents | Agents cannot read `.env*`, push to `main`, force push or skip hooks; the auditor agent is read-only in fact, not by promise | `.claude/settings.json` plus PreToolUse hooks (tested) |
-| Process | One folder per demand with plan, record and validation; ADRs; a threat model per milestone; an issue queue with `status:*` and `gate:human` labels; an independent review that never runs in the session that wrote the code | `.sdd/`, `/next`, `/review`, `/auditar` |
-| Tests | Coverage floor of 80% on lines, functions, branches and statements; a new app or package with TypeScript cannot skip it | `vitest.config.mts` thresholds, `scripts/check-coverage.mjs` in `pnpm verify` and CI |
-| Docs | Docs never link to files that do not exist | `scripts/check-doc-refs.mjs` in `pnpm verify` |
-| Hidden Unicode | No zero-width, tag or bidirectional character hides an instruction from the reviewer or makes code read differently from how it runs | `scripts/check-unicode.mjs` in `pnpm verify` |
+Each row names its layer of the criterion. **Standard** is the kit's style choice, not one of the
+three layers: today it ships in the core, and it moves to an optional module, so the adopter keeps
+the kit's or their own.
+
+| Area | What | How | Layer |
+|---|---|---|---|
+| Security | Shell commands with interpolation, `shell: true`, `Math.random` for secrets, `===` on signatures, Prisma raw SQL built as a string (`$queryRawUnsafe`, `$executeRawUnsafe`); outbound HTTP only through one safe fetch module (`*.http.ts`, SSRF) | Semgrep rules with annotated tests; lint rule with fixtures; gitleaks; `pnpm audit` | Tool |
+| Supply chain | Exact versions, releases older than 7 days, install scripts blocked, Actions pinned by SHA, images by digest | `pnpm-workspace.yaml`, `.npmrc`, Renovate without automerge | Tool |
+| Hidden Unicode | No zero-width, tag or bidirectional character hides an instruction from the reviewer or makes code read differently from how it runs | `scripts/check-unicode.mjs` in `pnpm verify` | Tool |
+| Docs | Docs never link to files that do not exist | `scripts/check-doc-refs.mjs` in `pnpm verify` | Tool |
+| Types | `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax` | `tsc` in `pnpm verify` and CI | Tool |
+| Process | One folder per demand with plan, record and validation; ADRs; a threat model per milestone; an issue queue with `status:*` and `gate:human` labels; an independent review that never runs in the session that wrote the code | `.sdd/`, `/next`, `/review`, `/auditar` | Question at the right moment |
+| Git | No push to `main` by any refspec | `.githooks/` (tested), branch protection where available | Lock |
+| CI | Every job aggregated in one required check, `ci-ok`; jobs for pieces that do not exist yet are skipped by bootstrap guards, never by hand | `.github/workflows/ci.yml` | Lock |
+| Coding agents | Agents cannot read `.env*`, push to `main`, force push or skip hooks; the auditor agent is read-only in fact, not by promise | `.claude/settings.json` plus PreToolUse hooks (tested) | Lock |
+| Code | One responsibility per file, constants and types in their own files, error messages as constants, no `else` after `return`, no nested ternaries, no `any`, no floating promises, exhaustive `switch` | ESLint with type information, `eslint-disable` turned off (`noInlineConfig`), a fixture per rule proving it fires | Standard |
+| Validation | Zod at every boundary, schemas declare their type (`satisfies z.ZodType<T>`), `process.env` read only in the env module (`env.ts`) | Lint rules plus the auditor | Standard |
+| Tests | Coverage floor of 80% on lines, functions, branches and statements; a new app or package with TypeScript cannot skip it | `vitest.config.mts` thresholds, `scripts/check-coverage.mjs` in `pnpm verify` and CI | Standard |
+| Commits | Conventional Commits with a `Refs:` footer | `.githooks/commit-msg` (tested) | Standard |
 
 ## Autonomous mode
 
@@ -131,6 +162,7 @@ for each of its own dependencies outside the core's policy. See
 | `prisma` (database) | Planned |
 | `llm` (OWASP Top 10 for LLM applications, prompt injection suite) | Available |
 | `market-check` (`/market-check`: the brief's idea against the market, sourced report and fixed score table) | Available |
+| `code-style` (the kit's style standard over the project's own: style lint with a fixture per rule, `commit-msg` with Conventional Commits and `Refs:`, the 80% coverage floor in every package) | Available |
 
 ## Turning a piece off
 

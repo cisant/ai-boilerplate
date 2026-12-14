@@ -15,7 +15,9 @@ import {
   readThresholds,
 } from './check-coverage.rules.mjs';
 
-const CHECK_COVERAGE = join(dirname(fileURLToPath(import.meta.url)), 'check-coverage.mjs');
+const SCRIPTS_DIR = dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = dirname(SCRIPTS_DIR);
+const CHECK_COVERAGE = join(SCRIPTS_DIR, 'check-coverage.mjs');
 const FLOOR_CONFIG = `export default defineConfig({
   test: {
     coverage: {
@@ -172,5 +174,14 @@ describe('check-coverage.mjs', () => {
     writeFile('.gitignore', 'node_modules\n');
     writeFile('packages/tsconfig/node_modules/dep/index.ts', 'export {};\n');
     assert.equal(run().status, 0);
+  });
+});
+
+// The check of this project itself: test:tooling runs it in pnpm verify and in the CI test job, so a
+// package or app without the floor fails both
+describe('the apps and packages of this project', () => {
+  test('every one with TypeScript enforces the coverage floor', () => {
+    const result = spawnSync(process.execPath, [CHECK_COVERAGE, REPO_ROOT], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
   });
 });

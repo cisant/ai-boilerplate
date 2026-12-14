@@ -1,6 +1,16 @@
 # Modules
 
-Optional packs applied on top of `core/` with `--modules`. Each module is a folder with:
+Optional packs applied on top of `core/` with `--modules`. A module brings the context of one area
+(web, database, LLM): what to remember there, read by trigger. A framework is a section of the
+area's module, never a module of its own, so a project that picks another framework still gets
+the area.
+
+A package, a check or a CI job in a module follows the same rule as in the core
+([`CONTRIBUTING.md`](../CONTRIBUTING.md), "Instruction before mechanism"): it goes in only when the
+mistake it stops is silent, irreversible or destroys data and an instruction does not hold it.
+Otherwise the module brings the instruction in its context.
+
+Each module is a folder with:
 
 - `files/`: copied into the project like `core/` (placeholders filled, nothing overwritten). A
   module is installable once this folder exists.
@@ -18,7 +28,8 @@ Optional packs applied on top of `core/` with `--modules`. Each module is a fold
     `codeStandards()` does; each becomes `config.push(...<block>);` after it. A block adds rules
     and never sets one the core sets: a later block replaces the core's setting of that rule for
     the files it matches, which would loosen it. A rule of the module's own goes in a local plugin
-    under its own name, as `web-next` does, never in the core's `no-restricted-syntax`. Name the
+    under its own name, as `web-next` does, never in `no-restricted-syntax`, which `code-style`
+    sets per kind of file and a second module would replace. Name the
     package so its folder does not start with the name of another package's folder: Vitest takes
     `packages/eslint-config-web` for part of `packages/eslint-config`, whose coverage then counts
     the module's files.
@@ -63,3 +74,4 @@ boilerplate's CI runs the smoke test with each installable module.
 | `prisma` | Planned | `packages/db`, raw unsafe queries blocked by lint (the Semgrep rules are already in `core/.semgrep/`), separate migration role, idempotent seed playbook, Testcontainers |
 | [`market-check`](market-check/README.md) | Implemented | The `/market-check` skill: checks the brief's idea against the market after `/brainstorm`, report with a source on every claim and a fixed score table in `docs/research/market-check/` |
 | [`llm`](llm/README.md) | Implemented | Context following the OWASP Top 10 for LLM applications, `packages/llm-evals` with the prompt injection suite, LLM threat model template |
+| [`code-style`](code-style/README.md) | Implemented | The kit's style standard, for a project that takes it over its own: `packages/style-lint` (control flow, `prefer-const`, `import type`, file layout, error messages as constants, Zod with `satisfies`, dates, money and text), the `commit-msg` hook (Conventional Commits and `Refs:`) and the 80% coverage floor in every package (`scripts/check-coverage.mjs`, run by `pnpm test:tooling`). The core keeps only correctness and security; `/bootstrap inicial` asks when the module is missing |

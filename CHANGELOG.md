@@ -8,6 +8,25 @@ version.
 
 ### Added
 
+- `code-style` module: the kit's style standard becomes the adopter's choice (#125, from the #136
+  epic). The core no longer imposes it: `codeStandards()` keeps `js.configs.recommended`,
+  `recommendedTypeChecked`, `noInlineConfig`, `no-explicit-any`, `no-floating-promises`,
+  `no-misused-promises`, `switch-exhaustiveness-check`, `eqeqeq`, `no-eval`, `no-new-func`,
+  `no-console` and the outbound HTTP and `process.env` restrictions. The module brings, with
+  `--modules code-style`: `packages/style-lint` (`styleStandards()`, pushed after `codeStandards()`)
+  with `no-else-return`, `no-nested-ternary`, `no-param-reassign`, `consistent-type-imports`, the
+  new `prefer-const`, the layout, error message, Zod and value selectors (dates, money, text), a
+  fixture per rule and a test that fails when a rule has none; the `commit-msg` hook and its test;
+  and `scripts/check-coverage.mjs`, whose test also checks the project itself, so
+  `pnpm test:tooling` (in `pnpm verify` and the CI `test` job) refuses an app or package without the
+  80% floor. The `check:coverage` script, its `verify` task and its CI step leave the core.
+  `code.md` marks each rule as the core's or the module's, the contract §5 keeps the commit format
+  as a rule with the hook in the module, and `/bootstrap inicial` asks "our standard or yours" when
+  the module is missing. An applied project keeps what it has, since the installer never overwrites
+  nor deletes: to keep the kit's standard, re-apply with `--modules code-style` and take the
+  template's version of the files it lists; to drop it, do the same without the module and delete
+  the old `selectors.mjs`, `value-selectors.mjs`, `commit-msg*` and `check-coverage*`. The smoke job
+  runs with and without the module.
 - A demand is defined with what must not happen (#126). The issue form `demand.yml` gets a required
   "O que não pode acontecer" field with four questions: what must not happen (who may not do it,
   what data must not leak), what if it runs twice, what if it fails halfway, and what outside input
@@ -100,6 +119,20 @@ version.
   does for table rows. The smoke test applies from a copy of what npm packs plus a fixture module,
   `lint-fixture`, whose block the CI's `smoke (lint-fixture)` job expects to fail a planted
   violation. This is what the `web-next` lint (#71), `prisma` and `api-nest` build on.
+
+### Changed
+
+- The kit's criterion is written down (#124, first of the #136 epic). Both READMEs replace "each
+  rule is enforced by a tool where a tool can enforce it", which every session read as license to
+  turn a rule into a package, a check or a CI job, with three layers: a tool for what the agent has
+  no way to know, a question at the right moment for what it knows but forgets, a lock for what
+  cannot be undone. They state the toolchain the core assumes (TypeScript, a pnpm and turbo
+  monorepo, Vitest) and that it imposes no framework, and the "What you get" table names each
+  row's layer, with the style rows marked as the kit's standard. `CONTRIBUTING.md` gets the rule
+  for proposing a mechanism: only when the mistake is silent, irreversible or destroys data and an
+  instruction does not hold it; a pattern a project may not want becomes an option.
+  `modules/README.md` says a module brings an area's context with the framework as a section,
+  under the same rule. Docs only: no applied project changes.
 
 ### Fixed
 

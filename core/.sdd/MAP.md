@@ -37,7 +37,7 @@ Onde as coisas estão. As regras estão em [`EXECUTION-CONTRACT.md`](EXECUTION-C
 | Caminho | Responsabilidade | Estado |
 |---|---|---|
 | `packages/tsconfig` | TypeScript estrito compartilhado (`base.json`) | IMPLEMENTADO |
-| `packages/eslint-config` | Regras de código (`index.mjs`, `selectors.mjs`, `value-selectors.mjs`, `restricted-apis.mjs`), com a prova de cada regra em `lint-fixtures/` e `eslint-config.test.ts` | IMPLEMENTADO |{{MODULE_PACKAGE_ROWS}}
+| `packages/eslint-config` | Regras de código de correção e segurança (`index.mjs`, `restricted-apis.mjs`), com a prova de cada regra em `lint-fixtures/` e `eslint-config.test.ts`. O padrão de estilo é do módulo `code-style` (`code.md`) | IMPLEMENTADO |{{MODULE_PACKAGE_ROWS}}
 
 ## Ferramental e portões
 
@@ -47,13 +47,12 @@ Onde as coisas estão. As regras estão em [`EXECUTION-CONTRACT.md`](EXECUTION-C
 | `.github/workflows/ci.yml` | CI em PR e na `main`: `detect` (guardas de bootstrap), lint, formatação, typecheck, testes com cobertura, `pnpm audit`, Semgrep, gitleaks, os jobs dos módulos aplicados (cada um atrás de uma guarda do `detect`) e o agregador `ci-ok` | IMPLEMENTADO |
 | `.github/workflows/ai-review.yml` | Revisão por IA no CI, desligada até a variável `AI_REVIEW_ENABLED` valer `true` | IMPLEMENTADO (desligado) |
 | `.github/scripts/` | `review-verdict.mjs`: transforma a primeira linha do relatório da revisão no resultado do check | IMPLEMENTADO |
-| `.githooks/` | `pre-push` recusa push na `main`; `commit-msg` confere Conventional Commits e o rodapé `Refs:`. Ativados pelo `prepare` | IMPLEMENTADO |
+| `.githooks/` | `pre-push` recusa push na `main` (com o módulo `code-style`, também o `commit-msg`). Ativados pelo `prepare` | IMPLEMENTADO |
 | `.claude/` | Permissões e servidores MCP aprovados por nome (`settings.json`), hook `hooks/guard.mjs` (também mantém `ls` e `rg` dentro do projeto; numa branch sem o arquivo, o registro dele só deixa passar `git status`, `git pull --ff-only` e `git switch <branch>`), hook `hooks/node-env.mjs` (no início da sessão, põe no `PATH` o Node instalado que atende ao `.nvmrc` e ao `engines`, ou diz o que instalar), leituras do modo autônomo (`scripts/next-check.mjs`: proteção da `main`, aprovadores do brief, conta do agente, aprovação da issue e comentários dos aprovadores), agente `auditor-padroes` com hook de Bash somente leitura, `/next`, `/review`, `/bootstrap`, `/brainstorm`, `/auditar` | IMPLEMENTADO |
 | `.semgrep/` | Regras próprias de SAST, com código de teste anotado | IMPLEMENTADO |
 | `.gitleaks.toml` | Configuração do gitleaks: regras padrão, só o manifesto `.boilerplate.json` liberado (`security.md` §5) | IMPLEMENTADO |
 | `scripts/check-doc-refs.mjs` | Falha se um link da documentação aponta para arquivo que não existe | IMPLEMENTADO |
 | `scripts/check-licenses.mjs` | Falha se um pacote instalado tem licença fora de `.github/license-policy.json` (`security.md` §5) | IMPLEMENTADO |
-| `scripts/check-coverage.mjs` | Falha se um app ou pacote com TypeScript não declara `test:coverage` e o piso de 80% no `vitest.config` (`code.md` §9) | IMPLEMENTADO |
 | `scripts/check-unicode.mjs` | Falha se um arquivo de texto tem caractere invisível ou bidirecional (`security.md` §7) | IMPLEMENTADO |
 | `scripts/next-loop.mjs` | Loop do modo autônomo (`pnpm next:loop`): uma sessão `claude -p` por issue, com o teto de tempo e custo do contrato §3.2 (`README.md`, "Rodar o modo autônomo") | IMPLEMENTADO |
 | `.github/renovate.json` | Atualização de dependências, Actions e imagens, sem automerge | IMPLEMENTADO |
@@ -71,8 +70,8 @@ typescript-eslint (regras com tipo) · Prettier · Vitest com `@vitest/coverage-
 nvm use                      # Node do .nvmrc (no Claude Code, o hook node-env.mjs já o põe no PATH se estiver instalado)
 corepack enable              # pnpm do packageManager
 pnpm install                 # também ativa os hooks de .githooks/ (script prepare)
-pnpm verify                  # §6, o mesmo que o CI: lint, formatação, typecheck, testes com cobertura, ferramental, docs, Unicode, licenças, piso de cobertura, build
-pnpm test:coverage           # testes com o piso de cobertura
+pnpm verify                  # §6, o mesmo que o CI: lint, formatação, typecheck, testes com cobertura, ferramental, docs, Unicode, licenças, build
+pnpm test:coverage           # testes com os thresholds de cobertura de cada pacote
 pnpm test:e2e                # testes de navegador e ponta a ponta que um módulo traga (também no verify)
 pnpm format                  # aplica o Prettier
 ```
