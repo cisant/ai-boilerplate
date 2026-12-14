@@ -77,6 +77,30 @@ export const SHELL_VARIABLE = /\$[A-Za-z_{]/;
 export const NODE_RUNTIMES = ['node', 'npm', 'npx', 'pnpm', 'tsx', 'corepack'];
 export const NVM_ACTIVATION = /nvm\.sh|\bnvm\s+(use|exec)\b|\bfnm\s+(use|exec)\b/;
 
+// Prisma CLI (security.md §7). The CLI refuses some destructive actions from an AI agent on its
+// own, but does not list which, and gives in to the consent variable below, which the agent could
+// set in the same command. The names only match Prisma, so this holds with or without a database
+// module.
+export const PRISMA_PROGRAM = /^prisma(@.+)?$/;
+// Programs that run another one (`npx prisma`, `pnpm exec prisma`, `pnpm --filter x exec prisma`):
+// every `prisma` among their arguments is judged with what follows it, so no runner flag needs parsing
+export const PACKAGE_RUNNERS = ['npx', 'pnpx', 'bunx', 'pnpm', 'npm', 'yarn', 'bun'];
+// Prisma flags that may come before the subcommand and take a value
+export const PRISMA_FLAGS_WITH_VALUE = ['--schema', '--config'];
+// reset wipes the database; deploy applies to wherever the URL points; resolve rewrites the history
+// of applied migrations; db push changes the schema without a migration; db execute runs any SQL
+export const PRISMA_BLOCKED_SUBCOMMANDS = [
+  'migrate reset',
+  'migrate deploy',
+  'migrate resolve',
+  'db push',
+  'db execute',
+];
+export const PRISMA_DATA_LOSS_FLAGS = ['--accept-data-loss', '--force-reset'];
+export const PRISMA_CONSENT_VARIABLE = 'PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION';
+// Builtins whose arguments are assignments: `export VAR=1`, `declare -x VAR=1`
+export const ASSIGNING_BUILTINS = ['export', 'declare', 'typeset', 'readonly', 'local'];
+
 export const MESSAGES = {
   envFile:
     'Bloqueado: arquivos .env* (exceto .env.example) guardam segredos e não são lidos nem editados pelo agente (security.md §3).',
@@ -102,4 +126,7 @@ export const MESSAGES = {
   readOutsideProject: (path) =>
     `Bloqueado: ${path} fica fora do projeto. A leitura liberada sem pergunta (ls, rg) vale só dentro dele e da worktree do /review; fora disso, peça ao dev.`,
   rgPre: 'Bloqueado: rg --pre roda um programa em cada arquivo buscado. Busque sem --pre.',
+  prismaCli:
+    'Bloqueado: este comando do CLI do Prisma apaga dado, aplica migração no banco para onde a URL aponta, reescreve o histórico de migrações ou roda SQL arbitrário (security.md §7). Ele é do dev: diga o comando e deixe o dev rodar, seguindo o playbook de migração (.sdd/knowledge/playbooks/README.md). Para o agente ficam generate, validate, format, migrate dev (inclusive --create-only), migrate status e migrate diff.',
+  prismaConsent: `Bloqueado: ${PRISMA_CONSENT_VARIABLE} desliga a trava do CLI do Prisma contra ação destrutiva de agente (security.md §7). Só o dev define essa variável, no terminal dele.`,
 };

@@ -176,6 +176,16 @@ no playbook [`incidente.md`](../playbooks/incidente.md).
   arquivo de texto do repositório, no `pnpm verify` e no CI. Exceções legítimas: o *joiner* dentro de
   uma sequência de emoji, já aceito, e um arquivo cujo conteúdo precisa deles (tradução em árabe ou
   persa), listado em `ALLOWED_PATHS` com o motivo; incluir um caminho ali é afrouxar o check (§6).
+- **CLI do Prisma.** O `deny` do `.claude/settings.json` casa por prefixo só `pnpm db:reset` e
+  `pnpm db:deploy`; o hook `guard.mjs` barra o CLI do Prisma por qualquer caminho (direto,
+  `pnpm exec`, `pnpm dlx`, `npx`, `pnpm --filter <pacote> exec`, `node_modules/.bin/prisma`) com
+  `migrate reset`, `migrate deploy`, `migrate resolve`, `db push`, `db execute`,
+  `--accept-data-loss` ou `--force-reset`. Também barra a atribuição de
+  `PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION`, que desliga a trava do próprio CLI contra ação
+  destrutiva de agente. Esses comandos são do dev. Passam `generate`, `validate`, `format`,
+  `migrate dev` (inclusive `--create-only`), `migrate status` e `migrate diff`. O hook julga o
+  programa executado, não o texto: uma mensagem de commit que cita o comando passa. Vale com ou sem
+  o módulo `database`, porque os nomes só casam com o Prisma.
 - Permissões mínimas em `.claude/settings.json`; o hook `guard.mjs` barra o que o `deny` não alcança
   (push na `main` por qualquer refspec, leitura de `.env*` por Bash).
 - O auditor é somente leitura de fato: hook próprio que só deixa passar comandos de leitura.

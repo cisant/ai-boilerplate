@@ -119,6 +119,17 @@ version.
   does for table rows. The smoke test applies from a copy of what npm packs plus a fixture module,
   `lint-fixture`, whose block the CI's `smoke (lint-fixture)` job expects to fail a planted
   violation. This is what the `web-next` lint (#71), `prisma` and `api-nest` build on.
+- The Claude Code hook `guard.mjs` blocks the Prisma CLI's destructive commands by any runner
+  (#121): `migrate reset`, `migrate deploy`, `migrate resolve`, `db push`, `db execute`,
+  `--accept-data-loss` and `--force-reset`, whether run as `prisma`, `pnpm exec`, `pnpm dlx`, `npx`,
+  `pnpm --filter <package> exec` or `node_modules/.bin/prisma`. The `deny` rules matched only the
+  root's `pnpm db:reset` and `pnpm db:deploy` by prefix. It also blocks assigning
+  `PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION`, which turns off the CLI's own guard against an AI
+  agent and which the agent could set in the same command. `generate`, `validate`, `format`,
+  `migrate dev` (with `--create-only` too), `migrate status` and `migrate diff` still pass, and so
+  does a commit message or issue body that cites a blocked command: the hook judges the program
+  that runs. It holds with or without the planned `database` module. `security.md` §7 and both
+  maps say what it blocks.
 
 ### Changed
 
