@@ -29,7 +29,7 @@ keep up with every Next release.
   second is the policy the apps send to the browser, where one loosened directive opens the app to
   script injection or framing. A change to either needs the owner's review.
 - The block matches only `apps/**` and sets no rule the core sets: its own rules are a local plugin
-  (`web-security/*`) instead of `no-restricted-syntax`, which is the core's. It adds the browser
+  (`web-security/*`) instead of `no-restricted-syntax`, which is the `code-style` module's. It adds the browser
   globals to the apps and points the Next rules at each app (`settings.next.rootDir`, `apps/*/`).
 - Two Pages Router rules of the Next plugin are off, `no-head-element` and
   `no-before-interactive-script-outside-document`: they tell the router by an `app/` anywhere in the

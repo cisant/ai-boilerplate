@@ -36,7 +36,9 @@ leva a sua ideia ao `.sdd/PROJECT-BRIEF.md` preenchido e às issues da primeira 
 `status:draft`, sem preencher o brief à mão. Você revisa as issues e troca `status:draft` por
 `status:ready` nas que aprova; o `/next` pega a partir daí. Ordem: `/bootstrap` → `/brainstorm` →
 `/next`. Com o módulo `market-check`, rode `/market-check` antes de aprovar as issues, para
-confrontar a ideia com o mercado.
+confrontar a ideia com o mercado. O núcleo só aplica lint de correção e segurança; o padrão de
+estilo do kit (lint de estilo, hook de mensagem de commit, piso de cobertura em todo pacote) é o
+módulo `code-style`, e o `/bootstrap inicial` pergunta "nosso padrão ou o seu" quando ele falta.
 
 ### Opções
 
@@ -134,6 +136,7 @@ e uma exceção de licença, com o motivo, para cada dependência dele fora da p
 | `prisma` (banco) | Planejado |
 | `llm` (OWASP Top 10 para aplicações com LLM, suíte de injeção de prompt) | Disponível |
 | `market-check` (`/market-check`: a ideia do brief diante do mercado, relatório com fonte e tabela de notas fixa) | Disponível |
+| `code-style` (o padrão de estilo do kit no lugar do próprio: lint de estilo com uma fixture por regra, `commit-msg` com Conventional Commits e `Refs:`, piso de cobertura de 80% em todo pacote) | Disponível |
 
 ## Desligando uma peça
 

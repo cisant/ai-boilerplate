@@ -1,6 +1,4 @@
-// eslint-disable-next-line no-restricted-syntax
-const PAGE_SIZE = 20;
-
-export function getPageSize() {
-  return PAGE_SIZE;
+export function trace(value: number) {
+  // eslint-disable-next-line no-console
+  console.log(value);
 }

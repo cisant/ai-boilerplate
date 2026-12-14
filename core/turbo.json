@@ -31,7 +31,6 @@
     // read every file of the tree must finish first, or they open it after it is gone (#110).
     "//#check:licenses": {
       "dependsOn": ["//#format:check", "//#check:unicode"]
-    },
-    "//#check:coverage": {}
+    }
   }
 }

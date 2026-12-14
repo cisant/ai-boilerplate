@@ -5,15 +5,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 
-import { findCommitMessageProblems } from './commit-msg.rules.mjs';
 import {
   BLOCKED_PUSHES,
   GIT_ENV,
   HOOKS_DIR,
-  INVALID_MESSAGES,
   PUSH_MESSAGE_MARKER,
   REPO_ROOT,
-  VALID_MESSAGES,
 } from './githooks-test.constants.mjs';
 
 const run = ({ command, args, cwd, env = GIT_ENV }) =>
@@ -78,29 +75,6 @@ describe('pre-push hook', () => {
       git({ args: ['rev-parse', 'feat/x'], cwd: work }),
     );
   });
-
-  test('refuses a commit whose message is out of format', () => {
-    writeFileSync(join(work, 'file.txt'), 'bad message');
-    git({ args: ['add', 'file.txt'], cwd: work });
-    const result = run({ command: 'git', args: ['commit', '-m', 'mudanças'], cwd: work });
-
-    assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /Commit recusado/);
-  });
-});
-
-describe('commit message rules', () => {
-  for (const message of VALID_MESSAGES) {
-    test(`accepts: ${JSON.stringify(message.slice(0, 50))}`, () => {
-      assert.deepEqual(findCommitMessageProblems(message), []);
-    });
-  }
-
-  for (const message of INVALID_MESSAGES) {
-    test(`rejects: ${JSON.stringify(message.slice(0, 50))}`, () => {
-      assert.notDeepEqual(findCommitMessageProblems(message), []);
-    });
-  }
 });
 
 describe('prepare script', () => {
