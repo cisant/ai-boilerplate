@@ -2,3 +2,5 @@
 .semgrep/
 # Deliberately broken files that prove each lint rule fires
 **/lint-fixtures/
+# Other Claude Code sessions' worktrees: another branch's files
+.claude/worktrees/

@@ -18,3 +18,5 @@ secrets/
 .sdd/local/*
 !.sdd/local/README.md
 .claude/settings.local.json
+# Worktrees of parallel Claude Code sessions: each is a checkout of its own branch.
+.claude/worktrees/

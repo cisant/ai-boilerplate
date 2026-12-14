@@ -13,6 +13,10 @@ version.
   (`caniuse-lite` with Next) failed `pnpm verify` and the agent rewrote the test. Now
   `pnpm check:licenses` fails on an exception without `package` or `reason`, the project's test
   checks that, and "the core ships no exceptions" moved to the boilerplate's own tests.
+- `core`: the worktrees Claude Code creates for parallel sessions in `.claude/worktrees/` no longer
+  fail the project's gates (#101). The folder is in `.gitignore` (so `check:unicode` skips it),
+  `.prettierignore`, `.semgrepignore`, the lint's global ignores and `check:doc-refs`. The smoke
+  test plants a file in it that breaks each of those gates and expects `pnpm verify` to pass.
 - `core`: a branch without the harness no longer locks the agent (#100). When `guard.mjs` is
   neither at the git root nor in `$CLAUDE_PROJECT_DIR` (a `git switch` to a `main` that predates
   the harness), the hook registered in `.claude/settings.json` lets through only `git status`,

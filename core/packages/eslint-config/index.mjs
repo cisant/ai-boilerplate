@@ -123,6 +123,8 @@ export function codeStandards({ rootDir, ignores = [] }) {
       '**/lint-fixtures/**',
       // Annotated test code of the Semgrep rules, violations on purpose
       '.semgrep/**',
+      // Other Claude Code sessions' worktrees: another branch's files, linted in their own session
+      '.claude/worktrees/**',
       ...ignores,
     ]),
   );
