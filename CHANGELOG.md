@@ -90,6 +90,23 @@ version.
   `lint-fixture`, whose block the CI's `smoke (lint-fixture)` job expects to fail a planted
   violation. This is what the `web-next` lint (#71), `prisma` and `api-nest` build on.
 
+### Changed
+
+- The `web-next` module is now `web` (#127): web apps whatever the framework, with what is Next's
+  in its own section. Apply it with `--modules web` (or `web,playwright`); `--modules web-next` now
+  stops with `Unknown module "web-next"`, with no alias, and a project that applied `web-next` keeps
+  its files as they are. In `packages/web-lint`, `jsx-a11y-x` and the module's own rules lint every
+  app under `apps/`, and the Next plugin's `core-web-vitals` set turns on only in an app whose own
+  `package.json` depends on `next`, in a block matching only that app's files. An app without Next
+  used to get the Next rules too, such as `no-img-element` on a plain `<img>`. A new fixture app
+  without Next (`lint-fixtures/spa/`) proves both sides. `web-security/no-public-secret` now also
+  reads the public prefixes of Vite, SvelteKit and Astro, Create React App, Expo, Nuxt and Gatsby
+  (`VITE_`, `PUBLIC_`, `REACT_APP_`, `EXPO_PUBLIC_`, `NUXT_PUBLIC_`, `GATSBY_`), not only
+  `NEXT_PUBLIC_`. `web-security.md` speaks of the browser in its body and keeps `NEXT_PUBLIC_`, the
+  `proxy` and the Next lint in a new §4; the `security-headers` README shows the call from a plain
+  Node server before the Next `proxy.ts`. The planned `api-nest` module is out of the plan and out
+  of the READMEs and `modules/README.md`.
+
 ### Fixed
 
 - `core`: `pnpm verify` no longer fails at random on a `_tmp_<pid>_<hex>` file (#110).

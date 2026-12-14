@@ -38,12 +38,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # core alone, then each installable module on top of it (playwright also with web-next, the
+        # core alone, then each installable module on top of it (playwright also with web, the
         # pairing the issue that added it asks for), then the fixture modules
         # (scripts/fixtures/modules/): one whose lint block the smoke test expects to fail a planted
         # violation, and one whose CI job, test:e2e task and license exception it expects to reach
         # the project
-        modules: ['', llm, web-next, market-check, playwright, 'web-next,playwright', lint-fixture, ci-fixture]
+        modules: ['', llm, web, market-check, playwright, 'web,playwright', lint-fixture, ci-fixture]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -93,7 +93,7 @@ jobs:
       - name: Applied project, with and without a planted secret
         run: |
           app="$RUNNER_TEMP/gitleaks-app"
-          node apply.mjs --target "$app" --modules llm,web-next,market-check --owner ci
+          node apply.mjs --target "$app" --modules llm,web,market-check --owner ci
           $RUNNER_TEMP/gitleaks dir --redact --exit-code 1 "$app"
           # Built at run time so no key-shaped literal lives in this repository.
           key="$(printf 'sk_%s_%s' live 9f8e7d6c5b4a39281706f5e4d3c2b1a0)"

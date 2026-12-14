@@ -1,7 +1,7 @@
 # `@{{NPM_SCOPE}}/browser-a11y`
 
 Checagem automática de acessibilidade no navegador: o axe roda na página como ela está, com as
-regras de WCAG 2.2 AA, e o teste falha com a lista de violações. Com o módulo `web-next`, é a
+regras de WCAG 2.2 AA, e o teste falha com a lista de violações. Com o módulo `web`, é a
 checagem automática do `accessibility.md` §7.
 
 | Exporta | O que faz |

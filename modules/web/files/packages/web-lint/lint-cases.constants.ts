@@ -118,7 +118,7 @@ export const VIOLATION_CASES: LintCase[] = [
     ruleId: '@next/next/no-assign-module-variable',
     messageIncludes: 'variable `module`',
   },
-  // web-security.md §1, raw HTML and NEXT_PUBLIC_ variables
+  // web-security.md §1, raw HTML and variables with a public prefix
   {
     fixture: 'web/components/raw-html-jsx.tsx',
     ruleId: 'web-security/no-raw-html',
@@ -142,10 +142,19 @@ export const VIOLATION_CASES: LintCase[] = [
     ruleId: 'web-security/no-public-secret',
     messageIncludes: PUBLIC_SECRET,
   },
+  // spa/, an app without next, still gets the accessibility and web security rules
+  { fixture: 'spa/components/a11y-content.tsx', ruleId: 'jsx-a11y-x/alt-text', messageIncludes: 'alt prop' },
+  {
+    fixture: 'spa/lib/public-secret-access.env.ts',
+    ruleId: 'web-security/no-public-secret',
+    messageIncludes: PUBLIC_SECRET,
+  },
 ];
 
 export const CONFORMING_CASES: ConformingLintCase[] = [
   { fixture: 'web/components/conforming.tsx' },
   { fixture: 'web/app/page.tsx' },
   { fixture: 'web/lib/conforming.env.ts' },
+  // A plain <img> and <a> to an internal page, which the Next plugin fails: it is off without next
+  { fixture: 'spa/components/conforming.tsx' },
 ];

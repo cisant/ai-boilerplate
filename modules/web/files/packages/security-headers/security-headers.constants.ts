@@ -1,5 +1,6 @@
-// web-security.md §2: the headers every response of the project carries. The proxy (the app's
-// middleware before Next 16) builds them once per request, with a fresh nonce.
+// web-security.md §2: the headers every response of the project carries. The place where the app
+// builds its responses (a server middleware, or the proxy in Next) builds them once per request, with
+// a fresh nonce.
 
 /** Directives an app may widen with its own origins. Every other directive is fixed. */
 export const CSP_ORIGIN_DIRECTIVES = [
@@ -22,8 +23,8 @@ export const CSP_BASE_SOURCES = {
 } as const;
 
 // 'strict-dynamic' lets a script the nonce allowed load its own chunks, and makes CSP 3 browsers
-// ignore host lists here, which is why script-src takes no origins: a third-party script goes
-// through next/script, which gets the nonce
+// ignore host lists here, which is why script-src takes no origins: a third-party script goes in a
+// <script> tag with the nonce (next/script in Next), and what it loads is allowed through it
 export const CSP_SCRIPT_SOURCES = ["'self'", "'strict-dynamic'"] as const;
 
 export const CSP_FIXED_DIRECTIVES = [

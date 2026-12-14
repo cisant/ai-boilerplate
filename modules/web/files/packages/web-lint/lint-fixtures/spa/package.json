@@ -1,0 +1,7 @@
+{
+  "name": "web-lint-fixture-jsx-app",
+  "private": true,
+  "dependencies": {
+    "vite": "*"
+  }
+}

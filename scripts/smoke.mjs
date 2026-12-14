@@ -14,15 +14,15 @@ import { dirname, join } from 'node:path';
 
 import { copyBoilerplate } from './boilerplate-copy.mjs';
 
-// Per module with a lint block: a file it plants and the rule that must fail it. The web-next one
-// sits in apps/, the only place its block lints.
+// Per module with a lint block: a file it plants and the rule that must fail it. The web one sits
+// in apps/, the only place its block lints.
 const PLANTED_LINT = {
   'lint-fixture': {
     file: 'planted.mjs',
     content: '// TODO: fails only through the module block\nexport const x = 1;\n',
     ruleId: 'no-warning-comments',
   },
-  'web-next': {
+  web: {
     file: 'apps/web/app/planted.jsx',
     content: 'export const Note = ({ html }) => <div dangerouslySetInnerHTML={{ __html: html }} />;\n',
     ruleId: 'web-security/no-raw-html',

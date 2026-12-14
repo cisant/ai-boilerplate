@@ -1,5 +1,6 @@
 export type ConformingLintCase = {
-  // Path under lint-fixtures/, where web/ stands for one Next app of apps/
+  // Path under lint-fixtures/, which stands for apps/: web/ is a Next app, spa/ an app without next
+  // (each one's package.json says which)
   fixture: string;
 };
 

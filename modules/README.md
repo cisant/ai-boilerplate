@@ -18,7 +18,7 @@ Optional packs applied on top of `core/` with `--modules`. Each module is a fold
     `codeStandards()` does; each becomes `config.push(...<block>);` after it. A block adds rules
     and never sets one the core sets: a later block replaces the core's setting of that rule for
     the files it matches, which would loosen it. A rule of the module's own goes in a local plugin
-    under its own name, as `web-next` does, never in the core's `no-restricted-syntax`. Name the
+    under its own name, as `web` does, never in the core's `no-restricted-syntax`. Name the
     package so its folder does not start with the name of another package's folder: Vitest takes
     `packages/eslint-config-web` for part of `packages/eslint-config`, whose coverage then counts
     the module's files.
@@ -57,9 +57,8 @@ boilerplate's CI runs the smoke test with each installable module.
 
 | Module | Status | Adds |
 |---|---|---|
-| [`web-next`](web-next/README.md) | Implemented | Next.js app: accessibility, design system and web security contexts, `packages/web-lint` (`jsx-a11y-x`, the Next plugin, raw HTML and secret `NEXT_PUBLIC_` names) on `apps/**`, and `packages/security-headers` (CSP with a nonce per request, HSTS, `nosniff`, `Referrer-Policy`, framing protection) for the app's proxy |
-| [`playwright`](playwright/README.md) | Implemented | Browser tests with axe for accessibility, opted into with `--modules web-next,playwright`: `packages/browser-a11y` (`expectAccessible(page)`, the WCAG 2.2 AA rules of axe, failing with the list of violations), run by `pnpm test:e2e` and `pnpm verify`, and a `playwright` CI job behind its guard, in the `needs` of `ci-ok` |
-| `api-nest` | Planned | NestJS API: domain errors and envelope, deny-by-default auth guard, helmet, deterministic OpenAPI, layer rules with dependency-cruiser, live validation |
+| [`web`](web/README.md) | Implemented | Web apps, any framework, with a Next.js section: accessibility, design system and web security contexts, `packages/web-lint` (`jsx-a11y-x`, raw HTML and secret names behind a public prefix on `apps/**`, the Next plugin only in the apps that depend on `next`), and `packages/security-headers` (CSP with a nonce per request, HSTS, `nosniff`, `Referrer-Policy`, framing protection) for wherever the app builds its responses |
+| [`playwright`](playwright/README.md) | Implemented | Browser tests with axe for accessibility, opted into with `--modules web,playwright`: `packages/browser-a11y` (`expectAccessible(page)`, the WCAG 2.2 AA rules of axe, failing with the list of violations), run by `pnpm test:e2e` and `pnpm verify`, and a `playwright` CI job behind its guard, in the `needs` of `ci-ok` |
 | `prisma` | Planned | `packages/db`, raw unsafe queries blocked by lint (the Semgrep rules are already in `core/.semgrep/`), separate migration role, idempotent seed playbook, Testcontainers |
 | [`market-check`](market-check/README.md) | Implemented | The `/market-check` skill: checks the brief's idea against the market after `/brainstorm`, report with a source on every claim and a fixed score table in `docs/research/market-check/` |
 | [`llm`](llm/README.md) | Implemented | Context following the OWASP Top 10 for LLM applications, `packages/llm-evals` with the prompt injection suite, LLM threat model template |

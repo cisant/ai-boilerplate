@@ -1,0 +1,7 @@
+{
+  "name": "web-lint-fixture-next-app",
+  "private": true,
+  "dependencies": {
+    "next": "*"
+  }
+}

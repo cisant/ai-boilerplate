@@ -95,7 +95,7 @@ describe('apply rules', () => {
     const settings = resolveSettings({
       options: { target: 'x', modules: ['nope'], dryRun: false },
       targetName: 'app',
-      availableModules: ['web-next'],
+      availableModules: ['web'],
     });
     assert.match(settings.error, /Unknown module "nope"/);
   });
@@ -518,7 +518,7 @@ describe('apply.mjs', () => {
 
   test('the playwright module adds its job behind its guard, to the needs of ci-ok, with its exceptions and gate', () => {
     const target = join(sandbox, 'playwright-app');
-    const result = apply(['--target', target, '--owner', 'octocat', '--modules', 'web-next,playwright']);
+    const result = apply(['--target', target, '--owner', 'octocat', '--modules', 'web,playwright']);
 
     assert.equal(result.status, 0, result.stderr);
     const workflow = readFileSync(join(target, '.github/workflows/ci.yml'), 'utf8');
@@ -555,7 +555,7 @@ describe('apply.mjs', () => {
 
     test('owns each gate in CODEOWNERS and names it in the gate:human list and its mirrors', () => {
       const target = join(sandbox, 'web-app');
-      const result = apply(['--target', target, '--owner', 'octocat', '--modules', 'web-next']);
+      const result = apply(['--target', target, '--owner', 'octocat', '--modules', 'web']);
 
       assert.equal(result.status, 0, result.stderr);
       assert.match(
@@ -587,7 +587,7 @@ describe('apply.mjs', () => {
       apply(['--target', target, '--owner', 'octocat']);
       const originals = GATE_FILES.map((file) => readFileSync(join(target, file), 'utf8'));
 
-      const result = apply(['--target', target, '--owner', 'octocat', '--modules', 'web-next']);
+      const result = apply(['--target', target, '--owner', 'octocat', '--modules', 'web']);
 
       assert.equal(result.status, 0, result.stderr);
       assert.deepEqual(GATE_FILES.map((file) => readFileSync(join(target, file), 'utf8')), originals);
