@@ -107,9 +107,9 @@ teste (§7). Regra que atrapalha um caso legítimo muda aqui e no lint, no mesmo
 - **Checagem automática** (axe ou equivalente, no navegador) pega mais ou menos um terço dos
   problemas: necessária, não suficiente. Ela entra na CI quando o projeto escolhe uma ferramenta de
   teste no navegador; até lá, as passadas manuais abaixo são a única evidência. Com o módulo
-  `playwright`, cada teste de tela chama `expectAccessible(page)` de `packages/browser-a11y` (axe com
-  as regras de WCAG 2.2 AA), que roda no `pnpm test:e2e`, no `pnpm verify` e no job `playwright` do
-  CI.
+  `playwright`, cada teste de tela roda o axe com as regras de WCAG 2.2 AA (`playwright.md` §3), no
+  `pnpm test:e2e`, no `pnpm verify` e no job `playwright` do CI, e a validação real do `/next` roda
+  o axe na mesma página do print.
 - Teste de componente busca por papel e nome acessível (`getByRole`): testa o contrato de
   acessibilidade e o comportamento juntos.
 - **Passada manual por teclado** em toda demanda de interface: ordem e visibilidade do foco.

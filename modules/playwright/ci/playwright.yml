@@ -11,8 +11,10 @@ steps:
       node-version-file: .nvmrc
       cache: pnpm
   - run: ${{ env.PNPM_INSTALL }}
-  # Chromium and its system libraries, at the Playwright version of the lockfile
-  - run: ./node_modules/.bin/playwright install --with-deps chromium
-    working-directory: packages/browser-a11y
-  # The browser tests of every package and app, also run by pnpm verify
+  # Chromium and its system libraries, at the Playwright version of each app that has a config
+  - run: |
+      for config in $(git ls-files 'apps/*/playwright.config.*'); do
+        pnpm --dir "$(dirname "$config")" exec playwright install --with-deps chromium
+      done
+  # The browser tests of every app, also run by pnpm verify
   - run: pnpm test:e2e
