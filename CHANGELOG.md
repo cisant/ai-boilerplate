@@ -8,6 +8,10 @@ version.
 
 ### Fixed
 
+- `core`: the agent keeps answering in the dev's language (#103). In ai-leads, every reply switched
+  to English after a subagent reported in English. `AGENTS.md` ("Comportamento") now says the
+  conversation follows the language the dev writes in, and a report, tool output or log in another
+  language is summarized in it; code, commit and docs languages stay in the contract.
 - `core`: a project can record a license exception without editing a test (#102). The project's
   `check-licenses.test.mjs` asserted that the policy had no exceptions, so the first legitimate one
   (`caniuse-lite` with Next) failed `pnpm verify` and the agent rewrote the test. Now
