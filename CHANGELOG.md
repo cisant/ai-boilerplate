@@ -8,6 +8,19 @@ version.
 
 ### Added
 
+- `web-next`: the lint of the Next apps under `apps/` (#71), in the module's new
+  `packages/web-lint`, which `eslint.config.mjs` pushes as `webStandards()` after the core's
+  blocks. It turns on, as errors, the recommended set of `eslint-plugin-jsx-a11y-x` (the
+  `eslint-community` fork of `eslint-plugin-jsx-a11y`, whose last release stops at ESLint 9), the
+  Next plugin's `core-web-vitals` set, and two rules of its own for `web-security.md` §1:
+  `web-security/no-raw-html` (`dangerouslySetInnerHTML`, `innerHTML`, `outerHTML`,
+  `insertAdjacentHTML`, `document.write`) and `web-security/no-public-secret` (a `NEXT_PUBLIC_`
+  name that says secret, token, password, private, credential or service role). Every rule has a
+  fixture that proves it fires, and a test fails when a rule is turned on without one. Two Pages
+  Router rules of the Next plugin stay off, since they go silent when the repository path has an
+  `app/` folder. The package brings its own dependencies, so the root `package.json` gets none, and
+  the smoke test plants raw HTML in `apps/` and expects the lint to fail it. `accessibility.md` and
+  `web-security.md` name, in each section, the rules that enforce it.
 - Installer: a module can bring lint blocks (#70). A new `lint` field in `module.json` lists the
   `imports` and the `blocks` (expressions that give an array of config objects); the installer
   writes the imports into the root `eslint.config.mjs` and pushes each block after

@@ -2,16 +2,29 @@
 // End-to-end proof: applies the boilerplate to a throwaway project, installs it and runs that
 // project's own gates. What passes here is what a new project gets on its first `pnpm verify`.
 // It applies from a copy of what npm packs, which also holds the fixture modules (lint-fixture).
+// A module with a lint block also gets a planted violation that its block must fail.
 // Usage: node scripts/smoke.mjs [--modules a,b] [--keep]
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { copyBoilerplate } from './boilerplate-copy.mjs';
 
-// The fixture module whose lint block forbids warning comments
-const LINT_FIXTURE = 'lint-fixture';
+// Per module with a lint block: a file it plants and the rule that must fail it. The web-next one
+// sits in apps/, the only place its block lints.
+const PLANTED_LINT = {
+  'lint-fixture': {
+    file: 'planted.mjs',
+    content: '// TODO: fails only through the module block\nexport const x = 1;\n',
+    ruleId: 'no-warning-comments',
+  },
+  'web-next': {
+    file: 'apps/web/app/planted.jsx',
+    content: 'export const Note = ({ html }) => <div dangerouslySetInnerHTML={{ __html: html }} />;\n',
+    ruleId: 'web-security/no-raw-html',
+  },
+};
 
 const keep = process.argv.includes('--keep');
 const modulesIndex = process.argv.indexOf('--modules');
@@ -60,13 +73,15 @@ step({ title: 'pnpm verify', command: 'pnpm', args: ['verify'] });
 step({ title: 'pnpm test:coverage', command: 'pnpm', args: ['test:coverage'] });
 
 // A module's lint block reaches the project's lint (#70): what the block forbids fails it
-if (moduleList.split(',').includes(LINT_FIXTURE)) {
-  const title = 'the module lint block fails a planted violation';
+for (const [module, { file, content, ruleId }] of Object.entries(PLANTED_LINT)) {
+  if (!moduleList.split(',').includes(module)) continue;
+  const title = `the ${module} lint block fails a planted violation`;
   process.stdout.write(`\n▶ ${title}\n`);
-  writeFileSync(join(project, 'planted.mjs'), '// TODO: fails only through the module block\nexport const x = 1;\n');
-  const lint = spawnSync('pnpm', ['exec', 'eslint', 'planted.mjs'], { cwd: project, encoding: 'utf8' });
+  mkdirSync(dirname(join(project, file)), { recursive: true });
+  writeFileSync(join(project, file), content);
+  const lint = spawnSync('pnpm', ['exec', 'eslint', file], { cwd: project, encoding: 'utf8' });
   process.stdout.write(lint.stdout);
-  if (lint.status === 0 || !lint.stdout.includes('no-warning-comments')) stepFailed(title);
+  if (lint.status === 0 || !lint.stdout.includes(ruleId)) stepFailed(title);
 }
 
 process.stdout.write(`\n✔ Smoke test passed${keep ? `. Project kept at ${project}` : ''}.\n`);
