@@ -11,16 +11,19 @@ import { FILE_STATES, MANIFEST_FILE } from './apply.constants.mjs';
 import { parseApprovers } from './core/.claude/scripts/next-check.rules.mjs';
 import {
   classifyFile,
+  collectModuleLint,
   collectModuleRows,
   destinationPath,
   displayTarget,
   fillPlaceholders,
   hashToRecord,
+  lintToAddByHand,
   parseArguments,
   placeholderValues,
   resolveSettings,
   rowsToAddByHand,
 } from './apply.rules.mjs';
+import { copyBoilerplate } from './scripts/boilerplate-copy.mjs';
 
 const APPLY = join(dirname(fileURLToPath(import.meta.url)), 'apply.mjs');
 
@@ -132,7 +135,7 @@ describe('module rows', () => {
       settings,
       version: '1',
       date: '2026-01-01',
-      moduleRows: { MODULE_CONTEXT_ROWS: ['| a |', '| b |'], MODULE_PACKAGE_ROWS: [] },
+      moduleLines: { MODULE_CONTEXT_ROWS: ['| a |', '| b |'], MODULE_PACKAGE_ROWS: [] },
     });
     assert.equal(fillPlaceholders({ text: '| last |{{MODULE_CONTEXT_ROWS}}\n', values }), '| last |\n| a |\n| b |\n');
     assert.equal(fillPlaceholders({ text: '| last |{{MODULE_PACKAGE_ROWS}}\n', values }), '| last |\n');
@@ -143,6 +146,35 @@ describe('module rows', () => {
     assert.deepEqual(rowsToAddByHand({ moduleRows, existingPaths: ['.sdd/MAP.md', 'AGENTS.md'] }), [
       { file: '.sdd/MAP.md', rows: ['| p |'] },
     ]);
+  });
+});
+
+describe('module lint', () => {
+  test('merges the imports and pushes each block after codeStandards()', () => {
+    const collected = collectModuleLint([
+      { module: 'a', manifest: { lint: { imports: ["import { a } from './a.mjs';"], blocks: ['a()'] } } },
+      { module: 'b', manifest: { rows: {} } },
+      { module: 'c', manifest: { lint: { blocks: ['c({ strict: true })'] } } },
+    ]);
+    assert.deepEqual(collected.lines, {
+      MODULE_LINT_IMPORTS: ["import { a } from './a.mjs';"],
+      MODULE_LINT_BLOCKS: ['config.push(...a());', 'config.push(...c({ strict: true }));'],
+    });
+  });
+
+  test('rejects a lint field the installer does not know', () => {
+    const collected = collectModuleLint([{ module: 'a', manifest: { lint: { rules: ['x'] } } }]);
+    assert.match(collected.error, /Module "a" has lint field "rules"/);
+  });
+
+  test('lists the lint an eslint.config.mjs that already existed did not get', () => {
+    const moduleLint = { MODULE_LINT_IMPORTS: ['import a;'], MODULE_LINT_BLOCKS: ['config.push(...a());'] };
+    assert.deepEqual(lintToAddByHand({ moduleLint, existingPaths: ['eslint.config.mjs'] }), [
+      { file: 'eslint.config.mjs', lines: ['import a;', 'config.push(...a());'] },
+    ]);
+    assert.deepEqual(lintToAddByHand({ moduleLint, existingPaths: ['AGENTS.md'] }), []);
+    const noLint = { MODULE_LINT_IMPORTS: [], MODULE_LINT_BLOCKS: [] };
+    assert.deepEqual(lintToAddByHand({ moduleLint: noLint, existingPaths: ['eslint.config.mjs'] }), []);
   });
 });
 
@@ -311,12 +343,63 @@ describe('apply.mjs', () => {
     );
   });
 
-  test('leaves no row placeholder behind without modules', () => {
+  test('leaves no module placeholder behind without modules', () => {
     const target = join(sandbox, 'plain-app');
     apply(['--target', target, '--owner', 'octocat']);
-    for (const file of ['.sdd/knowledge/README.md', '.sdd/MAP.md', '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md']) {
+    for (const file of [
+      '.sdd/knowledge/README.md',
+      '.sdd/MAP.md',
+      '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md',
+      'eslint.config.mjs',
+    ]) {
       assert.doesNotMatch(readFileSync(join(target, file), 'utf8'), /MODULE_/, file);
     }
+  });
+
+  test('a module without lint leaves the lint config as the core alone has it', () => {
+    const target = join(sandbox, 'llm-lint-app');
+    apply(['--target', target, '--owner', 'octocat', '--scope', 'acme', '--modules', 'llm']);
+    const config = readFileSync(join(target, 'eslint.config.mjs'), 'utf8');
+    assert.match(
+      config,
+      /import \{ codeStandards \} from '@acme\/eslint-config';\n\nconst config = codeStandards\(\{ rootDir: import\.meta\.dirname \}\);\n\nexport default config;\n$/,
+    );
+  });
+
+  describe('with a module that brings lint', () => {
+    let applyWithFixtures;
+
+    before(() => {
+      const script = copyBoilerplate({ into: join(sandbox, 'boilerplate') });
+      applyWithFixtures = (args) => spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' });
+    });
+
+    test('imports the module lint and pushes its block after codeStandards()', () => {
+      const target = join(sandbox, 'lint-app');
+      const result = applyWithFixtures(['--target', target, '--owner', 'octocat', '--modules', 'lint-fixture']);
+
+      assert.equal(result.status, 0, result.stderr);
+      assert.ok(existsSync(join(target, 'lint-fixture.mjs')));
+      assert.match(
+        readFileSync(join(target, 'eslint.config.mjs'), 'utf8'),
+        /eslint-config';\nimport \{ lintFixture \} from '\.\/lint-fixture\.mjs';\n\nconst config = codeStandards\(\{ rootDir: import\.meta\.dirname \}\);\nconfig\.push\(\.\.\.lintFixture\(\)\);\n\nexport default config;\n$/,
+      );
+    });
+
+    test('prints the lint to add by hand when the lint config already existed, and leaves it as it was', () => {
+      const target = join(sandbox, 'later-lint-app');
+      applyWithFixtures(['--target', target, '--owner', 'octocat']);
+      const original = readFileSync(join(target, 'eslint.config.mjs'), 'utf8');
+
+      const result = applyWithFixtures(['--target', target, '--owner', 'octocat', '--modules', 'lint-fixture']);
+
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(readFileSync(join(target, 'eslint.config.mjs'), 'utf8'), original);
+      assert.match(
+        result.stdout,
+        /eslint\.config\.mjs already existed: add the module lint by hand[^\n]*\n {2}import \{ lintFixture \} from '\.\/lint-fixture\.mjs';\n {2}config\.push\(\.\.\.lintFixture\(\)\);\n/,
+      );
+    });
   });
 
   test('shows the rows to add by hand when a module joins an existing project', () => {

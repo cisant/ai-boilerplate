@@ -4,13 +4,24 @@ Optional packs applied on top of `core/` with `--modules`. Each module is a fold
 
 - `files/`: copied into the project like `core/` (placeholders filled, nothing overwritten). A
   module is installable once this folder exists.
-- `module.json` (optional): the rows the module adds to tables of `core` files, by placeholder.
-  `MODULE_CONTEXT_ROWS` goes to the trigger table of `.sdd/knowledge/README.md`,
-  `MODULE_PACKAGE_ROWS` to "Apps e pacotes" and `MODULE_LOOKUP_ROWS` to "Onde procurar" in
-  `.sdd/MAP.md`, `MODULE_LIMIT_ROWS` to "Limites",
-  `MODULE_COST_ROWS` to "Custo" and `MODULE_RETENTION_ROWS` to "Retenção" in
-  `.sdd/NON-FUNCTIONAL-REQUIREMENTS.md`. When the table's file already existed
-  (the module joins a project applied before), the installer prints the rows to add by hand.
+- `module.json` (optional), with two fields:
+  - `rows`: the rows the module adds to tables of `core` files, by placeholder.
+    `MODULE_CONTEXT_ROWS` goes to the trigger table of `.sdd/knowledge/README.md`,
+    `MODULE_PACKAGE_ROWS` to "Apps e pacotes" and `MODULE_LOOKUP_ROWS` to "Onde procurar" in
+    `.sdd/MAP.md`, `MODULE_LIMIT_ROWS` to "Limites",
+    `MODULE_COST_ROWS` to "Custo" and `MODULE_RETENTION_ROWS` to "Retenção" in
+    `.sdd/NON-FUNCTIONAL-REQUIREMENTS.md`.
+  - `lint`: the module's blocks in the root `eslint.config.mjs`. `imports` are import lines,
+    written after the `codeStandards` import; import the module's own files by relative path
+    (`./packages/<name>/index.mjs`), so the root `package.json` needs no new dependency and the
+    package brings its own. `blocks` are expressions that give an array of config objects, as
+    `codeStandards()` does; each becomes `config.push(...<block>);` after it. A block adds rules
+    and never sets one the core sets: a later block replaces the core's setting of that rule for
+    the files it matches, which would loosen it.
+
+  When the file already existed (the module joins a project applied before), the installer prints
+  the rows or the lint lines to add by hand. No placeholder is left in a project, with or without
+  modules.
 - `README.md`: what it adds, which `core` files it extends and how.
 
 A module only adds. It brings its own `.sdd/knowledge/contexts/<area>.md`, lint blocks, CI jobs

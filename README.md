@@ -117,7 +117,9 @@ It runs unattended and reads issues other people write, so it has hard limits
 
 ## Modules
 
-Optional packs on top of the core, applied with `--modules`. See [`modules/README.md`](modules/README.md).
+Optional packs on top of the core, applied with `--modules`. A module only adds: its contexts, its
+rows in the core tables and its lint blocks after the core's in `eslint.config.mjs`. See
+[`modules/README.md`](modules/README.md).
 
 | Module | Status |
 |---|---|

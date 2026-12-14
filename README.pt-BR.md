@@ -120,7 +120,9 @@ Ele roda sem ninguém olhando e lê issues que outras pessoas escrevem, então t
 
 ## Módulos
 
-Pacotes opcionais por cima do núcleo, aplicados com `--modules`. Veja [`modules/README.md`](modules/README.md).
+Pacotes opcionais por cima do núcleo, aplicados com `--modules`. Um módulo só acrescenta: os
+contextos dele, as linhas dele nas tabelas do núcleo e os blocos de lint dele depois dos do núcleo
+no `eslint.config.mjs`. Veja [`modules/README.md`](modules/README.md).
 
 | Módulo | Estado |
 |---|---|

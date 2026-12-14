@@ -1,0 +1,6 @@
+{
+  "lint": {
+    "imports": ["import { lintFixture } from './lint-fixture.mjs';"],
+    "blocks": ["lintFixture()"]
+  }
+}

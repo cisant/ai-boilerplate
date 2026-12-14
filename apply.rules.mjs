@@ -7,6 +7,8 @@ import {
   FILE_STATES,
   GITHUB_OWNER,
   MESSAGES,
+  MODULE_LINT_FIELDS,
+  MODULE_LINT_TARGET,
   MODULE_ROW_TARGETS,
   NO_MODULES,
   NPM_NAME,
@@ -78,13 +80,42 @@ export function rowsToAddByHand({ moduleRows, existingPaths }) {
     .map(([key, rows]) => ({ file: MODULE_ROW_TARGETS[key], rows }));
 }
 
-/** The values each {{PLACEHOLDER}} becomes. OWNER stays a placeholder when none was given. */
-export function placeholderValues({ settings, version, date, moduleRows }) {
-  const rowValues = Object.fromEntries(
-    Object.entries(moduleRows).map(([key, rows]) => [key, rows.map((row) => `\n${row}`).join('')]),
+// Each block is an expression that gives an array of config objects, as codeStandards() does
+const pushBlock = (block) => `config.push(...${block});`;
+
+/**
+ * The lines the modules add to eslint.config.mjs, merged by placeholder, or { error }.
+ * @param {{ module: string, manifest: { lint?: { imports?: string[], blocks?: string[] } } }[]} modules
+ */
+export function collectModuleLint(modules) {
+  const merged = { [MODULE_LINT_FIELDS.imports]: [], [MODULE_LINT_FIELDS.blocks]: [] };
+  for (const { module, manifest } of modules) {
+    const { imports = [], blocks = [], ...unknown } = manifest.lint ?? {};
+    const [field] = Object.keys(unknown);
+    if (field) return { error: MESSAGES.unknownLintField(module, field) };
+    merged[MODULE_LINT_FIELDS.imports].push(...imports);
+    merged[MODULE_LINT_FIELDS.blocks].push(...blocks.map(pushBlock));
+  }
+  return { lines: merged };
+}
+
+/** The module lint an eslint.config.mjs that already existed in the target did not get. */
+export function lintToAddByHand({ moduleLint, existingPaths }) {
+  const lines = Object.values(moduleLint).flat();
+  if (lines.length === 0 || !existingPaths.includes(MODULE_LINT_TARGET)) return [];
+  return [{ file: MODULE_LINT_TARGET, lines }];
+}
+
+/**
+ * The values each {{PLACEHOLDER}} becomes. OWNER stays a placeholder when none was given.
+ * `moduleLines`: the lines modules add, by placeholder (table rows and lint), each appended on its own line.
+ */
+export function placeholderValues({ settings, version, date, moduleLines }) {
+  const lineValues = Object.fromEntries(
+    Object.entries(moduleLines).map(([key, lines]) => [key, lines.map((line) => `\n${line}`).join('')]),
   );
   return {
-    ...rowValues,
+    ...lineValues,
     PROJECT_NAME: settings.name,
     NPM_SCOPE: settings.scope,
     OWNER: settings.owner ?? '{{OWNER}}',
