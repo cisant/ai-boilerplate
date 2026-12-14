@@ -6,10 +6,17 @@ import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { LICENSES_COMMAND, MESSAGES, POLICY_FILE } from './check-licenses.constants.mjs';
-import { findLicenseViolations } from './check-licenses.rules.mjs';
+import { findIncompleteExceptions, findLicenseViolations } from './check-licenses.rules.mjs';
 
 const root = resolve(process.argv[2] ?? '.');
 const policy = JSON.parse(readFileSync(join(root, POLICY_FILE), 'utf8'));
+
+const incomplete = findIncompleteExceptions({ policy });
+if (incomplete.length > 0) {
+  const lines = incomplete.map((exception) => JSON.stringify(exception));
+  process.stderr.write(`${MESSAGES.incomplete}\n- ${lines.join('\n- ')}\n${MESSAGES.incompleteFix}\n`);
+  process.exit(1);
+}
 
 const listed = spawnSync('pnpm', LICENSES_COMMAND, { cwd: root, encoding: 'utf8' });
 if (listed.status !== 0) {

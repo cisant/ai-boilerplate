@@ -245,7 +245,8 @@ alterou sai junto; fora dele, é defeito pré-existente (contrato §5).
   "Dependências novas". Pacote novo, sem repositório ou com poucos downloads: pergunte ao dev.
 - Licença fora de [`.github/license-policy.json`](../../../.github/license-policy.json) reprova o
   `pnpm check:licenses`. A saída é trocar a dependência ou decidir no PR (licença na lista, ou
-  exceção para o pacote com o motivo).
+  exceção para o pacote com o motivo). Exceção sem `package` ou sem `reason` também reprova; nenhum
+  teste precisa mudar para registrar uma.
 - Isenção no `pnpm audit` só em `auditConfig.ignoreGhsas`, com o motivo e o que a remove, espelhada
   no `MAP.md` → "Dívidas conhecidas".
 

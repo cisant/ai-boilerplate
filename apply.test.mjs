@@ -344,3 +344,11 @@ describe('apply.mjs', () => {
     assert.match(result.stdout, /No --owner given/);
   });
 });
+
+// A project records its own license exceptions; the template starts every project with none
+describe('what the core ships', () => {
+  test('the license policy has no exceptions', () => {
+    const policyPath = join(dirname(APPLY), 'core', '.github', 'license-policy.json');
+    assert.deepEqual(JSON.parse(readFileSync(policyPath, 'utf8')).exceptions, []);
+  });
+});

@@ -14,6 +14,16 @@ export function isLicenseAllowed({ license, allowed }) {
 }
 
 /**
+ * Exceptions that do not say which package and why: an exception is a recorded decision, and one
+ * without its reason cannot be reviewed.
+ * @param {{ policy: { exceptions: Array<{ package?: unknown, reason?: unknown }> } }} input
+ */
+export function findIncompleteExceptions({ policy }) {
+  const isFilled = (value) => typeof value === 'string' && value.trim() !== '';
+  return policy.exceptions.filter((exception) => !isFilled(exception.package) || !isFilled(exception.reason));
+}
+
+/**
  * Packages whose license is outside the policy and not excepted by name.
  * @param {{ report: Record<string, Array<{ name: string, versions: string[] }>>, policy: { allowed: string[], exceptions: Array<{ package: string }> } }} input
  */
