@@ -18,6 +18,11 @@
       "dependsOn": ["^build"],
       "outputs": ["coverage/**"]
     },
+    // The apps' development servers, which the real validation of /next starts (contract §6)
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
     // Browser and end-to-end tests a module brings (the module's CI job runs pnpm test:e2e)
     "test:e2e": {
       "dependsOn": ["^build"]
