@@ -6,7 +6,8 @@
       "| [`contexts/web-security.md`](contexts/web-security.md) | renderiza conteúdo de fora, cria rota, action ou formulário que muda estado, ou mexe em cookie, sessão no navegador, CORS, headers, `middleware` ou variável `NEXT_PUBLIC_` |"
     ],
     "MODULE_PACKAGE_ROWS": [
-      "| `packages/web-lint` | Lint dos apps Next de `apps/`, empurrado pelo `eslint.config.mjs` (`webStandards()`): acessibilidade (`eslint-plugin-jsx-a11y-x`), o plugin do Next e as regras próprias de `web-security.md` §1 (`selectors.mjs`), com a prova de cada regra em `lint-fixtures/` e `web-lint.test.ts` | IMPLEMENTADO |"
+      "| `packages/web-lint` | Lint dos apps Next de `apps/`, empurrado pelo `eslint.config.mjs` (`webStandards()`): acessibilidade (`eslint-plugin-jsx-a11y-x`), o plugin do Next e as regras próprias de `web-security.md` §1 (`selectors.mjs`), com a prova de cada regra em `lint-fixtures/` e `web-lint.test.ts` | IMPLEMENTADO |",
+      "| `packages/security-headers` | Headers de segurança de `web-security.md` §2 para o `proxy` dos apps Next: `createNonce()` e `buildSecurityHeaders()` (CSP com nonce, HSTS, `nosniff`, `Referrer-Policy`, proteção contra framing), com a prova em `*.test.ts` | IMPLEMENTADO |"
     ]
   },
   "lint": {

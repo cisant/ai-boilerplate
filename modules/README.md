@@ -34,7 +34,7 @@ boilerplate's CI runs the smoke test with each installable module.
 
 | Module | Status | Adds |
 |---|---|---|
-| [`web-next`](web-next/README.md) | Implemented: contexts and lint | Next.js app: accessibility, design system and web security contexts, and `packages/web-lint` (`jsx-a11y-x`, the Next plugin, raw HTML and secret `NEXT_PUBLIC_` names) on `apps/**`. Planned next: CSP with nonce and security headers |
+| [`web-next`](web-next/README.md) | Implemented | Next.js app: accessibility, design system and web security contexts, `packages/web-lint` (`jsx-a11y-x`, the Next plugin, raw HTML and secret `NEXT_PUBLIC_` names) on `apps/**`, and `packages/security-headers` (CSP with a nonce per request, HSTS, `nosniff`, `Referrer-Policy`, framing protection) for the app's proxy |
 | `playwright` | Planned | Browser tests with axe for accessibility, and a CI job in `ci-ok`, opted into with `--modules web-next,playwright` |
 | `api-nest` | Planned | NestJS API: domain errors and envelope, deny-by-default auth guard, helmet, deterministic OpenAPI, layer rules with dependency-cruiser, live validation |
 | `prisma` | Planned | `packages/db`, raw unsafe queries blocked by lint (the Semgrep rules are already in `core/.semgrep/`), separate migration role, idempotent seed playbook, Testcontainers |

@@ -8,6 +8,18 @@ version.
 
 ### Added
 
+- `web-next`: the security headers of `web-security.md` §2 (#72), in the module's new
+  `packages/security-headers`, with no dependency. `createNonce()` takes 16 random bytes from Web
+  Crypto per request, and `buildSecurityHeaders({ nonce, origins })` returns the Content Security
+  Policy (`script-src 'self' 'strict-dynamic'` plus the nonce, the nonce in `style-src`,
+  `frame-ancestors 'none'`, `object-src 'none'`, never `'unsafe-inline'` or `'unsafe-eval'`), HSTS,
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy` and `X-Frame-Options`. An app's own origins
+  widen only the directive they are listed under; an origin that is not `https://` or `wss://`, or
+  that carries a path, a keyword or a `;`, throws, as does a nonce that did not come from
+  `createNonce()`, instead of leaving a policy the browser partly drops. The package README shows
+  the app's `proxy.ts` (Next 16's name for the middleware) and what a nonce costs: pages render per
+  request, and inline styles need the nonce. The module still generates no app. `web-security.md`
+  §2 points to the package, and a project that applies `web-next` gets its row in `.sdd/MAP.md`.
 - `web-next`: the lint of the Next apps under `apps/` (#71), in the module's new
   `packages/web-lint`, which `eslint.config.mjs` pushes as `webStandards()` after the core's
   blocks. It turns on, as errors, the recommended set of `eslint-plugin-jsx-a11y-x` (the

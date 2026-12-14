@@ -13,11 +13,13 @@ keep up with every Next release.
 | `.sdd/knowledge/contexts/design-system.md` | Layers from tokens to features, semantic tokens, using and creating components, breaking changes to props. Ends in a checklist |
 | `.sdd/knowledge/contexts/web-security.md` | What the browser adds to `security.md`: output escaping and raw HTML, URL schemes, `NEXT_PUBLIC_` variables, CSRF, CORS, security headers in the app's `middleware`, `security.txt`, and the session cookie details `security.md` §8 leaves to the module. Ends in a checklist |
 | `packages/web-lint` | The lint of the apps under `apps/` (#71), as `webStandards()`: the recommended set of `eslint-plugin-jsx-a11y-x`, the Next plugin's `core-web-vitals` set, and two rules of its own for `web-security.md` §1, `web-security/no-raw-html` and `web-security/no-public-secret`. Every rule it turns on is an error and has a fixture in `lint-fixtures/` that proves it fires; a test fails when one is missing |
+| `packages/security-headers` | The headers of `web-security.md` §2 for the app's `proxy` (#72): `createNonce()` (Web Crypto, once per request) and `buildSecurityHeaders({ nonce, origins })`, a CSP with the nonce and `'strict-dynamic'` and no `'unsafe-inline'` or `'unsafe-eval'`, plus HSTS, `nosniff`, `Referrer-Policy` and framing protection. An app's own origins widen only the directive they are listed under, and a malformed origin or nonce throws instead of silently breaking the policy. Its README shows the `proxy.ts` that calls it. No dependency |
 
 ## How it extends the core
 
 - `module.json` adds one row per context to the trigger table of `.sdd/knowledge/README.md`, the
-  `packages/web-lint` row to "Apps e pacotes" in `.sdd/MAP.md`, and the `lint` field: the root
+  `packages/web-lint` and `packages/security-headers` rows to "Apps e pacotes" in `.sdd/MAP.md`,
+  and the `lint` field: the root
   `eslint.config.mjs` imports `./packages/web-lint/index.mjs` and pushes
   `webStandards({ rootDir: import.meta.dirname })` after `codeStandards()`. The root `package.json`
   gets no dependency; the package brings its own.
@@ -30,12 +32,13 @@ keep up with every Next release.
 - The contexts point to `security.md` §1, §2, §3 and §8, `code.md` §1 and `release.md` §4 instead of
   repeating them, and each section of `accessibility.md` and `web-security.md` names the rules that
   enforce it.
-- The CSP and headers helper comes in a later delivery (#72), and the browser accessibility check
-  is the separate `playwright` module, opted into with `--modules web-next,playwright`.
+- The module does not write the app's `proxy.ts`: the app calls `packages/security-headers` from
+  its own, as the package README shows. The browser accessibility check is the separate
+  `playwright` module, opted into with `--modules web-next,playwright`.
 
 ## Dependencies
 
-All exact, past the 7 day minimum release age, with no advisory of their own in `pnpm audit`:
+`packages/security-headers` has none. Those of `packages/web-lint` are all exact, past the 7 day minimum release age, with no advisory of their own in `pnpm audit`:
 
 | Package | Why |
 |---|---|

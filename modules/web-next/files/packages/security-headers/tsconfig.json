@@ -1,0 +1,7 @@
+{
+  "extends": "@{{NPM_SCOPE}}/tsconfig/base.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["*.ts", "*.mts"]
+}

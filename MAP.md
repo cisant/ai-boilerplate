@@ -50,8 +50,8 @@ Dependabot alerts and security updates. Releases are tags (`v<version>`), never 
 See [`modules/README.md`](modules/README.md). `llm` and `web-next` are installable and the smoke job
 applies each on top of the core; `web-next` ships its accessibility, design system and web security
 contexts and `packages/web-lint`, the lint of the apps under `apps/` (`jsx-a11y-x`, the Next plugin
-and its own rules on raw HTML and secret `NEXT_PUBLIC_` names), with the security headers helper to
-come; the rest is planned.
+and its own rules on raw HTML and secret `NEXT_PUBLIC_` names), and `packages/security-headers`, the
+CSP with a nonce per request and the security headers for the app's proxy; the rest is planned.
 
 ## Known gaps
 
