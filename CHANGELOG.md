@@ -130,6 +130,18 @@ version.
   does a commit message or issue body that cites a blocked command: the hook judges the program
   that runs. It holds with or without the planned `database` module. `security.md` §7 and both
   maps say what it blocks.
+- `database` module, installable with `--modules database` (#122, from #120 and #128): instructions
+  for any relational database and ORM, with a Prisma section, and no package. It brings
+  `contexts/database.md` (forward-only migrations with the generated SQL read in the pull request,
+  what is destructive and what it requires, a DML-only role for the app and another for
+  migrations, one client per process with a bounded pool and short transactions, data operations,
+  personal data at rest, and §7 with only what is Prisma's: the exact stable version, Prisma 7,
+  `migrate dev --create-only`, the rename that becomes a `DROP`, and what the core's guard refuses)
+  and the `migracao.md` and `operacao-de-dados.md` playbooks. Installer: a new
+  `MODULE_PLAYBOOK_ROWS` placeholder at the end of the index of `.sdd/knowledge/playbooks/README.md`
+  lets a module list its playbooks there; a project applied before gets the rows to add by hand.
+  The smoke job runs with the module. The test that fails a destructive migration without an ADR
+  comes with #123.
 
 ### Changed
 
