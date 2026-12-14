@@ -4,7 +4,7 @@ Optional packs applied on top of `core/` with `--modules`. Each module is a fold
 
 - `files/`: copied into the project like `core/` (placeholders filled, nothing overwritten). A
   module is installable once this folder exists.
-- `module.json` (optional), with two fields:
+- `module.json` (optional), with three fields:
   - `rows`: the rows the module adds to tables of `core` files, by placeholder.
     `MODULE_CONTEXT_ROWS` goes to the trigger table of `.sdd/knowledge/README.md`,
     `MODULE_PACKAGE_ROWS` to "Apps e pacotes" and `MODULE_LOOKUP_ROWS` to "Onde procurar" in
@@ -22,10 +22,18 @@ Optional packs applied on top of `core/` with `--modules`. Each module is a fold
     package so its folder does not start with the name of another package's folder: Vitest takes
     `packages/eslint-config-web` for part of `packages/eslint-config`, whose coverage then counts
     the module's files.
+  - `gates`: the paths the module adds as gates, such as `["packages/web-lint/"]`: a file or
+    folder in the project whose change alters what the agent does or what CI and lint block, like
+    the module's lint package. Each gets a line in `.github/CODEOWNERS` and an entry in the
+    `gate:human` list of `.sdd/EXECUTION-CONTRACT.md` §3.2 and the lists that mirror it
+    (`.sdd/REVIEW-CONTRACT.md`, `security.md` §6), so a change to it needs the owner's review and
+    `/next` never merges it alone. The project's `scripts/scripts.test.mjs` checks the contract
+    list against `CODEOWNERS`. A path is relative to the project root, without a leading `/`; end
+    a folder with `/`.
 
   When the file already existed (the module joins a project applied before), the installer prints
-  the rows or the lint lines to add by hand. No placeholder is left in a project, with or without
-  modules.
+  the rows, the lint lines or the gate lines to add by hand. No placeholder is left in a project,
+  with or without modules.
 - `README.md`: what it adds, which `core` files it extends and how.
 
 A module only adds. It brings its own `.sdd/knowledge/contexts/<area>.md`, lint blocks, CI jobs

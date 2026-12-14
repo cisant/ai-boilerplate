@@ -25,11 +25,13 @@ import {
 } from './apply.constants.mjs';
 import {
   classifyFile,
+  collectModuleGates,
   collectModuleLint,
   collectModuleRows,
   destinationPath,
   displayTarget,
   fillPlaceholders,
+  gatesToAddByHand,
   hashToRecord,
   lintToAddByHand,
   parseArguments,
@@ -76,6 +78,8 @@ const collected = collectModuleRows(manifests);
 if (collected.error) fail(collected.error);
 const collectedLint = collectModuleLint(manifests);
 if (collectedLint.error) fail(collectedLint.error);
+const collectedGates = collectModuleGates(manifests);
+if (collectedGates.error) fail(collectedGates.error);
 
 const { version } = JSON.parse(readFileSync(join(BOILERPLATE_ROOT, 'package.json'), 'utf8'));
 const values = placeholderValues({
@@ -83,6 +87,7 @@ const values = placeholderValues({
   version,
   date: new Date().toISOString().slice(0, 10),
   moduleLines: { ...collected.rows, ...collectedLint.lines },
+  gatePaths: collectedGates.paths,
 });
 
 const sources = [
@@ -153,10 +158,11 @@ if (identical.length > 0) report.push(MESSAGES.identical(identical.length));
 if (projectChanged.length > 0) report.push(MESSAGES.projectChanged(projectChanged.length));
 report.push(...listed(MESSAGES.templateChangedHeader, templateChanged));
 report.push(...listed(MESSAGES.bothChangedHeader, bothChanged));
-// An identical table or lint config already has the module lines; any other existing one may lack them
+// An identical table, lint config or gate list already has the module lines; any other existing one may lack them
 const existingPaths = [...projectChanged, ...templateChanged, ...bothChanged];
 report.push(...rowsToAddByHand({ moduleRows: collected.rows, existingPaths }).map(MESSAGES.rowsByHand));
 report.push(...lintToAddByHand({ moduleLint: collectedLint.lines, existingPaths }).map(MESSAGES.lintByHand));
+report.push(...gatesToAddByHand({ paths: collectedGates.paths, owner: values.OWNER, existingPaths }));
 if (settings.owner === null) report.push(MESSAGES.missingOwner);
 if (!settings.dryRun) report.push(MESSAGES.nextSteps(displayTarget({ cwd: process.cwd(), target })));
 process.stdout.write(`${report.join('\n')}\n`);

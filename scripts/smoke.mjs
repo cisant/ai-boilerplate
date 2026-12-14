@@ -2,10 +2,11 @@
 // End-to-end proof: applies the boilerplate to a throwaway project, installs it and runs that
 // project's own gates. What passes here is what a new project gets on its first `pnpm verify`.
 // It applies from a copy of what npm packs, which also holds the fixture modules (lint-fixture).
-// A module with a lint block also gets a planted violation that its block must fail.
+// A module with a lint block also gets a planted violation that its block must fail, and a module
+// with gates has each one checked in CODEOWNERS and the gate:human list.
 // Usage: node scripts/smoke.mjs [--modules a,b] [--keep]
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -58,6 +59,20 @@ step({
   command: 'sh',
   args: ['-c', "! grep -rIn --exclude-dir=node_modules -E '\\{\\{[A-Z_]+\\}\\}' ."],
 });
+
+// Each gate a module declares is owned in CODEOWNERS and named in the contract's gate:human list
+// (#114). pnpm verify then runs the project's own test that checks one against the other.
+for (const module of moduleList.split(',').filter(Boolean)) {
+  const manifest = JSON.parse(readFileSync(join(dirname(applyScript), 'modules', module, 'module.json'), 'utf8'));
+  for (const gate of manifest.gates ?? []) {
+    const title = `the ${module} gate ${gate} is in CODEOWNERS and in the gate:human list`;
+    process.stdout.write(`\n▶ ${title}\n`);
+    const owners = readFileSync(join(project, '.github', 'CODEOWNERS'), 'utf8');
+    const contract = readFileSync(join(project, '.sdd', 'EXECUTION-CONTRACT.md'), 'utf8');
+    if (!owners.includes(`\n/${gate} `) || !contract.includes(`\`${gate}\``)) stepFailed(title);
+  }
+}
+
 step({ title: 'pnpm install', command: 'pnpm', args: ['install'] });
 
 // Claude Code puts parallel sessions' worktrees in .claude/worktrees/: their files are not the

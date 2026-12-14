@@ -14,4 +14,4 @@
 /.gitleaks.toml    @{{OWNER}}
 /eslint.config.mjs           @{{OWNER}}
 /packages/eslint-config/     @{{OWNER}}
-/pnpm-workspace.yaml         @{{OWNER}}
+/pnpm-workspace.yaml         @{{OWNER}}{{MODULE_GATE_OWNERS}}

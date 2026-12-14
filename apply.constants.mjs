@@ -31,6 +31,18 @@ export const MODULE_ROW_TARGETS = {
 // that sits at the end of a line, so it vanishes when no module brings lint.
 export const MODULE_LINT_TARGET = 'eslint.config.mjs';
 export const MODULE_LINT_FIELDS = { imports: 'MODULE_LINT_IMPORTS', blocks: 'MODULE_LINT_BLOCKS' };
+// Paths a module adds as gates (module.json "gates"): a line each in CODEOWNERS, and a name each in
+// the gate:human list of the contract §3.2 and in the lists that mirror it. Both placeholders sit at
+// the end of the last entry, so they vanish when no module declares a gate.
+export const MODULE_GATE_OWNERS = { placeholder: 'MODULE_GATE_OWNERS', file: '.github/CODEOWNERS' };
+export const MODULE_GATE_LIST = {
+  placeholder: 'MODULE_GATE_LIST',
+  files: ['.sdd/EXECUTION-CONTRACT.md', '.sdd/REVIEW-CONTRACT.md', '.sdd/knowledge/contexts/security.md'],
+};
+// A folder or file inside the project, as CODEOWNERS and the contract name it: no leading slash, no ..
+export const GATE_PATH = /^(?!.*(^|\/)\.\.?(\/|$))[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*\/?$/;
+// CODEOWNERS lines line up their owner at this column, as the core's own second block does
+export const CODEOWNERS_OWNER_COLUMN = 29;
 
 export const USAGE = `Usage: apply.mjs --target <dir> [--owner <github-user-or-team>] [--name <project>] [--scope <npm-scope>] [--modules a,b] [--dry-run]
 
@@ -72,6 +84,12 @@ export const MESSAGES = {
     `Module "${module}" has lint field "${field}", which is not one of: ${Object.keys(MODULE_LINT_FIELDS).join(', ')}.`,
   lintByHand: ({ file, lines }) =>
     `${file} already existed: add the module lint by hand, each import after the codeStandards import and each push after \`const config = codeStandards(...)\`:\n${lines.map((line) => `  ${line}`).join('\n')}`,
+  invalidGates: (module, gate) =>
+    `Module "${module}" declares gate ${JSON.stringify(gate)}: "gates" is a list of paths inside the project, such as "packages/name/".`,
+  gateOwnersByHand: ({ file, lines }) =>
+    `${file} already existed: add these lines by hand, so the module gates need the owner's review:\n${lines.map((line) => `  ${line}`).join('\n')}`,
+  gateListByHand: ({ file, lines }) =>
+    `${file} already existed: add these paths to its list of gates (gate:human) by hand:\n${lines.map((line) => `  ${line}`).join('\n')}`,
   nextSteps: (target) => `Next steps, in order. An agent relaying them gives the dev only the next one and waits for its result:
   cd ${target}
   git init -b main            # if it is not a repository yet

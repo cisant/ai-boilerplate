@@ -7,7 +7,7 @@ applied project. **Planned** is the roadmap.
 
 | Path | What it does | Status |
 |---|---|---|
-| `apply.mjs`, `apply.rules.mjs`, `apply.constants.mjs` | Copies `core/` and modules, fills placeholders, adds each module's rows (`module.json` `rows`) to the core tables and its lint blocks (`module.json` `lint`) to `eslint.config.mjs`, never overwrites (groups each existing file by what changed since it was applied, and prints the rows or lint lines a file that already existed did not get), writes `.boilerplate.json` with a hash per applied file | Implemented |
+| `apply.mjs`, `apply.rules.mjs`, `apply.constants.mjs` | Copies `core/` and modules, fills placeholders, adds each module's rows (`module.json` `rows`) to the core tables its lint blocks (`module.json` `lint`) to `eslint.config.mjs` and its gates (`module.json` `gates`) to `.github/CODEOWNERS` and the `gate:human` lists, never overwrites (groups each existing file by what changed since it was applied, and prints the rows, lint lines or gate lines a file that already existed did not get), writes `.boilerplate.json` with a hash per applied file | Implemented |
 | `apply.test.mjs` | Installer tests (`node:test`) | Implemented |
 | `scripts/smoke.mjs` | Applies to a throwaway project (core alone, or with `--modules`), installs, runs `pnpm verify` and `pnpm test:coverage`; with a module that brings lint (`lint-fixture`, `web-next`), also expects its lint block to fail a planted violation | Implemented |
 | `scripts/boilerplate-copy.mjs`, `scripts/fixtures/modules/` | A copy of what npm packs plus the fixture modules, which only the tests and the smoke test can apply (`lint-fixture`: a lint block) | Implemented |
