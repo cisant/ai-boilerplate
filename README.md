@@ -88,21 +88,20 @@ the kit's or their own.
 | Hidden Unicode | No zero-width, tag or bidirectional character hides an instruction from the reviewer or makes code read differently from how it runs | `scripts/check-unicode.mjs` in `pnpm verify` | Tool |
 | Docs | Docs never link to files that do not exist | `scripts/check-doc-refs.mjs` in `pnpm verify` | Tool |
 | Types | `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax` | `tsc` in `pnpm verify` and CI | Tool |
-| Process | One folder per demand with plan, record and validation; ADRs; a threat model per milestone; an issue queue with `status:*` and `gate:human` labels; an independent review that never runs in the session that wrote the code | `.sdd/`, `/next`, `/review`, `/auditar` | Question at the right moment |
+| Process | One folder per demand with plan, record and validation; ADRs; a threat model per milestone; an issue queue with `status:*` and `gate:human` labels; an independent review that never runs in the session that wrote the code | `.sdd/`, `/next`, `/review` | Question at the right moment |
 | Git | No push to `main` by any refspec | `.githooks/` (tested), branch protection where available | Lock |
 | CI | Every job aggregated in one required check, `ci-ok`; jobs for pieces that do not exist yet are skipped by bootstrap guards, never by hand | `.github/workflows/ci.yml` | Lock |
-| Coding agents | Agents cannot read `.env*`, push to `main`, force push or skip hooks; the auditor agent is read-only in fact, not by promise | `.claude/settings.json` plus PreToolUse hooks (tested) | Lock |
+| Coding agents | Agents cannot read `.env*`, push to `main`, force push or skip hooks | `.claude/settings.json` plus PreToolUse hooks (tested) | Lock |
 | Code | One responsibility per file, constants and types in their own files, error messages as constants, no `else` after `return`, no nested ternaries, no `any`, no floating promises, exhaustive `switch` | ESLint with type information, `eslint-disable` turned off (`noInlineConfig`), a fixture per rule proving it fires | Standard |
-| Validation | Zod at every boundary, schemas declare their type (`satisfies z.ZodType<T>`), `process.env` read only in the env module (`env.ts`) | Lint rules plus the auditor | Standard |
+| Validation | Zod at every boundary, schemas declare their type (`satisfies z.ZodType<T>`), `process.env` read only in the env module (`env.ts`) | Lint rules plus `/review` | Standard |
 | Tests | Coverage floor of 80% on lines, functions, branches and statements; a new app or package with TypeScript cannot skip it | `vitest.config.mts` thresholds, `scripts/check-coverage.mjs` in `pnpm verify` and CI | Standard |
 | Commits | Conventional Commits with a `Refs:` footer | `.githooks/commit-msg` (tested) | Standard |
 
 ## Autonomous mode
 
 `/next` takes the next `status:ready` issue from the GitHub queue and carries it to a pull request:
-plan, tests for the acceptance criteria first, code, `pnpm verify`, `/auditar` when the change
-touches security, a gate or a new dependency, then the PR. It
-handles one issue per session and ends with `NEXT: CONTINUE` or `NEXT: STOP`. Run it yourself, one
+plan, tests for the acceptance criteria first, code, `pnpm verify`, then the PR. It handles one
+issue per session and ends with `NEXT: CONTINUE` or `NEXT: STOP`. Run it yourself, one
 issue at a time, or in a loop with a fresh session per issue, so the context never grows, with the
 per-issue budget from the brief:
 

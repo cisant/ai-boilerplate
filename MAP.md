@@ -37,7 +37,7 @@ Dependabot alerts and security updates. Releases are tags (`v<version>`), never 
 | Design and targets | `.sdd/features/template/DESIGN.md` (when a design doc is mandatory, and its template), `.sdd/NON-FUNCTIONAL-REQUIREMENTS.md` (targets as numbers) | Implemented |
 | TypeScript | `packages/tsconfig/base.json` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) | Implemented |
 | Formatting | Prettier (`.prettierrc.json`), checked in `pnpm verify` and CI | Implemented |
-| Claude Code | `.claude/settings.json` (MCP servers only by explicit list; the writes `/next` needs run without a prompt), `hooks/guard.mjs` (also checks that `main` requires `ci-ok` before `gh pr merge`), `hooks/node-env.mjs` (SessionStart: puts the installed Node that fits `.nvmrc` and `engines` first in the session's `PATH`, or says what to install), `scripts/next-check.mjs` (reads of the protection, the brief's approvers, the agent's account, the issue approval and the approvers' comments), read-only auditor with its own hook, `/next` (one issue per session), `/review`, `/bootstrap`, `/brainstorm` (from an idea to the brief and draft issues), `/auditar` | Implemented |
+| Claude Code | `.claude/settings.json` (MCP servers only by explicit list; the writes `/next` needs run without a prompt), `hooks/guard.mjs` (also checks that `main` requires `ci-ok` before `gh pr merge`), `hooks/node-env.mjs` (SessionStart: puts the installed Node that fits `.nvmrc` and `engines` first in the session's `PATH`, or says what to install), `scripts/next-check.mjs` (reads of the protection, the brief's approvers, the agent's account, the issue approval and the approvers' comments), `/next` (one issue per session), `/review`, `/bootstrap`, `/brainstorm` (from an idea to the brief and draft issues) | Implemented |
 | Git hooks | `.githooks/pre-push` (main), activated by `prepare` | Implemented |
 | CI | `.github/workflows/ci.yml` with bootstrap guards and `ci-ok`, where a module adds its jobs behind a guard; `ai-review.yml` off by default | Implemented |
 | End-to-end tests | `pnpm test:e2e` (turbo, in `pnpm verify`): runs the `test:e2e` script a module's package brings; nothing to run in the core alone | Implemented |
@@ -64,8 +64,8 @@ planned.
 
 - The Claude Code hooks are tested by feeding them the documented hook input, and the registered
   command strings are run through `sh` (path fallback, blocking when the script cannot run). That
-  Claude Code itself loads them from `.claude/settings.json` and the auditor frontmatter is only
-  exercised inside a real session.
+  Claude Code itself loads them from `.claude/settings.json` is only exercised inside a real
+  session.
 - The autonomous loop ran end to end on 2026-12-10 in a throwaway project applied from this
   repository (`cisant/ai-boilerplate-sandbox`, `main` protected with `ci-ok`), with project
   settings only and no prompt: a plain issue squash-merged behind `ci-ok`, an ambiguous one
@@ -73,5 +73,3 @@ planned.
   request open, then `NEXT: STOP` on the empty queue (#14). Still manual: accepting the workspace
   trust dialog once per clone, and commands outside the `allow` list (a project's own new scripts,
   `node --test`) are refused, so the agent falls back to `pnpm verify`.
-- Project-level frontmatter hooks of a subagent run only after the workspace trust dialog is
-  accepted; until then the auditor's read-only hook does not run (the project guard does).

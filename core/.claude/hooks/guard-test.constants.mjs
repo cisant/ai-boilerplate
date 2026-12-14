@@ -5,13 +5,9 @@ import { NODE_MANAGERS } from './node-runtime.constants.mjs';
 
 export const HOOKS_DIR = dirname(fileURLToPath(import.meta.url));
 export const GUARD = join(HOOKS_DIR, 'guard.mjs');
-export const READONLY_BASH = join(HOOKS_DIR, 'readonly-bash.mjs');
 export const NODE_ENV_HOOK = join(HOOKS_DIR, 'node-env.mjs');
 export const PROJECT_ROOT = dirname(dirname(HOOKS_DIR));
 export const SETTINGS = join(PROJECT_ROOT, '.claude', 'settings.json');
-export const AUDITOR_AGENT = join(PROJECT_ROOT, '.claude', 'agents', 'auditor-padroes.md');
-// The auditor frontmatter keeps its hook command on one single-quoted YAML line.
-export const AGENT_HOOK_COMMAND_PATTERN = /^\s*command: '(.+)'$/m;
 
 // Isolates the temporary repositories from the developer's global git config
 export const GIT_ENV = {
@@ -158,90 +154,3 @@ export const AUTONOMOUS_DENY = [
 
 // Run from main with no refspec: the current branch is the target
 export const BLOCKED_ON_MAIN = ['git push', 'git push origin', 'git push -u origin'];
-
-export const READ_ONLY_COMMANDS = [
-  'git status --porcelain',
-  'git diff --name-only main...HEAD',
-  'git diff --stat HEAD~1',
-  'git log --oneline -5 --format="%h %s"',
-  'git show HEAD:package.json',
-  'git ls-files packages',
-  "git diff main...HEAD -- 'packages/*.ts'",
-  'git diff main...HEAD -- .env.example',
-  'git grep -n checkAuditorCommand',
-  "git grep -n -e 'pnpm lint' -- '*.mjs'",
-  'git grep -l --cached TODO',
-  'git grep -n -e foo --or -e bar',
-  'git grep --no-untracked foo',
-  'pnpm lint',
-  'pnpm typecheck',
-  'export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh"; nvm use; pnpm lint',
-];
-
-export const WRITING_COMMANDS = [
-  // Out of the list
-  'git commit -m x',
-  'git push origin feat/x',
-  'git checkout main',
-  'git -C ../other log',
-  'pnpm install',
-  'pnpm test',
-  'pnpm lint --fix',
-  'pnpm --filter @acme/web run lint',
-  'rm file.ts',
-  'cat package.json',
-  'find . -delete',
-  'curl https://example.com',
-  'node script.mjs',
-  'export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh"; nvm use; git status',
-  // Chaining, redirection and substitution
-  'git status; rm x',
-  'git status && rm x',
-  'git diff | sh',
-  'git diff > out.txt',
-  'git log $(touch x)',
-  'git log `touch x`',
-  'git log "$(touch x)"',
-  'git status\nrm x',
-  'git status &',
-  // Expansions the shell does after the check
-  'git diff --{output=x,stat}',
-  'git diff --outp*',
-  'git log =(touch x)',
-  'git show ~/.ssh/id_rsa',
-  'git diff ${HOME}',
-  // Options and paths that write, run or read outside the repository
-  'git diff --output=x',
-  'git diff --output x',
-  "git diff '--output=x'",
-  'git diff --ext-diff',
-  'git diff --no-index a b',
-  'git diff /etc/passwd x',
-  'git diff ../other/file x',
-  'git show HEAD:.env',
-  'git diff -- .env.local',
-  'git log -- packages/.ENV',
-  'git status "unclosed',
-  // git grep options that read outside the index or run a pager, also abbreviated or clustered
-  'git grep --untracked KEY',
-  'git grep --untr KEY',
-  'git grep --no-index KEY',
-  'git grep --no-ind KEY',
-  'git grep -O KEY',
-  'git grep -Oless KEY',
-  'git grep -iO KEY',
-  'git grep --open-files-in-pager KEY',
-  'git grep --open=less KEY',
-  'git grep KEY -- .env',
-  'git grep KEY -- ../other',
-];
-
-// A repository where git grep finds the tracked symbol and never the secrets beside it
-export const GREP_SECRET = 'SECRET_VALUE';
-export const GREP_SYMBOL = 'trackedSymbol';
-export const GREP_REPO_FILES = [
-  { path: 'tracked.mjs', content: `export const ${GREP_SYMBOL} = 1;\n`, tracked: true },
-  { path: '.gitignore', content: '.env\n', tracked: true },
-  { path: '.env', content: `${GREP_SECRET}=1\n`, tracked: false },
-  { path: 'untracked.mjs', content: `// ${GREP_SECRET}\n`, tracked: false },
-];
