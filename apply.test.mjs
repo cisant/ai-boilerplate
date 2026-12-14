@@ -7,16 +7,21 @@ import { dirname, join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { FILE_STATES, MANIFEST_FILE } from './apply.constants.mjs';
+import { FILE_STATES, LICENSE_EXCEPTIONS_ANCHOR, MANIFEST_FILE } from './apply.constants.mjs';
 import { parseApprovers } from './core/.claude/scripts/next-check.rules.mjs';
 import {
+  addLicenseExceptions,
+  ciToAddByHand,
   classifyFile,
+  collectModuleCi,
+  collectModuleLicenseExceptions,
   collectModuleLint,
   collectModuleRows,
   destinationPath,
   displayTarget,
   fillPlaceholders,
   hashToRecord,
+  licenseToAddByHand,
   lintToAddByHand,
   parseArguments,
   placeholderValues,
@@ -175,6 +180,78 @@ describe('module lint', () => {
     assert.deepEqual(lintToAddByHand({ moduleLint, existingPaths: ['AGENTS.md'] }), []);
     const noLint = { MODULE_LINT_IMPORTS: [], MODULE_LINT_BLOCKS: [] };
     assert.deepEqual(lintToAddByHand({ moduleLint: noLint, existingPaths: ['eslint.config.mjs'] }), []);
+  });
+});
+
+describe('module CI', () => {
+  test('adds each guard to detect, each job after the core ones and each job to the needs of ci-ok', () => {
+    const collected = collectModuleCi([
+      {
+        module: 'a',
+        ci: { detect: { a_on: 'test -f a' }, jobs: { 'a-job': 'name: a\nsteps:\n\n  - run: pnpm a\n' } },
+      },
+      { module: 'b' },
+    ]);
+    assert.deepEqual(collected.lines, {
+      MODULE_CI_OUTPUTS: ['      a_on: ${{ steps.detect.outputs.a_on }}'],
+      MODULE_CI_DETECT: ['            echo "a_on=$(test -f a && echo true || echo false)"'],
+      MODULE_CI_JOBS: ['', '  a-job:', '    name: a', '    steps:', '', '      - run: pnpm a'],
+      MODULE_CI_NEEDS: ['      - a-job'],
+    });
+  });
+
+  test('rejects a CI field the installer does not know', () => {
+    const collected = collectModuleCi([{ module: 'a', ci: { steps: {} } }]);
+    assert.match(collected.error, /Module "a" has CI field "steps"/);
+  });
+
+  test('rejects a guard or job name that is not a plain name', () => {
+    const collected = collectModuleCi([{ module: 'a', ci: { detect: { 'on"; rm -rf': 'true' } } }]);
+    assert.match(collected.error, /Module "a" names a CI guard or job/);
+  });
+
+  test('lists the CI a workflow that already existed did not get', () => {
+    const moduleCi = { MODULE_CI_OUTPUTS: ['o'], MODULE_CI_DETECT: [], MODULE_CI_JOBS: ['j'], MODULE_CI_NEEDS: ['n'] };
+    assert.deepEqual(ciToAddByHand({ moduleCi, existingPaths: ['.github/workflows/ci.yml'] }), [
+      { file: '.github/workflows/ci.yml', lines: ['o', 'j', 'n'] },
+    ]);
+    assert.deepEqual(ciToAddByHand({ moduleCi, existingPaths: ['AGENTS.md'] }), []);
+  });
+});
+
+describe('module license exceptions', () => {
+  const policy = '{\n  "allowed": ["MIT"],\n  "exceptions": []\n}\n';
+  const exception = { package: 'p', reason: 'test only' };
+
+  test('merges the exceptions of every module', () => {
+    const collected = collectModuleLicenseExceptions([
+      { module: 'a', manifest: { licenseExceptions: [exception] } },
+      { module: 'b', manifest: {} },
+    ]);
+    assert.deepEqual(collected.exceptions, [exception]);
+  });
+
+  test('rejects an exception without the package or the reason', () => {
+    for (const incomplete of [{ package: 'p' }, { package: ' ', reason: 'r' }]) {
+      const collected = collectModuleLicenseExceptions([{ module: 'a', manifest: { licenseExceptions: [incomplete] } }]);
+      assert.match(collected.error, /Module "a" has a license exception without/);
+    }
+  });
+
+  test('puts the exceptions in place of the empty list, as Prettier writes them', () => {
+    assert.equal(addLicenseExceptions({ text: policy, exceptions: [] }), policy);
+    assert.equal(
+      addLicenseExceptions({ text: policy, exceptions: [exception] }),
+      '{\n  "allowed": ["MIT"],\n  "exceptions": [\n    {\n      "package": "p",\n      "reason": "test only"\n    }\n  ]\n}\n',
+    );
+  });
+
+  test('lists the exceptions a policy that already existed did not get', () => {
+    const existingPaths = ['.github/license-policy.json'];
+    assert.deepEqual(licenseToAddByHand({ exceptions: [exception], existingPaths }), [
+      { file: '.github/license-policy.json', exceptions: [exception] },
+    ]);
+    assert.deepEqual(licenseToAddByHand({ exceptions: [], existingPaths }), []);
   });
 });
 
@@ -351,9 +428,21 @@ describe('apply.mjs', () => {
       '.sdd/MAP.md',
       '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md',
       'eslint.config.mjs',
+      '.github/workflows/ci.yml',
     ]) {
       assert.doesNotMatch(readFileSync(join(target, file), 'utf8'), /MODULE_/, file);
     }
+  });
+
+  test('a module without CI leaves the workflow and the license policy as the core alone has them', () => {
+    const target = join(sandbox, 'llm-ci-app');
+    apply(['--target', target, '--owner', 'octocat', '--modules', 'llm']);
+    const core = (path) => readFileSync(join(dirname(APPLY), 'core', path), 'utf8');
+    assert.equal(
+      readFileSync(join(target, '.github/workflows/ci.yml'), 'utf8'),
+      core('.github/workflows/ci.yml').replace(/\{\{MODULE_CI_[A-Z]+\}\}/g, ''),
+    );
+    assert.equal(readFileSync(join(target, '.github/license-policy.json'), 'utf8'), core('.github/license-policy.json'));
   });
 
   test('a module without lint leaves the lint config as the core alone has it', () => {
@@ -402,6 +491,64 @@ describe('apply.mjs', () => {
     });
   });
 
+  describe('with a module that brings CI and license exceptions', () => {
+    let applyWithFixtures;
+
+    before(() => {
+      const script = copyBoilerplate({ into: join(sandbox, 'boilerplate-ci') });
+      applyWithFixtures = (args) => spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' });
+    });
+
+    test('puts its guard in detect, its job before ci-ok and the job in the needs of ci-ok', () => {
+      const target = join(sandbox, 'ci-app');
+      const result = applyWithFixtures(['--target', target, '--owner', 'octocat', '--modules', 'ci-fixture']);
+
+      assert.equal(result.status, 0, result.stderr);
+      const workflow = readFileSync(join(target, '.github/workflows/ci.yml'), 'utf8');
+      assert.match(
+        workflow,
+        /images: \$\{\{ steps\.detect\.outputs\.images \}\}\n {6}ci_fixture: \$\{\{ steps\.detect\.outputs\.ci_fixture \}\}\n/,
+      );
+      assert.match(
+        workflow,
+        /echo false\)"\n {12}echo "ci_fixture=\$\(test -f packages\/ci-fixture\/package\.json && echo true \|\| echo false\)"\n/,
+      );
+      assert.match(
+        workflow,
+        /exit \$status\n\n {2}ci-fixture:\n {4}name: ci-fixture\n {4}needs: detect\n {4}if: needs\.detect\.outputs\.ci_fixture == 'true'\n[\s\S]* {6}- run: pnpm test:e2e\n\n {2}ci-ok:\n/,
+      );
+      assert.match(workflow, /\n {6}- trivy\n {6}- ci-fixture\n/);
+    });
+
+    test('adds its license exceptions to the policy', () => {
+      const target = join(sandbox, 'ci-license-app');
+      applyWithFixtures(['--target', target, '--owner', 'octocat', '--modules', 'ci-fixture']);
+      const policy = JSON.parse(readFileSync(join(target, '.github/license-policy.json'), 'utf8'));
+      assert.deepEqual(
+        policy.exceptions.map((exception) => exception.package),
+        ['ci-fixture-excepted'],
+      );
+    });
+
+    test('prints the CI and the exceptions to add by hand to a project applied before, and changes neither', () => {
+      const target = join(sandbox, 'later-ci-app');
+      applyWithFixtures(['--target', target, '--owner', 'octocat']);
+      const workflow = readFileSync(join(target, '.github/workflows/ci.yml'), 'utf8');
+      const policy = readFileSync(join(target, '.github/license-policy.json'), 'utf8');
+
+      const result = applyWithFixtures(['--target', target, '--owner', 'octocat', '--modules', 'ci-fixture']);
+
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(readFileSync(join(target, '.github/workflows/ci.yml'), 'utf8'), workflow);
+      assert.equal(readFileSync(join(target, '.github/license-policy.json'), 'utf8'), policy);
+      assert.match(
+        result.stdout,
+        /ci\.yml already existed: add the module CI by hand[^\n]*\n {6}ci_fixture: [^\n]*\n {12}echo "ci_fixture=[^\n]*\n\n {2}ci-fixture:\n[\s\S]*\n {6}- ci-fixture\n/,
+      );
+      assert.match(result.stdout, /license-policy\.json already existed: add these exceptions[^\n]*\n\[\n {2}\{\n {4}"package": "ci-fixture-excepted"/);
+    });
+  });
+
   test('shows the rows to add by hand when a module joins an existing project', () => {
     const target = join(sandbox, 'later-llm-app');
     apply(['--target', target, '--owner', 'octocat']);
@@ -433,5 +580,11 @@ describe('what the core ships', () => {
   test('the license policy has no exceptions', () => {
     const policyPath = join(dirname(APPLY), 'core', '.github', 'license-policy.json');
     assert.deepEqual(JSON.parse(readFileSync(policyPath, 'utf8')).exceptions, []);
+  });
+
+  // The installer puts a module's exceptions in place of this exact text
+  test('the license policy holds the empty exceptions list once', () => {
+    const policy = readFileSync(join(dirname(APPLY), 'core', '.github', 'license-policy.json'), 'utf8');
+    assert.equal(policy.split(LICENSE_EXCEPTIONS_ANCHOR).length, 2);
   });
 });

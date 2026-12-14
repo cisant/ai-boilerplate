@@ -5,6 +5,9 @@
 # by the demand that creates the piece. Putting a guard back, or loosening one, counts as loosening
 # a check and is forbidden (.sdd/EXECUTION-CONTRACT.md §2).
 #
+# An applied module adds its jobs after the core ones, each behind a guard of `detect`, and lists
+# them in the `needs` of `ci-ok`.
+#
 # Actions pinned by SHA and images by digest (.sdd/knowledge/contexts/security.md §5).
 # Renovate keeps them current (.github/renovate.json).
 
@@ -33,7 +36,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       build: ${{ steps.detect.outputs.build }}
-      images: ${{ steps.detect.outputs.images }}
+      images: ${{ steps.detect.outputs.images }}{{MODULE_CI_OUTPUTS}}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: detect
@@ -45,7 +48,7 @@ jobs:
           fi
           {
             echo "build=$has_build"
-            echo "images=$(git ls-files '*Dockerfile' | grep -q . && echo true || echo false)"
+            echo "images=$(git ls-files '*Dockerfile' | grep -q . && echo true || echo false)"{{MODULE_CI_DETECT}}
           } >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
 
@@ -193,12 +196,21 @@ jobs:
             docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" \
               image --exit-code 1 --severity HIGH,CRITICAL --no-progress "ci/$name:scan" || status=1
           done
-          exit $status
+          exit $status{{MODULE_CI_JOBS}}
 
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [detect, lint, typecheck, test, build, audit, semgrep, gitleaks, trivy]
+    needs:
+      - detect
+      - lint
+      - typecheck
+      - test
+      - build
+      - audit
+      - semgrep
+      - gitleaks
+      - trivy{{MODULE_CI_NEEDS}}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

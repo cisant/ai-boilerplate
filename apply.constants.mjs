@@ -31,6 +31,23 @@ export const MODULE_ROW_TARGETS = {
 // that sits at the end of a line, so it vanishes when no module brings lint.
 export const MODULE_LINT_TARGET = 'eslint.config.mjs';
 export const MODULE_LINT_FIELDS = { imports: 'MODULE_LINT_IMPORTS', blocks: 'MODULE_LINT_BLOCKS' };
+// CI a module adds to the core workflow (module.json "ci"): `detect` gives the guards, as output name
+// and the shell test that turns it on, and `jobs` the job name and the file with its body. Each
+// placeholder sits at the end of a line of the workflow, so it vanishes when no module brings CI.
+export const MODULE_CI_TARGET = '.github/workflows/ci.yml';
+export const MODULE_CI_FIELDS = ['detect', 'jobs'];
+export const MODULE_CI_PLACEHOLDERS = {
+  outputs: 'MODULE_CI_OUTPUTS',
+  detect: 'MODULE_CI_DETECT',
+  jobs: 'MODULE_CI_JOBS',
+  needs: 'MODULE_CI_NEEDS',
+};
+// Guard and job names go into YAML keys and a shell echo: plain names only
+export const CI_NAME = /^[a-z][a-z0-9_-]*$/;
+// License exceptions a module brings (module.json "licenseExceptions") replace the empty list of the
+// core policy, which stays valid JSON for the core's own license test.
+export const MODULE_LICENSE_TARGET = '.github/license-policy.json';
+export const LICENSE_EXCEPTIONS_ANCHOR = '"exceptions": []';
 
 export const USAGE = `Usage: apply.mjs --target <dir> [--owner <github-user-or-team>] [--name <project>] [--scope <npm-scope>] [--modules a,b] [--dry-run]
 
@@ -70,6 +87,17 @@ export const MESSAGES = {
     `${file} already existed: add these rows to its table by hand:\n${rows.map((row) => `  ${row}`).join('\n')}`,
   unknownLintField: (module, field) =>
     `Module "${module}" has lint field "${field}", which is not one of: ${Object.keys(MODULE_LINT_FIELDS).join(', ')}.`,
+  unknownCiField: (module, field) =>
+    `Module "${module}" has CI field "${field}", which is not one of: ${MODULE_CI_FIELDS.join(', ')}.`,
+  invalidCiName: (module, name) =>
+    `Module "${module}" names a CI guard or job "${name}": use lowercase letters, digits, dash or underscore.`,
+  missingCiJob: (module, file) => `Module "${module}" points a CI job to "${file}", which does not exist.`,
+  ciByHand: ({ file, lines }) =>
+    `${file} already existed: add the module CI by hand, in order: each output under the outputs of detect, each echo inside its step, each job before ci-ok, and each job name to the needs of ci-ok:\n${lines.join('\n')}`,
+  incompleteLicenseException: (module) =>
+    `Module "${module}" has a license exception without "package" or without "reason": each one names the package and why.`,
+  licenseByHand: ({ file, exceptions }) =>
+    `${file} already existed: add these exceptions to its "exceptions" by hand:\n${JSON.stringify(exceptions, null, 2)}`,
   lintByHand: ({ file, lines }) =>
     `${file} already existed: add the module lint by hand, each import after the codeStandards import and each push after \`const config = codeStandards(...)\`:\n${lines.map((line) => `  ${line}`).join('\n')}`,
   nextSteps: (target) => `Next steps, in order. An agent relaying them gives the dev only the next one and waits for its result:

@@ -20,17 +20,23 @@ import {
   HASH_ALGORITHM,
   MANIFEST_FILE,
   MESSAGES,
+  MODULE_LICENSE_TARGET,
   MODULE_MANIFEST,
   USAGE,
 } from './apply.constants.mjs';
 import {
+  addLicenseExceptions,
+  ciToAddByHand,
   classifyFile,
+  collectModuleCi,
+  collectModuleLicenseExceptions,
   collectModuleLint,
   collectModuleRows,
   destinationPath,
   displayTarget,
   fillPlaceholders,
   hashToRecord,
+  licenseToAddByHand,
   lintToAddByHand,
   parseArguments,
   placeholderValues,
@@ -71,19 +77,42 @@ const readModuleManifest = (module) => {
   return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
 };
 
+// A module's CI jobs, each body read from the file module.json names, relative to the module folder
+const readModuleCi = (module, ci) => {
+  if (ci?.jobs === undefined) return ci;
+  const jobs = Object.entries(ci.jobs).map(([name, file]) => {
+    const path = join(MODULES_DIR, module, file);
+    if (!existsSync(path)) fail(MESSAGES.missingCiJob(module, file));
+    return [name, readFileSync(path, 'utf8')];
+  });
+  return { ...ci, jobs: Object.fromEntries(jobs) };
+};
+
 const manifests = settings.modules.map((module) => ({ module, manifest: readModuleManifest(module) }));
 const collected = collectModuleRows(manifests);
 if (collected.error) fail(collected.error);
 const collectedLint = collectModuleLint(manifests);
 if (collectedLint.error) fail(collectedLint.error);
+const collectedCi = collectModuleCi(
+  manifests.map(({ module, manifest }) => ({ module, ci: readModuleCi(module, manifest.ci) })),
+);
+if (collectedCi.error) fail(collectedCi.error);
+const collectedLicenses = collectModuleLicenseExceptions(manifests);
+if (collectedLicenses.error) fail(collectedLicenses.error);
 
 const { version } = JSON.parse(readFileSync(join(BOILERPLATE_ROOT, 'package.json'), 'utf8'));
 const values = placeholderValues({
   settings,
   version,
   date: new Date().toISOString().slice(0, 10),
-  moduleLines: { ...collected.rows, ...collectedLint.lines },
+  moduleLines: { ...collected.rows, ...collectedLint.lines, ...collectedCi.lines },
 });
+
+const fillTemplate = ({ path, text }) => {
+  const filled = fillPlaceholders({ text, values });
+  if (path !== MODULE_LICENSE_TARGET) return filled;
+  return addLicenseExceptions({ text: filled, exceptions: collectedLicenses.exceptions });
+};
 
 const sources = [
   join(BOILERPLATE_ROOT, 'core'),
@@ -110,7 +139,7 @@ const copies = sources.flatMap((sourceRoot) =>
   listFiles(sourceRoot).map((source) => {
     const path = destinationPath({ relativePath: relative(sourceRoot, source), values });
     const destination = join(target, path);
-    const content = fillPlaceholders({ text: readFileSync(source, 'utf8'), values });
+    const content = fillTemplate({ path, text: readFileSync(source, 'utf8') });
     const templateHash = hashOf(content);
     const appliedHash = appliedHashes[path];
     const destinationHash = existsSync(destination) ? hashOf(readFileSync(destination)) : null;
@@ -153,10 +182,15 @@ if (identical.length > 0) report.push(MESSAGES.identical(identical.length));
 if (projectChanged.length > 0) report.push(MESSAGES.projectChanged(projectChanged.length));
 report.push(...listed(MESSAGES.templateChangedHeader, templateChanged));
 report.push(...listed(MESSAGES.bothChangedHeader, bothChanged));
-// An identical table or lint config already has the module lines; any other existing one may lack them
+// An identical table, lint config, workflow or license policy already has the module lines; any
+// other existing one may lack them
 const existingPaths = [...projectChanged, ...templateChanged, ...bothChanged];
 report.push(...rowsToAddByHand({ moduleRows: collected.rows, existingPaths }).map(MESSAGES.rowsByHand));
 report.push(...lintToAddByHand({ moduleLint: collectedLint.lines, existingPaths }).map(MESSAGES.lintByHand));
+report.push(...ciToAddByHand({ moduleCi: collectedCi.lines, existingPaths }).map(MESSAGES.ciByHand));
+report.push(
+  ...licenseToAddByHand({ exceptions: collectedLicenses.exceptions, existingPaths }).map(MESSAGES.licenseByHand),
+);
 if (settings.owner === null) report.push(MESSAGES.missingOwner);
 if (!settings.dryRun) report.push(MESSAGES.nextSteps(displayTarget({ cwd: process.cwd(), target })));
 process.stdout.write(`${report.join('\n')}\n`);

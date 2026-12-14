@@ -44,7 +44,7 @@ Onde as coisas estão. As regras estão em [`EXECUTION-CONTRACT.md`](EXECUTION-C
 | Caminho | O que faz | Estado |
 |---|---|---|
 | `eslint.config.mjs` | Lint único da raiz, `codeStandards()` mais os blocos dos módulos | IMPLEMENTADO |
-| `.github/workflows/ci.yml` | CI em PR e na `main`: `detect` (guardas de bootstrap), lint, formatação, typecheck, testes com cobertura, `pnpm audit`, Semgrep, gitleaks e o agregador `ci-ok` | IMPLEMENTADO |
+| `.github/workflows/ci.yml` | CI em PR e na `main`: `detect` (guardas de bootstrap), lint, formatação, typecheck, testes com cobertura, `pnpm audit`, Semgrep, gitleaks, os jobs dos módulos aplicados (cada um atrás de uma guarda do `detect`) e o agregador `ci-ok` | IMPLEMENTADO |
 | `.github/workflows/ai-review.yml` | Revisão por IA no CI, desligada até a variável `AI_REVIEW_ENABLED` valer `true` | IMPLEMENTADO (desligado) |
 | `.github/scripts/` | `review-verdict.mjs`: transforma a primeira linha do relatório da revisão no resultado do check | IMPLEMENTADO |
 | `.githooks/` | `pre-push` recusa push na `main`; `commit-msg` confere Conventional Commits e o rodapé `Refs:`. Ativados pelo `prepare` | IMPLEMENTADO |
@@ -73,6 +73,7 @@ corepack enable              # pnpm do packageManager
 pnpm install                 # também ativa os hooks de .githooks/ (script prepare)
 pnpm verify                  # §6, o mesmo que o CI: lint, formatação, typecheck, testes com cobertura, ferramental, docs, Unicode, licenças, piso de cobertura, build
 pnpm test:coverage           # testes com o piso de cobertura
+pnpm test:e2e                # testes de navegador e ponta a ponta que um módulo traga (também no verify)
 pnpm format                  # aplica o Prettier
 ```
 

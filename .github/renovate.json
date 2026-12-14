@@ -9,6 +9,9 @@
   "labels": ["dependencies"],
   "dependencyDashboard": true,
   "commitMessagePrefix": "chore(deps):",
+  "github-actions": {
+    "managerFilePatterns": ["/(^|/)modules/[^/]+/ci/[^/]+\\.ya?ml$/"]
+  },
   "packageRules": [
     {
       "description": "Lint and test tooling move together, so one PR proves the rules still fire in the smoke test",
