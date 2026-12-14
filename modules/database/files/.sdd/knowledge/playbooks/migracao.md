@@ -32,7 +32,9 @@ Prisma, os comandos estão em [`database.md`](../contexts/database.md) §7.
    leitura e escrita, ou contrair. Uma migração é um passo só.
 2. **É destrutiva?** Confira a lista do `database.md` §2. Se sim, antes de escrever qualquer coisa:
    ADR, `gate:human` na issue, release própria e backup com restauração testada
-   ([`teste-de-restauracao.md`](teste-de-restauracao.md)). Faltou um: pare e pergunte ao dev.
+   ([`teste-de-restauracao.md`](teste-de-restauracao.md)). Faltou um: pare e pergunte ao dev. Com
+   tudo pronto, a migração leva a linha `-- destrutiva: <caminho do ADR>` desde que é escrita: sem
+   ela, o `scripts/destructive-migrations.test.mjs` falha o `pnpm verify` (`database.md` §2).
 3. **Mude o esquema e gere a migração sem aplicar.**
 4. **Leia o SQL gerado** contra esta lista, e edite o que não bate com a demanda:
    - nenhum `DROP`, `TRUNCATE`, `ALTER ... TYPE` ou rename que a demanda não pediu (um rename vira

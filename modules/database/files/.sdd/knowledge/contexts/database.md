@@ -63,6 +63,24 @@ O núcleo dá a sequência (`release.md` §3). Aqui, o que ela vira numa migraç
 | `gate:human` na issue | contrato §3.2 |
 | Uma pessoa rodando em ambiente compartilhado | contrato §2 |
 
+**O teste que confere.** `scripts/destructive-migrations.test.mjs`, rodado pelo `pnpm test:tooling`
+(logo pelo `pnpm verify` e pelo CI), lê o SQL de toda migração em `prisma/migrations/*/migration.sql`,
+commitada ou nova, e falha com o arquivo e a linha em: `DROP` de tabela, coluna, schema, tipo, view ou
+constraint; `TRUNCATE`; `DELETE` ou `UPDATE` sem `WHERE`; `RENAME` de tabela ou coluna; troca de tipo
+de coluna; `SET NOT NULL`; e `ADD COLUMN ... NOT NULL` sem `DEFAULT`. Comentário não conta. A lista
+vai além da de cima de propósito: `SET NOT NULL` e coluna `NOT NULL` sem padrão quebram numa tabela
+com dado (§1), e trocar uma chave estrangeira passa por `DROP CONSTRAINT`.
+
+- **Quando o passo destrutivo é a decisão**, com tudo da tabela acima, a migração leva a linha
+  `-- destrutiva: <caminho do ADR>`, com o caminho, a partir da raiz, de um ADR que existe em
+  `.sdd/DECISIONS/` ou no `DECISIONS/` da demanda. Marcação sem ADR existente falha.
+- **Ponha a marcação ao escrever a migração**, antes de aplicá-la em qualquer banco: a ferramenta
+  guarda o conteúdo do que já rodou, e mudar o arquivo depois é editar migração aplicada (§1).
+- **Outra ferramenta de migração:** a pasta dela entra em `MIGRATION_FILES`, no
+  `destructive-migrations.constants.mjs`. O teste lê SQL do PostgreSQL.
+- Os três arquivos `scripts/destructive-migrations.*` são portões (`gate:human`, contrato §3.2): a
+  checagem não se afrouxa sem o dono ver.
+
 ## §3 Papéis do banco
 
 - **O app conecta com um papel só de DML**: `SELECT`, `INSERT`, `UPDATE` e `DELETE` nas tabelas
@@ -174,7 +192,7 @@ Só o que é do Prisma. O resto deste arquivo vale igual.
 
 - [ ] Mudança de esquema numa migração versionada, com o SQL lido no PR e o passo do expandir e contrair dito (§1).
 - [ ] Coluna nova anulável ou com padrão; `NOT NULL` só depois do backfill, em migração própria (§1).
-- [ ] Nenhum passo destrutivo nesta release, ou ADR, backup com restauração testada, `gate:human` e uma pessoa rodando (§2).
+- [ ] Nenhum passo destrutivo nesta release, ou ADR, backup com restauração testada, `gate:human` e uma pessoa rodando, com a migração marcada `-- destrutiva: <caminho do ADR>` (§2).
 - [ ] Rename pelo mapeamento do ORM ou por expandir e contrair, nunca `DROP` mais `ADD` (§2).
 - [ ] App com papel só de DML; credencial de migração fora do processo do app (§3).
 - [ ] Um client por processo, pool e timeouts limitados, transação curta (§4).
