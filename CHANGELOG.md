@@ -8,6 +8,10 @@ version.
 
 ### Fixed
 
+- `core`: the agent keeps answering in the dev's language (#103). In ai-leads, every reply switched
+  to English after a subagent reported in English. `AGENTS.md` ("Comportamento") now says the
+  conversation follows the language the dev writes in, and a report, tool output or log in another
+  language is summarized in it; code, commit and docs languages stay in the contract.
 - `core`: a branch without the harness no longer locks the agent (#100). When `guard.mjs` is
   neither at the git root nor in `$CLAUDE_PROJECT_DIR` (a `git switch` to a `main` that predates
   the harness), the hook registered in `.claude/settings.json` lets through only `git status`,

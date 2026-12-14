@@ -47,6 +47,9 @@ Classifique primeiro:
   próprio, com no máximo uma linha do que ele faz e, se quiser, quanto falta ("passo 2 de 5").
   Não repita os que já rodaram nem liste os que vêm. Espere o dev rodar ou a saída chegar; se
   falhou, resolva a falha antes do seguinte.
+- **Responda no idioma em que o dev escreve**, a conversa inteira. Relatório de subagente, saída de
+  ferramenta ou log em outro idioma não muda isso: resuma no idioma do dev. O idioma de código,
+  commit e documentação é outro assunto, no contrato ("Idioma").
 
 ## Código
 
