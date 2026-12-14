@@ -38,7 +38,11 @@ segredo num nome neutro continua sendo julgamento.
   credenciais.
 - **Headers de segurança** em toda resposta do projeto: HSTS, Content Security Policy,
   `X-Content-Type-Options: nosniff`, `Referrer-Policy` e proteção contra framing. No Next, o lugar
-  é o `middleware` do app, que monta a CSP com um nonce por requisição.
+  é o `proxy` do app (o `middleware` antes do Next 16), que chama o
+  [`packages/security-headers`](../../../packages/security-headers/README.md): `createNonce()` uma
+  vez por requisição e `buildSecurityHeaders()` com o nonce e as origens do app. A CSP nunca libera
+  `'unsafe-inline'` nem `'unsafe-eval'` em `script-src`; origem de fora entra só na diretiva que
+  precisa dela.
 - **`/.well-known/security.txt`** (RFC 9116) com `Contact` apontando para o reporte do
   [`SECURITY.md`](../../../SECURITY.md) e um `Expires` de no máximo um ano, renovado antes de
   vencer.
