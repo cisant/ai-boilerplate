@@ -142,6 +142,19 @@ version.
   lets a module list its playbooks there; a project applied before gets the rows to add by hand.
   The smoke job runs with the module. The test that fails a destructive migration without an ADR
   comes with #123.
+- The `database` module checks the migrations (#123, from #120 and #128): a `node:test` test with no
+  dependency, `scripts/destructive-migrations.test.mjs` (with its `.rules.mjs` and `.constants.mjs`),
+  run by the project's `pnpm test:tooling`, so by `pnpm verify` and the CI `test` job. It reads the
+  SQL of every `prisma/migrations/*/migration.sql`, committed or new, and fails with the file and the
+  line on a `DROP` of a table, column, schema, type, view or constraint, `TRUNCATE`, `DELETE` or
+  `UPDATE` without `WHERE`, `RENAME` of a table or column, a column type change, `SET NOT NULL` and
+  `ADD COLUMN ... NOT NULL` without `DEFAULT`; comments, strings and quoted names do not count. A
+  migration passes with a `-- destrutiva: <path>` line whose ADR exists in `.sdd/DECISIONS/` or in a
+  demand's `DECISIONS/`; a marker without one fails. Another tool's migrations folder is one more
+  pattern in `MIGRATION_FILES`. The three files are the module's `gates` (`CODEOWNERS` and the
+  `gate:human` list). `database.md` §2 and the `migracao.md` playbook (step 2) explain the check
+  and the marker. This repository's `pnpm test` runs the module's test, and `smoke (database)`
+  plants a migration with a `DROP COLUMN` and expects `pnpm test:tooling` to fail.
 
 ### Changed
 

@@ -7,5 +7,10 @@
       "| [`migracao.md`](migracao.md) | Vai criar, revisar ou aplicar uma migração de esquema, ou uma migração falhou |",
       "| [`operacao-de-dados.md`](operacao-de-dados.md) | Vai rodar seed, backfill, carga ou correção de dados, em qualquer ambiente |"
     ]
-  }
+  },
+  "gates": [
+    "scripts/destructive-migrations.test.mjs",
+    "scripts/destructive-migrations.rules.mjs",
+    "scripts/destructive-migrations.constants.mjs"
+  ]
 }
