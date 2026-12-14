@@ -484,9 +484,8 @@ describe('apply.mjs', () => {
     const result = apply(['--target', target, '--owner', 'octocat', '--modules', 'llm']);
 
     assert.equal(result.status, 0, result.stderr);
-    assert.ok(existsSync(join(target, 'packages/llm-evals/run-injection-suite.ts')));
+    assert.ok(existsSync(join(target, '.sdd/knowledge/contexts/llm.md')));
     assert.match(readFileSync(join(target, '.sdd/knowledge/README.md'), 'utf8'), /\|\n\| \[`contexts\/llm\.md`\]/);
-    assert.match(readFileSync(join(target, '.sdd/MAP.md'), 'utf8'), /\|\n\| `packages\/llm-evals`/);
     assert.match(
       readFileSync(join(target, '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md'), 'utf8'),
       /\|\n\| Chamadas a modelo por usuário/,
