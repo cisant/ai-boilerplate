@@ -27,6 +27,62 @@ export const isolatedNodeEnv = (home) => {
   return env;
 };
 
+// Every way the agent can start the Prisma CLI (security.md §7)
+const PRISMA_RUNNERS = [
+  'prisma',
+  'pnpm exec prisma',
+  'pnpm dlx prisma',
+  'npx prisma',
+  'npx prisma@7.10.1',
+  'pnpm --filter @app/db exec prisma',
+  'pnpm -F db exec prisma',
+  './node_modules/.bin/prisma',
+  'pnpm prisma',
+  'npm exec -- prisma',
+];
+const PRISMA_DESTRUCTIVE = [
+  'migrate reset --force',
+  'migrate deploy',
+  'migrate resolve --applied 20261214_init',
+  'db push',
+  'db execute --file x.sql',
+  'migrate dev --accept-data-loss',
+  'db pull --force-reset',
+  '--schema prisma/schema.prisma migrate reset',
+];
+const PRISMA_ALLOWED = [
+  'generate',
+  'validate',
+  'format',
+  'migrate dev',
+  'migrate dev --create-only --name rename_column',
+  'migrate status',
+  'migrate diff --from-migrations prisma/migrations --to-schema prisma/schema.prisma --script',
+];
+const withEveryRunner = (subcommands) =>
+  PRISMA_RUNNERS.flatMap((runner) => subcommands.map((subcommand) => `${runner} ${subcommand}`));
+
+const PRISMA_CLI_BLOCKED = [
+  ...withEveryRunner(PRISMA_DESTRUCTIVE),
+  'pnpm --filter @app/db exec prisma migrate reset --force && echo ok',
+  'pnpm --filter prisma exec prisma db push',
+  // The CLI's own guard gives in to this variable: the agent never sets it
+  'PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION=sim pnpm db:migrate',
+  'export PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION=sim',
+  'env PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION=sim pnpm exec prisma generate',
+  'FOO=1 PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION=1',
+  'declare -x PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION=1',
+];
+
+// Only the program that runs counts: a commit message or an issue body that cites the command passes
+const PRISMA_CLI_ALLOWED = [
+  ...withEveryRunner(PRISMA_ALLOWED),
+  'pnpm add -D prisma@7.10.1',
+  'git commit -m "docs: explica prisma migrate reset"',
+  'gh issue comment 5 --body "o dev roda pnpm exec prisma db push --accept-data-loss"',
+  'echo PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION=sim',
+];
+
 // Run from a feature branch, so only the refspec can make these reach main
 export const BLOCKED_ON_FEATURE_BRANCH = [
   'git push origin main',
@@ -52,6 +108,7 @@ export const BLOCKED_ON_FEATURE_BRANCH = [
   'cp ./.env.local /tmp/x',
   'source .env.production',
   "grep SECRET '.env'",
+  ...PRISMA_CLI_BLOCKED,
 ];
 
 export const ALLOWED_ON_FEATURE_BRANCH = [
@@ -64,6 +121,7 @@ export const ALLOWED_ON_FEATURE_BRANCH = [
   'cat .env.example',
   'echo $NODE_ENV',
   'node -e "process.env.HOME"',
+  ...PRISMA_CLI_ALLOWED,
 ];
 
 // status:ready is a human approval: the agent never adds it, in any form (contract §3.2)
