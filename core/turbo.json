@@ -23,7 +23,11 @@
     "//#test:tooling": {},
     "//#check:doc-refs": {},
     "//#check:unicode": {},
-    "//#check:licenses": {},
+    // `pnpm licenses list` writes a short-lived _tmp_<pid>_<hex> in the root; the tasks that
+    // read every file of the tree must finish first, or they open it after it is gone (#110).
+    "//#check:licenses": {
+      "dependsOn": ["//#format:check", "//#check:unicode"]
+    },
     "//#check:coverage": {}
   }
 }
