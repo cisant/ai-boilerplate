@@ -8,6 +8,12 @@ version.
 
 ### Fixed
 
+- `core`: `pnpm verify` no longer fails at random on a `_tmp_<pid>_<hex>` file (#110).
+  `check:licenses` runs `pnpm licenses list`, which writes that short-lived file in the project
+  root, while turbo ran `prettier . --check` and `check:unicode` alongside it; when one of them
+  listed the file and opened it after it was gone, it failed with `ENOENT`. In `turbo.json`,
+  `check:licenses` now waits for those two tasks. Nothing is ignored, and the CI, which runs each
+  gate in its own job, was never affected.
 - `core`: the agent keeps answering in the dev's language (#103). In ai-leads, every reply switched
   to English after a subagent reported in English. `AGENTS.md` ("Comportamento") now says the
   conversation follows the language the dev writes in, and a report, tool output or log in another
