@@ -6,6 +6,15 @@ version.
 
 ## [Unreleased]
 
+### Fixed
+
+- `core`: a branch without the harness no longer locks the agent (#100). When `guard.mjs` is
+  neither at the git root nor in `$CLAUDE_PROJECT_DIR` (a `git switch` to a `main` that predates
+  the harness), the hook registered in `.claude/settings.json` lets through only `git status`,
+  `git pull --ff-only` and `git switch <branch>`, as plain commands, and blocks every other command
+  and tool with a message on how to get the harness back. Before, it blocked everything, the
+  `git pull` that would fix it included. A guard that exists but fails still blocks everything.
+
 ### Added
 
 - `market-check` module (#89): `--modules market-check` installs the `/market-check` skill. After

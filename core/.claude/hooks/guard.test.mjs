@@ -523,10 +523,10 @@ describe('hook registrations', () => {
     rmSync(sandbox, { recursive: true, force: true });
   });
 
-  const runRegistered = ({ command, cwd, projectDir }) =>
+  const runRegistered = ({ command, cwd, projectDir, input = bash({ command: 'git status', cwd }) }) =>
     spawnSync('sh', ['-c', command], {
       cwd,
-      input: JSON.stringify(bash({ command: 'git status', cwd })),
+      input: JSON.stringify(input),
       env: { ...GIT_ENV, CLAUDE_PROJECT_DIR: projectDir },
       encoding: 'utf8',
     });
@@ -549,18 +549,70 @@ describe('hook registrations', () => {
       assert.equal(result.stdout, 'worktree');
     });
 
+    // Not a command on the guard's way back (see the describe below), which a missing guard lets through
+    const ordinary = (cwd) => bash({ command: 'pnpm verify', cwd });
+
     test(`${name} blocks when its script cannot run`, () => {
       const result = runRegistered({
         command,
         cwd: outsideGit,
         projectDir: join(outsideGit, 'missing'),
+        input: ordinary(outsideGit),
       });
       assert.equal(result.status, 2);
     });
 
     test(`${name} blocks when the script is neither at the git root nor in the project`, () => {
-      const result = runRegistered({ command, cwd: monorepo, projectDir: join(monorepo, 'missing') });
+      const result = runRegistered({
+        command,
+        cwd: monorepo,
+        projectDir: join(monorepo, 'missing'),
+        input: ordinary(monorepo),
+      });
       assert.equal(result.status, 2);
     });
   }
+
+  // A branch without the harness (git switch to a main that predates it) leaves no guard.mjs. Only the
+  // way back passes, so the agent can return without the dev, and everything else stays blocked.
+  describe('guard (settings.json) without guard.mjs in the tree', () => {
+    const guardCommand = () => registrations()[0]?.command ?? '';
+    const runWithoutGuard = (input) =>
+      runRegistered({ command: guardCommand(), cwd: monorepo, projectDir: join(monorepo, 'missing'), input });
+
+    for (const way of ['git status', 'git pull --ff-only', 'git switch main', 'git switch feat/12-harness']) {
+      test(`lets ${way} through`, () => {
+        const result = runWithoutGuard(bash({ command: way, cwd: monorepo }));
+        assert.equal(result.status, 0, result.stderr);
+      });
+    }
+
+    for (const command of [
+      'git pull',
+      'git switch main && rm -rf .',
+      'git switch main; pnpm verify',
+      'git switch $(echo main)',
+      'git push origin main',
+      'cat .env',
+    ]) {
+      test(`blocks ${command}, saying how to get the harness back`, () => {
+        const result = runWithoutGuard(bash({ command, cwd: monorepo }));
+        assert.equal(result.status, 2);
+        assert.match(result.stderr, /guard\.mjs não existe nesta árvore/);
+      });
+    }
+
+    test('blocks every tool other than Bash', () => {
+      const result = runWithoutGuard({
+        tool_name: 'Read',
+        tool_input: { file_path: join(monorepo, '.env') },
+      });
+      assert.equal(result.status, 2);
+    });
+
+    test('blocks input that is not JSON', () => {
+      const result = runWithoutGuard('not json');
+      assert.equal(result.status, 2);
+    });
+  });
 });
