@@ -56,7 +56,8 @@ with `web-next`); `code-style` ships the kit's style standard the core no longer
 rules on raw HTML and secret `NEXT_PUBLIC_` names), and `packages/security-headers`, the CSP with a
 nonce per request and the security headers for the app's proxy; `playwright` ships
 `packages/browser-a11y`, axe on the WCAG 2.2 AA rules in Chromium, run by `pnpm test:e2e` and a
-`playwright` CI job in `ci-ok`; the rest is planned.
+`playwright` CI job in `ci-ok`; the rest is planned, `database` (any relational database, with a
+Prisma section) included.
 
 ## Known gaps
 

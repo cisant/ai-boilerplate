@@ -162,7 +162,7 @@ e uma exceção de licença, com o motivo, para cada dependência dele fora da p
 | `web-next` (Next.js: contextos de acessibilidade, design system e segurança da web, e o lint de `apps/**` com regras de acessibilidade, do Next e de segurança da web, e a CSP com nonce e os headers de segurança para o proxy do app) | Disponível |
 | `playwright` (testes no navegador com o axe nas regras de WCAG 2.2 AA, rodados pelo `pnpm verify` e por um job de CI no `ci-ok`; escolhido com `--modules web-next,playwright`) | Disponível |
 | `api-nest` (NestJS) | Planejado |
-| `prisma` (banco) | Planejado |
+| `database` (qualquer banco relacional, com uma seção do Prisma: contexto e playbooks de migração e de operação de dados, e um teste que barra migração destrutiva sem ADR) | Planejado |
 | `llm` (OWASP Top 10 para aplicações com LLM, suíte de injeção de prompt) | Disponível |
 | `market-check` (`/market-check`: a ideia do brief diante do mercado, relatório com fonte e tabela de notas fixa) | Disponível |
 | `code-style` (o padrão de estilo do kit no lugar do próprio: lint de estilo com uma fixture por regra, `commit-msg` com Conventional Commits e `Refs:`, piso de cobertura de 80% em todo pacote) | Disponível |
