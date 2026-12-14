@@ -1,0 +1,9 @@
+{
+  "extends": "@{{NPM_SCOPE}}/tsconfig/base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "allowJs": true
+  },
+  "include": ["*.ts", "*.mts"],
+  "exclude": ["lint-fixtures"]
+}

@@ -192,7 +192,7 @@ Dívida que sobrevive à entrega vai para `MAP.md` → "Dívidas conhecidas".
 - Branch `<tipo>/<numero>-<slug>` (`feat/`, `fix/`, `chore/`, `docs/`), nunca direto na `main`.
 - **Commit:** Conventional Commits, tipo e escopo em inglês, descrição em pt-BR, rodapé
   `Refs: #<numero>`. Ex.: `feat(api): grava o evento de contato` + linha em branco +
-  `Refs: #42`. O hook [`.githooks/commit-msg`](../.githooks/commit-msg) confere o formato.
+  `Refs: #42`. Com o módulo `code-style`, o hook `.githooks/commit-msg` confere o formato.
 - **Auxiliar em commit próprio.** `PLAN.md`, `RECORD.md`, `VALIDATION.md` e afins nunca entram num
   commit com código: o revisor lê o código pelos commits dele, e no diff do GitHub os auxiliares
   chegam recolhidos (`.gitattributes`, `linguist-generated`). O ADR fica fora do recolhimento.
@@ -206,7 +206,7 @@ Dívida que sobrevive à entrega vai para `MAP.md` → "Dívidas conhecidas".
 
 | Comando | Quando | O que faz |
 |---|---|---|
-| `pnpm verify` | **toda** entrega | o que o CI roda, menos `pnpm audit`: lint, formatação, typecheck, testes com o piso de cobertura (`code.md` §9), os testes `test:e2e` que um módulo traga, testes do ferramental, links da documentação, Unicode oculto, licenças, piso de cobertura declarado em cada pacote e build. Um teste do ferramental confere que nada do `ci.yml` fica de fora |
+| `pnpm verify` | **toda** entrega | o que o CI roda, menos `pnpm audit`: lint, formatação, typecheck, testes com os `thresholds` de cobertura de cada pacote (`code.md` §9), os testes `test:e2e` que um módulo traga, testes do ferramental (com o módulo `code-style`, também o piso de cobertura declarado em cada pacote), links da documentação, Unicode oculto, licenças e build. Um teste do ferramental confere que nada do `ci.yml` fica de fora |
 
 Os módulos aplicados acrescentam linhas a esta tabela (e2e, validação real, Lighthouse). Rode com o
 Node do `.nvmrc` e o pnpm do `packageManager` (`MAP.md` → "Como executar").

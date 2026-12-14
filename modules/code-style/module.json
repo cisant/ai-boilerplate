@@ -1,0 +1,15 @@
+{
+  "rows": {
+    "MODULE_PACKAGE_ROWS": [
+      "| `packages/style-lint` | Padrão de estilo do `code.md` (módulo `code-style`), empurrado pelo `eslint.config.mjs` (`styleStandards()`): fluxo de controle, `prefer-const`, `import type`, tipo e constante no arquivo da camada, mensagem de erro em constante, Zod com `satisfies`, datas, dinheiro e texto (`selectors.mjs`, `value-selectors.mjs`), com a prova de cada regra em `lint-fixtures/` e `style-lint.test.ts` | IMPLEMENTADO |"
+    ],
+    "MODULE_LOOKUP_ROWS": [
+      "| O formato de commit conferido e o piso de cobertura (módulo `code-style`) | `.githooks/commit-msg` e `scripts/check-coverage.mjs`, rodado pelo `pnpm test:tooling` (`code.md` §9) |"
+    ]
+  },
+  "lint": {
+    "imports": ["import { styleStandards } from './packages/style-lint/index.mjs';"],
+    "blocks": ["styleStandards()"]
+  },
+  "gates": ["packages/style-lint/"]
+}

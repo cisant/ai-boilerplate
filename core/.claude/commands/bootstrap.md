@@ -22,14 +22,23 @@ segurança, não documentar tudo.
    - se a "Próxima restauração testada" do `NON-FUNCTIONAL-REQUIREMENTS.md` já passou
      ([playbook](../../.sdd/knowledge/playbooks/teste-de-restauracao.md));
    - no modo `inicial`: placeholders que sobraram (`rg '\{\{[A-Z_]+\}\}'`), seções do brief vazias,
-     metas vazias do `NON-FUNCTIONAL-REQUIREMENTS.md` e o inventário "Dados pessoais" do `MAP.md`.
+     metas vazias do `NON-FUNCTIONAL-REQUIREMENTS.md` e o inventário "Dados pessoais" do `MAP.md`;
+   - no modo `inicial`: se o módulo `code-style` foi aplicado (campo `modules` do
+     `.boilerplate.json`) e se já existe em `DECISIONS/` um ADR de padrão de estilo próprio.
 4. **No modo `inicial`, entreviste o dev** sobre o que o repositório não responde, numa rodada
    agrupada (não uma pergunta por vez): se trata dado pessoal ou
    sensível, e quais; se toma decisão automatizada sobre pessoas (crédito, preço, aprovação,
    moderação, perfil); quem é o encarregado (LGPD art. 41) e onde o contato dele aparece no
    produto; volume e tráfego de hoje e se já existem metas de latência e disponibilidade;
-   ambientes e quem promove deploy. O produto (o que é, para quem, fluxo principal) **não** é
-   pergunta daqui: é do [`/brainstorm`](brainstorm.md), que roda depois deste comando. Seções de
+   ambientes e quem promove deploy; e, quando o módulo `code-style` não foi aplicado e não há ADR
+   de padrão próprio, **"nosso padrão ou o seu"**: o padrão de estilo do kit (as regras marcadas
+   "módulo `code-style`" no `code.md`: lint de estilo, hook `commit-msg` e piso de cobertura de 80%)
+   ou o que o projeto já segue. Para o do kit, o comando é o mesmo instalador que aplicou o
+   boilerplate, com `--target .` e `--modules` listando os módulos que o `.boilerplate.json` já tem
+   mais `code-style` (o instalador não sobrescreve: o que ele listar para juntar à mão, junte).
+   Para o próprio, um ADR em `DECISIONS/` diz qual é e onde ele é conferido. O produto (o que é,
+   para quem, fluxo principal) **não** é pergunta daqui: é do [`/brainstorm`](brainstorm.md), que
+   roda depois deste comando. Seções de
    produto vazias no brief vão ao relatório como "preencher com o `/brainstorm`", não como lacuna.
    - **Como perguntar:** com a ferramenta interativa de perguntas (no Claude Code, a de múltipla
      escolha, que sempre oferece "Outro"). Sem ela, uma mensagem com as perguntas numeradas.
@@ -63,7 +72,8 @@ segurança, não documentar tudo.
    contrato se os comandos mudaram, e `knowledge/` só onde o código provou que estava errado. No
    modo `inicial`, também o `NON-FUNCTIONAL-REQUIREMENTS.md`, o inventário "Dados
    pessoais" e o cabeçalho do `.sdd/lgpd/REGISTRO.md` com as respostas da entrevista, e só com
-   elas.
+   elas, e o ADR de padrão próprio, se o dev escolheu o dele. Se escolheu o do kit, mande o comando
+   do módulo `code-style` para o dev rodar.
 10. Se mudou mais que o `MAP.md`, registre como demanda em `.sdd/features/`.
 11. No modo `inicial`, termine dizendo que o próximo passo é o [`/brainstorm`](brainstorm.md): ele
     preenche o produto no brief e cria as primeiras issues.

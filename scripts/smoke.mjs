@@ -5,7 +5,9 @@
 // ci-fixture).
 // A module with a lint block also gets a planted violation that its block must fail, one with a CI
 // job a planted test failure that pnpm test:e2e must report, and a module with gates has each one
-// checked in CODEOWNERS and the gate:human list.
+// checked in CODEOWNERS and the gate:human list. With and without code-style, a style violation, a
+// commit message out of format and a package without the coverage floor show whether the style
+// standard is on.
 // Usage: node scripts/smoke.mjs [--modules a,b] [--keep]
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -14,9 +16,17 @@ import { dirname, join } from 'node:path';
 
 import { copyBoilerplate } from './boilerplate-copy.mjs';
 
+// A style rule of the code-style module (#125): only the module fails it, the core alone lets it pass
+const STYLE_VIOLATION = {
+  file: 'planted-style.mjs',
+  content: 'export function doubled(value) {\n  let result = value * 2;\n  return result;\n}\n',
+  ruleId: 'prefer-const',
+};
+
 // Per module with a lint block: a file it plants and the rule that must fail it. The web-next one
 // sits in apps/, the only place its block lints.
 const PLANTED_LINT = {
+  'code-style': STYLE_VIOLATION,
   'lint-fixture': {
     file: 'planted.mjs',
     content: '// TODO: fails only through the module block\nexport const x = 1;\n',
@@ -127,6 +137,46 @@ for (const [module, { file, content, ruleId }] of Object.entries(PLANTED_LINT)) 
   const lint = spawnSync('pnpm', ['exec', 'eslint', file], { cwd: project, encoding: 'utf8' });
   process.stdout.write(lint.stdout);
   if (lint.status === 0 || !lint.stdout.includes(ruleId)) stepFailed(title);
+}
+
+// The style standard is the code-style module's (#125): without it, the core lets a style violation
+// and a commit message out of format through, and with it the commit-msg hook refuses the message
+// and pnpm test:tooling refuses a package without the coverage floor
+const hasCodeStyle = moduleList.split(',').includes('code-style');
+if (!hasCodeStyle) {
+  const title = 'the core alone imposes no style rule';
+  process.stdout.write(`\n▶ ${title}\n`);
+  writeFileSync(join(project, STYLE_VIOLATION.file), STYLE_VIOLATION.content);
+  const lint = spawnSync('pnpm', ['exec', 'eslint', STYLE_VIOLATION.file], { cwd: project, encoding: 'utf8' });
+  process.stdout.write(lint.stdout);
+  if (lint.status !== 0) stepFailed(title);
+}
+
+const commitTitle = hasCodeStyle
+  ? 'the commit-msg hook refuses a message out of format'
+  : 'the core alone checks no commit message';
+process.stdout.write(`\n▶ ${commitTitle}\n`);
+const commit = spawnSync(
+  'git',
+  ['-c', 'user.name=smoke', '-c', 'user.email=smoke@example.invalid', 'commit', '-q', '--allow-empty', '-m', 'mudanças'],
+  { cwd: project, encoding: 'utf8' },
+);
+process.stdout.write(commit.stderr);
+const commitAsExpected = hasCodeStyle
+  ? commit.status !== 0 && commit.stderr.includes('Commit recusado')
+  : commit.status === 0;
+if (!commitAsExpected) stepFailed(commitTitle);
+
+if (hasCodeStyle) {
+  const title = 'pnpm test:tooling refuses a package without the coverage floor';
+  process.stdout.write(`\n▶ ${title}\n`);
+  mkdirSync(join(project, 'packages', 'planted'), { recursive: true });
+  writeFileSync(join(project, 'packages', 'planted', 'package.json'), '{ "name": "planted", "private": true }\n');
+  writeFileSync(join(project, 'packages', 'planted', 'index.ts'), 'export const planted = true;\n');
+  const tooling = spawnSync('pnpm', ['test:tooling'], { cwd: project, encoding: 'utf8' });
+  process.stdout.write(tooling.stdout);
+  rmSync(join(project, 'packages', 'planted'), { recursive: true, force: true });
+  if (tooling.status === 0 || !tooling.stdout.includes('packages/planted')) stepFailed(title);
 }
 
 // A module's CI job runs pnpm test:e2e, which pnpm verify also runs (#73): a planted failure fails it

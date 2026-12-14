@@ -56,7 +56,9 @@ idea to a filled `.sdd/PROJECT-BRIEF.md` and the first milestone's issues as `st
 don't fill the brief by hand. You review the issues and swap `status:draft` for `status:ready` on
 the ones you approve; `/next` takes it from there. Order: `/bootstrap` → `/brainstorm` → `/next`.
 With the `market-check` module, run `/market-check` before approving the issues to check the idea
-against the market.
+against the market. The core lints only correctness and security; the kit's style standard (style
+lint, commit message hook, coverage floor in every package) is the `code-style` module, and
+`/bootstrap inicial` asks "our standard or yours" when it is missing.
 
 ### Options
 
@@ -160,6 +162,7 @@ for each of its own dependencies outside the core's policy. See
 | `prisma` (database) | Planned |
 | `llm` (OWASP Top 10 for LLM applications, prompt injection suite) | Available |
 | `market-check` (`/market-check`: the brief's idea against the market, sourced report and fixed score table) | Available |
+| `code-style` (the kit's style standard over the project's own: style lint with a fixture per rule, `commit-msg` with Conventional Commits and `Refs:`, the 80% coverage floor in every package) | Available |
 
 ## Turning a piece off
 
