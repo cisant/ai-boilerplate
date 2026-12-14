@@ -8,6 +8,11 @@ version.
 
 ### Fixed
 
+- `core`: a project can record a license exception without editing a test (#102). The project's
+  `check-licenses.test.mjs` asserted that the policy had no exceptions, so the first legitimate one
+  (`caniuse-lite` with Next) failed `pnpm verify` and the agent rewrote the test. Now
+  `pnpm check:licenses` fails on an exception without `package` or `reason`, the project's test
+  checks that, and "the core ships no exceptions" moved to the boilerplate's own tests.
 - `core`: the worktrees Claude Code creates for parallel sessions in `.claude/worktrees/` no longer
   fail the project's gates (#101). The folder is in `.gitignore` (so `check:unicode` skips it),
   `.prettierignore`, `.semgrepignore`, the lint's global ignores and `check:doc-refs`. The smoke

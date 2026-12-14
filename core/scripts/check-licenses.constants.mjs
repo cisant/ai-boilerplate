@@ -7,4 +7,6 @@ export const MESSAGES = {
   found: 'Pacotes com licença fora da política (.github/license-policy.json):',
   fix: 'Troque a dependência, ou decida no PR: a licença entra em "allowed", ou o pacote entra em "exceptions" com o motivo (security.md §5).',
   noReport: 'Não foi possível listar as licenças. Rode pnpm install antes.',
+  incomplete: 'Exceções da política de licenças sem "package" ou sem "reason" (.github/license-policy.json):',
+  incompleteFix: 'Toda exceção diz o pacote e o motivo da decisão (security.md §5).',
 };
