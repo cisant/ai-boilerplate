@@ -6,6 +6,18 @@ version.
 
 ## [Unreleased]
 
+### Added
+
+- Installer: a module can bring lint blocks (#70). A new `lint` field in `module.json` lists the
+  `imports` and the `blocks` (expressions that give an array of config objects); the installer
+  writes the imports into the root `eslint.config.mjs` and pushes each block after
+  `codeStandards()`. `core/eslint.config.mjs` now builds a `config` constant and exports it, and
+  without a module that brings lint it lints exactly as before, with no placeholder left. A project
+  applied before, whose `eslint.config.mjs` already exists, gets the lines to add by hand, as it
+  does for table rows. The smoke test applies from a copy of what npm packs plus a fixture module,
+  `lint-fixture`, whose block the CI's `smoke (lint-fixture)` job expects to fail a planted
+  violation. This is what the `web-next` lint (#71), `prisma` and `api-nest` build on.
+
 ### Fixed
 
 - `core`: `pnpm verify` no longer fails at random on a `_tmp_<pid>_<hex>` file (#110).

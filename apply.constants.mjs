@@ -27,6 +27,10 @@ export const MODULE_ROW_TARGETS = {
   MODULE_COST_ROWS: '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md',
   MODULE_RETENTION_ROWS: '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md',
 };
+// Lint a module adds to the root lint config (module.json "lint"): each field fills a placeholder
+// that sits at the end of a line, so it vanishes when no module brings lint.
+export const MODULE_LINT_TARGET = 'eslint.config.mjs';
+export const MODULE_LINT_FIELDS = { imports: 'MODULE_LINT_IMPORTS', blocks: 'MODULE_LINT_BLOCKS' };
 
 export const USAGE = `Usage: apply.mjs --target <dir> [--owner <github-user-or-team>] [--name <project>] [--scope <npm-scope>] [--modules a,b] [--dry-run]
 
@@ -64,6 +68,10 @@ export const MESSAGES = {
     `Module "${module}" adds rows to "${key}", which is not one of: ${Object.keys(MODULE_ROW_TARGETS).join(', ')}.`,
   rowsByHand: ({ file, rows }) =>
     `${file} already existed: add these rows to its table by hand:\n${rows.map((row) => `  ${row}`).join('\n')}`,
+  unknownLintField: (module, field) =>
+    `Module "${module}" has lint field "${field}", which is not one of: ${Object.keys(MODULE_LINT_FIELDS).join(', ')}.`,
+  lintByHand: ({ file, lines }) =>
+    `${file} already existed: add the module lint by hand, each import after the codeStandards import and each push after \`const config = codeStandards(...)\`:\n${lines.map((line) => `  ${line}`).join('\n')}`,
   nextSteps: (target) => `Next steps, in order. An agent relaying them gives the dev only the next one and waits for its result:
   cd ${target}
   git init -b main            # if it is not a repository yet

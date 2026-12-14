@@ -25,11 +25,13 @@ import {
 } from './apply.constants.mjs';
 import {
   classifyFile,
+  collectModuleLint,
   collectModuleRows,
   destinationPath,
   displayTarget,
   fillPlaceholders,
   hashToRecord,
+  lintToAddByHand,
   parseArguments,
   placeholderValues,
   resolveSettings,
@@ -69,17 +71,18 @@ const readModuleManifest = (module) => {
   return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
 };
 
-const collected = collectModuleRows(
-  settings.modules.map((module) => ({ module, manifest: readModuleManifest(module) })),
-);
+const manifests = settings.modules.map((module) => ({ module, manifest: readModuleManifest(module) }));
+const collected = collectModuleRows(manifests);
 if (collected.error) fail(collected.error);
+const collectedLint = collectModuleLint(manifests);
+if (collectedLint.error) fail(collectedLint.error);
 
 const { version } = JSON.parse(readFileSync(join(BOILERPLATE_ROOT, 'package.json'), 'utf8'));
 const values = placeholderValues({
   settings,
   version,
   date: new Date().toISOString().slice(0, 10),
-  moduleRows: collected.rows,
+  moduleLines: { ...collected.rows, ...collectedLint.lines },
 });
 
 const sources = [
@@ -150,9 +153,10 @@ if (identical.length > 0) report.push(MESSAGES.identical(identical.length));
 if (projectChanged.length > 0) report.push(MESSAGES.projectChanged(projectChanged.length));
 report.push(...listed(MESSAGES.templateChangedHeader, templateChanged));
 report.push(...listed(MESSAGES.bothChangedHeader, bothChanged));
-// An identical table already has the module rows; any other existing one may lack them
+// An identical table or lint config already has the module lines; any other existing one may lack them
 const existingPaths = [...projectChanged, ...templateChanged, ...bothChanged];
 report.push(...rowsToAddByHand({ moduleRows: collected.rows, existingPaths }).map(MESSAGES.rowsByHand));
+report.push(...lintToAddByHand({ moduleLint: collectedLint.lines, existingPaths }).map(MESSAGES.lintByHand));
 if (settings.owner === null) report.push(MESSAGES.missingOwner);
 if (!settings.dryRun) report.push(MESSAGES.nextSteps(displayTarget({ cwd: process.cwd(), target })));
 process.stdout.write(`${report.join('\n')}\n`);

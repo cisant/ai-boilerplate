@@ -38,8 +38,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # core alone, then each installable module on top of it
-        modules: ['', llm, web-next, market-check]
+        # core alone, then each installable module on top of it, then the fixture module whose lint
+        # block the smoke test expects to fail a planted violation (scripts/fixtures/modules/)
+        modules: ['', llm, web-next, market-check, lint-fixture]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
