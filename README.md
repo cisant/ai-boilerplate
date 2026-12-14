@@ -156,9 +156,8 @@ for each of its own dependencies outside the core's policy. See
 
 | Module | Status |
 |---|---|
-| `web-next` (Next.js: accessibility, design system and web security contexts, and the lint of `apps/**` with accessibility, Next and web security rules, and the CSP with nonce and security headers for the app's proxy) | Available |
-| `playwright` (browser tests with axe on the WCAG 2.2 AA rules, run by `pnpm verify` and a CI job in `ci-ok`; opted into with `--modules web-next,playwright`) | Available |
-| `api-nest` (NestJS) | Planned |
+| `web` (web apps, any framework, with a Next.js section: accessibility, design system and web security contexts, and the lint of `apps/**` with accessibility and web security rules, plus the Next rules in the apps that use Next, and the CSP with nonce and security headers for the app's responses) | Available |
+| `playwright` (browser tests with axe on the WCAG 2.2 AA rules, run by `pnpm verify` and a CI job in `ci-ok`; opted into with `--modules web,playwright`) | Available |
 | `prisma` (database) | Planned |
 | `llm` (OWASP Top 10 for LLM applications, prompt injection suite) | Available |
 | `market-check` (`/market-check`: the brief's idea against the market, sourced report and fixed score table) | Available |

@@ -1,8 +1,8 @@
 # playwright
 
 Browser tests with axe for accessibility, and a CI job that blocks the merge. Apply with
-`--modules web-next,playwright` (it also applies on its own). The browser test tool is the
-project's choice (#68), so `web-next` does not bring it: a project that wants Playwright opts into
+`--modules web,playwright` (it also applies on its own). The browser test tool is the
+project's choice (#68), so `web` does not bring it: a project that wants Playwright opts into
 this module.
 
 ## What it adds

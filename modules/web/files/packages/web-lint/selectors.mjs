@@ -15,10 +15,12 @@ export const RAW_HTML_SELECTORS = [
   "CallExpression[callee.object.name='document'][callee.property.name=/^(write|writeln)$/]",
 ];
 
-// §1: a NEXT_PUBLIC_ variable goes into the bundle, so its name never says secret or token
-export const PUBLIC_SECRET_MESSAGE = `A NEXT_PUBLIC_ variable goes into the browser bundle: never a secret or token (${WEB_SECURITY} §1).`;
+// §1: a variable with a public prefix goes into the bundle, so its name never says secret or token.
+// The prefixes are those the common bundlers and frameworks inline: Next, Vite, SvelteKit and Astro,
+// Create React App, Expo, Nuxt, Gatsby.
+export const PUBLIC_SECRET_MESSAGE = `A variable with a public prefix (NEXT_PUBLIC_, VITE_, PUBLIC_ and the like) goes into the browser bundle: never a secret or token (${WEB_SECURITY} §1).`;
 const PUBLIC_SECRET_NAME =
-  /^NEXT_PUBLIC_[A-Z0-9_]*(SECRET|TOKEN|PASSWORD|PASSWD|PRIVATE|CREDENTIAL|SERVICE_ROLE)/;
+  /^(NEXT_PUBLIC_|VITE_|PUBLIC_|REACT_APP_|EXPO_PUBLIC_|NUXT_PUBLIC_|GATSBY_)[A-Z0-9_]*(SECRET|TOKEN|PASSWORD|PASSWD|PRIVATE|CREDENTIAL|SERVICE_ROLE)/;
 export const PUBLIC_SECRET_SELECTORS = [
   `Identifier[name=${PUBLIC_SECRET_NAME}]`,
   `Literal[value=${PUBLIC_SECRET_NAME}]`,
