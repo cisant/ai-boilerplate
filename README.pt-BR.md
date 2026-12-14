@@ -129,6 +129,7 @@ e uma exceção de licença, com o motivo, para cada dependência dele fora da p
 | Módulo | Estado |
 |---|---|
 | `web-next` (Next.js: contextos de acessibilidade, design system e segurança da web, e o lint de `apps/**` com regras de acessibilidade, do Next e de segurança da web, e a CSP com nonce e os headers de segurança para o proxy do app) | Disponível |
+| `playwright` (testes no navegador com o axe nas regras de WCAG 2.2 AA, rodados pelo `pnpm verify` e por um job de CI no `ci-ok`; escolhido com `--modules web-next,playwright`) | Disponível |
 | `api-nest` (NestJS) | Planejado |
 | `prisma` (banco) | Planejado |
 | `llm` (OWASP Top 10 para aplicações com LLM, suíte de injeção de prompt) | Disponível |

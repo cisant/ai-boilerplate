@@ -516,6 +516,28 @@ describe('apply.mjs', () => {
     assert.equal(readFileSync(join(target, '.github/license-policy.json'), 'utf8'), core('.github/license-policy.json'));
   });
 
+  test('the playwright module adds its job behind its guard, to the needs of ci-ok, with its exceptions and gate', () => {
+    const target = join(sandbox, 'playwright-app');
+    const result = apply(['--target', target, '--owner', 'octocat', '--modules', 'web-next,playwright']);
+
+    assert.equal(result.status, 0, result.stderr);
+    const workflow = readFileSync(join(target, '.github/workflows/ci.yml'), 'utf8');
+    assert.match(workflow, /\n {6}playwright: \$\{\{ steps\.detect\.outputs\.playwright \}\}\n/);
+    assert.match(workflow, /\n {12}echo "playwright=\$\(git ls-files '\*playwright\.config\.\*' \| grep -q \. && echo true/);
+    assert.match(
+      workflow,
+      /\n {2}playwright:\n {4}name: playwright\n {4}needs: detect\n {4}if: needs\.detect\.outputs\.playwright == 'true'\n[\s\S]*\n {6}- run: pnpm test:e2e\n\n {2}ci-ok:\n/,
+    );
+    assert.match(workflow, /\n {6}- trivy\n {6}- playwright\n/);
+    const policy = JSON.parse(readFileSync(join(target, '.github/license-policy.json'), 'utf8'));
+    assert.deepEqual(
+      policy.exceptions.map((exception) => exception.package),
+      ['axe-core', '@axe-core/playwright'],
+    );
+    assert.match(readFileSync(join(target, '.github/CODEOWNERS'), 'utf8'), /\n\/packages\/browser-a11y\/ +@octocat\n/);
+    assert.ok(existsSync(join(target, 'packages/browser-a11y/playwright.config.ts')));
+  });
+
   test('without a module that declares gates, CODEOWNERS and the gate lists stay as the core has them', () => {
     const target = join(sandbox, 'llm-gates-app');
     apply(['--target', target, '--owner', 'octocat', '--modules', 'llm']);
