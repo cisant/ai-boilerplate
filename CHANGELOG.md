@@ -147,6 +147,14 @@ version.
   instruction does not hold it; a pattern a project may not want becomes an option.
   `modules/README.md` says a module brings an area's context with the framework as a section,
   under the same rule. Docs only: no applied project changes.
+- The planned `prisma` module is now `database` (#128, from the #136 epic): any relational
+  database, with Prisma as a section. Its context and playbooks (#122) are written for any ORM:
+  forward-only migrations, expand and contract, what is destructive and what it requires, database
+  roles, data operations with a dry run and counts, personal data at rest. The Prisma section keeps
+  what only Prisma has: the stable version, `migrate dev --create-only`, a rename that becomes a
+  `DROP`, what the CLI refuses an agent. The test that blocks a destructive migration (#123) reads
+  the migrations' SQL, checks Prisma's folder and is ready for another one. The Prisma CLI guard
+  (#121) stays in the core. Docs only: no applied project changes.
 
 ### Fixed
 
