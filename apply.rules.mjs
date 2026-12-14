@@ -4,13 +4,17 @@ import { isAbsolute, relative } from 'node:path';
 
 import {
   CI_NAME,
+  CODEOWNERS_OWNER_COLUMN,
   DOTFILE_RENAMES,
   FILE_STATES,
+  GATE_PATH,
   GITHUB_OWNER,
   LICENSE_EXCEPTIONS_ANCHOR,
   MESSAGES,
   MODULE_CI_PLACEHOLDERS,
   MODULE_CI_TARGET,
+  MODULE_GATE_LIST,
+  MODULE_GATE_OWNERS,
   MODULE_LICENSE_TARGET,
   MODULE_LINT_FIELDS,
   MODULE_LINT_TARGET,
@@ -187,18 +191,60 @@ export function licenseToAddByHand({ exceptions, existingPaths }) {
 }
 
 /**
+ * The paths the modules add as gates, in module order, or { error }.
+ * @param {{ module: string, manifest: { gates?: unknown } }[]} modules
+ */
+export function collectModuleGates(modules) {
+  const paths = [];
+  for (const { module, manifest } of modules) {
+    const gates = manifest.gates ?? [];
+    if (!Array.isArray(gates)) return { error: MESSAGES.invalidGates(module, gates) };
+    const invalid = gates.find((gate) => typeof gate !== 'string' || !GATE_PATH.test(gate));
+    if (invalid !== undefined) return { error: MESSAGES.invalidGates(module, invalid) };
+    paths.push(...gates);
+  }
+  return { paths };
+}
+
+/** One CODEOWNERS line per gate path, the owner lined up with the core's own lines. */
+export function gateOwnerLines({ paths, owner }) {
+  return paths.map((path) => `${`/${path}`.padEnd(CODEOWNERS_OWNER_COLUMN - 1)} @${owner}`);
+}
+
+/** Each gate path as the gate:human list names it. */
+export const gateListEntries = (paths) => paths.map((path) => `\`${path}\``);
+
+/** The module gates the CODEOWNERS and gate lists that already existed in the target did not get. */
+export function gatesToAddByHand({ paths, owner, existingPaths }) {
+  if (paths.length === 0) return [];
+  const owners = existingPaths.includes(MODULE_GATE_OWNERS.file)
+    ? [MESSAGES.gateOwnersByHand({ file: MODULE_GATE_OWNERS.file, lines: gateOwnerLines({ paths, owner }) })]
+    : [];
+  const lists = MODULE_GATE_LIST.files
+    .filter((file) => existingPaths.includes(file))
+    .map((file) => MESSAGES.gateListByHand({ file, lines: gateListEntries(paths) }));
+  return [...owners, ...lists];
+}
+
+/**
  * The values each {{PLACEHOLDER}} becomes. OWNER stays a placeholder when none was given.
  * `moduleLines`: the lines modules add, by placeholder (table rows, lint and CI), each appended on its own line.
+ * `gatePaths`: the paths modules add as gates, a CODEOWNERS line each and an entry each in the gate lists.
  */
-export function placeholderValues({ settings, version, date, moduleLines }) {
+export function placeholderValues({ settings, version, date, moduleLines, gatePaths = [] }) {
+  const owner = settings.owner ?? '{{OWNER}}';
+  const lines = { ...moduleLines, [MODULE_GATE_OWNERS.placeholder]: gateOwnerLines({ paths: gatePaths, owner }) };
   const lineValues = Object.fromEntries(
-    Object.entries(moduleLines).map(([key, lines]) => [key, lines.map((line) => `\n${line}`).join('')]),
+    Object.entries(lines).map(([key, values]) => [key, values.map((line) => `\n${line}`).join('')]),
   );
   return {
     ...lineValues,
+    [MODULE_GATE_LIST.placeholder]: gateListEntries(gatePaths)
+      .map((entry) => `, ${entry}`)
+      .join(''),
     PROJECT_NAME: settings.name,
     NPM_SCOPE: settings.scope,
-    OWNER: settings.owner ?? '{{OWNER}}',
+    OWNER: owner,
     DATE: date,
     BOILERPLATE_VERSION: version,
     MODULES: settings.modules.length > 0 ? settings.modules.join(', ') : NO_MODULES,

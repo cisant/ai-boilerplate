@@ -7,19 +7,28 @@ import { dirname, join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { FILE_STATES, LICENSE_EXCEPTIONS_ANCHOR, MANIFEST_FILE } from './apply.constants.mjs';
+import {
+  FILE_STATES,
+  LICENSE_EXCEPTIONS_ANCHOR,
+  MANIFEST_FILE,
+  MODULE_GATE_LIST,
+  MODULE_GATE_OWNERS,
+} from './apply.constants.mjs';
 import { parseApprovers } from './core/.claude/scripts/next-check.rules.mjs';
 import {
   addLicenseExceptions,
   ciToAddByHand,
   classifyFile,
   collectModuleCi,
+  collectModuleGates,
   collectModuleLicenseExceptions,
   collectModuleLint,
   collectModuleRows,
   destinationPath,
   displayTarget,
   fillPlaceholders,
+  gateOwnerLines,
+  gatesToAddByHand,
   hashToRecord,
   licenseToAddByHand,
   lintToAddByHand,
@@ -45,6 +54,10 @@ const writeManifest = (target, manifest) =>
 const TEMPLATE = 'template-now';
 const APPLIED = 'template-then';
 const PROJECT = 'project-edit';
+
+// Where a module's gates land: CODEOWNERS, and the gate:human list of the contract with its mirrors
+const GATE_LIST_FILES = MODULE_GATE_LIST.files;
+const GATE_FILES = [MODULE_GATE_OWNERS.file, ...GATE_LIST_FILES];
 
 describe('apply rules', () => {
   test('parses options and the module list', () => {
@@ -255,6 +268,63 @@ describe('module license exceptions', () => {
   });
 });
 
+describe('module gates', () => {
+  const settings = { name: 'app', scope: 'app', owner: 'octocat', modules: [] };
+  const fill = (text, gatePaths) =>
+    fillPlaceholders({
+      text,
+      values: placeholderValues({ settings, version: '1', date: '2026-01-01', moduleLines: {}, gatePaths }),
+    });
+
+  test('merges the gates of every module in module order', () => {
+    const collected = collectModuleGates([
+      { module: 'a', manifest: { gates: ['packages/a/'] } },
+      { module: 'b', manifest: { rows: {} } },
+      { module: 'c', manifest: { gates: ['packages/c/', 'c.config.mjs'] } },
+    ]);
+    assert.deepEqual(collected.paths, ['packages/a/', 'packages/c/', 'c.config.mjs']);
+  });
+
+  test('rejects gates that are not a list of paths inside the project', () => {
+    for (const gates of ['packages/a/', ['/packages/a/'], ['../outside/'], ['packages/../a/'], ['a b'], [7]]) {
+      const collected = collectModuleGates([{ module: 'a', manifest: { gates } }]);
+      assert.match(collected.error ?? '', /Module "a" declares gate/, JSON.stringify(gates));
+    }
+  });
+
+  test('lines the owner up with the core CODEOWNERS lines', () => {
+    const paths = ['packages/web-lint/', 'packages/security-headers/'];
+    assert.deepEqual(gateOwnerLines({ paths, owner: 'octocat' }), [
+      '/packages/web-lint/          @octocat',
+      '/packages/security-headers/  @octocat',
+    ]);
+  });
+
+  test('appends a CODEOWNERS line and a gate list entry per gate', () => {
+    const gates = ['packages/a/', 'packages/b/'];
+    assert.equal(
+      fill('/x  @{{OWNER}}{{MODULE_GATE_OWNERS}}\n', gates),
+      `/x  @octocat\n${'/packages/a/'.padEnd(28)} @octocat\n${'/packages/b/'.padEnd(28)} @octocat\n`,
+    );
+    assert.equal(fill('`x/`{{MODULE_GATE_LIST}}.', gates), '`x/`, `packages/a/`, `packages/b/`.');
+  });
+
+  test('without gates both placeholders vanish', () => {
+    assert.equal(fill('/x  @{{OWNER}}{{MODULE_GATE_OWNERS}}\n', []), '/x  @octocat\n');
+    assert.equal(fill('`x/`{{MODULE_GATE_LIST}}.', []), '`x/`.');
+  });
+
+  test('lists the gates a CODEOWNERS or gate list that already existed did not get', () => {
+    const paths = ['packages/a/'];
+    const existingPaths = ['.github/CODEOWNERS', '.sdd/REVIEW-CONTRACT.md', 'AGENTS.md'];
+    const messages = gatesToAddByHand({ paths, owner: 'octocat', existingPaths });
+    assert.equal(messages.length, 2);
+    assert.match(messages[0] ?? '', /^\.github\/CODEOWNERS already existed[^\n]*\n {2}\/packages\/a\/ +@octocat$/);
+    assert.match(messages[1] ?? '', /^\.sdd\/REVIEW-CONTRACT\.md already existed[^\n]*gate:human[^\n]*\n {2}`packages\/a\/`$/);
+    assert.deepEqual(gatesToAddByHand({ paths: [], owner: 'octocat', existingPaths }), []);
+  });
+});
+
 describe('reapplying', () => {
   test('creates a file the project does not have', () => {
     const state = classifyFile({ templateHash: TEMPLATE, destinationHash: null, appliedHash: undefined });
@@ -429,6 +499,7 @@ describe('apply.mjs', () => {
       '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md',
       'eslint.config.mjs',
       '.github/workflows/ci.yml',
+      ...GATE_FILES,
     ]) {
       assert.doesNotMatch(readFileSync(join(target, file), 'utf8'), /MODULE_/, file);
     }
@@ -443,6 +514,70 @@ describe('apply.mjs', () => {
       core('.github/workflows/ci.yml').replace(/\{\{MODULE_CI_[A-Z]+\}\}/g, ''),
     );
     assert.equal(readFileSync(join(target, '.github/license-policy.json'), 'utf8'), core('.github/license-policy.json'));
+  });
+
+  test('without a module that declares gates, CODEOWNERS and the gate lists stay as the core has them', () => {
+    const target = join(sandbox, 'llm-gates-app');
+    apply(['--target', target, '--owner', 'octocat', '--modules', 'llm']);
+    assert.match(
+      readFileSync(join(target, '.github/CODEOWNERS'), 'utf8'),
+      /\n\/packages\/eslint-config\/ {5}@octocat\n\/pnpm-workspace\.yaml {9}@octocat\n$/,
+    );
+    for (const file of GATE_LIST_FILES) {
+      assert.match(readFileSync(join(target, file), 'utf8'), /`packages\/eslint-config\/`(?!, `)/, file);
+    }
+  });
+
+  describe('with a module that declares gates', () => {
+    const gates = ['packages/web-lint/', 'packages/security-headers/'];
+
+    test('owns each gate in CODEOWNERS and names it in the gate:human list and its mirrors', () => {
+      const target = join(sandbox, 'web-app');
+      const result = apply(['--target', target, '--owner', 'octocat', '--modules', 'web-next']);
+
+      assert.equal(result.status, 0, result.stderr);
+      assert.match(
+        readFileSync(join(target, '.github/CODEOWNERS'), 'utf8'),
+        /\n\/pnpm-workspace\.yaml {9}@octocat\n\/packages\/web-lint\/ {10}@octocat\n\/packages\/security-headers\/ {2}@octocat\n$/,
+      );
+      for (const file of GATE_LIST_FILES) {
+        assert.match(
+          readFileSync(join(target, file), 'utf8'),
+          /`packages\/eslint-config\/`, `packages\/web-lint\/`, `packages\/security-headers\/`(?!, `)/,
+          file,
+        );
+      }
+      // The applied project's own test checks its contract list against its CODEOWNERS. Without
+      // NODE_TEST_CONTEXT the child reports to its stdout instead of to this test runner.
+      const { NODE_TEST_CONTEXT: _runnerContext, ...env } = process.env;
+      const scriptsTest = join(target, 'scripts', 'scripts.test.mjs');
+      const check = spawnSync(
+        process.execPath,
+        ['--test', '--test-reporter=tap', '--test-name-pattern=CODEOWNERS', scriptsTest],
+        { encoding: 'utf8', env },
+      );
+      assert.equal(check.status, 0, check.stdout);
+      for (const gate of gates) assert.match(check.stdout, new RegExp(`ok .* for ${gate}`));
+    });
+
+    test('prints the gates to add by hand when the files already existed, and leaves them as they were', () => {
+      const target = join(sandbox, 'later-web-app');
+      apply(['--target', target, '--owner', 'octocat']);
+      const originals = GATE_FILES.map((file) => readFileSync(join(target, file), 'utf8'));
+
+      const result = apply(['--target', target, '--owner', 'octocat', '--modules', 'web-next']);
+
+      assert.equal(result.status, 0, result.stderr);
+      assert.deepEqual(GATE_FILES.map((file) => readFileSync(join(target, file), 'utf8')), originals);
+      assert.match(
+        result.stdout,
+        /\.github\/CODEOWNERS already existed: add these lines[^\n]*\n {2}\/packages\/web-lint\/ +@octocat\n {2}\/packages\/security-headers\/ +@octocat\n/,
+      );
+      const listed = '(gate:human) by hand:\n  `packages/web-lint/`\n  `packages/security-headers/`';
+      for (const file of GATE_LIST_FILES) {
+        assert.ok(result.stdout.includes(`${file} already existed: add these paths to its list of gates ${listed}`), file);
+      }
+    });
   });
 
   test('a module without lint leaves the lint config as the core alone has it', () => {

@@ -35,10 +35,18 @@ Optional packs applied on top of `core/` with `--modules`. Each module is a fold
     is outside the core's `.github/license-policy.json`. The installer writes them in its
     `exceptions` only in a project that applies the module; the core keeps none. The reason says
     why the license is acceptable there (how the package is used, and that it does not ship).
+  - `gates`: the paths the module adds as gates, such as `["packages/web-lint/"]`: a file or
+    folder in the project whose change alters what the agent does or what CI and lint block, like
+    the module's lint package. Each gets a line in `.github/CODEOWNERS` and an entry in the
+    `gate:human` list of `.sdd/EXECUTION-CONTRACT.md` §3.2 and the lists that mirror it
+    (`.sdd/REVIEW-CONTRACT.md`, `security.md` §6), so a change to it needs the owner's review and
+    `/next` never merges it alone. The project's `scripts/scripts.test.mjs` checks the contract
+    list against `CODEOWNERS`. A path is relative to the project root, without a leading `/`; end
+    a folder with `/`.
 
   When the file already existed (the module joins a project applied before), the installer prints
-  the rows, the lint lines, the CI lines or the exceptions to add by hand. No placeholder is left
-  in a project, with or without modules.
+  the rows, the lint lines, the gate lines, the CI lines or the exceptions to add by hand. No
+  placeholder is left in a project, with or without modules.
 - `README.md`: what it adds, which `core` files it extends and how.
 
 A module only adds. It brings its own `.sdd/knowledge/contexts/<area>.md`, lint blocks, CI jobs

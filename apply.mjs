@@ -29,12 +29,14 @@ import {
   ciToAddByHand,
   classifyFile,
   collectModuleCi,
+  collectModuleGates,
   collectModuleLicenseExceptions,
   collectModuleLint,
   collectModuleRows,
   destinationPath,
   displayTarget,
   fillPlaceholders,
+  gatesToAddByHand,
   hashToRecord,
   licenseToAddByHand,
   lintToAddByHand,
@@ -99,6 +101,8 @@ const collectedCi = collectModuleCi(
 if (collectedCi.error) fail(collectedCi.error);
 const collectedLicenses = collectModuleLicenseExceptions(manifests);
 if (collectedLicenses.error) fail(collectedLicenses.error);
+const collectedGates = collectModuleGates(manifests);
+if (collectedGates.error) fail(collectedGates.error);
 
 const { version } = JSON.parse(readFileSync(join(BOILERPLATE_ROOT, 'package.json'), 'utf8'));
 const values = placeholderValues({
@@ -106,6 +110,7 @@ const values = placeholderValues({
   version,
   date: new Date().toISOString().slice(0, 10),
   moduleLines: { ...collected.rows, ...collectedLint.lines, ...collectedCi.lines },
+  gatePaths: collectedGates.paths,
 });
 
 const fillTemplate = ({ path, text }) => {
@@ -182,11 +187,12 @@ if (identical.length > 0) report.push(MESSAGES.identical(identical.length));
 if (projectChanged.length > 0) report.push(MESSAGES.projectChanged(projectChanged.length));
 report.push(...listed(MESSAGES.templateChangedHeader, templateChanged));
 report.push(...listed(MESSAGES.bothChangedHeader, bothChanged));
-// An identical table, lint config, workflow or license policy already has the module lines; any
-// other existing one may lack them
+// An identical table, lint config, gate list, workflow or license policy already has the module
+// lines; any other existing one may lack them
 const existingPaths = [...projectChanged, ...templateChanged, ...bothChanged];
 report.push(...rowsToAddByHand({ moduleRows: collected.rows, existingPaths }).map(MESSAGES.rowsByHand));
 report.push(...lintToAddByHand({ moduleLint: collectedLint.lines, existingPaths }).map(MESSAGES.lintByHand));
+report.push(...gatesToAddByHand({ paths: collectedGates.paths, owner: values.OWNER, existingPaths }));
 report.push(...ciToAddByHand({ moduleCi: collectedCi.lines, existingPaths }).map(MESSAGES.ciByHand));
 report.push(
   ...licenseToAddByHand({ exceptions: collectedLicenses.exceptions, existingPaths }).map(MESSAGES.licenseByHand),
