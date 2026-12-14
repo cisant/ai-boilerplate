@@ -158,7 +158,7 @@ for each of its own dependencies outside the core's policy. See
 | `web` (web apps, any framework, with a Next.js section: accessibility, design system and web security contexts, and the lint of `apps/**` with accessibility and web security rules, plus the Next rules in the apps that use Next, and the CSP with nonce and security headers for the app's responses) | Available |
 | `playwright` (Playwright as the project's browser for the real validation of `/next`: the screenshot of each interface case and axe on the WCAG 2.2 AA rules in the same page; no package, and a CI job in `ci-ok` only when an app has a Playwright config; opted into with `--modules web,playwright`) | Available |
 | `database` (any relational database, with a Prisma section: context and playbooks for migrations and data operations, and a test that blocks a destructive migration without an ADR) | Available |
-| `llm` (OWASP Top 10 for LLM applications, prompt injection suite) | Available |
+| `llm` (OWASP Top 10 for LLM applications, prompt injection script for the feature's eval) | Available |
 | `market-check` (`/market-check`: the brief's idea against the market, sourced report and fixed score table) | Available |
 | `code-style` (the kit's style standard over the project's own: style lint with a fixture per selector of its own, `commit-msg` with Conventional Commits and `Refs:`, the 80% coverage floor in every package) | Available |
 

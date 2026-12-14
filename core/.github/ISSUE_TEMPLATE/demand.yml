@@ -40,7 +40,7 @@ body:
         1. O que não pode acontecer? (quem não pode fazer isso, que dado não pode vazar)
         2. E se rodar duas vezes? (clique duplo, reentrega, retry)
         3. E se falhar no meio? (o que precisa ser desfeito)
-        4. Que entrada de fora pode tentar mudar o comportamento? (texto do usuário, arquivo, resposta de terceiro, saída de modelo)
+        4. Que entrada de fora pode tentar mudar o comportamento? (texto do usuário, arquivo, resposta de terceiro, saída de modelo) Se a demanda chama modelo, os casos vêm do roteiro de injeção do `llm.md` §6.
       placeholder: |
         1. Dado um pedido de outra conta, quando o usuário pede o pedido pelo ID, então recebe 404.
         2. Dado o mesmo pagamento enviado duas vezes, quando o segundo chega, então nada é cobrado de novo.

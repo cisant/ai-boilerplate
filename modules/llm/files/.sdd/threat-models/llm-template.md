@@ -32,7 +32,7 @@ que escreve instruções para o modelo sem nunca falar com o produto.
 | Fronteira | O que atravessa | Controle |
 |---|---|---|
 | Usuário → prompt | Texto do usuário | Tamanho máximo, rate limit por `userId` (por minuto e por dia), orçamento (`llm.md` §5) |
-| Conteúdo de fora → prompt | Documento, página, saída de tool | Tratado como dado; suíte de injeção (§1) |
+| Conteúdo de fora → prompt | Documento, página, saída de tool | Tratado como dado; roteiro de injeção no eval (§1, §6) |
 | Saída do modelo → aplicação | Texto, JSON, argumentos de tool | Zod, escape, autorização (§2, §3) |
 | Aplicação → provedor | Prompt com dado pessoal | ADR de terceiro, projeção mínima (§4) |
 

@@ -256,6 +256,16 @@ version.
   An applied project keeps the old package, since the installer never deletes: remove
   `packages/browser-a11y`, its `CODEOWNERS` line, its entry in the `gate:human` lists and its two
   exceptions, and update the `detect` line of `ci.yml`.
+- The `llm` module's prompt injection suite becomes a script in `llm.md` §6, without the
+  `packages/llm-evals` package (#135, from the #136 epic). The package had no consumer until the
+  app wrote its `respond` and paid for model calls, and passing it never proved the feature safe.
+  What it held stays as instruction for the feature's own eval: the vectors (direct, document, web
+  page, tool output) with example cases in English and Portuguese, the three failures (the canary
+  leaked, a forbidden tool was called, the attacker host was reached) and the rule to run when the
+  prompt, the model or the tools change. The module's `MAP.md` row leaves `module.json`, and the
+  fourth question of `demand.yml`'s "O que não pode acontecer" points to the script when the demand
+  calls a model. An applied project keeps its copy, since the installer never deletes: remove
+  `packages/llm-evals` and its `MAP.md` row by hand, then run `pnpm install`.
 
 ### Fixed
 
