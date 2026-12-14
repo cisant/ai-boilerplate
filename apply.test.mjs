@@ -147,6 +147,7 @@ describe('module rows', () => {
       MODULE_LIMIT_ROWS: [],
       MODULE_COST_ROWS: [],
       MODULE_RETENTION_ROWS: [],
+      MODULE_PLAYBOOK_ROWS: [],
     });
   });
 
@@ -500,11 +501,42 @@ describe('apply.mjs', () => {
     );
   });
 
+  // The database module's playbooks are found by trigger, from a row of the core's playbook index (#122)
+  test('adds the playbooks of a module and their rows to the playbook index', () => {
+    const target = join(sandbox, 'database-app');
+    const result = apply(['--target', target, '--owner', 'octocat', '--modules', 'database']);
+
+    assert.equal(result.status, 0, result.stderr);
+    for (const file of ['contexts/database.md', 'playbooks/migracao.md', 'playbooks/operacao-de-dados.md']) {
+      assert.ok(existsSync(join(target, '.sdd/knowledge', file)), file);
+    }
+    assert.match(readFileSync(join(target, '.sdd/knowledge/README.md'), 'utf8'), /\|\n\| \[`contexts\/database\.md`\]/);
+    const index = readFileSync(join(target, '.sdd/knowledge/playbooks/README.md'), 'utf8');
+    assert.match(index, /\|\n\| \[`migracao\.md`\]\(migracao\.md\) \|[^\n]*\|\n\| \[`operacao-de-dados\.md`\]/);
+  });
+
+  test('shows the playbook rows to add by hand and leaves an existing index as it is', () => {
+    const target = join(sandbox, 'later-database-app');
+    apply(['--target', target, '--owner', 'octocat']);
+    const indexPath = join(target, '.sdd/knowledge/playbooks/README.md');
+    const before = readFileSync(indexPath, 'utf8');
+
+    const result = apply(['--target', target, '--owner', 'octocat', '--modules', 'database']);
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(readFileSync(indexPath, 'utf8'), before);
+    assert.match(
+      result.stdout,
+      /\.sdd\/knowledge\/playbooks\/README\.md already existed: add these rows[^\n]*\n {2}\| \[`migracao\.md`\][^\n]*\n {2}\| \[`operacao-de-dados\.md`\]/,
+    );
+  });
+
   test('leaves no module placeholder behind without modules', () => {
     const target = join(sandbox, 'plain-app');
     apply(['--target', target, '--owner', 'octocat']);
     for (const file of [
       '.sdd/knowledge/README.md',
+      '.sdd/knowledge/playbooks/README.md',
       '.sdd/MAP.md',
       '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md',
       'eslint.config.mjs',

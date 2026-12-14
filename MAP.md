@@ -47,8 +47,8 @@ Dependabot alerts and security updates. Releases are tags (`v<version>`), never 
 
 ## Modules
 
-See [`modules/README.md`](modules/README.md). `llm`, `web`, `market-check`, `playwright` and
-`code-style` are installable and the smoke job applies each on top of the core (`playwright` also
+See [`modules/README.md`](modules/README.md). `llm`, `web`, `market-check`, `playwright`,
+`code-style` and `database` are installable and the smoke job applies each on top of the core (`playwright` also
 with `web`); `code-style` ships the kit's style standard the core no longer imposes:
 `packages/style-lint`, the `commit-msg` hook and the coverage floor check, run by `pnpm test:tooling`;
 `web` ships its accessibility, design system and web security contexts (any framework, with a
@@ -57,8 +57,10 @@ own rules on raw HTML and secret names behind a public prefix in every app, the 
 the apps that depend on `next`), and `packages/security-headers`, the CSP with a nonce per request
 and the security headers for wherever the app builds its responses; `playwright` ships
 `packages/browser-a11y`, axe on the WCAG 2.2 AA rules in Chromium, run by `pnpm test:e2e` and a
-`playwright` CI job in `ci-ok`; `database` (any relational database, with a Prisma section) is
-planned.
+`playwright` CI job in `ci-ok`; `database` (any relational database, with a Prisma section) ships
+`contexts/database.md` and the `migracao.md` and `operacao-de-dados.md` playbooks, listed in the
+core's playbook index through `MODULE_PLAYBOOK_ROWS`; its test that fails a destructive migration
+without an ADR is planned (#123).
 
 ## Known gaps
 
