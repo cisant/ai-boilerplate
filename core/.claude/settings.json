@@ -108,7 +108,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "root=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [ -f \"$root/.claude/hooks/guard.mjs\" ] || root=\"$CLAUDE_PROJECT_DIR\"; node \"$root/.claude/hooks/guard.mjs\" || exit 2"
+            "command": "root=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [ -f \"$root/.claude/hooks/guard.mjs\" ] || root=\"$CLAUDE_PROJECT_DIR\"; if [ -f \"$root/.claude/hooks/guard.mjs\" ]; then node \"$root/.claude/hooks/guard.mjs\" || exit 2; else node -e 'let s=\"\";process.stdin.on(\"data\",(c)=>{s+=c}).on(\"end\",()=>{let i={};try{i=JSON.parse(s)}catch{}const c=String(i.tool_input?.command??\"\").trim();if(i.tool_name===\"Bash\"&&/^git (status|pull --ff-only|switch [A-Za-z0-9._/-]+)$/.test(c))process.exit(0);process.stderr.write(\"BLOQUEADO: .claude/hooks/guard.mjs não existe nesta árvore (branch sem o harness?). Até ele voltar, só passam git status, git pull --ff-only e git switch <branch>: volte para uma branch com o harness ou traga-o com git pull.\\n\");process.exit(2)})' || exit 2; fi"
           }
         ]
       }
