@@ -39,6 +39,10 @@ Resolva a demanda (branch `<tipo>/<numero>-<slug>` ou rodapé `Refs:`) e leia
 - Para **cada** critério: o teste citado existe, exercita de fato o critério (não só a
   implementação) e passou no CI do tip revisado?
 - Critério sem evidência, ou com teste que não o exercita → **`blocking`**.
+- Demanda que muda comportamento: as quatro perguntas de "O que não pode acontecer" (não pode,
+  duas vezes, falha no meio, entrada de fora) estão no `PLAN.md`, cada uma com critério e teste ou
+  "não se aplica" com motivo. Pergunta sem resposta, ou "não se aplica" que o diff desmente
+  (grava duas coisas juntas e "falha no meio" não se aplica) → **`blocking`**.
 - Teste que só confirma o que o código já faz, sem relação com o comportamento pedido, é evidência
   falsa: trate como critério sem evidência.
 

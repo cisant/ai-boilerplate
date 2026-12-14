@@ -37,6 +37,10 @@ que o `/brainstorm` precisa do dev e pare, sem editar nada.
    - Cada issue com título, o que entrega, critérios de aceite que uma máquina verifica (um teste,
      um comando, uma saída) e "Blocked by #N" quando depender de outra. Critério que só uma pessoa
      verifica faz o `/next` bloquear a issue: reescreva ou mande para Perguntas abertas.
+   - Issue que muda comportamento responde, na seção "O que não pode acontecer" do molde
+     `demand.yml`: o que não pode acontecer (quem não pode, que dado não vaza)? E se rodar duas
+     vezes? E se falhar no meio? Que entrada de fora pode tentar mudar o comportamento? Cada
+     resposta é um critério com teste, ou "não se aplica" com o motivo.
    - Cada issue cabe num PR do contrato §5 (até umas 400 linhas de código e 8 arquivos). Maior:
      divida.
    - Issue que casa com o `gate:human` do contrato §3.2 leva esse rótulo.

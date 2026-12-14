@@ -16,7 +16,7 @@
 | [`contexts/code.md`](contexts/code.md) | toca qualquer código |
 | [`contexts/security.md`](contexts/security.md) | toca qualquer código, dependência, CI ou `.claude/` |
 | [`contexts/scalability.md`](contexts/scalability.md) | toca consulta, lista, cache, job, fila ou um caminho quente |
-| [`contexts/resilience.md`](contexts/resilience.md) | adiciona ou muda chamada a dependência externa (HTTP, banco, cache, fila, SDK), webhook, job ou escrita em mais de um sistema |
+| [`contexts/resilience.md`](contexts/resilience.md) | adiciona ou muda chamada a dependência externa (HTTP, banco, cache, fila, SDK), webhook, job, escritas que precisam acontecer juntas ou escrita em mais de um sistema |
 | [`contexts/observability.md`](contexts/observability.md) | adiciona caminho de falha, dependência externa, jornada do usuário ou evento de segurança ou dinheiro |
 | [`contexts/release.md`](contexts/release.md) | muda esquema ou dados, um contrato consumido por outro, cria feature flag, ou é arriscada de expor de uma vez |
 | [`playbooks/README.md`](playbooks/README.md) | casa com um gatilho do índice |{{MODULE_CONTEXT_ROWS}}
