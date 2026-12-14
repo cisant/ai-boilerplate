@@ -8,6 +8,10 @@ version.
 
 ### Fixed
 
+- `core`: the worktrees Claude Code creates for parallel sessions in `.claude/worktrees/` no longer
+  fail the project's gates (#101). The folder is in `.gitignore` (so `check:unicode` skips it),
+  `.prettierignore`, `.semgrepignore`, the lint's global ignores and `check:doc-refs`. The smoke
+  test plants a file in it that breaks each of those gates and expects `pnpm verify` to pass.
 - `core`: a branch without the harness no longer locks the agent (#100). When `guard.mjs` is
   neither at the git root nor in `$CLAUDE_PROJECT_DIR` (a `git switch` to a `main` that predates
   the harness), the hook registered in `.claude/settings.json` lets through only `git status`,

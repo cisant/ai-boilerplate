@@ -3,7 +3,7 @@
 // project's own gates. What passes here is what a new project gets on its first `pnpm verify`.
 // Usage: node scripts/smoke.mjs [--modules a,b] [--keep]
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,6 +37,16 @@ step({
   args: ['-c', "! grep -rIn --exclude-dir=node_modules -E '\\{\\{[A-Z_]+\\}\\}' ."],
 });
 step({ title: 'pnpm install', command: 'pnpm', args: ['install'] });
+
+// Claude Code puts parallel sessions' worktrees in .claude/worktrees/: their files are not the
+// project's and must not fail its gates (#101). Each planted file breaks one gate.
+const worktree = join(project, '.claude', 'worktrees', 'parallel-session');
+mkdirSync(worktree, { recursive: true });
+writeFileSync(join(worktree, 'lint.ts'), 'export const value: any = eval("1");\n');
+writeFileSync(join(worktree, 'format.ts'), 'export   const  unformatted={a:1}\n');
+writeFileSync(join(worktree, 'README.md'), '[gone](missing.md)\n');
+writeFileSync(join(worktree, 'hidden.ts'), `export const hidden = 'a${String.fromCodePoint(0x202e)}b';\n`);
+
 step({ title: 'pnpm verify', command: 'pnpm', args: ['verify'] });
 step({ title: 'pnpm test:coverage', command: 'pnpm', args: ['test:coverage'] });
 

@@ -1,6 +1,10 @@
 export const SKIPPED_DIRECTORIES = ['node_modules', '.git', '.turbo', 'dist', 'coverage', '.next'];
-// Past demands are history: a link that was true when the record was written stays as it was
-export const SKIPPED_PATHS = [/^\.sdd\/features\/\d{4}-\d{2}-\d{2}-/];
+export const SKIPPED_PATHS = [
+  // Past demands are history: a link that was true when the record was written stays as it was
+  /^\.sdd\/features\/\d{4}-\d{2}-\d{2}-/,
+  // Other Claude Code sessions' worktrees: another branch's files, not this tree's
+  /^\.claude\/worktrees\//,
+];
 export const MARKDOWN_LINK = /\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
 // CLAUDE.md imports: a line that is only `@path`
 export const CLAUDE_IMPORT = /^@(\S+)$/gm;
