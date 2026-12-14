@@ -71,7 +71,7 @@ typescript-eslint (regras com tipo) · Prettier · Vitest com `@vitest/coverage-
 nvm use                      # Node do .nvmrc (no Claude Code, o hook node-env.mjs já o põe no PATH se estiver instalado)
 corepack enable              # pnpm do packageManager
 pnpm install                 # também ativa os hooks de .githooks/ (script prepare)
-pnpm verify                  # §6: lint, formatação, typecheck, testes, ferramental, docs, Unicode, licenças, piso de cobertura, build
+pnpm verify                  # §6, o mesmo que o CI: lint, formatação, typecheck, testes com cobertura, ferramental, docs, Unicode, licenças, piso de cobertura, build
 pnpm test:coverage           # testes com o piso de cobertura
 pnpm format                  # aplica o Prettier
 ```

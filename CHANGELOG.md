@@ -8,6 +8,12 @@ version.
 
 ### Fixed
 
+- `core`: a green `pnpm verify` now means a green `ci-ok` (#99). `verify` runs `test:coverage`
+  (the coverage floor) instead of `test`, as the CI does, and a tooling test fails when a
+  `pnpm <script>` in `ci.yml` runs a task `verify` does not (only `pnpm audit` and `pnpm sbom`, which
+  need the registry, stay CI-only). `pnpm check:coverage` runs without a prompt. `code.md` §6 says
+  that a variable the build or a test reads goes in the task's `env` in `turbo.json`, with a dummy
+  value in CI, since turbo passes only declared variables.
 - `core`: gitleaks no longer fails every applied project (#98). The default `generic-api-key` rule
   read the sha256 hashes in `.boilerplate.json` as API keys. The new `.gitleaks.toml` keeps every
   default rule and allowlists only that manifest; it is a gate (`CODEOWNERS`, contract §3.2). The

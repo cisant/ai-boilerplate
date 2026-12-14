@@ -102,6 +102,10 @@ código importa dele. O teste do módulo de env passa o objeto de env por parâm
   com `safeParse` na entrada. Sem type guard escrito à mão.
 - **Env validado no boot**, num único módulo (o que o lint libera): string vazia conta como
   ausente, segredo com tamanho mínimo, provedor fake recusado em produção.
+- **Variável que o build ou um teste lê** (o `DATABASE_URL` do Prisma no build do Next, por
+  exemplo) vai no `env` da tarefa em `turbo.json`: o turbo só repassa às tarefas o que está
+  declarado, e o que passa local por causa de um `.env` quebra no CI. No `ci.yml`, o job declara um
+  valor fictício que o schema aceita, nunca um real.
 - O mesmo schema serve cliente e servidor quando os dois validam a mesma coisa.
 
 ## §7 Segurança no código
