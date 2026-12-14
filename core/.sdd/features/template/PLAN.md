@@ -20,10 +20,13 @@
 
 ## Critérios de aceite
 
-> Vêm da issue. Cada um é verificado por máquina; os testes são escritos antes do código.
+> Vêm da issue. Cada um é verificado por máquina; os testes são escritos antes do código. Se a
+> demanda muda comportamento, as respostas de "O que não pode acontecer" entram ao lado dos de
+> `sucesso`, uma linha por pergunta: `não pode`, `duas vezes`, `falha no meio`, `entrada de fora`.
+> A que não se aplica fica com o motivo no lugar do teste.
 
-| # | Critério (Dado / Quando / Então) | Verificado por |
-|---|---|---|
+| # | Tipo | Critério (Dado / Quando / Então) | Verificado por |
+|---|---|---|---|
 
 ## Execução
 

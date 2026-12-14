@@ -8,6 +8,17 @@ version.
 
 ### Added
 
+- A demand is defined with what must not happen (#126). The issue form `demand.yml` gets a required
+  "O que não pode acontecer" field with four questions: what must not happen (who may not do it,
+  what data must not leak), what if it runs twice, what if it fails halfway, and what outside input
+  can try to change the behavior. Each answer is an acceptance criterion with its test, or "não se
+  aplica" with the reason. `/brainstorm` step 5 writes the answers in every issue that changes
+  behavior, the `PLAN.md` template puts them next to the success criteria (a new `Tipo` column),
+  and `REVIEW-CONTRACT.md` blocks a demand that leaves a question unanswered or claims "não se
+  aplica" against what the diff does. `resilience.md` §6 states atomicity once: writes that must
+  happen together go in one transaction, the test forces a failure after the first write and checks
+  nothing stayed, and a business invariant also gets a database constraint where possible; the
+  `knowledge/README.md` trigger for `resilience.md` now includes such writes.
 - `playwright` module: browser tests with axe for accessibility and a CI job that blocks the merge
   (#73), opted into with `--modules web-next,playwright` (it also applies alone). It brings
   `packages/browser-a11y`, whose `expectAccessible(page)` runs axe with the rules tagged WCAG 2.2 AA
