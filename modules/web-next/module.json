@@ -13,5 +13,6 @@
   "lint": {
     "imports": ["import { webStandards } from './packages/web-lint/index.mjs';"],
     "blocks": ["webStandards({ rootDir: import.meta.dirname })"]
-  }
+  },
+  "gates": ["packages/web-lint/", "packages/security-headers/"]
 }

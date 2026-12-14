@@ -8,6 +8,16 @@ version.
 
 ### Added
 
+- Installer: a module can declare its own gates (#114). A new `gates` field in `module.json` lists
+  paths in the project; the installer gives each a line in `.github/CODEOWNERS` and an entry in
+  the `gate:human` list of `.sdd/EXECUTION-CONTRACT.md` §3.2 and of the lists that mirror it
+  (`.sdd/REVIEW-CONTRACT.md`, `security.md` §6), so the project's test that checks the contract
+  against `CODEOWNERS` covers them. `web-next` declares `packages/web-lint/` (a lint gate, like
+  `packages/eslint-config/`) and `packages/security-headers/` (the Content Security Policy and the
+  other headers the apps send). Without a module that declares gates, both files come out as
+  before, with no placeholder left. A project applied before gets the lines and the paths to add
+  by hand, and its files are not changed. Until then, in a project with `web-next`, a change that
+  loosened either package needed no owner review and no `gate:human`.
 - `web-next`: the security headers of `web-security.md` §2 (#72), in the module's new
   `packages/security-headers`, with no dependency. `createNonce()` takes 16 random bytes from Web
   Crypto per request, and `buildSecurityHeaders({ nonce, origins })` returns the Content Security

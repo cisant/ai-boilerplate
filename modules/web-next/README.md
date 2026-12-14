@@ -23,6 +23,11 @@ keep up with every Next release.
   `eslint.config.mjs` imports `./packages/web-lint/index.mjs` and pushes
   `webStandards({ rootDir: import.meta.dirname })` after `codeStandards()`. The root `package.json`
   gets no dependency; the package brings its own.
+- Its `gates` field makes `packages/web-lint/` and `packages/security-headers/` gates of the
+  project: each gets a line in `.github/CODEOWNERS` and an entry in the `gate:human` list of the
+  contract §3.2 and its mirrors. The first is lint, like the core's `packages/eslint-config/`; the
+  second is the policy the apps send to the browser, where one loosened directive opens the app to
+  script injection or framing. A change to either needs the owner's review.
 - The block matches only `apps/**` and sets no rule the core sets: its own rules are a local plugin
   (`web-security/*`) instead of `no-restricted-syntax`, which is the core's. It adds the browser
   globals to the apps and points the Next rules at each app (`settings.next.rootDir`, `apps/*/`).

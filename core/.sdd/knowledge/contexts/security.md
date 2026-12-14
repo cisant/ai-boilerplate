@@ -149,8 +149,8 @@ no playbook [`incidente.md`](../playbooks/incidente.md).
 - Check, teste, regra de lint, `deny` ou hook nunca é afrouxado para passar (contrato §2).
 - Mudança num portão leva `gate:human` e revisão do dono pelo `.github/CODEOWNERS`. A lista está
   no contrato §3.2: `.github/`, `.claude/`, `.githooks/`, `AGENTS.md`, `CLAUDE.md`, `.mcp.json`,
-  os contratos do `.sdd/`, `.sdd/knowledge/`, `.semgrep/`, `eslint.config.mjs` e
-  `packages/eslint-config/`.
+  os contratos do `.sdd/`, `.sdd/knowledge/`, `.semgrep/`, `packages/eslint-config/`{{MODULE_GATE_LIST}} e
+  `eslint.config.mjs`.
   Quem muda esses arquivos muda o que o agente faz e o que o lint barra.
 
 ## §7 Agentes de desenvolvimento
