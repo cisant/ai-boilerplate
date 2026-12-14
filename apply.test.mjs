@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   FILE_STATES,
-  LICENSE_EXCEPTIONS_ANCHOR,
+  LICENSE_EXCEPTIONS_END,
   MANIFEST_FILE,
   MODULE_GATE_LIST,
   MODULE_GATE_OWNERS,
@@ -58,6 +58,13 @@ const PROJECT = 'project-edit';
 // Where a module's gates land: CODEOWNERS, and the gate:human list of the contract with its mirrors
 const GATE_LIST_FILES = MODULE_GATE_LIST.files;
 const GATE_FILES = [MODULE_GATE_OWNERS.file, ...GATE_LIST_FILES];
+
+// The packages the core's own license policy excepts, before any module's
+const readExceptedPackages = (root) =>
+  JSON.parse(readFileSync(join(root, '.github', 'license-policy.json'), 'utf8')).exceptions.map(
+    (exception) => exception.package,
+  );
+const CORE_EXCEPTED = readExceptedPackages(join(dirname(APPLY), 'core'));
 
 describe('apply rules', () => {
   test('parses options and the module list', () => {
@@ -233,7 +240,7 @@ describe('module CI', () => {
 });
 
 describe('module license exceptions', () => {
-  const policy = '{\n  "allowed": ["MIT"],\n  "exceptions": []\n}\n';
+  const policy = '{\n  "allowed": ["MIT"],\n  "exceptions": [\n    {\n      "package": "core",\n      "reason": "core only"\n    }\n  ]\n}\n';
   const exception = { package: 'p', reason: 'test only' };
 
   test('merges the exceptions of every module', () => {
@@ -251,11 +258,14 @@ describe('module license exceptions', () => {
     }
   });
 
-  test('puts the exceptions in place of the empty list, as Prettier writes them', () => {
+  test("puts the exceptions after the core's own, as Prettier writes them", () => {
     assert.equal(addLicenseExceptions({ text: policy, exceptions: [] }), policy);
+    const second = { package: 'q', reason: 'costs $& nothing' };
     assert.equal(
-      addLicenseExceptions({ text: policy, exceptions: [exception] }),
-      '{\n  "allowed": ["MIT"],\n  "exceptions": [\n    {\n      "package": "p",\n      "reason": "test only"\n    }\n  ]\n}\n',
+      addLicenseExceptions({ text: policy, exceptions: [exception, second] }),
+      '{\n  "allowed": ["MIT"],\n  "exceptions": [\n    {\n      "package": "core",\n      "reason": "core only"\n    },\n' +
+        '    {\n      "package": "p",\n      "reason": "test only"\n    },\n' +
+        '    {\n      "package": "q",\n      "reason": "costs $& nothing"\n    }\n  ]\n}\n',
     );
   });
 
@@ -529,11 +539,8 @@ describe('apply.mjs', () => {
       /\n {2}playwright:\n {4}name: playwright\n {4}needs: detect\n {4}if: needs\.detect\.outputs\.playwright == 'true'\n[\s\S]*\n {6}- run: pnpm test:e2e\n\n {2}ci-ok:\n/,
     );
     assert.match(workflow, /\n {6}- trivy\n {6}- playwright\n/);
-    const policy = JSON.parse(readFileSync(join(target, '.github/license-policy.json'), 'utf8'));
-    assert.deepEqual(
-      policy.exceptions.map((exception) => exception.package),
-      ['axe-core', '@axe-core/playwright'],
-    );
+    // axe-core twice: web brings it to the lint, playwright to the browser tests, each with its reason
+    assert.deepEqual(readExceptedPackages(target), [...CORE_EXCEPTED, 'axe-core', 'axe-core', '@axe-core/playwright']);
     assert.match(readFileSync(join(target, '.github/CODEOWNERS'), 'utf8'), /\n\/packages\/browser-a11y\/ +@octocat\n/);
     assert.ok(existsSync(join(target, 'packages/browser-a11y/playwright.config.ts')));
   });
@@ -677,14 +684,10 @@ describe('apply.mjs', () => {
       assert.match(workflow, /\n {6}- trivy\n {6}- ci-fixture\n/);
     });
 
-    test('adds its license exceptions to the policy', () => {
+    test("adds its license exceptions to the policy, after the core's own", () => {
       const target = join(sandbox, 'ci-license-app');
       applyWithFixtures(['--target', target, '--owner', 'octocat', '--modules', 'ci-fixture']);
-      const policy = JSON.parse(readFileSync(join(target, '.github/license-policy.json'), 'utf8'));
-      assert.deepEqual(
-        policy.exceptions.map((exception) => exception.package),
-        ['ci-fixture-excepted'],
-      );
+      assert.deepEqual(readExceptedPackages(target), [...CORE_EXCEPTED, 'ci-fixture-excepted']);
     });
 
     test('prints the CI and the exceptions to add by hand to a project applied before, and changes neither', () => {
@@ -732,16 +735,20 @@ describe('apply.mjs', () => {
   });
 });
 
-// A project records its own license exceptions; the template starts every project with none
+// A project records its own license exceptions; the template starts every project with only the one
+// its own test tooling needs (lightningcss, via vitest, #119)
 describe('what the core ships', () => {
-  test('the license policy has no exceptions', () => {
-    const policyPath = join(dirname(APPLY), 'core', '.github', 'license-policy.json');
-    assert.deepEqual(JSON.parse(readFileSync(policyPath, 'utf8')).exceptions, []);
+  const policy = readFileSync(join(dirname(APPLY), 'core', '.github', 'license-policy.json'), 'utf8');
+
+  test('the license policy excepts only lightningcss and its platform binaries', () => {
+    for (const exception of JSON.parse(policy).exceptions) {
+      assert.match(exception.package, /^lightningcss(-[a-z0-9]+)*$/);
+    }
   });
 
-  // The installer puts a module's exceptions in place of this exact text
-  test('the license policy holds the empty exceptions list once', () => {
-    const policy = readFileSync(join(dirname(APPLY), 'core', '.github', 'license-policy.json'), 'utf8');
-    assert.equal(policy.split(LICENSE_EXCEPTIONS_ANCHOR).length, 2);
+  // The installer puts a module's exceptions before this exact text
+  test('the license policy ends its exceptions list once, where the file ends', () => {
+    assert.equal(policy.split(LICENSE_EXCEPTIONS_END).length, 2);
+    assert.ok(policy.endsWith(`${LICENSE_EXCEPTIONS_END}\n`));
   });
 });

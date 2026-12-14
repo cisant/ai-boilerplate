@@ -1,6 +1,7 @@
 export const POLICY_FILE = '.github/license-policy.json';
-// Every installed package, dev tools included: an agent adds those too
-export const LICENSES_COMMAND = ['licenses', 'list', '--json'];
+// Every installed package of the whole workspace (root, packages/*, apps/*), dev tools included: an
+// agent adds those too, and without --recursive pnpm lists only the root's (#119)
+export const LICENSES_COMMAND = ['licenses', 'list', '--json', '--recursive'];
 
 export const MESSAGES = {
   ok: (count) => `Licenças: ${count} pacotes conferidos, todos dentro da política.\n`,

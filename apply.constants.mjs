@@ -44,10 +44,10 @@ export const MODULE_CI_PLACEHOLDERS = {
 };
 // Guard and job names go into YAML keys and a shell echo: plain names only
 export const CI_NAME = /^[a-z][a-z0-9_-]*$/;
-// License exceptions a module brings (module.json "licenseExceptions") replace the empty list of the
-// core policy, which stays valid JSON for the core's own license test.
+// License exceptions a module brings (module.json "licenseExceptions") go after the core's own, at
+// the end of the policy's exceptions list, which closes the file.
 export const MODULE_LICENSE_TARGET = '.github/license-policy.json';
-export const LICENSE_EXCEPTIONS_ANCHOR = '"exceptions": []';
+export const LICENSE_EXCEPTIONS_END = '\n  ]\n}';
 // Paths a module adds as gates (module.json "gates"): a line each in CODEOWNERS, and a name each in
 // the gate:human list of the contract §3.2 and in the lists that mirror it. Both placeholders sit at
 // the end of the last entry, so they vanish when no module declares a gate.

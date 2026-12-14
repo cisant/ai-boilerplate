@@ -30,6 +30,9 @@ that use it.
   contract §3.2 and its mirrors. The first is lint, like the core's `packages/eslint-config/`; the
   second is the policy the apps send to the browser, where one loosened directive opens the app to
   script injection or framing. A change to either needs the owner's review.
+- Its `licenseExceptions` field records `axe-core` (MPL-2.0) in `.github/license-policy.json`: it
+  comes with `eslint-plugin-jsx-a11y-x`, used unmodified and only by the lint, and never reaches an
+  app bundle. The core's list of allowed licenses does not change.
 - The blocks match only `apps/**` and set no rule the core sets: its own rules are a local plugin
   (`web-security/*`) instead of `no-restricted-syntax`, which is the `code-style` module's. The
   first block adds the
