@@ -11,6 +11,7 @@
 /.sdd/REVIEW-CONTRACT.md     @{{OWNER}}
 /.sdd/knowledge/   @{{OWNER}}
 /.semgrep/         @{{OWNER}}
+/.gitleaks.toml    @{{OWNER}}
 /eslint.config.mjs           @{{OWNER}}
 /packages/eslint-config/     @{{OWNER}}
 /pnpm-workspace.yaml         @{{OWNER}}

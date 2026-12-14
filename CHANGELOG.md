@@ -14,6 +14,11 @@ version.
   need the registry, stay CI-only). `pnpm check:coverage` runs without a prompt. `code.md` §6 says
   that a variable the build or a test reads goes in the task's `env` in `turbo.json`, with a dummy
   value in CI, since turbo passes only declared variables.
+- `core`: gitleaks no longer fails every applied project (#98). The default `generic-api-key` rule
+  read the sha256 hashes in `.boilerplate.json` as API keys. The new `.gitleaks.toml` keeps every
+  default rule and allowlists only that manifest; it is a gate (`CODEOWNERS`, contract §3.2). The
+  boilerplate's `gitleaks` job now applies a project with every module, scans it, and checks that a
+  planted secret in another file is still caught.
 
 ### Added
 

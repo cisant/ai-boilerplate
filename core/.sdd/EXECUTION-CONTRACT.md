@@ -153,7 +153,7 @@ falta.
 pessoal sensível; baseline visual; dependência nova; ou um dos portões, os arquivos que mudam o que
 o agente faz e o que o CI e o lint barram: `.github/`, `.claude/`, `.githooks/`, `AGENTS.md`,
 `CLAUDE.md`, `.mcp.json`, `.sdd/EXECUTION-CONTRACT.md`, `.sdd/REVIEW-CONTRACT.md`,
-`.sdd/knowledge/`, `.semgrep/`, `eslint.config.mjs`, `packages/eslint-config/`. Todo portão está no
+`.sdd/knowledge/`, `.semgrep/`, `.gitleaks.toml`, `eslint.config.mjs`, `packages/eslint-config/`. Todo portão está no
 `.github/CODEOWNERS`, e um teste confere.
 
 **Rótulos.** `status:` draft, ready, in-progress, blocked, awaiting-approval · `gate:human` ·
