@@ -134,8 +134,8 @@ Ele roda sem ninguém olhando e lê issues que outras pessoas escrevem, então t
   `--max-budget-usd`) e mostrado ao modelo. A issue deixada por uma sessão que o loop encerrou vai
   para `status:blocked` no `/next` seguinte.
 - **Sem confirmação, com as mesmas travas.** O `.claude/settings.json` libera só a escrita git e
-  `gh` que o contrato autoriza (push, PR, merge, rótulos e comentários de issue), mais `ls`, `rg` e
-  `git rev-parse`. Push na `main`, push forçado, `--no-verify` e `gh pr merge --admin` continuam
+  `gh` que o contrato autoriza (push, PR, merge, rótulos e comentários de issue), mais `ls`, `rg`,
+  `git rev-parse` e `pnpm dev`, com que a validação real sobe o app. Push na `main`, push forçado, `--no-verify` e `gh pr merge --admin` continuam
   bloqueados, e o hook mantém `ls` e `rg` dentro do projeto, porque o loop também comenta em issues.
 - **Merge só quando é seguro.** Squash merge só com `ci-ok` verde, sem o rótulo `gate:human` e com a
   `main` exigindo `ci-ok` no GitHub (o hook confere antes de cada merge), para o GitHub recusar um

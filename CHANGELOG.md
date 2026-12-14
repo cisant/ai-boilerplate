@@ -206,6 +206,23 @@ version.
   both READMEs no longer mention the audit. An applied project keeps the old files, since the
   installer never deletes: remove `.claude/skills/auditar/`, `.claude/agents/auditor-padroes.md`
   and `.claude/hooks/readonly-bash*` by hand.
+- Real validation in `/next` (#130, from the #136 epic). A visual criterion is written as something
+  checked by running the system: the design token or class, the text shown, the component's state,
+  the element present or absent; "looks nice" stays a question for the dev. `/brainstorm` step 5
+  and the `demand.yml` form say so, with an example. `/next` step 5 brings the answers of "O que
+  não pode acontecer" into the plan's table and, when the issue changes a screen, route or flow,
+  writes the `VALIDATION.md` script in the plan's commit, before the code. A new step 8, after
+  `pnpm verify`, starts the system with `pnpm dev`, follows the script in a browser, records what
+  was seen and keeps a screenshot of each interface case in the demand's `prints/` folder, linked
+  in the pull request; with no browser or no way to start the system, the case goes to "Fora da
+  validação" and the pull request waits for the dev, like `gate:human` (steps renumbered: record 9,
+  pull request 10, CI 11, merge 12). `REVIEW-CONTRACT.md` blocks an interface change without
+  `VALIDATION.md`, a case without its row or screenshot, or a screenshot that contradicts the
+  criterion. The contract §4 and §6 describe the step, `.claude/settings.json` allows `pnpm dev`
+  without a prompt (with its test), the root `package.json` gets `dev` (`turbo run dev`, a
+  persistent task without cache) and the pull request template a "Validação real" section. An
+  applied project takes the new `dev` script and task by re-applying and keeping the template's
+  version of `package.json` and `turbo.json`.
 
 ### Fixed
 

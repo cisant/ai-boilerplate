@@ -45,6 +45,12 @@ Resolva a demanda (branch `<tipo>/<numero>-<slug>` ou rodapé `Refs:`) e leia
   (grava duas coisas juntas e "falha no meio" não se aplica) → **`blocking`**.
 - Teste que só confirma o que o código já faz, sem relação com o comportamento pedido, é evidência
   falsa: trate como critério sem evidência.
+- Diff que muda tela, rota ou fluxo: o `VALIDATION.md` da demanda tem o roteiro cobrindo cada
+  critério visual e de interface, a Execução preenchida e o print de cada caso de interface. Abra
+  cada print e confira contra o critério: o texto, o token ou a classe, o estado, o elemento.
+  `VALIDATION.md` ausente, caso sem linha na Execução, print ausente ou que desmente o critério →
+  **`blocking`**. Caso em "Fora da validação" com o motivo não bloqueia: vai para ⚠️, para o dev
+  conferir rodando.
 
 ## Código e auxiliares chegam separados
 

@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Só troque `status:draft` por `status:ready` quando todos os critérios forem verificáveis por máquina, as quatro perguntas de "O que não pode acontecer" estiverem respondidas e, se houver interface, o design estiver aprovado.
+        Só troque `status:draft` por `status:ready` quando todos os critérios forem verificáveis por máquina (o visual, conferível rodando o sistema), as quatro perguntas de "O que não pode acontecer" estiverem respondidas e, se houver interface, o design estiver aprovado.
         Dependências: escreva "Blocked by #N" no corpo para cada issue que bloqueia esta.
   - type: textarea
     id: goal
@@ -23,9 +23,12 @@ body:
     id: acceptance
     attributes:
       label: Critérios de aceite
-      description: Um por linha, no formato Dado / Quando / Então. Cada um precisa poder virar um teste.
+      description: |
+        Um por linha, no formato Dado / Quando / Então. Cada um precisa poder virar um teste.
+        Critério visual diz o que se confere rodando o sistema: o token de design ou a classe, o texto exibido, o estado do componente, o elemento presente ou ausente. "Fica bonito" não se confere: é pergunta para o dev.
       placeholder: |
         1. Dado um usuário logado, quando abre a lista de pedidos, então vê só os pedidos da própria conta.
+        2. Dado um pedido pago, quando o usuário abre a lista, então o selo do pedido mostra "Pago" com o token `success`.
     validations:
       required: true
   - type: textarea
