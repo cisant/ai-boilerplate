@@ -41,7 +41,7 @@ Rode cada comando sozinho, sem `&&` nem `;`: assim cada um casa com a permissão
      Comente na issue que o orçamento estourou e onde a branch parou, e rode
      `gh issue edit <n> --remove-label status:in-progress --add-label status:blocked --remove-assignee @me`.
    - **Proteção da `main`:** `node .claude/scripts/next-check.mjs protection`. Recusou: esta sessão
-     **não faz merge** (passo 11) e segue até o PR.
+     **não faz merge** (passo 12) e segue até o PR.
 1. **Escolha a issue.** A fila são as issues do GitHub com `status:ready`. Uma issue está
    **disponível** quando tem `status:ready`, não tem ninguém atribuído e todas as issues de
    "Blocked by #N" estão fechadas. Épicos não levam rótulo `status:` e nunca entram na fila.
@@ -66,33 +66,50 @@ Rode cada comando sozinho, sem `&&` nem `;`: assim cada um casa com a permissão
 4. **Branch**, um comando por vez: `git switch main`, `git pull --ff-only`,
    `git switch -c <tipo>/<n>-<slug>`.
 5. **Plano:** `.sdd/features/<AAAA-MM-DD>-<slug>/PLAN.md` a partir da issue, em commit próprio. Os
-   critérios de aceite viram a tabela "Critérios de aceite", cada um com o teste que o verifica. O
-   plano não sai do que a issue pede.
+   critérios de aceite e as respostas de "O que não pode acontecer" viram a tabela "Critérios de
+   aceite", cada um com o tipo e o teste que o verifica, ou "não se aplica" com o motivo. Se a issue
+   muda tela, rota ou fluxo, o mesmo commit traz o `VALIDATION.md` com o ambiente e o roteiro,
+   escritos agora, antes do código: uma linha por caso (sucesso, erro, vazio, limite, sem
+   permissão) e por critério visual. O plano não sai do que a issue pede.
 6. **Testes dos critérios de aceite primeiro**, depois o código: eles nascem da issue, não da
    implementação. Commits pequenos (contrato §5).
-7. **Valide** com os comandos do contrato §6. Falhou: corrija e rode de novo, até 3 tentativas pela
-   mesma falha. Antes de cada uma, compare a hora atual com o início: se a tentativa não cabe no
-   tempo que resta, não comece. Na 4ª, ou sem orçamento para ela, vá para "Parar". Nunca afrouxe
-   check, teste ou regra para passar.
-8. **Registre** o `RECORD.md` com a evidência de cada critério e quantos comentários de outras
-   contas ficaram de fora no passo 3, em commit próprio.
-9. **PR:** `git push -u origin <branch>` e `gh pr create` com título em Conventional Commits, corpo
-   no template (checklists preenchidos com evidência) e `Closes #<n>`.
-10. **Espere a CI:** `gh pr checks <pr> --watch`. Check falhou: `gh run view <run-id> --log-failed`,
+7. **Valide** com os comandos do contrato §6 (a validação real é o passo 8). Falhou: corrija e rode
+   de novo, até 3 tentativas pela mesma falha. Antes de cada uma, compare a hora atual com o
+   início: se a tentativa não cabe no tempo que resta, não comece. Na 4ª, ou sem orçamento para
+   ela, vá para "Parar". Nunca afrouxe check, teste ou regra para passar.
+8. **Validação real**, se a issue muda tela, rota ou fluxo: suba o sistema com `pnpm dev`, em
+   segundo plano, e siga o roteiro do `VALIDATION.md` com o navegador que a sessão tiver (o
+   Playwright do projeto ou uma ferramenta de navegador). Em "Execução", registre o que viu de fato
+   em cada linha: o texto, a classe ou o token, o estado, o elemento presente ou ausente. Em cada
+   caso de interface, guarde o print na pasta `prints/` da demanda. O observado diverge do
+   esperado: é falha do passo 7, com a mesma contagem de tentativas. Sem navegador, ou sem como
+   subir o sistema, o caso vai para "Fora da validação" com o motivo, e o PR espera o dev
+   (passo 12). `VALIDATION.md` e prints em commit próprio.
+9. **Registre** o `RECORD.md` com a evidência de cada critério (o critério visual aponta a linha
+   da Execução e o print) e quantos comentários de outras contas ficaram de fora no passo 3, em
+   commit próprio.
+10. **PR:** `git push -u origin <branch>` e `gh pr create` com título em Conventional Commits,
+    corpo no template (checklists preenchidos com evidência, e o print de cada caso de interface
+    pelo endereço do arquivo no commit,
+    `https://github.com/<dono>/<repo>/blob/<sha>/<caminho>?raw=true`) e `Closes #<n>`.
+11. **Espere a CI:** `gh pr checks <pr> --watch`. Check falhou: `gh run view <run-id> --log-failed`,
     corrija na mesma branch e volte ao passo 7.
-11. **Merge** (contrato §3.2, "Merge só atrás da proteção"):
+12. **Merge** (contrato §3.2, "Merge só atrás da proteção"):
     - **Com `gate:human`:** `gh issue edit <n> --remove-label status:in-progress --add-label status:awaiting-approval`,
       comente na issue o que o dev precisa ver e **não faça merge**.
     - **Sem a proteção do passo 0:** o mesmo que `gate:human`, e o comentário diz que a `main` não
       exige `ci-ok`.
-    - **Sem `gate:human`, com a proteção e com `ci-ok` verde em `gh pr checks <pr>`:**
+    - **Com caso de interface em "Fora da validação":** o mesmo que `gate:human`, e o comentário
+      lista os casos que o dev precisa conferir rodando.
+    - **Sem `gate:human`, sem caso fora da validação, com a proteção e com `ci-ok` verde em
+      `gh pr checks <pr>`:**
       `gh pr merge <pr> --squash --delete-branch` e confira que a issue fechou. Check pendente,
       ausente ou vermelho impede o merge. O hook `guard.mjs` confere a proteção de novo antes do
       merge e recusa `--admin`.
-12. **Fechamento de milestone**, se foi a última issue aberta dela: feche o threat model com o
+13. **Fechamento de milestone**, se foi a última issue aberta dela: feche o threat model com o
     checklist do que foi atendido, crie as issues da próxima milestone como `status:draft` e uma
     issue de planejamento com `gate:human`. Nada vira `status:ready` sem aprovação do dev.
-13. **Fim:** resuma o que fez com a issue e termine com `NEXT: CONTINUE`. Não pegue outra issue
+14. **Fim:** resuma o que fez com a issue e termine com `NEXT: CONTINUE`. Não pegue outra issue
     nesta sessão.
 
 ## Parar
@@ -108,7 +125,8 @@ refaça em comandos simples, um por chamada, ou com a ferramenta dedicada.
 Quando:
 
 - a issue for ambígua, tiver premissa ausente ou tocar uma pergunta aberta do brief;
-- um critério de aceite não puder ser verificado por máquina;
+- um critério de aceite não puder ser verificado por máquina nem conferido rodando o sistema
+  (critério visual sem o que conferir, como "fica bonito");
 - a execução precisar sair do que a issue pede;
 - a mesma falha do código ou dos testes da issue persistir depois de 3 tentativas;
 - o orçamento da issue estourar;

@@ -80,7 +80,8 @@ Valem nos dois modos (§3).
 1. **Plano.** Leia o que os gatilhos do §1 indicam. Apresente o plano no formato do molde
    `PLAN.md` e **pare** até a aprovação.
 2. **Artefatos e branch.** Aprovado: crie a branch e `.sdd/features/<AAAA-MM-DD>-<slug>/` com
-   `PLAN.md` e `RECORD.md` vazio.
+   `PLAN.md`, `RECORD.md` vazio e, se a demanda muda tela, rota ou fluxo, o roteiro do
+   `VALIDATION.md`.
 3. **Execução.** Na ordem do plano. Divergiu: pare e pergunte. Os auxiliares de `.sdd/features/`
    vão em commit próprio, nunca junto de código (§5).
 4. **Validação.** Rode o §6 e preencha o `RECORD.md` com o resultado real.
@@ -131,8 +132,9 @@ falta.
 - **Permissões.** O `.claude/settings.json` libera sem perguntar só a escrita git deste contrato
   (§2): `git switch main`, `git pull --ff-only`, push, `gh pr create`, `gh pr merge`,
   `gh issue edit`, `gh issue comment`, `gh issue create`, as leituras de
-  `.claude/scripts/next-check.mjs`, e `ls`, `rg`, `git rev-parse` e `date -u`. A trava continua nos
-  `deny` e no hook `guard.mjs`: push na `main`, push forçado e `--no-verify` seguem bloqueados;
+  `.claude/scripts/next-check.mjs`, `ls`, `rg`, `git rev-parse` e `date -u`, e o `pnpm dev` com
+  que a validação real (§6) sobe o sistema. A trava continua nos `deny` e no hook `guard.mjs`:
+  push na `main`, push forçado e `--no-verify` seguem bloqueados;
   `gh pr merge --admin` é bloqueado; `gh pr merge` pede confirmação quando a `main` não exige
   `ci-ok` no GitHub; e `ls` e `rg` só leem dentro do projeto (e da worktree do `/review`), sem
   `rg --pre`, porque o `/next` também comenta em issues. Arquivo se lê com a ferramenta de leitura,
@@ -169,7 +171,7 @@ documentação.** A data é a do início. Copie os arquivos de [`features/templa
 | `PLAN.md` | toda demanda | O que será feito, critérios de aceite e como cada um é verificado |
 | `RECORD.md` | toda demanda | O que foi feito, no passado, com a evidência de cada critério |
 | `DESIGN.md` | a demanda casa com um gatilho do molde [`DESIGN.md`](features/template/DESIGN.md) | O design aprovado **antes** do `PLAN.md` ser executado |
-| `VALIDATION.md` | a demanda muda comportamento que só se prova rodando (tela, fluxo, API) | Roteiro escrito antes e o que foi observado de fato |
+| `VALIDATION.md` | a demanda muda tela, rota ou fluxo: comportamento que só se prova rodando | Roteiro escrito antes do código, o que foi observado de fato (§6) e o print de cada caso de interface, em `prints/` |
 | `DECISIONS/ADR-<AAAA-MM-DD>-<slug>.md` | a mudança tomou uma decisão que sobrevive a ela | Decisão, alternativas, consequências |
 
 **Onde vai um ADR:** uma demanda **sem relação** com esta erraria por não saber dele? Sim →
@@ -207,18 +209,20 @@ Dívida que sobrevive à entrega vai para `MAP.md` → "Dívidas conhecidas".
 | Comando | Quando | O que faz |
 |---|---|---|
 | `pnpm verify` | **toda** entrega | o que o CI roda, menos `pnpm audit`: lint, formatação, typecheck, testes com os `thresholds` de cobertura de cada pacote (`code.md` §9), os testes `test:e2e` que um módulo traga, testes do ferramental (com o módulo `code-style`, também o piso de cobertura declarado em cada pacote), links da documentação, Unicode oculto, licenças e build. Um teste do ferramental confere que nada do `ci.yml` fica de fora |
+| Validação real (`VALIDATION.md`) | a demanda muda tela, rota ou fluxo | Sobe o sistema (`pnpm dev`) e segue o roteiro escrito antes do código, registrando o que foi visto de fato e o print de cada caso de interface. Sem navegador, ou sem como subir o sistema, o caso vai para "Fora da validação" com o motivo, e o PR espera o dev |
 
-Os módulos aplicados acrescentam linhas a esta tabela (e2e, validação real, Lighthouse). Rode com o
-Node do `.nvmrc` e o pnpm do `packageManager` (`MAP.md` → "Como executar").
+Os módulos aplicados acrescentam linhas a esta tabela (e2e, Lighthouse). Rode com o Node do
+`.nvmrc` e o pnpm do `packageManager` (`MAP.md` → "Como executar").
 
-**Antes de dizer que terminou:** os comandos acima verdes, que são o critério de máquina, e o diff
-atendendo `code.md`, `security.md` e os contextos acionados. Os checklists no fim de cada contexto
-são referência do que conferir, não roteiro. A checagem independente é o `/review` (§9), numa
+**Antes de dizer que terminou:** as linhas acima que a demanda aciona, verdes, que são o critério
+de máquina, e o diff atendendo `code.md`, `security.md` e os contextos acionados. Os checklists no
+fim de cada contexto são referência do que conferir, não roteiro. A checagem independente é o `/review` (§9), numa
 sessão que não escreveu o código.
 
 - Testes unitários ficam ao lado do código (`*.test.ts`).
 - Não apague nem enfraqueça teste para a validação passar.
-- Critério de aceite sem teste que o exercite **não tem evidência**.
+- Critério de aceite sem teste que o exercite **não tem evidência**. O critério visual tem por
+  evidência a linha da Execução do `VALIDATION.md` e o print.
 - Nunca "passou" sem rodar. Não rodou: diga o quê e por quê.
 
 ## 7. Armadilhas
