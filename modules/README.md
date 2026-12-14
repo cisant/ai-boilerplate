@@ -43,9 +43,11 @@ Each module is a folder with:
     scripts that `pnpm verify` also runs, as a core test checks: the browser and end-to-end tests
     go in a package's `test:e2e` script, which `pnpm verify` and `pnpm test:e2e` run.
   - `licenseExceptions`: `{ "package", "reason" }` for each dependency of the module whose license
-    is outside the core's `.github/license-policy.json`. The installer writes them in its
-    `exceptions` only in a project that applies the module; the core keeps none. The reason says
-    why the license is acceptable there (how the package is used, and that it does not ship).
+    is outside the core's `.github/license-policy.json`, wherever in the workspace it is installed
+    (`pnpm check:licenses` lists them all). The installer writes them after the core's own
+    `exceptions` (`lightningcss` and its platform binaries, which `vitest` brings), only in a
+    project that applies the module. The reason says why the license is acceptable there (how the package is used, and that
+    it does not ship).
   - `gates`: the paths the module adds as gates, such as `["packages/web-lint/"]`: a file or
     folder in the project whose change alters what the agent does or what CI and lint block, like
     the module's lint package. Each gets a line in `.github/CODEOWNERS` and an entry in the

@@ -130,7 +130,10 @@ no playbook [`incidente.md`](../playbooks/incidente.md).
 - Versões exatas, lockfile, release com pelo menos 7 dias, scripts de instalação bloqueados, pacote
   conferido antes de instalar (nome inventado ou parecido com um real) (`code.md` §11).
 - Licenças só da política em `.github/license-policy.json` (no `CODEOWNERS`), conferidas pelo
-  `pnpm check:licenses` no `pnpm verify` e no CI.
+  `pnpm check:licenses` no `pnpm verify` e no CI, em todo o workspace: raiz, `packages/*` e
+  `apps/*`. Licença fora da lista entra só como exceção nomeada, um pacote por entrada, com o
+  motivo; o projeto já nasce com a do `lightningcss` (MPL-2.0, vem do `vitest`) e de cada binário
+  de plataforma dele.
 - CI: `pnpm audit --audit-level high`, Semgrep, gitleaks (`.gitleaks.toml`: todas as regras
   padrão, e só o `.boilerplate.json` liberado, porque guarda hashes que a regra genérica lê como
   chave; liberar outro arquivo é decisão do dono, no `CODEOWNERS`); Actions fixadas por SHA e imagens por

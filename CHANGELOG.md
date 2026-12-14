@@ -184,6 +184,20 @@ version.
 
 ### Fixed
 
+- `core`: `check:licenses` checks the whole workspace, not only the root (#119). It ran
+  `pnpm licenses list --json` without `--recursive`, so what `packages/*` and `apps/*` install,
+  nearly everything a project has, never met `.github/license-policy.json`, and the exceptions the
+  modules record were read by no check. It now lists the workspace, and a test installs a workspace
+  whose package (not the root) depends on an MPL-2.0 package and expects the check to fail.
+  MPL-2.0 stays out of `allowed` (the #73 decision): the core's policy now ships named exceptions
+  for `lightningcss` (MPL-2.0, which `vite` brings with `vitest` to every project, used only in
+  tests and builds) and for each of its 11 platform binaries, one entry per package so a future
+  package with the same prefix is not let through; a new binary fails the check until it gets its
+  own entry. The `web` module records `axe-core` (MPL-2.0, via `eslint-plugin-jsx-a11y-x`, lint
+  only). The installer adds module exceptions after the core's instead of in place of an empty list.
+  An applied project that re-applies keeps its policy, as the installer never overwrites: without
+  the `lightningcss` entries (and `axe-core` with `web`), its `pnpm verify` fails once it takes the
+  new `check:licenses`; take the template's policy, or add the entries the check names.
 - `core`: `pnpm verify` no longer fails at random on a `_tmp_<pid>_<hex>` file (#110).
   `check:licenses` runs `pnpm licenses list`, which writes that short-lived file in the project
   root, while turbo ran `prettier . --check` and `check:unicode` alongside it; when one of them

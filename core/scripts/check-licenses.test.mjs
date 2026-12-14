@@ -15,6 +15,9 @@ import {
 const SCRIPTS_DIR = dirname(fileURLToPath(import.meta.url));
 const CHECK_LICENSES = join(SCRIPTS_DIR, 'check-licenses.mjs');
 const POLICY = JSON.parse(readFileSync(join(dirname(SCRIPTS_DIR), '.github', 'license-policy.json'), 'utf8'));
+const { packageManager: PACKAGE_MANAGER } = JSON.parse(
+  readFileSync(join(dirname(SCRIPTS_DIR), 'package.json'), 'utf8'),
+);
 const allowed = ['MIT', 'Apache-2.0'];
 
 describe('isLicenseAllowed', () => {
@@ -128,5 +131,63 @@ describe('check-licenses.mjs', () => {
     const result = run(outsidePolicy, { ...POLICY, exceptions: [{ package: 'caniuse-lite' }] });
     assert.equal(result.status, 1);
     assert.match(result.stderr, /sem "package" ou sem "reason"/);
+  });
+});
+
+// With the real pnpm: a dependency of a workspace package, not of the root, is what the root-only
+// listing missed (#119). The dependency is a local folder, so the install needs no network.
+describe('check-licenses.mjs on a pnpm workspace', () => {
+  let workspace;
+
+  const writeJson = (path, value) => {
+    mkdirSync(dirname(join(workspace, path)), { recursive: true });
+    writeFileSync(join(workspace, path), JSON.stringify(value));
+  };
+  const check = () => spawnSync(process.execPath, [CHECK_LICENSES, workspace], { encoding: 'utf8' });
+
+  before(() => {
+    workspace = mkdtempSync(join(tmpdir(), 'check-licenses-workspace-'));
+    // The project's pnpm: what a workspace listing covers changed between versions
+    writeJson('package.json', { name: 'root', private: true, packageManager: PACKAGE_MANAGER });
+    writeFileSync(join(workspace, 'pnpm-workspace.yaml'), 'packages:\n  - packages/*\n');
+    writeJson('packages/app/package.json', {
+      name: 'app',
+      private: true,
+      dependencies: { 'copyleft-dependency': 'file:../../vendor/copyleft-dependency' },
+    });
+    writeJson('vendor/copyleft-dependency/package.json', {
+      name: 'copyleft-dependency',
+      version: '1.0.0',
+      license: 'MPL-2.0',
+    });
+    writeJson('.github/license-policy.json', POLICY);
+    // No lockfile to freeze: a CI environment would otherwise refuse the install
+    const install = spawnSync('pnpm', ['install', '--offline', '--no-frozen-lockfile'], {
+      cwd: workspace,
+      encoding: 'utf8',
+    });
+    assert.equal(install.status, 0, install.stderr || install.stdout);
+  });
+
+  after(() => {
+    rmSync(workspace, { recursive: true, force: true });
+  });
+
+  test('fails on a copyleft dependency of a workspace package without an exception', () => {
+    const result = check();
+    assert.equal(result.status, 1, result.stdout);
+    assert.match(result.stderr, /copyleft-dependency@[^\n]* → MPL-2\.0/);
+  });
+
+  test('passes once the project excepts that package with its reason', () => {
+    writeJson('.github/license-policy.json', {
+      ...POLICY,
+      exceptions: [
+        ...POLICY.exceptions,
+        { package: 'copyleft-dependency', reason: 'test fixture, not shipped' },
+      ],
+    });
+    const result = check();
+    assert.equal(result.status, 0, result.stderr);
   });
 });

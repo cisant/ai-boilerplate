@@ -9,7 +9,7 @@ import {
   FILE_STATES,
   GATE_PATH,
   GITHUB_OWNER,
-  LICENSE_EXCEPTIONS_ANCHOR,
+  LICENSE_EXCEPTIONS_END,
   MESSAGES,
   MODULE_CI_PLACEHOLDERS,
   MODULE_CI_TARGET,
@@ -175,13 +175,14 @@ export function collectModuleLicenseExceptions(modules) {
 }
 
 /**
- * The license policy with the module exceptions in place of its empty list, laid out as Prettier
- * writes it, so the project's format check passes.
+ * The license policy with the module exceptions after the core's own, laid out as Prettier writes
+ * it, so the project's format check passes.
  */
 export function addLicenseExceptions({ text, exceptions }) {
   if (exceptions.length === 0) return text;
-  const list = JSON.stringify(exceptions, null, 2).replaceAll('\n', '\n  ');
-  return text.replace(LICENSE_EXCEPTIONS_ANCHOR, `"exceptions": ${list}`);
+  const entries = exceptions.map((exception) => `    ${JSON.stringify(exception, null, 2).replaceAll('\n', '\n    ')}`);
+  // A function, so a `$` in a reason is not read as a replacement pattern
+  return text.replace(LICENSE_EXCEPTIONS_END, () => `,\n${entries.join(',\n')}${LICENSE_EXCEPTIONS_END}`);
 }
 
 /** The license exceptions a policy that already existed in the target did not get. */
