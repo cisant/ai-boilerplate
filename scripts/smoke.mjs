@@ -37,6 +37,13 @@ const PLANTED_E2E = {
     content: "import { test } from 'node:test';\n\ntest('planted e2e failure', () => {\n  throw new Error('planted');\n});\n",
     marker: 'planted e2e failure',
   },
+  // An image without alt, checked in Chromium by the module's helper: axe names the rule
+  playwright: {
+    file: 'packages/browser-a11y/planted.spec.ts',
+    content:
+      "import { test } from '@playwright/test';\n\nimport { expectAccessible } from './index';\n\ntest('planted inaccessible page', async ({ page }) => {\n  await page.setContent('<img src=\"planted.png\">');\n  await expectAccessible(page);\n});\n",
+    marker: 'image-alt',
+  },
 };
 
 const keep = process.argv.includes('--keep');
@@ -86,6 +93,17 @@ for (const module of moduleList.split(',').filter(Boolean)) {
 }
 
 step({ title: 'pnpm install', command: 'pnpm', args: ['install'] });
+
+// The browser the playwright module's tests run in, as its README tells the dev to install once.
+// On the CI runner Playwright also installs the system libraries Chromium needs.
+if (moduleList.split(',').includes('playwright')) {
+  step({
+    title: 'playwright install chromium',
+    command: 'pnpm',
+    args: ['exec', 'playwright', 'install', ...(process.env.CI ? ['--with-deps'] : []), 'chromium'],
+    cwd: join(project, 'packages', 'browser-a11y'),
+  });
+}
 
 // Claude Code puts parallel sessions' worktrees in .claude/worktrees/: their files are not the
 // project's and must not fail its gates (#101). Each planted file breaks one gate.

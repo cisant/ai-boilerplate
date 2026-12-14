@@ -58,7 +58,7 @@ boilerplate's CI runs the smoke test with each installable module.
 | Module | Status | Adds |
 |---|---|---|
 | [`web-next`](web-next/README.md) | Implemented | Next.js app: accessibility, design system and web security contexts, `packages/web-lint` (`jsx-a11y-x`, the Next plugin, raw HTML and secret `NEXT_PUBLIC_` names) on `apps/**`, and `packages/security-headers` (CSP with a nonce per request, HSTS, `nosniff`, `Referrer-Policy`, framing protection) for the app's proxy |
-| `playwright` | Planned | Browser tests with axe for accessibility, and a CI job in `ci-ok`, opted into with `--modules web-next,playwright` |
+| [`playwright`](playwright/README.md) | Implemented | Browser tests with axe for accessibility, opted into with `--modules web-next,playwright`: `packages/browser-a11y` (`expectAccessible(page)`, the WCAG 2.2 AA rules of axe, failing with the list of violations), run by `pnpm test:e2e` and `pnpm verify`, and a `playwright` CI job behind its guard, in the `needs` of `ci-ok` |
 | `api-nest` | Planned | NestJS API: domain errors and envelope, deny-by-default auth guard, helmet, deterministic OpenAPI, layer rules with dependency-cruiser, live validation |
 | `prisma` | Planned | `packages/db`, raw unsafe queries blocked by lint (the Semgrep rules are already in `core/.semgrep/`), separate migration role, idempotent seed playbook, Testcontainers |
 | [`market-check`](market-check/README.md) | Implemented | The `/market-check` skill: checks the brief's idea against the market after `/brainstorm`, report with a source on every claim and a fixed score table in `docs/research/market-check/` |

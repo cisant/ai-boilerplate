@@ -1,0 +1,22 @@
+{
+  "rows": {
+    "MODULE_PACKAGE_ROWS": [
+      "| `packages/browser-a11y` | Acessibilidade no navegador (`accessibility.md`): `expectAccessible(page)` roda o axe com as regras de WCAG 2.2 AA e falha com a lista de violações, para os testes Playwright dos apps; `pnpm test:e2e` (também no `verify`) e o job `playwright` do CI, com a prova em `browser-a11y.spec.ts` e `*.test.ts` | IMPLEMENTADO |"
+    ]
+  },
+  "gates": ["packages/browser-a11y/"],
+  "ci": {
+    "detect": { "playwright": "git ls-files '*playwright.config.*' | grep -q ." },
+    "jobs": { "playwright": "ci/playwright.yml" }
+  },
+  "licenseExceptions": [
+    {
+      "package": "axe-core",
+      "reason": "MPL-2.0, copyleft per file: used unmodified, only in the browser tests of packages/browser-a11y, never shipped in an app bundle"
+    },
+    {
+      "package": "@axe-core/playwright",
+      "reason": "MPL-2.0, copyleft per file: used unmodified, only in the browser tests of packages/browser-a11y, never shipped in an app bundle"
+    }
+  ]
+}

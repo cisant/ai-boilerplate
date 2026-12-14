@@ -8,6 +8,23 @@ version.
 
 ### Added
 
+- `playwright` module: browser tests with axe for accessibility and a CI job that blocks the merge
+  (#73), opted into with `--modules web-next,playwright` (it also applies alone). It brings
+  `packages/browser-a11y`, whose `expectAccessible(page)` runs axe with the rules tagged WCAG 2.2 AA
+  and throws with one line per violated rule and each element it flags. The proof needs no app: in
+  Chromium, a page set with `page.setContent` that has an image without `alt` fails and a clean page
+  passes; Vitest covers the message format. The package's `test:e2e` runs under the core's
+  `pnpm test:e2e` and `pnpm verify`, and a `playwright` job behind a guard of `detect` (a
+  `playwright.config.*` in the repository) installs Chromium and runs it, in the `needs` of `ci-ok`.
+  The package is a gate (`CODEOWNERS` and `gate:human`), since its tags decide what the CI blocks.
+  `axe-core` and `@axe-core/playwright` are MPL-2.0 and enter the project's license policy as
+  exceptions with their reason (unmodified, test only, never in a bundle), as the dev decided; the
+  allowed licenses do not change. New dependencies: `@playwright/test` 1.65.2 and
+  `@axe-core/playwright` 4.14.1. Each machine installs Chromium once
+  (`pnpm --filter ./packages/browser-a11y exec playwright install chromium`). The smoke test runs
+  with `playwright` and with `web-next,playwright`, and also plants an inaccessible page and expects
+  `pnpm test:e2e` to fail it with `image-alt`. `accessibility.md` §7 (`web-next`) points to the
+  helper.
 - Installer: a module can bring CI jobs and license exceptions (#73, first of two pull requests;
   the `playwright` module comes next). A new `ci` field in `module.json` names the guards (`detect`:
   output name and the shell test that turns it on) and the jobs (`jobs`: name and a YAML file of the

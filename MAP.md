@@ -9,13 +9,13 @@ applied project. **Planned** is the roadmap.
 |---|---|---|
 | `apply.mjs`, `apply.rules.mjs`, `apply.constants.mjs` | Copies `core/` and modules, fills placeholders, adds each module's rows (`module.json` `rows`) to the core tables, its lint blocks (`module.json` `lint`) to `eslint.config.mjs`, its gates (`module.json` `gates`) to `.github/CODEOWNERS` and the `gate:human` lists, its CI guards and jobs (`module.json` `ci`) to `.github/workflows/ci.yml` and the `needs` of `ci-ok`, and its license exceptions (`module.json` `licenseExceptions`) to `.github/license-policy.json`, never overwrites (groups each existing file by what changed since it was applied, and prints the rows, lint lines, gate lines, CI lines or exceptions a file that already existed did not get), writes `.boilerplate.json` with a hash per applied file | Implemented |
 | `apply.test.mjs` | Installer tests (`node:test`) | Implemented |
-| `scripts/smoke.mjs` | Applies to a throwaway project (core alone, or with `--modules`), installs, runs `pnpm verify` and `pnpm test:coverage`; with a module that brings lint (`lint-fixture`, `web-next`), also expects its lint block to fail a planted violation, and with one that brings a CI job (`ci-fixture`), expects `pnpm test:e2e` to fail a planted test | Implemented |
+| `scripts/smoke.mjs` | Applies to a throwaway project (core alone, or with `--modules`), installs, runs `pnpm verify` and `pnpm test:coverage`; with a module that brings lint (`lint-fixture`, `web-next`), also expects its lint block to fail a planted violation, and with one that brings a CI job (`ci-fixture`, `playwright`), expects `pnpm test:e2e` to fail a planted test (for `playwright`, a page with an image without `alt`, after installing Chromium) | Implemented |
 | `scripts/boilerplate-copy.mjs`, `scripts/fixtures/modules/` | A copy of what npm packs plus the fixture modules, which only the tests and the smoke test can apply (`lint-fixture`: a lint block; `ci-fixture`: a CI job behind its guard, a `test:e2e` package and a license exception) | Implemented |
 | `scripts/check-private-terms.mjs` | Pre-commit check against the maintainer's `.private-terms` list | Implemented |
 | `VALIDATION.md`, `eval/next/`, `scripts/next-eval.mjs` | Measures `/next` before and after a harness change: the fixed issue set, the run in a throwaway repository, the metrics table. Baseline not recorded yet | Implemented |
 | `.githooks/pre-commit` | Private terms, then `core/scripts/check-unicode.mjs` over the whole repository (also a step of the `test` job) | Implemented |
 | `.github/renovate.json` | Updates this repository and the pins `core/` and `modules/` ship, the actions of the modules' CI jobs in `modules/*/ci/` included (7-day release age, no automerge) | Implemented |
-| `.github/workflows/ci.yml` | `test`, `smoke` (core alone, with each installable module and with the `lint-fixture` and `ci-fixture` modules), `semgrep rules`, `gitleaks`, aggregated in `ci-ok` | Implemented |
+| `.github/workflows/ci.yml` | `test`, `smoke` (core alone, with each installable module, with `web-next,playwright`, and with the `lint-fixture` and `ci-fixture` modules), `semgrep rules`, `gitleaks`, aggregated in `ci-ok` | Implemented |
 
 ## Repository settings
 
@@ -48,11 +48,14 @@ Dependabot alerts and security updates. Releases are tags (`v<version>`), never 
 
 ## Modules
 
-See [`modules/README.md`](modules/README.md). `llm` and `web-next` are installable and the smoke job
-applies each on top of the core; `web-next` ships its accessibility, design system and web security
-contexts and `packages/web-lint`, the lint of the apps under `apps/` (`jsx-a11y-x`, the Next plugin
-and its own rules on raw HTML and secret `NEXT_PUBLIC_` names), and `packages/security-headers`, the
-CSP with a nonce per request and the security headers for the app's proxy; the rest is planned.
+See [`modules/README.md`](modules/README.md). `llm`, `web-next`, `market-check` and `playwright` are
+installable and the smoke job applies each on top of the core (`playwright` also with `web-next`);
+`web-next` ships its accessibility, design system and web security contexts and
+`packages/web-lint`, the lint of the apps under `apps/` (`jsx-a11y-x`, the Next plugin and its own
+rules on raw HTML and secret `NEXT_PUBLIC_` names), and `packages/security-headers`, the CSP with a
+nonce per request and the security headers for the app's proxy; `playwright` ships
+`packages/browser-a11y`, axe on the WCAG 2.2 AA rules in Chromium, run by `pnpm test:e2e` and a
+`playwright` CI job in `ci-ok`; the rest is planned.
 
 ## Known gaps
 
