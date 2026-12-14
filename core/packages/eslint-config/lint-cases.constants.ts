@@ -6,21 +6,10 @@ const ENV = 'Read env only in the env module';
 // A cold ESLint loads typescript-eslint and builds the TS program; in CI that passes 5s
 export const ESLINT_WARM_UP_TIMEOUT_MS = 60_000;
 
+// What this package decides has a case each: no inline config, and the restricted-apis.mjs groups
+// with the one module each lifts them in. A rule of ESLint or of typescript-eslint (eqeqeq,
+// no-explicit-any) has none: its plugin tests it.
 export const VIOLATION_CASES: LintCase[] = [
-  { fixture: 'explicit-any.ts', ruleId: '@typescript-eslint/no-explicit-any', messageIncludes: 'any' },
-  {
-    fixture: 'floating-promise.ts',
-    ruleId: '@typescript-eslint/no-floating-promises',
-    messageIncludes: 'Promise',
-  },
-  { fixture: 'console-log.ts', ruleId: 'no-console', messageIncludes: 'console' },
-  { fixture: 'eval-call.ts', ruleId: 'no-eval', messageIncludes: 'eval' },
-  { fixture: 'loose-equality.ts', ruleId: 'eqeqeq', messageIncludes: '===' },
-  {
-    fixture: 'non-exhaustive-switch.ts',
-    ruleId: '@typescript-eslint/switch-exhaustiveness-check',
-    messageIncludes: 'closed',
-  },
   { fixture: 'eslint-disable.ts', ruleId: null, messageIncludes: 'noInlineConfig' },
   {
     // The disable comment is ignored, so the rule it tried to silence still fires

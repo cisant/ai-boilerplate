@@ -193,6 +193,20 @@ version.
   both READMEs no longer mention the audit. An applied project keeps the old files, since the
   installer never deletes: remove `.claude/skills/auditar/`, `.claude/agents/auditor-padroes.md`
   and `.claude/hooks/readonly-bash*` by hand.
+- Checks that tested third-party tools leave the applied project (#133, from the #136 epic). A
+  lint fixture now proves only a rule of the kit's own: the selectors (`restricted-apis.mjs`, the
+  `code-style` selectors), the local `web-security/*` plugin and `noInlineConfig`. A rule of ESLint,
+  typescript-eslint, `jsx-a11y-x` or the Next plugin has none, since its plugin tests it: the
+  fixtures of `no-console`, `eqeqeq`, `no-eval`, `no-explicit-any`, `no-floating-promises`,
+  `switch-exhaustiveness-check`, `no-else-return`, `no-nested-ternary`, `no-param-reassign`,
+  `prefer-const`, `consistent-type-imports` and of each `jsx-a11y-x` and Next rule are gone, with
+  the tests of `style-lint` and `web-lint` that asked for one per rule turned on. `web-lint` keeps
+  one case per plugin for what is its own, which apps get it: `no-img-element` in the Next app,
+  `alt-text` in the app without Next. The rules stay on as they were. The project's CI no longer
+  runs `semgrep --test`: the annotated code moves from `core/.semgrep/code.ts` to
+  `scripts/fixtures/semgrep/code.ts`, and only this repository's `semgrep rules` job tests the
+  rules against it; the project's `semgrep` job keeps the scan. An applied project keeps its copy,
+  since the installer never deletes: remove `.semgrep/code.ts` and the deleted fixtures by hand.
 
 ### Fixed
 

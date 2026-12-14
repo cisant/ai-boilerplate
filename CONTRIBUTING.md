@@ -31,9 +31,12 @@ mistake it stops and why an instruction is not enough.
 
 ## What a good contribution looks like
 
-- **A rule comes with its proof.** A new lint rule ships with a failing fixture and a passing one
-  in `core/packages/eslint-config/lint-fixtures/`. A new hook behavior ships with a test case in
-  `core/.claude/hooks/guard.test.mjs`. A new Semgrep rule ships with annotated test code.
+- **A rule comes with its proof.** A new lint rule of the kit's own (a selector, a rule of a local
+  plugin) ships with a failing fixture and a passing one in the `lint-fixtures/` of its package. A
+  rule of ESLint or of a third-party plugin turned on needs none: its plugin tests it. A new hook
+  behavior ships with a test case in `core/.claude/hooks/guard.test.mjs`. A new Semgrep rule ships
+  with annotated test code in `scripts/fixtures/semgrep/code.ts`, which only this repository's CI
+  runs.
 - **A harness change comes with its measurement.** A change to what the autonomous mode reads or
   may do (`core/AGENTS.md`, `core/.sdd/EXECUTION-CONTRACT.md`, `core/.claude/`) reruns the issue
   set of [`VALIDATION.md`](VALIDATION.md) and puts the comparison with the baseline in the pull

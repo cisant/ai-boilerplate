@@ -1,5 +1,6 @@
-// Test code for .semgrep/code.yml. `ruleid:` marks a line the rule must flag, `ok:` one it must not.
-// Not part of any package: excluded from lint, typecheck and the scan itself (semgrep --test only).
+// Test code for core/.semgrep/code.yml. `ruleid:` marks a line the rule must flag, `ok:` one it must
+// not. It lives outside core/, so no project gets it: this repository's CI copies it next to the
+// rules and runs semgrep --test.
 import * as childProcess from 'node:child_process';
 import { exec, execFile, spawn } from 'node:child_process';
 import { randomBytes, timingSafeEqual } from 'node:crypto';

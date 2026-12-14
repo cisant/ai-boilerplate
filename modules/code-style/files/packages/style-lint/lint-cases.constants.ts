@@ -5,16 +5,9 @@ const RESTRICTED_SYNTAX = 'no-restricted-syntax';
 // A cold ESLint loads typescript-eslint and builds the TS program; in CI that passes 5s
 export const ESLINT_WARM_UP_TIMEOUT_MS = 60_000;
 
+// The module's own rules, its no-restricted-syntax selectors, have a case each. A rule of ESLint or
+// of typescript-eslint (no-else-return, prefer-const, naming-convention) has none: its plugin tests it.
 export const VIOLATION_CASES: LintCase[] = [
-  { fixture: 'else-return.ts', ruleId: 'no-else-return', messageIncludes: 'else' },
-  { fixture: 'nested-ternary.ts', ruleId: 'no-nested-ternary', messageIncludes: 'ternary' },
-  { fixture: 'param-reassign.ts', ruleId: 'no-param-reassign', messageIncludes: 'parameter' },
-  { fixture: 'prefer-const.ts', ruleId: 'prefer-const', messageIncludes: 'const' },
-  {
-    fixture: 'type-import.ts',
-    ruleId: '@typescript-eslint/consistent-type-imports',
-    messageIncludes: 'type',
-  },
   { fixture: 'module-constant.ts', ruleId: RESTRICTED_SYNTAX, messageIncludes: 'Module constant goes to' },
   { fixture: 'loose-type.ts', ruleId: RESTRICTED_SYNTAX, messageIncludes: 'Type goes to' },
   { fixture: 'error-message.ts', ruleId: RESTRICTED_SYNTAX, messageIncludes: 'Error message goes to' },
@@ -22,11 +15,6 @@ export const VIOLATION_CASES: LintCase[] = [
     fixture: 'function-in-constants.constants.ts',
     ruleId: RESTRICTED_SYNTAX,
     messageIncludes: 'declare no function',
-  },
-  {
-    fixture: 'function-in-constants.constants.ts',
-    ruleId: '@typescript-eslint/naming-convention',
-    messageIncludes: 'UPPER_CASE',
   },
   {
     fixture: 'zod-without-satisfies.constants.ts',

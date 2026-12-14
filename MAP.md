@@ -15,7 +15,7 @@ applied project. **Planned** is the roadmap.
 | `VALIDATION.md`, `eval/next/`, `scripts/next-eval.mjs` | Measures `/next` before and after a harness change: the fixed issue set, the run in a throwaway repository, the metrics table. Baseline not recorded yet | Implemented |
 | `.githooks/pre-commit` | Private terms, then `core/scripts/check-unicode.mjs` over the whole repository (also a step of the `test` job) | Implemented |
 | `.github/renovate.json` | Updates this repository and the pins `core/` and `modules/` ship, the actions of the modules' CI jobs in `modules/*/ci/` included (7-day release age, no automerge) | Implemented |
-| `.github/workflows/ci.yml` | `test` (the installer, the scripts and the hooks and scripts of `core/` and `code-style`), `smoke` (core alone, with each installable module, with `web,playwright`, and with the `lint-fixture` and `ci-fixture` modules), `semgrep rules`, `gitleaks`, aggregated in `ci-ok` | Implemented |
+| `.github/workflows/ci.yml` | `test` (the installer, the scripts and the hooks and scripts of `core/` and `code-style`), `smoke` (core alone, with each installable module, with `web,playwright`, and with the `lint-fixture` and `ci-fixture` modules), `semgrep rules` (`semgrep --test` of `core/.semgrep/` against `scripts/fixtures/semgrep/code.ts`, which no project gets), `gitleaks`, aggregated in `ci-ok` | Implemented |
 
 ## Repository settings
 
@@ -29,8 +29,8 @@ Dependabot alerts and security updates. Releases are tags (`v<version>`), never 
 |---|---|---|
 | Agent instructions | `AGENTS.md` (single source), `CLAUDE.md` (loader) | Implemented |
 | Process (spec-driven) | `.sdd/`: execution and review contracts, map, brief, ADRs, threat models, demand templates, `knowledge/` | Implemented |
-| Code standards | `.sdd/knowledge/contexts/code.md`; its correctness and security rules enforced by `packages/eslint-config` with a test per rule. The style rules, the `commit-msg` hook and the coverage floor are the `code-style` module's, and `code.md` marks each one | Implemented |
-| Security requirements | `.sdd/knowledge/contexts/security.md` (input, authorization, secrets, LGPD, supply chain, gates, agents, authentication, outbound calls, uploads, rate limiting, cryptography, error disclosure), PR checklist, `.semgrep/` rules with tests | Implemented |
+| Code standards | `.sdd/knowledge/contexts/code.md`; its correctness and security rules enforced by `packages/eslint-config`, with a fixture per rule of its own (the restricted API groups and `noInlineConfig`); a rule of ESLint or typescript-eslint has none, since its plugin tests it. The style rules, the `commit-msg` hook and the coverage floor are the `code-style` module's, and `code.md` marks each one | Implemented |
+| Security requirements | `.sdd/knowledge/contexts/security.md` (input, authorization, secrets, LGPD, supply chain, gates, agents, authentication, outbound calls, uploads, rate limiting, cryptography, error disclosure), PR checklist, `.semgrep/` rules (scanned in the project's CI, tested in this repository's) | Implemented |
 | Engineering contexts read by trigger | `.sdd/knowledge/contexts/scalability.md`, `resilience.md`, `observability.md`, `release.md`, each with a checklist | Implemented |
 | LGPD formal documents | `.sdd/lgpd/`: record of processing (art. 37), impact assessment template and its triggers (art. 38), data protection officer contact (art. 41), privacy notice naming every third party that receives personal data (art. 9) | Implemented |
 | Operations | `SECURITY.md` (private vulnerability reporting to `{{OWNER}}`, supported versions); playbooks for incident response, blameless postmortem and the periodic restore test, which updates the backup lines of the NFR | Implemented |

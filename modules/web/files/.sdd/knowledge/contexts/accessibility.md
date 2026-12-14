@@ -14,7 +14,8 @@ teclado. **Teclado é o piso**: o que não se faz com teclado está quebrado. **
 cor, posição ou forma nunca é o único sinal. **Acessibilidade é requisito, não fase.**
 
 Cada seção diz **o que o lint garante**: o conjunto recomendado do `eslint-plugin-jsx-a11y-x` (as
-regras `jsx-a11y-x/*`), que o `packages/web-lint` liga nos apps de `apps/`, com a prova em
+regras `jsx-a11y-x/*`, testadas pelo próprio plugin), que o `packages/web-lint` liga nos apps de
+`apps/`, com a prova de que chega a todo app em
 [`packages/web-lint/lint-fixtures/`](../../../packages/web-lint/web-lint.test.ts). O lint lê o JSX
 escrito; o que depende do que aparece na tela (contraste, ordem do foco, anúncio) é julgamento e
 teste (§7). Regra que atrapalha um caso legítimo muda aqui e no lint, no mesmo PR.
