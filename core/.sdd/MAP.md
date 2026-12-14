@@ -37,7 +37,7 @@ Onde as coisas estão. As regras estão em [`EXECUTION-CONTRACT.md`](EXECUTION-C
 | Caminho | Responsabilidade | Estado |
 |---|---|---|
 | `packages/tsconfig` | TypeScript estrito compartilhado (`base.json`) | IMPLEMENTADO |
-| `packages/eslint-config` | Regras de código de correção e segurança (`index.mjs`, `restricted-apis.mjs`), com a prova de cada regra em `lint-fixtures/` e `eslint-config.test.ts`. O padrão de estilo é do módulo `code-style` (`code.md`) | IMPLEMENTADO |{{MODULE_PACKAGE_ROWS}}
+| `packages/eslint-config` | Regras de código de correção e segurança (`index.mjs`, `restricted-apis.mjs`), com a prova de cada regra própria em `lint-fixtures/` e `eslint-config.test.ts`. O padrão de estilo é do módulo `code-style` (`code.md`) | IMPLEMENTADO |{{MODULE_PACKAGE_ROWS}}
 
 ## Ferramental e portões
 
@@ -49,7 +49,7 @@ Onde as coisas estão. As regras estão em [`EXECUTION-CONTRACT.md`](EXECUTION-C
 | `.github/scripts/` | `review-verdict.mjs`: transforma a primeira linha do relatório da revisão no resultado do check | IMPLEMENTADO |
 | `.githooks/` | `pre-push` recusa push na `main` (com o módulo `code-style`, também o `commit-msg`). Ativados pelo `prepare` | IMPLEMENTADO |
 | `.claude/` | Permissões e servidores MCP aprovados por nome (`settings.json`), hook `hooks/guard.mjs` (também mantém `ls` e `rg` dentro do projeto e barra os comandos destrutivos do CLI do Prisma por qualquer caminho, `security.md` §7; numa branch sem o arquivo, o registro dele só deixa passar `git status`, `git pull --ff-only` e `git switch <branch>`), hook `hooks/node-env.mjs` (no início da sessão, põe no `PATH` o Node instalado que atende ao `.nvmrc` e ao `engines`, ou diz o que instalar), leituras do modo autônomo (`scripts/next-check.mjs`: proteção da `main`, aprovadores do brief, conta do agente, aprovação da issue e comentários dos aprovadores), `/next`, `/review`, `/bootstrap`, `/brainstorm` | IMPLEMENTADO |
-| `.semgrep/` | Regras próprias de SAST, com código de teste anotado | IMPLEMENTADO |
+| `.semgrep/` | Regras próprias de SAST, rodadas pelo job `semgrep` do CI. O boilerplate as prova contra código anotado no CI dele | IMPLEMENTADO |
 | `.gitleaks.toml` | Configuração do gitleaks: regras padrão, só o manifesto `.boilerplate.json` liberado (`security.md` §5) | IMPLEMENTADO |
 | `scripts/check-doc-refs.mjs` | Falha se um link da documentação aponta para arquivo que não existe | IMPLEMENTADO |
 | `scripts/check-licenses.mjs` | Falha se um pacote instalado em qualquer parte do workspace (raiz, `packages/*`, `apps/*`) tem licença fora de `.github/license-policy.json` (`security.md` §5) | IMPLEMENTADO |

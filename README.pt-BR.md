@@ -96,7 +96,7 @@ com o próprio.
 | Git | Nenhum push na `main` por qualquer refspec | `.githooks/` (testados), proteção de branch onde houver | Trava |
 | CI | Todos os jobs agregados num check obrigatório, o `ci-ok`. Job de peça que ainda não existe é pulado pelas guardas de bootstrap, nunca à mão | `.github/workflows/ci.yml` | Trava |
 | Agentes de código | O agente não lê `.env*`, não dá push na `main`, não força push, não pula hook | `.claude/settings.json` e hooks PreToolUse (testados) | Trava |
-| Código | Uma responsabilidade por arquivo, constantes e tipos em arquivos próprios, mensagem de erro em constante, sem `else` depois de `return`, sem ternário aninhado, sem `any`, sem promise solta, `switch` exaustivo | ESLint com tipos, `eslint-disable` desligado (`noInlineConfig`), um fixture por regra provando que ela dispara | Padrão |
+| Código | Uma responsabilidade por arquivo, constantes e tipos em arquivos próprios, mensagem de erro em constante, sem `else` depois de `return`, sem ternário aninhado, sem `any`, sem promise solta, `switch` exaustivo | ESLint com tipos, `eslint-disable` desligado (`noInlineConfig`), um fixture por regra própria provando que ela dispara | Padrão |
 | Validação | Zod em toda fronteira, schema declara o tipo (`satisfies z.ZodType<T>`), `process.env` lido só no módulo de env (`env.ts`) | Regras de lint e o `/review` | Padrão |
 | Testes | Piso de cobertura de 80% em linhas, funções, branches e statements; app ou pacote novo com TypeScript não escapa dele | `thresholds` do `vitest.config.mts`, `scripts/check-coverage.mjs` no `pnpm verify` e no CI | Padrão |
 | Commits | Conventional Commits com rodapé `Refs:` | `.githooks/commit-msg` (testado) | Padrão |
@@ -162,7 +162,7 @@ e uma exceção de licença, com o motivo, para cada dependência dele fora da p
 | `database` (qualquer banco relacional, com uma seção do Prisma: contexto e playbooks de migração e de operação de dados, e um teste que barra migração destrutiva sem ADR) | Disponível |
 | `llm` (OWASP Top 10 para aplicações com LLM, suíte de injeção de prompt) | Disponível |
 | `market-check` (`/market-check`: a ideia do brief diante do mercado, relatório com fonte e tabela de notas fixa) | Disponível |
-| `code-style` (o padrão de estilo do kit no lugar do próprio: lint de estilo com uma fixture por regra, `commit-msg` com Conventional Commits e `Refs:`, piso de cobertura de 80% em todo pacote) | Disponível |
+| `code-style` (o padrão de estilo do kit no lugar do próprio: lint de estilo com uma fixture por seletor próprio, `commit-msg` com Conventional Commits e `Refs:`, piso de cobertura de 80% em todo pacote) | Disponível |
 
 ## Desligando uma peça
 

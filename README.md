@@ -92,7 +92,7 @@ the kit's or their own.
 | Git | No push to `main` by any refspec | `.githooks/` (tested), branch protection where available | Lock |
 | CI | Every job aggregated in one required check, `ci-ok`; jobs for pieces that do not exist yet are skipped by bootstrap guards, never by hand | `.github/workflows/ci.yml` | Lock |
 | Coding agents | Agents cannot read `.env*`, push to `main`, force push or skip hooks | `.claude/settings.json` plus PreToolUse hooks (tested) | Lock |
-| Code | One responsibility per file, constants and types in their own files, error messages as constants, no `else` after `return`, no nested ternaries, no `any`, no floating promises, exhaustive `switch` | ESLint with type information, `eslint-disable` turned off (`noInlineConfig`), a fixture per rule proving it fires | Standard |
+| Code | One responsibility per file, constants and types in their own files, error messages as constants, no `else` after `return`, no nested ternaries, no `any`, no floating promises, exhaustive `switch` | ESLint with type information, `eslint-disable` turned off (`noInlineConfig`), a fixture per rule of its own proving it fires | Standard |
 | Validation | Zod at every boundary, schemas declare their type (`satisfies z.ZodType<T>`), `process.env` read only in the env module (`env.ts`) | Lint rules plus `/review` | Standard |
 | Tests | Coverage floor of 80% on lines, functions, branches and statements; a new app or package with TypeScript cannot skip it | `vitest.config.mts` thresholds, `scripts/check-coverage.mjs` in `pnpm verify` and CI | Standard |
 | Commits | Conventional Commits with a `Refs:` footer | `.githooks/commit-msg` (tested) | Standard |
@@ -160,7 +160,7 @@ for each of its own dependencies outside the core's policy. See
 | `database` (any relational database, with a Prisma section: context and playbooks for migrations and data operations, and a test that blocks a destructive migration without an ADR) | Available |
 | `llm` (OWASP Top 10 for LLM applications, prompt injection suite) | Available |
 | `market-check` (`/market-check`: the brief's idea against the market, sourced report and fixed score table) | Available |
-| `code-style` (the kit's style standard over the project's own: style lint with a fixture per rule, `commit-msg` with Conventional Commits and `Refs:`, the 80% coverage floor in every package) | Available |
+| `code-style` (the kit's style standard over the project's own: style lint with a fixture per selector of its own, `commit-msg` with Conventional Commits and `Refs:`, the 80% coverage floor in every package) | Available |
 
 ## Turning a piece off
 

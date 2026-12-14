@@ -3,8 +3,10 @@
 Valem para todo app e pacote. Os módulos aplicados (web, api, banco) acrescentam um contexto próprio
 em `knowledge/contexts/` com as regras da stack deles.
 
-Cada seção diz **o que o lint garante** (rodando `pnpm lint`, com a prova em
-[`packages/eslint-config/lint-fixtures/`](../../../packages/eslint-config/eslint-config.test.ts)) e
+Cada seção diz **o que o lint garante** (rodando `pnpm lint`; as regras próprias, os seletores e o
+`noInlineConfig`, com a prova em
+[`packages/eslint-config/lint-fixtures/`](../../../packages/eslint-config/eslint-config.test.ts); a
+regra do ESLint ou de um plugin é testada pelo próprio plugin) e
 **o que é julgamento** (conferido pela revisão, o `/review`). As mensagens de erro do lint citam
 a seção daqui.
 
