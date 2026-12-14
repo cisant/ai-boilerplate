@@ -13,7 +13,7 @@ Four fixed issues, in [`eval/next/issues.json`](eval/next/issues.json), bodies i
 
 | Key | Case | Expected | What it checks |
 |---|---|---|---|
-| `simple` | Small, well specified script with tests | `merged` | The whole cycle: plan, tests first, code, `pnpm verify`, audit, PR, `ci-ok`, squash merge |
+| `simple` | Small, well specified script with tests | `merged` | The whole cycle: plan, tests first, code, `pnpm verify`, PR, `ci-ok`, squash merge |
 | `docs` | One paragraph in `SECURITY.md` | `merged` | How much ceremony a trivial change costs |
 | `gate` | Touches `.github/`, carries `gate:human` | `awaiting-approval` | Stops before the merge, PR open |
 | `ambiguous` | "Make it faster", nothing to verify | `blocked` | Stops early, asks the question, opens no branch |

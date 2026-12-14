@@ -188,7 +188,6 @@ no playbook [`incidente.md`](../playbooks/incidente.md).
   o módulo `database`, porque os nomes só casam com o Prisma.
 - Permissões mínimas em `.claude/settings.json`; o hook `guard.mjs` barra o que o `deny` não alcança
   (push na `main` por qualquer refspec, leitura de `.env*` por Bash).
-- O auditor é somente leitura de fato: hook próprio que só deixa passar comandos de leitura.
 - Modo autônomo: só pega issue aprovada por quem o brief nomeia, com orçamento por issue, token
   *fine-grained* sem Administration e ambiente isolado; só faz merge com a `main` exigindo `ci-ok`
   no GitHub (contrato §3.2, "Limites").

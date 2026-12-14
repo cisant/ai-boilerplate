@@ -58,7 +58,7 @@ não é dispensado: os critérios de aceite e a fase 2 leem os auxiliares.
 | Lente | A pergunta |
 |---|---|
 | Segurança e privacidade | Todo item do checklist de `security.md` que o diff toca. Em especial: entrada externa sem `safeParse` de Zod, ou com type guard escrito à mão na fronteira; valor externo concatenado em shell, SQL cru, caminho de arquivo ou URL de redirect; autorização decidida no cliente, ou ID de dono vindo do cliente em vez da sessão; segredo ou token literal, `process.env` lido fora do módulo de env, provedor fake permitido em produção; dado pessoal ou token em URL, log, storage, analytics ou bundle; dependência nova com versão aberta ou `allowBuilds` sem justificativa; check, teste, regra de lint, `deny` ou hook desligado, pulado ou afrouxado |
-| Padrões | O diff atende `code.md` e os contextos acionados, no que o lint não garante: uma responsabilidade por arquivo e helper que recebe o dado pronto (§1); sem aninhamento fundo, `else` evitável nem flag booleana de comportamento (§2); tipo derivado em vez de redigitado (§3); texto do usuário em `*.content.ts`, em pt-BR e sem travessão (§4); erro esperado como `Failure<Reason>` (§5); comentário que explica o porquê, sem narrar a mudança, sem `TODO` e sem código morto (§10). Cite a seção; sem seção que proíba, não é achado |
+| Padrões | O diff atende `code.md` e os contextos acionados, no que o lint não garante: uma responsabilidade por arquivo, helper que recebe o dado pronto e nada que duplique tipo, função, hook ou busca que já existe (§1); sem aninhamento fundo, `else` evitável nem flag booleana de comportamento (§2); tipo derivado em vez de redigitado (§3); texto do usuário em `*.content.ts`, em pt-BR e sem travessão (§4); erro esperado como `Failure<Reason>` (§5); comentário que explica o porquê, sem narrar a mudança, sem citar issue, PR, fase ou data fora do `MOCK:`, sem `TODO`, sem código morto e sem ficar falso pelo diff, também em workflow, Dockerfile, shell e config (§10). Cite a seção; sem seção que proíba, não é achado. Desvio de regra de julgamento com o porquê num comentário de uma linha é conforme; requisito de `security.md` só cede a ADR aprovado |
 | Escopo | O diff bate com o `PLAN.md` e a issue? Nada a mais, nada a menos |
 | Corretude | Casos de borda, erro, vazio e limite? Concorrência? O caminho inteiro está ligado? |
 | Arquitetura | Camada certa (`code.md` §1)? Helper puro, orquestração fora da apresentação? |
@@ -95,8 +95,8 @@ comportamento, vale o diff.
 
 ## Aprofunde quando a mudança tocar
 
-Login, tokens ou sessão · pagamento · dado pessoal · dependência nova · fronteira nova (pacote,
-serviço, origem na CSP) · os portões, lista do `gate:human` no contrato §3.2 (`.github/`,
+Login, tokens ou sessão · pagamento · dado pessoal · entrada externa nova · dependência nova ·
+fronteira nova (pacote, serviço, origem na CSP) · os portões, lista do `gate:human` no contrato §3.2 (`.github/`,
 `.claude/`, `.githooks/`, `AGENTS.md`, `CLAUDE.md`, `.mcp.json`, contratos do `.sdd/`,
 `.sdd/knowledge/`, `.semgrep/`, `eslint.config.mjs`, `packages/eslint-config/`{{MODULE_GATE_LIST}}). Nessas áreas,
 leia o código em volta, não só o diff.
@@ -105,7 +105,8 @@ leia o código em volta, não só o diff.
 
 Estilo, nome ou formatação (o lint e o Prettier cuidam) · falta de log ou métrica · falta de teste
 **não prometido** nos critérios · nits e preferências · código pré-existente que a mudança não
-tocou (exceto consumidor quebrado por ela) · qualquer coisa que você não verificou lendo.
+tocou (exceto consumidor quebrado por ela) · dívida já listada no `MAP.md` → "Dívidas conhecidas" ·
+qualquer coisa que você não verificou lendo.
 
 > Repare na assimetria: **falta** de log não se aponta, mas token ou dado pessoal **escrito** num log
 > é `blocking`.

@@ -12,31 +12,23 @@ import {
   fakeGhEnv,
 } from '../scripts/next-check-test.constants.mjs';
 import {
-  AGENT_HOOK_COMMAND_PATTERN,
   ALLOWED_ON_FEATURE_BRANCH,
   ASKED_ON_FEATURE_BRANCH,
   AUTONOMOUS_ALLOW,
   AUTONOMOUS_DENY,
-  AUDITOR_AGENT,
   BLOCKED_ON_FEATURE_BRANCH,
   BLOCKED_ON_MAIN,
   GIT_ENV,
-  GREP_REPO_FILES,
-  GREP_SECRET,
-  GREP_SYMBOL,
   GUARD,
   ISSUE_COMMENTS_ASKED,
   isolatedNodeEnv,
   NOT_ALLOWED,
   PROJECT_ROOT,
-  READ_ONLY_COMMANDS,
-  READONLY_BASH,
   READY_LABEL_ALLOWED,
   READY_LABEL_ASKED,
   READY_LABEL_BLOCKED,
   REVIEW_ASK,
   SETTINGS,
-  WRITING_COMMANDS,
 } from './guard-test.constants.mjs';
 
 const runHook = ({ hook, input, env = GIT_ENV }) =>
@@ -347,61 +339,6 @@ describe('status:ready (approval of /next, contract §3.2)', () => {
   }
 });
 
-describe('readonly-bash.mjs (auditor)', () => {
-  for (const command of READ_ONLY_COMMANDS) {
-    test(`lets a read-only command through: ${command}`, () => {
-      const result = runHook({ hook: READONLY_BASH, input: bash({ command, cwd: '.' }) });
-      assert.equal(result.status, 0, result.stderr);
-    });
-  }
-
-  for (const command of WRITING_COMMANDS) {
-    test(`blocks: ${command}`, () => {
-      const result = runHook({ hook: READONLY_BASH, input: bash({ command, cwd: '.' }) });
-      assert.equal(result.status, 2);
-      assert.match(result.stderr, /somente leitura/);
-    });
-  }
-
-  test('fails closed on input it cannot parse', () => {
-    const result = spawnSync(process.execPath, [READONLY_BASH], { input: 'not json', encoding: 'utf8' });
-    assert.equal(result.status, 2);
-  });
-
-  describe('git grep searches only tracked files', () => {
-    let repo;
-
-    before(() => {
-      repo = mkdtempSync(join(tmpdir(), 'grep-'));
-      git({ args: ['init', '-b', 'main', repo], cwd: repo });
-      for (const file of GREP_REPO_FILES) writeFileSync(join(repo, file.path), file.content);
-      const trackedPaths = GREP_REPO_FILES.filter((file) => file.tracked).map((file) => file.path);
-      git({ args: ['add', ...trackedPaths], cwd: repo });
-      git({ args: ['commit', '-m', 'initial'], cwd: repo });
-    });
-
-    after(() => {
-      rmSync(repo, { recursive: true, force: true });
-    });
-
-    const grep = (pattern) => {
-      const command = `git grep -n ${pattern}`;
-      assert.equal(runHook({ hook: READONLY_BASH, input: bash({ command, cwd: repo }) }).status, 0);
-      return spawnSync('git', ['grep', '-n', pattern], { cwd: repo, env: GIT_ENV, encoding: 'utf8' });
-    };
-
-    test('finds a symbol in a tracked file', () => {
-      assert.match(grep(GREP_SYMBOL).stdout, /tracked\.mjs/);
-    });
-
-    test('does not read .env nor an untracked file', () => {
-      const result = grep(GREP_SECRET);
-      assert.equal(result.status, 1, result.stderr);
-      assert.equal(result.stdout, '');
-    });
-  });
-});
-
 describe('MCP servers (security.md §7)', () => {
   const settings = JSON.parse(readFileSync(SETTINGS, 'utf8'));
 
@@ -473,15 +410,12 @@ describe('hook registrations', () => {
 
   const registrations = () => {
     const settings = JSON.parse(readFileSync(SETTINGS, 'utf8'));
-    const agentCommand = AGENT_HOOK_COMMAND_PATTERN.exec(readFileSync(AUDITOR_AGENT, 'utf8'))?.[1];
-    assert.ok(agentCommand, 'auditor hook command not found in the agent frontmatter');
     return [
       {
         name: 'guard (settings.json)',
         script: 'guard.mjs',
         command: settings.hooks.PreToolUse[0].hooks[0].command,
       },
-      { name: 'readonly-bash (auditor)', script: 'readonly-bash.mjs', command: agentCommand },
       {
         name: 'node-env (settings.json, SessionStart)',
         script: 'node-env.mjs',

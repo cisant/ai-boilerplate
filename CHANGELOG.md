@@ -166,6 +166,21 @@ version.
   `DROP`, what the CLI refuses an agent. The test that blocks a destructive migration (#123) reads
   the migrations' SQL, checks Prisma's folder and is ready for another one. The Prisma CLI guard
   (#121) stays in the core. Docs only: no applied project changes.
+- One agent review, `/review` (#129, from the #136 epic). `/auditar`, the `auditor-padroes` agent
+  and its read-only Bash hook (`readonly-bash.mjs`, its rules, constants and tests) leave the core.
+  The audit ran in a subagent of the session that wrote the code, which `REVIEW-CONTRACT.md`
+  ("Independência") already says gives no independent result, and its security and standards lists
+  copied the review's lenses. What only the auditor checked moves to `REVIEW-CONTRACT.md`: the
+  standards lens also looks for a type, function, hook or fetch that duplicates an existing one
+  (`code.md` §1), comments that cite an issue, PR, phase or date, or that the diff made false, in
+  CI workflows, Dockerfiles, shell and config too (§10), and accepts a justified deviation from a
+  judgement rule while a `security.md` requirement yields only to an approved ADR; "Aprofunde"
+  adds a new external input; "Nunca aponte" adds a debt already listed in `MAP.md`. `/next` goes
+  from `pnpm verify` to `RECORD.md` and the PR without an audit step (steps renumbered), and the
+  contract §6, `AGENTS.md`, the pull request template, `security.md` §7, `code.md`, both maps and
+  both READMEs no longer mention the audit. An applied project keeps the old files, since the
+  installer never deletes: remove `.claude/skills/auditar/`, `.claude/agents/auditor-padroes.md`
+  and `.claude/hooks/readonly-bash*` by hand.
 
 ### Fixed
 
