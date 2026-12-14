@@ -131,7 +131,9 @@ no playbook [`incidente.md`](../playbooks/incidente.md).
   conferido antes de instalar (nome inventado ou parecido com um real) (`code.md` §11).
 - Licenças só da política em `.github/license-policy.json` (no `CODEOWNERS`), conferidas pelo
   `pnpm check:licenses` no `pnpm verify` e no CI.
-- CI: `pnpm audit --audit-level high`, Semgrep, gitleaks; Actions fixadas por SHA e imagens por
+- CI: `pnpm audit --audit-level high`, Semgrep, gitleaks (`.gitleaks.toml`: todas as regras
+  padrão, e só o `.boilerplate.json` liberado, porque guarda hashes que a regra genérica lê como
+  chave; liberar outro arquivo é decisão do dono, no `CODEOWNERS`); Actions fixadas por SHA e imagens por
   digest; Renovate sem automerge. Cada execução guarda o SBOM (CycloneDX, `pnpm sbom`) como
   artefato por 90 dias.
 - Imagem mínima, processo sem root, filesystem somente leitura onde der. Toda imagem com
