@@ -70,6 +70,9 @@ Toda flag declara, ao nascer:
   exige versão ou caminho paralelo, consumidores migrados antes, ADR, e o `knowledge/` atualizado
   no mesmo PR.
 - **Provedor antes do consumidor** ao introduzir; **consumidor antes da remoção** ao descontinuar.
+- O tipo do consumidor espelha o contrato do provedor: gerado do schema quando houver pipeline, ou
+  espelhado à mão com a fonte citada num comentário no ponto de integração. Um teste de contrato
+  por acordo entre provedor e consumidor.
 - Descontinuação tem data anunciada e é observável (log ou métrica no caminho antigo), para provar
   que ninguém usa antes de remover.
 

@@ -73,7 +73,7 @@ o que o modelo pode fazer é limitado pelo código em volta dele, nunca pelo que
 
 - **Rate limit por usuário** em toda rota ou action que chama modelo, pela identidade da sessão
   (`userId`), nunca por um id que o cliente manda: uma janela de chamadas por minuto e um teto
-  diário, com os valores do `NON-FUNCTIONAL-REQUIREMENTS.md` → "Limites" (`security.md` §11).
+  diário, com os valores do `NON-FUNCTIONAL-REQUIREMENTS.md` → "Limites" (`authentication.md` §2).
   - Checado **antes** da chamada ao provedor, depois da validação: requisição recusada pela
     validação não conta, chamada que chegou ao provedor conta mesmo se falhar.
   - O contador vive num armazenamento compartilhado entre as instâncias, com expiração por janela;
@@ -151,7 +151,7 @@ o que o modelo pode fazer é limitado pelo código em volta dele, nunca pelo que
 - A pessoa sabe quando conversa com um modelo ou recebe conteúdo gerado por ele, no momento em que
   isso acontece, em texto de `*.content.ts`.
 - Decisão sobre a pessoa tomada com modelo (crédito, preço, aprovação, moderação, perfil) segue o
-  art. 20 da LGPD (`security.md` §4, "Decisões automatizadas") e exige RIPD antes do código.
+  art. 20 da LGPD ([`automated-decisions.md`](automated-decisions.md)) e exige RIPD antes do código.
 
 ## §8 Resiliência
 

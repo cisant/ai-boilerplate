@@ -52,8 +52,8 @@ Each module is a folder with:
   - `gates`: the paths the module adds as gates, such as `["packages/web-lint/"]`: a file or
     folder in the project whose change alters what the agent does or what CI and lint block, like
     the module's lint package. Each gets a line in `.github/CODEOWNERS` and an entry in the
-    `gate:human` list of `.sdd/EXECUTION-CONTRACT.md` §3.2 and the lists that mirror it
-    (`.sdd/REVIEW-CONTRACT.md`, `security.md` §6), so a change to it needs the owner's review and
+    `gate:human` list of `.sdd/EXECUTION-CONTRACT.md` §3.2 and the list that mirrors it
+    (`.sdd/REVIEW-CONTRACT.md`), so a change to it needs the owner's review and
     `/next` never merges it alone. The project's `scripts/scripts.test.mjs` checks the contract
     list against `CODEOWNERS`. A path is relative to the project root, without a leading `/`; end
     a folder with `/`.

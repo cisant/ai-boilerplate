@@ -21,8 +21,8 @@ attacker host was reached).
   `.sdd/NON-FUNCTIONAL-REQUIREMENTS.md` the per-user model call limit (per minute and daily) under
   "Limites", the monthly caps and spend alert threshold under "Custo", and stored prompts and
   responses under "Retenção".
-- The context points to `security.md` §2, §4 and §11, `code.md` §6, §8 and §9, `observability.md`
-  and `resilience.md` instead of repeating them.
+- The context points to `security.md` §2 and §4, `authentication.md` §2, `automated-decisions.md`,
+  `code.md` §6, §8 and §9, `observability.md` and `resilience.md` instead of repeating them.
 - No package and no dependency: the module is instructions only.
 
 ## What the project still decides

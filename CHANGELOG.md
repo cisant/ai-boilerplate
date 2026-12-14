@@ -266,6 +266,20 @@ version.
   fourth question of `demand.yml`'s "O que não pode acontecer" points to the script when the demand
   calls a model. An applied project keeps its copy, since the installer never deletes: remove
   `packages/llm-evals` and its `MAP.md` row by hand, then run `pnpm install`.
+- Shorter contexts (#134, from the #136 epic): what a code task must read (`code.md` and
+  `security.md`) goes from 607 to 446 lines, each rule in one place. `security.md` keeps the core
+  read on every task (input, authorization, secrets and cryptography, personal data, supply chain,
+  gates, agents); authentication, session and rate limiting move to `contexts/authentication.md`,
+  the `*.http.ts` contract to `contexts/outbound-http.md`, uploads to `contexts/uploads.md` and
+  LGPD art. 20 to `contexts/automated-decisions.md`, each read by its row in the trigger table of
+  `knowledge/README.md`. `security.md` §5 and §6 point to `code.md` §11 and the contract instead of
+  repeating them, and the error disclosure rule lives in `code.md` §5. `code.md` §9 (tests) and §10
+  (comments) keep the essentials; the test pyramid and test data go to the Testes lens of
+  `REVIEW-CONTRACT.md` and the consumer contract test to `release.md` §4. `security.md` no longer
+  lists the gates, so it leaves the installer's `MODULE_GATE_LIST`. An applied project keeps its
+  copies, since the installer never deletes or overwrites: copy the four new contexts and their
+  trigger rows from the boilerplate, and replace `security.md` and `code.md` if they were not
+  changed.
 
 ### Fixed
 

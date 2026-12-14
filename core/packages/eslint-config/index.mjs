@@ -11,7 +11,7 @@ import { ENV, OUTBOUND, restrictApis } from './restricted-apis.mjs';
 
 const TS_FILES = ['**/*.{ts,tsx,mts,cts}'];
 const JS_FILES = ['**/*.{js,jsx,mjs,cjs}'];
-// The one outbound module (security.md §9) and its test, which needs a local server
+// The one outbound module (outbound-http.md) and its test, which needs a local server
 const HTTP_MODULE_FILES = ['**/*.http.ts', '**/*.http.test.ts'];
 // The one module that reads process.env and validates it at boot (code.md §6)
 const ENV_MODULE_FILES = ['**/env.ts', '**/*.env.ts'];
@@ -51,7 +51,7 @@ export function codeStandards({ rootDir, ignores = [] }) {
         '@typescript-eslint/no-floating-promises': 'error',
         '@typescript-eslint/no-misused-promises': 'error',
         '@typescript-eslint/switch-exhaustiveness-check': 'error',
-        // security.md §9 and code.md §6
+        // outbound-http.md and code.md §6
         ...restrictApis(OUTBOUND, ENV),
       },
     },

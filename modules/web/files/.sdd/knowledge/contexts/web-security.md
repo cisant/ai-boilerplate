@@ -1,8 +1,8 @@
 # Segurança da web
 
 Acrescenta a [`security.md`](security.md) o que é próprio do navegador. O que vale para qualquer
-código (entrada validada na fronteira, autorização no servidor, segredos, sessão, chamadas de
-saída) continua lá e não se repete aqui. O que é de um framework fica na seção dele, no fim.
+código (entrada validada na fronteira, autorização no servidor, segredos; sessão e chamadas de
+saída nos contextos por gatilho que ele aponta) continua lá e não se repete aqui. O que é de um framework fica na seção dele, no fim.
 
 O lint do módulo (`packages/web-lint`) roda nos apps de `apps/`, com a prova em
 [`packages/web-lint/lint-fixtures/`](../../../packages/web-lint/web-lint.test.ts). As regras
@@ -49,7 +49,7 @@ julgamento.
 
 ## §3 Sessão no navegador
 
-Os detalhes de cookie que o `security.md` §8 deixa para o módulo:
+Os detalhes de cookie que o `authentication.md` §1 deixa para o módulo:
 
 - Cookie de sessão `HttpOnly`, `Secure` e o `SameSite` mais estrito que o fluxo permitir.
 - Token de sessão nunca em `localStorage` nem em variável de ambiente pública (vai para o bundle).
