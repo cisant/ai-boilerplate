@@ -9,13 +9,13 @@ applied project. **Planned** is the roadmap.
 |---|---|---|
 | `apply.mjs`, `apply.rules.mjs`, `apply.constants.mjs` | Copies `core/` and modules, fills placeholders, adds each module's rows (`module.json` `rows`) to the core tables, its lint blocks (`module.json` `lint`) to `eslint.config.mjs`, its gates (`module.json` `gates`) to `.github/CODEOWNERS` and the `gate:human` lists, its CI guards and jobs (`module.json` `ci`) to `.github/workflows/ci.yml` and the `needs` of `ci-ok`, and its license exceptions (`module.json` `licenseExceptions`) to `.github/license-policy.json`, never overwrites (groups each existing file by what changed since it was applied, and prints the rows, lint lines, gate lines, CI lines or exceptions a file that already existed did not get), writes `.boilerplate.json` with a hash per applied file | Implemented |
 | `apply.test.mjs` | Installer tests (`node:test`) | Implemented |
-| `scripts/smoke.mjs` | Applies to a throwaway project (core alone, or with `--modules`), installs, runs `pnpm verify` and `pnpm test:coverage`; with a module that brings lint (`lint-fixture`, `web`), also expects its lint block to fail a planted violation, and with one that brings a CI job (`ci-fixture`, `playwright`), expects `pnpm test:e2e` to fail a planted test (for `playwright`, a page with an image without `alt`, after installing Chromium) | Implemented |
+| `scripts/smoke.mjs` | Applies to a throwaway project (core alone, or with `--modules`), installs, runs `pnpm verify` and `pnpm test:coverage`; with a module that brings lint (`lint-fixture`, `web`, `code-style`), also expects its lint block to fail a planted violation, and with one that brings a CI job (`ci-fixture`, `playwright`), expects `pnpm test:e2e` to fail a planted test (for `playwright`, a page with an image without `alt`, after installing Chromium); with `code-style`, expects the `commit-msg` hook to refuse a message out of format and `pnpm test:tooling` to refuse a package without the coverage floor, and without it, expects the core to let a style violation and that message through | Implemented |
 | `scripts/boilerplate-copy.mjs`, `scripts/fixtures/modules/` | A copy of what npm packs plus the fixture modules, which only the tests and the smoke test can apply (`lint-fixture`: a lint block; `ci-fixture`: a CI job behind its guard, a `test:e2e` package and a license exception) | Implemented |
 | `scripts/check-private-terms.mjs` | Pre-commit check against the maintainer's `.private-terms` list | Implemented |
 | `VALIDATION.md`, `eval/next/`, `scripts/next-eval.mjs` | Measures `/next` before and after a harness change: the fixed issue set, the run in a throwaway repository, the metrics table. Baseline not recorded yet | Implemented |
 | `.githooks/pre-commit` | Private terms, then `core/scripts/check-unicode.mjs` over the whole repository (also a step of the `test` job) | Implemented |
 | `.github/renovate.json` | Updates this repository and the pins `core/` and `modules/` ship, the actions of the modules' CI jobs in `modules/*/ci/` included (7-day release age, no automerge) | Implemented |
-| `.github/workflows/ci.yml` | `test`, `smoke` (core alone, with each installable module, with `web,playwright`, and with the `lint-fixture` and `ci-fixture` modules), `semgrep rules`, `gitleaks`, aggregated in `ci-ok` | Implemented |
+| `.github/workflows/ci.yml` | `test` (the installer, the scripts and the hooks and scripts of `core/` and `code-style`), `smoke` (core alone, with each installable module, with `web,playwright`, and with the `lint-fixture` and `ci-fixture` modules), `semgrep rules`, `gitleaks`, aggregated in `ci-ok` | Implemented |
 
 ## Repository settings
 
@@ -29,8 +29,7 @@ Dependabot alerts and security updates. Releases are tags (`v<version>`), never 
 |---|---|---|
 | Agent instructions | `AGENTS.md` (single source), `CLAUDE.md` (loader) | Implemented |
 | Process (spec-driven) | `.sdd/`: execution and review contracts, map, brief, ADRs, threat models, demand templates, `knowledge/` | Implemented |
-| Code standards | `.sdd/knowledge/contexts/code.md`, enforced by `packages/eslint-config` with a test per rule | Implemented |
-| Coverage floor | `scripts/check-coverage.mjs`: every app and package with TypeScript declares `test:coverage` and thresholds of 80 or more (`pnpm verify`, CI) | Implemented |
+| Code standards | `.sdd/knowledge/contexts/code.md`; its correctness and security rules enforced by `packages/eslint-config` with a test per rule. The style rules, the `commit-msg` hook and the coverage floor are the `code-style` module's, and `code.md` marks each one | Implemented |
 | Security requirements | `.sdd/knowledge/contexts/security.md` (input, authorization, secrets, LGPD, supply chain, gates, agents, authentication, outbound calls, uploads, rate limiting, cryptography, error disclosure), PR checklist, `.semgrep/` rules with tests | Implemented |
 | Engineering contexts read by trigger | `.sdd/knowledge/contexts/scalability.md`, `resilience.md`, `observability.md`, `release.md`, each with a checklist | Implemented |
 | LGPD formal documents | `.sdd/lgpd/`: record of processing (art. 37), impact assessment template and its triggers (art. 38), data protection officer contact (art. 41), privacy notice naming every third party that receives personal data (art. 9) | Implemented |
@@ -39,7 +38,7 @@ Dependabot alerts and security updates. Releases are tags (`v<version>`), never 
 | TypeScript | `packages/tsconfig/base.json` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) | Implemented |
 | Formatting | Prettier (`.prettierrc.json`), checked in `pnpm verify` and CI | Implemented |
 | Claude Code | `.claude/settings.json` (MCP servers only by explicit list; the writes `/next` needs run without a prompt), `hooks/guard.mjs` (also checks that `main` requires `ci-ok` before `gh pr merge`), `hooks/node-env.mjs` (SessionStart: puts the installed Node that fits `.nvmrc` and `engines` first in the session's `PATH`, or says what to install), `scripts/next-check.mjs` (reads of the protection, the brief's approvers, the agent's account, the issue approval and the approvers' comments), read-only auditor with its own hook, `/next` (one issue per session), `/review`, `/bootstrap`, `/brainstorm` (from an idea to the brief and draft issues), `/auditar` | Implemented |
-| Git hooks | `.githooks/pre-push` (main), `.githooks/commit-msg` (Conventional Commits + `Refs:`), activated by `prepare` | Implemented |
+| Git hooks | `.githooks/pre-push` (main), activated by `prepare` | Implemented |
 | CI | `.github/workflows/ci.yml` with bootstrap guards and `ci-ok`, where a module adds its jobs behind a guard; `ai-review.yml` off by default | Implemented |
 | End-to-end tests | `pnpm test:e2e` (turbo, in `pnpm verify`): runs the `test:e2e` script a module's package brings; nothing to run in the core alone | Implemented |
 | Supply chain | Exact versions, `minimumReleaseAge` 7 days, `allowBuilds`, `pnpm audit`, license allowlist (`.github/license-policy.json`, `scripts/check-licenses.mjs`), SBOM artifact per CI run, Trivy on images, Renovate without automerge, Actions by SHA | Implemented |
@@ -48,8 +47,10 @@ Dependabot alerts and security updates. Releases are tags (`v<version>`), never 
 
 ## Modules
 
-See [`modules/README.md`](modules/README.md). `llm`, `web`, `market-check` and `playwright` are
-installable and the smoke job applies each on top of the core (`playwright` also with `web`);
+See [`modules/README.md`](modules/README.md). `llm`, `web`, `market-check`, `playwright` and
+`code-style` are installable and the smoke job applies each on top of the core (`playwright` also
+with `web`); `code-style` ships the kit's style standard the core no longer imposes:
+`packages/style-lint`, the `commit-msg` hook and the coverage floor check, run by `pnpm test:tooling`;
 `web` ships its accessibility, design system and web security contexts (any framework, with a
 Next.js section) and `packages/web-lint`, the lint of the apps under `apps/` (`jsx-a11y-x` and its
 own rules on raw HTML and secret names behind a public prefix in every app, the Next plugin only in

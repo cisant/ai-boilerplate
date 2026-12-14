@@ -8,6 +8,13 @@ Cada seção diz **o que o lint garante** (rodando `pnpm lint`, com a prova em
 **o que é julgamento** (conferido pela revisão e, por gatilho, pelo `/auditar`). As mensagens de erro do lint citam
 a seção daqui.
 
+**O que vale sempre e o que vale com o módulo.** O **Lint** de cada seção é o do núcleo: correção e
+segurança, em todo projeto. O **Lint do módulo `code-style`** é o padrão de estilo do kit, que quem
+adota escolhe: com o módulo aplicado (`packages/style-lint` no `MAP.md`), é lint como o resto; sem
+ele, o projeto segue o próprio padrão, registrado num ADR em `DECISIONS/`, e onde não houver um, o
+do kit vale como julgamento. O mesmo vale para o hook de commit do contrato §5 e para o piso de
+cobertura do §9.
+
 Regra que atrapalha um caso legítimo muda **aqui e no lint, no mesmo PR**. `eslint-disable` não
 funciona (`noInlineConfig`).
 
@@ -41,9 +48,11 @@ e explique o porquê em um comentário de uma linha. Regra que o lint garante n�
 
 ## §2 Fluxo de controle
 
-**Lint:** `no-else-return` (inclusive `else if`), `no-nested-ternary`, `eqeqeq`,
-`@typescript-eslint/no-floating-promises`, `@typescript-eslint/no-misused-promises`,
-`@typescript-eslint/switch-exhaustiveness-check`, `no-param-reassign`.
+**Lint:** `eqeqeq`, `@typescript-eslint/no-floating-promises`, `@typescript-eslint/no-misused-promises`,
+`@typescript-eslint/switch-exhaustiveness-check`.
+
+**Lint do módulo `code-style`:** `no-else-return` (inclusive `else if`), `no-nested-ternary`,
+`no-param-reassign`, `prefer-const` (`let` só quando o valor muda).
 
 **Julgamento:**
 
@@ -54,11 +63,13 @@ e explique o porquê em um comentário de uma linha. Regra que o lint garante n�
 
 ## §3 Tipos
 
-**Lint:** `@typescript-eslint/no-explicit-any`; tipo, interface e enum só em `*.types.ts` (exceto o
-`*Props` de um componente, que fica nele); arquivo de tipos não declara função nem constante;
-`import type` para tipos (`consistent-type-imports`). TypeScript estrito em
+**Lint:** `@typescript-eslint/no-explicit-any`. TypeScript estrito em
 [`packages/tsconfig/base.json`](../../../packages/tsconfig/base.json), inclusive
 `noUncheckedIndexedAccess` e `exactOptionalPropertyTypes`.
+
+**Lint do módulo `code-style`:** tipo, interface e enum só em `*.types.ts` (exceto o `*Props` de um
+componente, que fica nele); arquivo de tipos não declara função nem constante; `import type` para
+tipos (`consistent-type-imports`).
 
 **Julgamento:**
 
@@ -68,8 +79,9 @@ e explique o porquê em um comentário de uma linha. Regra que o lint garante n�
 
 ## §4 Constantes e textos
 
-**Lint:** constante de módulo (valor literal no topo do arquivo) só em `*.constants.ts` ou
-`*.content.ts`, em `UPPER_CASE`; arquivo de constantes não declara tipo nem função.
+**Lint do módulo `code-style`:** constante de módulo (valor literal no topo do arquivo) só em
+`*.constants.ts` ou `*.content.ts`, em `UPPER_CASE`; arquivo de constantes não declara tipo nem
+função.
 
 **Julgamento:**
 
@@ -78,7 +90,8 @@ e explique o porquê em um comentário de uma linha. Regra que o lint garante n�
 
 ## §5 Erros
 
-**Lint:** a mensagem de `new XError(...)` é constante de `*.constants.ts`, nunca frase literal.
+**Lint do módulo `code-style`:** a mensagem de `new XError(...)` é constante de `*.constants.ts`,
+nunca frase literal.
 
 **Julgamento:**
 
@@ -90,11 +103,12 @@ e explique o porquê em um comentário de uma linha. Regra que o lint garante n�
 
 ## §6 Validação
 
-**Lint:** schema Zod de objeto declara o tipo que valida:
-`z.object({...}) satisfies z.ZodType<Tipo>`. `process.env` (também `const { env } = process` e
-`import { env } from 'node:process'`) só no módulo de env, `env.ts` ou `*.env.ts`; o resto do
-código importa dele. O teste do módulo de env passa o objeto de env por parâmetro (§9,
-"Isolamento"), sem ler `process.env`.
+**Lint:** `process.env` (também `const { env } = process` e `import { env } from 'node:process'`) só
+no módulo de env, `env.ts` ou `*.env.ts`; o resto do código importa dele. O teste do módulo de env
+passa o objeto de env por parâmetro (§9, "Isolamento"), sem ler `process.env`.
+
+**Lint do módulo `code-style`:** schema Zod de objeto declara o tipo que valida:
+`z.object({...}) satisfies z.ZodType<Tipo>`.
 
 **Julgamento:**
 
@@ -141,12 +155,15 @@ alertas estão em [`observability.md`](observability.md).
 
 - Unitário com Vitest, `*.test.ts` ao lado do código. Integração contra a dependência real (banco
   em container), nunca mock do ORM.
-- **Piso de cobertura de 80%** em linhas, funções, branches e statements, no `vitest.config.mts` de
-  cada pacote e app. Sobe, nunca desce. Cobertura é piso, não meta: branch importa mais que linha.
-  **Check:** `pnpm check:coverage` ([`scripts/check-coverage.mjs`](../../../scripts/check-coverage.mjs)),
-  no `pnpm verify` e no CI, falha se um `apps/*` ou `packages/*` com TypeScript não tem o script
-  `test:coverage` (Vitest com `--coverage`) e os quatro `thresholds` em 80 ou mais escritos no
-  próprio `vitest.config`. Sem isso, o `pnpm test:coverage` pularia o pacote em silêncio.
+- **Os `thresholds` de cobertura** de um pacote ficam no `vitest.config.mts` dele, e o
+  `pnpm test:coverage` (no `pnpm verify` e no CI) falha abaixo deles. Sobem, nunca descem. Cobertura
+  é piso, não meta: branch importa mais que linha.
+- **Piso de 80% em todo pacote (módulo `code-style`):** em linhas, funções, branches e statements,
+  no `vitest.config.mts` de cada pacote e app. **Check:** `scripts/check-coverage.mjs`, que o
+  `pnpm test:tooling` roda sobre o projeto (no `pnpm verify` e no CI), falha se um `apps/*` ou
+  `packages/*` com TypeScript não tem o script `test:coverage` (Vitest com `--coverage`) e os
+  quatro `thresholds` em 80 ou mais escritos no próprio `vitest.config`. Sem isso, o
+  `pnpm test:coverage` pularia o pacote em silêncio.
 - Critério de aceite tem teste que o exercita. Teste escrito antes do código no modo autônomo.
 - Proibido: `.skip`, `.only`, teste que passa sem afirmar nada.
 
@@ -255,7 +272,7 @@ alterou sai junto; fora dele, é defeito pré-existente (contrato §5).
 Três fontes de bug silencioso: o código passa no teste da máquina do dev e erra em produção, em
 outro fuso, em outro valor ou com outro teclado.
 
-**Lint:** `new Date` com string ou com partes locais (`new Date(2024, 0, 1)`), `Date.parse` e os
+**Lint do módulo `code-style`:** `new Date` com string ou com partes locais (`new Date(2024, 0, 1)`), `Date.parse` e os
 getters e setters locais (`getHours`, `setDate`...); `number` em campo ou variável cujo nome termina
 em palavra de dinheiro (`price`, `amount`, `cost`, `fee`, `balance`, `valor`, `preco`, `saldo`), e
 `parseFloat` ou `Number` sobre ele; comparação de texto por `toLowerCase`/`toUpperCase`.

@@ -18,21 +18,3 @@ export const GIT_ENV = {
 
 // Every local ref here fast-forwards the remote main, so only the hook can refuse the push
 export const BLOCKED_PUSHES = ['main', 'HEAD:main', 'feat/x:main', 'feat/x:refs/heads/main'];
-
-export const VALID_MESSAGES = [
-  'feat(api): grava o evento de contato\n\nRefs: #42',
-  'fix: corrige o arredondamento\n\nCorpo explicando o porquê.\n\nRefs: #7',
-  'docs(sdd): registra a decisão\n\nRefs: adocao-do-boilerplate',
-  'feat(web)!: troca a rota de login\n\nRefs: #3',
-  'Merge branch "main" into feat/x',
-  'fixup! feat(api): grava o evento',
-  'chore: atualiza dependências\n\nRefs: #9\n# Please enter the commit message',
-];
-
-export const INVALID_MESSAGES = [
-  'grava o evento de contato\n\nRefs: #42',
-  'feature(api): grava o evento\n\nRefs: #42',
-  'feat(api): grava o evento de contato',
-  'feat(api):sem espaço\n\nRefs: #42',
-  `feat: ${'x'.repeat(120)}\n\nRefs: #1`,
-];

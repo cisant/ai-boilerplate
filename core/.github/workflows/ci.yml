@@ -97,9 +97,7 @@ jobs:
       - run: ${{ env.PNPM_INSTALL }}
       # Hooks, scripts and .gitattributes (node:test)
       - run: pnpm test:tooling
-      # Every package and app with TypeScript declares the floor, so none skips the next step
-      - run: pnpm check:coverage
-      # Unit tests of every package and app, with the coverage floor (code.md §9)
+      # Unit tests of every package and app, with the coverage thresholds of each one (code.md §9)
       - run: pnpm test:coverage
 
   build:

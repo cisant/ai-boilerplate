@@ -31,7 +31,8 @@ that use it.
   second is the policy the apps send to the browser, where one loosened directive opens the app to
   script injection or framing. A change to either needs the owner's review.
 - The blocks match only `apps/**` and set no rule the core sets: its own rules are a local plugin
-  (`web-security/*`) instead of `no-restricted-syntax`, which is the core's. The first block adds the
+  (`web-security/*`) instead of `no-restricted-syntax`, which is the `code-style` module's. The
+  first block adds the
   browser globals and the accessibility and web security rules to every app. Then one block per Next
   app matches only that app's files and points the Next rules at it (`settings.next.rootDir`). Which
   apps are Next is read from each app's `package.json` when ESLint loads the config, so a new Next
