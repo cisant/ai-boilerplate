@@ -92,7 +92,7 @@ com o próprio.
 | Unicode oculto | Nenhum caractere de largura zero, de tag ou bidirecional esconde instrução do revisor ou faz o código ler diferente do que roda | `scripts/check-unicode.mjs` no `pnpm verify` | Ferramenta |
 | Docs | Doc nunca aponta para arquivo que não existe | `scripts/check-doc-refs.mjs` no `pnpm verify` | Ferramenta |
 | Tipos | `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax` | `tsc` no `pnpm verify` e no CI | Ferramenta |
-| Processo | Uma pasta por demanda com plano, registro e validação; ADRs; threat model por milestone; fila de issues com rótulos `status:*` e `gate:human`; revisão independente que nunca roda na sessão que escreveu o código | `.sdd/`, `/next`, `/review` | Pergunta no momento certo |
+| Processo | Cerimônia proporcional ao tamanho e ao risco da demanda: pasta com plano, registro e validação quando muda comportamento, só branch e PR numa correção de texto; ADRs; threat model por milestone; fila de issues com rótulos `status:*` e `gate:human`; revisão independente que nunca roda na sessão que escreveu o código | `.sdd/`, `/next`, `/review` | Pergunta no momento certo |
 | Git | Nenhum push na `main` por qualquer refspec | `.githooks/` (testados), proteção de branch onde houver | Trava |
 | CI | Todos os jobs agregados num check obrigatório, o `ci-ok`. Job de peça que ainda não existe é pulado pelas guardas de bootstrap, nunca à mão | `.github/workflows/ci.yml` | Trava |
 | Agentes de código | O agente não lê `.env*`, não dá push na `main`, não força push, não pula hook | `.claude/settings.json` e hooks PreToolUse (testados) | Trava |

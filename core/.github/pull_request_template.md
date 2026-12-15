@@ -23,7 +23,8 @@ casos em "Fora da validação", que o dev confere rodando. "Não se aplica" se n
 - [ ] `pnpm verify` verde
 - [ ] `pnpm test:coverage` acima do piso
 - [ ] Os comandos dos módulos que a mudança aciona (contrato §6) verdes
-- [ ] `.sdd/features/<data>-<slug>/` com `PLAN.md` e `RECORD.md`, em commits próprios
+- [ ] Artefatos da faixa da demanda (contrato §4), em commits próprios: `.sdd/features/<data>-<slug>/` com `PLAN.md` e `RECORD.md` (no modo autônomo, a demanda trivial leva só o `PLAN.md`)
+- [ ] Ou demanda trivial no modo assistido, **sem pasta em `.sdd/features/`**, porque: <!-- numa linha, por que nada muda de comportamento. Ex.: "só o texto do README". Fique com um destes dois itens e apague o outro. -->
 - [ ] Mudou tela, rota ou fluxo: `VALIDATION.md` com a Execução preenchida e o print de cada caso de interface
 - [ ] Docs atualizadas quando aplicável (`MAP.md`, `knowledge/`, ADR, threat model)
 - [ ] Textos voltados ao usuário em pt-BR e sem travessão

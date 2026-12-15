@@ -88,7 +88,7 @@ the kit's or their own.
 | Hidden Unicode | No zero-width, tag or bidirectional character hides an instruction from the reviewer or makes code read differently from how it runs | `scripts/check-unicode.mjs` in `pnpm verify` | Tool |
 | Docs | Docs never link to files that do not exist | `scripts/check-doc-refs.mjs` in `pnpm verify` | Tool |
 | Types | `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax` | `tsc` in `pnpm verify` and CI | Tool |
-| Process | One folder per demand with plan, record and validation; ADRs; a threat model per milestone; an issue queue with `status:*` and `gate:human` labels; an independent review that never runs in the session that wrote the code | `.sdd/`, `/next`, `/review` | Question at the right moment |
+| Process | Ceremony scaled to the size and risk of a demand: a folder with plan, record and validation when behavior changes, only a branch and a pull request for a text fix; ADRs; a threat model per milestone; an issue queue with `status:*` and `gate:human` labels; an independent review that never runs in the session that wrote the code | `.sdd/`, `/next`, `/review` | Question at the right moment |
 | Git | No push to `main` by any refspec | `.githooks/` (tested), branch protection where available | Lock |
 | CI | Every job aggregated in one required check, `ci-ok`; jobs for pieces that do not exist yet are skipped by bootstrap guards, never by hand | `.github/workflows/ci.yml` | Lock |
 | Coding agents | Agents cannot read `.env*`, push to `main`, force push or skip hooks | `.claude/settings.json` plus PreToolUse hooks (tested) | Lock |
