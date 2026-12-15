@@ -158,6 +158,20 @@ version.
 
 ### Changed
 
+- Ceremony follows the size and risk of a demand (#40). The contract §4 defines three bands, each
+  with its reason: **trivial** (no behavior change: docs, text, a few lines, outside the gates and
+  the design and playbook triggers) gets a branch and a pull request with no `.sdd/features/`
+  folder and no formal plan, since the diff is the whole evidence; a **behavior change** gets
+  `PLAN.md` and `RECORD.md` as before; a **design trigger or high-risk action** of §2 also gets
+  `DESIGN.md` and express approval. In doubt, the higher band. The autonomous mode still writes
+  `PLAN.md` for every demand, because the issue is the approval and the plan is the scope `/review`
+  checks; a trivial one skips only `RECORD.md`, and `/next` step 9 puts its evidence in the pull
+  request. In execution (§3.1, step 3), an adjustment inside the approved scope is the agent's and
+  goes to "Decisões e desvios" of `RECORD.md`; it stops and asks only when the deviation leaves the
+  scope or needs a high-risk action. `AGENTS.md` and §2 follow. `REVIEW-CONTRACT.md` and `/review`
+  read the artifacts the band has: phase 2 check 4 judges the band by the diff and no longer asks a
+  trivial demand for a folder. The pull request template asks for the band's artifacts, or for the
+  one line saying why a trivial demand has no folder.
 - The review sets no order of reasoning, and the instructions drop the pressure tone (#46). In
   `REVIEW-CONTRACT.md` and `/review`, the lenses are criteria to cover, in whatever order the diff
   calls for, and the two phases are two scopes: phase 2 still never reopens a code finding, and

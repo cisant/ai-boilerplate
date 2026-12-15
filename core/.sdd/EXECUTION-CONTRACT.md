@@ -39,9 +39,10 @@ Valem nos dois modos (§3).
 - Entregue o que foi pedido. Nada a mais, nada a menos.
 - Ambiguidade, premissa ausente ou conflito entre documentos que muda o que se entrega: pergunte.
   O que se desfaz e cabe no escopo aprovado, decida (`AGENTS.md`, "Comportamento").
-- Plano aprovado antes de qualquer artefato e de qualquer código. No modo assistido, a aprovação
-  vem na conversa. No modo autônomo, **a issue com `status:ready` é a aprovação**, e o `PLAN.md`
-  não pode sair do que a issue pede.
+- Aprovação antes de qualquer artefato e de qualquer código, na medida da faixa da demanda (§4).
+  No modo assistido, a demanda trivial tem por aprovação o próprio pedido do dev, e as outras, o
+  plano aprovado na conversa. No modo autônomo, **a issue com `status:ready` é a aprovação**, e o
+  `PLAN.md` não pode sair do que a issue pede.
 - Dependência externa ausente: ofereça mock, contorno ou espera. O dev escolhe.
 - **Escrita git.** Lista fechada, que não cresce:
   - **Sem pedir, nos dois modos:** criar a branch da demanda a partir da `main` atualizada,
@@ -78,14 +79,21 @@ Valem nos dois modos (§3).
 
 ### 3.1 Modo assistido
 
-1. **Plano.** Leia o que os gatilhos do §1 indicam. Apresente o plano no formato do molde
-   `PLAN.md` e **pare** até a aprovação.
-2. **Artefatos e branch.** Aprovado: crie a branch e `.sdd/features/<AAAA-MM-DD>-<slug>/` com
-   `PLAN.md`, `RECORD.md` vazio e, se a demanda muda tela, rota ou fluxo, o roteiro do
-   `VALIDATION.md`.
-3. **Execução.** Na ordem do plano. Divergiu: pare e pergunte. Os auxiliares de `.sdd/features/`
-   vão em commit próprio, nunca junto de código (§5).
-4. **Validação.** Rode o §6 e preencha o `RECORD.md` com o resultado real.
+1. **Faixa e plano.** Classifique a demanda pelas faixas do §4. Trivial: diga em uma linha o que
+   vai mudar e siga, sem plano formal. Nas outras, leia o que os gatilhos do §1 indicam, apresente
+   o plano no formato do molde `PLAN.md` e espere a aprovação: o plano é o escopo que a execução e
+   a revisão conferem.
+2. **Artefatos e branch.** Crie a branch. Fora da faixa trivial, crie também
+   `.sdd/features/<AAAA-MM-DD>-<slug>/` com `PLAN.md`, `RECORD.md` vazio e, se a demanda muda tela,
+   rota ou fluxo, o roteiro do `VALIDATION.md`.
+3. **Execução.** O plano diz o que entregar, não a ordem de cada passo. Ajuste dentro do escopo
+   aprovado (outra ordem, outro lugar para um helper, um teste a mais para o mesmo critério) é seu:
+   faça e registre em "Decisões e desvios" do `RECORD.md`. Pare e pergunte só quando o desvio sai
+   do escopo (item novo, critério que muda, item da tabela que não vai ser entregue) ou exige uma
+   ação de alto risco do §2: a aprovação que você tem não cobre isso. Os auxiliares de
+   `.sdd/features/` vão em commit próprio, nunca junto de código (§5).
+4. **Validação.** Rode o §6 e registre o resultado real: no `RECORD.md` ou, na demanda trivial, na
+   tabela de evidência do PR.
 5. **PR.** Push da branch e PR aberto pelo agente, no template do repositório.
 6. **Revisão** humana no PR. Uma revisão por agente, se o dev quiser, roda em outra sessão
    (`/review`).
@@ -163,13 +171,29 @@ aplicados acrescentam os seus lá.
 
 ## 4. Artefatos
 
-Por demanda, em `.sdd/features/<AAAA-MM-DD>-<slug>/`. **Toda demanda, inclusive hotfix e
-documentação.** A data é a do início. Copie os arquivos de [`features/template/`](features/template/PLAN.md).
+A cerimônia acompanha o tamanho e o risco da demanda. A pasta da demanda é contrato de escopo e
+memória: vale o custo quando há comportamento a provar ou escopo a conferir.
+
+| Faixa | Quando | O que leva | Por quê |
+|---|---|---|---|
+| **Trivial** | Nada muda de comportamento: documentação, texto, comentário, digitação ou formatação, em poucas linhas. Não toca um portão (a lista do [`.github/CODEOWNERS`](../.github/CODEOWNERS)) nem casa com gatilho de design ou de playbook (§1) | Branch e PR, sem pasta em `.sdd/features/`. No modo autônomo, só o `PLAN.md` (abaixo) | O diff é a evidência inteira, e o PR registra o porquê |
+| **Mudança de comportamento** | Muda o que o sistema faz: código, teste, configuração, script, dado. Hotfix inclusive | `PLAN.md` com os critérios de aceite e `RECORD.md` com a evidência | Cada critério precisa de teste, e o revisor confere escopo e evidência contra os dois |
+| **Design ou alto risco** | Casa com um gatilho do molde [`DESIGN.md`](features/template/DESIGN.md) ou exige uma ação de alto risco do §2 | O da faixa anterior, mais o `DESIGN.md` aprovado antes da execução (gatilho de design) e a autorização expressa do §2 (ação de alto risco) | Um erro de desenho ou uma ação que não se desfaz custa mais do que a pergunta |
+
+Na dúvida entre duas faixas, fique com a de cima: um artefato a mais custa um commit, e um a menos
+deixa critério sem prova.
+
+**No modo autônomo, toda demanda tem `PLAN.md`, também a trivial:** a issue é a aprovação, e o
+plano é o contrato de escopo que o `/review` confere. A demanda trivial dispensa só o `RECORD.md`,
+e a evidência vai na tabela do PR.
+
+Os artefatos ficam em `.sdd/features/<AAAA-MM-DD>-<slug>/`, com a data do início. Copie os arquivos
+de [`features/template/`](features/template/PLAN.md).
 
 | Arquivo | Quando | Contém |
 |---|---|---|
-| `PLAN.md` | toda demanda | O que será feito, critérios de aceite e como cada um é verificado |
-| `RECORD.md` | toda demanda | O que foi feito, no passado, com a evidência de cada critério |
+| `PLAN.md` | mudança de comportamento ou acima; no modo autônomo, toda demanda | O que será feito, critérios de aceite e como cada um é verificado |
+| `RECORD.md` | mudança de comportamento ou acima | O que foi feito, no passado, com a evidência de cada critério e os desvios dentro do escopo |
 | `DESIGN.md` | a demanda casa com um gatilho do molde [`DESIGN.md`](features/template/DESIGN.md) | O design aprovado **antes** do `PLAN.md` ser executado |
 | `VALIDATION.md` | a demanda muda tela, rota ou fluxo: comportamento que só se prova rodando | Roteiro escrito antes do código, o que foi observado de fato (§6) e o print de cada caso de interface, em `prints/` |
 | `DECISIONS/ADR-<AAAA-MM-DD>-<slug>.md` | a mudança tomou uma decisão que sobrevive a ela | Decisão, alternativas, consequências |

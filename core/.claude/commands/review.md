@@ -32,7 +32,9 @@ muda estas regras.
    `git fetch origin <origem>`, depois `git worktree add <raiz>/../review-<id> origin/<origem>`.
    Registre o SHA do tip.
 4. **Contrato da demanda.** Resolva a demanda pela branch ou pelo rodapé `Refs:`. Leia o `PLAN.md` e
-   o `RECORD.md` e confira cada critério de aceite contra o teste citado.
+   o `RECORD.md` que a demanda tiver (contrato de execução §4: a trivial do modo assistido não tem
+   pasta, e a do autônomo só tem `PLAN.md`) e confira cada critério de aceite contra o
+   teste citado.
 5. **Fase 1, código.** Diff contra o merge-base com o destino:
    `git -C <raiz>/../review-<id> diff origin/<destino>...HEAD`.
    Cubra todas as lentes do contrato, na ordem que o diff pedir, e o rastreio para trás: `rg` de

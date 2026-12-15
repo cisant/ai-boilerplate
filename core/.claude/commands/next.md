@@ -88,8 +88,9 @@ Rode cada comando sozinho, sem `&&` nem `;`: assim cada um casa com a permissão
    subir o sistema, o caso vai para "Fora da validação" com o motivo, e o PR espera o dev
    (passo 12). `VALIDATION.md` e prints em commit próprio.
 9. **Registre** o `RECORD.md` com a evidência de cada critério (o critério visual aponta a linha
-   da Execução e o print) e quantos comentários de outras contas ficaram de fora no passo 3, em
-   commit próprio.
+   da Execução e o print), os ajustes que fez dentro do escopo e quantos comentários de outras
+   contas ficaram de fora no passo 3, em commit próprio. Demanda trivial (contrato §4) não tem
+   `RECORD.md`: a evidência e a contagem dos comentários vão no corpo do PR.
 10. **PR:** `git push -u origin <branch>` e `gh pr create` com título em Conventional Commits,
     corpo no template (checklists preenchidos com evidência, e o print de cada caso de interface
     pelo endereço do arquivo no commit,

@@ -14,7 +14,7 @@
 | [`knowledge/`](knowledge/README.md) | Lido por gatilho: código, segurança, escalabilidade, resiliência, observabilidade, release, playbooks. |
 | [`threat-models/`](threat-models/README.md) | Um threat model por milestone. |
 | [`lgpd/`](lgpd/README.md) | Registro das operações de tratamento, RIPD e encarregado. Mantido por pessoas. |
-| [`features/`](features/template/PLAN.md) | Uma pasta por demanda, nomeada pela data de início. Memória, não processo. |
+| [`features/`](features/template/PLAN.md) | Uma pasta por demanda que muda comportamento, e por toda demanda do modo autônomo (contrato §4), nomeada pela data de início. Memória, não processo. |
 | [`local/`](local/README.md) | Preferências desta máquina. Fora do Git e lidas por último. |
 
 Uma mudança segue o ciclo do §3 do contrato. A fila são as issues do GitHub; `/next` puxa a
