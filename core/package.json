@@ -8,7 +8,7 @@
   "scripts": {
     "prepare": "if git rev-parse --git-dir >/dev/null 2>&1; then git config core.hooksPath .githooks; fi",
     "dev": "turbo run dev",
-    "verify": "turbo run lint //#lint:root //#format:check typecheck test:coverage test:e2e //#test:tooling //#check:doc-refs //#check:unicode //#check:licenses build",
+    "verify": "turbo run lint //#lint:root //#format:check typecheck test:coverage test:e2e //#test:tooling //#check:doc-refs //#check:unicode //#check:licenses build --output-logs=errors-only",
     "lint": "turbo run lint //#lint:root",
     "lint:root": "eslint . --max-warnings 0",
     "format": "prettier . --write",

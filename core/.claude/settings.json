@@ -43,7 +43,9 @@
       "Bash(gh pr list:*)",
       "Bash(gh pr checks:*)",
       "Bash(gh pr diff:*)",
-      "Bash(gh run view:*)"
+      "Bash(gh run view:*)",
+      "Bash(gh run list:*)",
+      "Bash(git remote get-url:*)"
     ],
     "ask": [
       "Bash(git fetch:*)",

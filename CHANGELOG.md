@@ -158,6 +158,15 @@ version.
 
 ### Changed
 
+- Fewer permission denials in `/next` (#154). The steps that needed a command outside the `allow`
+  list now name one inside it: a multi-line PR, issue or comment body is written to `tmp/`, a new
+  scratch folder ignored by Git, Prettier and `check:doc-refs`, and passed with `--body-file`;
+  formatting is `pnpm format` and `pnpm format:check`; tests run through `pnpm test:tooling` or
+  `pnpm test`, and a new script is proven by its own test, not run by hand. Two reads join the
+  `allow` list: `git remote get-url` (the `<owner>/<repo>` of screenshot links) and `gh run list`
+  (where the `run-id` of a failed check comes from). `pnpm verify` runs turbo with
+  `--output-logs=errors-only`, so a green run prints the summary only and a large output no longer
+  needs searching outside the project. The `guard.mjs` read scope is unchanged.
 - `/next` can merge without branch protection, only on an explicit opt-in (loosened gate, ADR
   `merge-sem-protecao-de-branch`). A private repository on GitHub Free has neither branch
   protection nor rulesets, so `/next` never merged there, not even an approved issue with green CI.

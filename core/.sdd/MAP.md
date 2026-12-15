@@ -75,6 +75,7 @@ pnpm verify                  # §6, o mesmo que o CI: lint, formatação, typech
 pnpm test:coverage           # testes com os thresholds de cobertura de cada pacote
 pnpm test:e2e                # testes de navegador e ponta a ponta que um módulo traga (também no verify)
 pnpm format                  # aplica o Prettier
+pnpm format:check            # confere a formatação sem mudar arquivo (também no verify)
 ```
 
 ## Ambientes

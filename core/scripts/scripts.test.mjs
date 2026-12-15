@@ -52,6 +52,16 @@ describe('check-doc-refs.mjs', () => {
     assert.equal(result.status, 1);
     assert.match(result.stderr, /README\.md → docs\/missing\.md/);
   });
+
+  // The PR body /next writes there links paths of the repository on GitHub, not of tmp/
+  test('skips the scratch folder tmp/', () => {
+    writeFileSync(join(sandbox, 'README.md'), '[ok](docs/exists.md)');
+    mkdirSync(join(sandbox, 'tmp'));
+    writeFileSync(join(sandbox, 'tmp', 'pr.md'), '[relative to the repository](docs/exists.md)');
+    const result = spawnSync(process.execPath, [CHECK_DOC_REFS, sandbox], { encoding: 'utf8' });
+    rmSync(join(sandbox, 'tmp'), { recursive: true });
+    assert.equal(result.status, 0, result.stderr);
+  });
 });
 
 describe('.gitattributes', () => {

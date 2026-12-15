@@ -20,7 +20,10 @@ final:
   para.
 
 Rode cada comando sozinho, sem `&&` nem `;`: assim cada um casa com a permissão de
-`.claude/settings.json` e roda sem pedir confirmação.
+`.claude/settings.json` e roda sem pedir confirmação. Corpo de várias linhas (PR, issue,
+comentário) nunca vai inline em `--body`, que o Claude Code recusa: escreva-o com a ferramenta de
+escrita num arquivo de `tmp/`, a pasta de trabalho que o Git ignora, e passe com
+`--body-file tmp/<nome>.md`.
 
 ## Passos
 
@@ -75,8 +78,12 @@ Rode cada comando sozinho, sem `&&` nem `;`: assim cada um casa com a permissão
    escritos agora, antes do código: uma linha por caso (sucesso, erro, vazio, limite, sem
    permissão) e por critério visual. O plano não sai do que a issue pede.
 6. **Testes dos critérios de aceite primeiro**, depois o código: eles nascem da issue, não da
-   implementação. Commits pequenos (contrato §5).
-7. **Valide** com os comandos do contrato §6 (a validação real é o passo 8). Falhou: corrija e rode
+   implementação. Commits pequenos (contrato §5). Para ver um teste falhar ou passar, rode o
+   conjunto, que leva segundos: `pnpm test:tooling` para os `*.test.mjs` de hooks e scripts,
+   `pnpm test` para os de pacote. Script novo se prova pelo teste dele, que o executa: não o rode à
+   mão.
+7. **Valide** com os comandos do contrato §6 (a validação real é o passo 8). A formatação se
+   aplica com `pnpm format` e se confere com `pnpm format:check`. Falhou: corrija e rode
    de novo, até 3 tentativas pela mesma falha. Antes de cada uma, compare a hora atual com o
    início: se a tentativa não cabe no tempo que resta, não comece. Na 4ª, ou sem orçamento para
    ela, vá para "Parar". Nunca afrouxe check, teste ou regra para passar.
@@ -93,12 +100,14 @@ Rode cada comando sozinho, sem `&&` nem `;`: assim cada um casa com a permissão
    da Execução e o print), os ajustes que fez dentro do escopo e quantos comentários de outras
    contas ficaram de fora no passo 3, em commit próprio. Demanda trivial (contrato §4) não tem
    `RECORD.md`: a evidência e a contagem dos comentários vão no corpo do PR.
-10. **PR:** `git push -u origin <branch>` e `gh pr create` com título em Conventional Commits,
-    corpo no template (checklists preenchidos com evidência, e o print de cada caso de interface
-    pelo endereço do arquivo no commit,
-    `https://github.com/<dono>/<repo>/blob/<sha>/<caminho>?raw=true`) e `Closes #<n>`.
-11. **Espere a CI:** `gh pr checks <pr> --watch`. Check falhou: `gh run view <run-id> --log-failed`,
-    corrija na mesma branch e volte ao passo 7.
+10. **PR:** `git push -u origin <branch>` e `gh pr create --title <título> --body-file tmp/pr.md`,
+    com título em Conventional Commits e corpo no template (checklists preenchidos com evidência,
+    e o print de cada caso de interface pelo endereço do arquivo no commit,
+    `https://github.com/<dono>/<repo>/blob/<sha>/<caminho>?raw=true`, com `<dono>/<repo>` de
+    `git remote get-url origin`) e `Closes #<n>`.
+11. **Espere a CI:** `gh pr checks <pr> --watch`. Check falhou: o `run-id` vem de
+    `gh run list --branch <branch>`; rode `gh run view <run-id> --log-failed`, corrija na mesma
+    branch e volte ao passo 7.
 12. **Merge** (contrato §3.2, "Merge só atrás da proteção"):
     - **Com `gate:human`:** `gh issue edit <n> --remove-label status:in-progress --add-label status:awaiting-approval`,
       comente na issue o que o dev precisa ver e **não faça merge**.
