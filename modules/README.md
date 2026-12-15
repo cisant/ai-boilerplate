@@ -43,31 +43,27 @@ Each module is a folder with:
     actions by SHA as the core does (Renovate updates `modules/*/ci/`), and runs only project
     scripts that `pnpm verify` also runs, as a core test checks: the browser and end-to-end tests
     go in a package's `test:e2e` script, which `pnpm verify` and `pnpm test:e2e` run.
-  - `licenseExceptions`: `{ "package", "reason" }` for each dependency of the module whose license
-    is outside the core's `.github/license-policy.json`, wherever in the workspace it is installed
-    (`pnpm check:licenses` lists them all). The installer writes them after the core's own
-    `exceptions` (`lightningcss` and its platform binaries, which `vitest` brings), only in a
-    project that applies the module. The reason says why the license is acceptable there (how the package is used, and that
-    it does not ship).
   - `gates`: the paths the module adds as gates, such as `["packages/web-lint/"]`: a file or
     folder in the project whose change alters what the agent does or what CI and lint block, like
-    the module's lint package. Each gets a line in `.github/CODEOWNERS` and an entry in the
-    `gate:human` list of `.sdd/EXECUTION-CONTRACT.md` §3.2 and the list that mirrors it
-    (`.sdd/REVIEW-CONTRACT.md`), so a change to it needs the owner's review and
-    `/next` never merges it alone. The project's `scripts/scripts.test.mjs` checks the contract
-    list against `CODEOWNERS`. A path is relative to the project root, without a leading `/`; end
-    a folder with `/`.
+    the module's lint package. Each gets a line in `.github/CODEOWNERS`, the one list of the gates,
+    which the contract §3.2, `REVIEW-CONTRACT.md` and `security.md` §6 point to: a change to it
+    needs the owner's review and takes `gate:human`, so `/next` never merges it alone. A path is
+    relative to the project root, without a leading `/`; end a folder with `/`.
+
+  There is no field for license exceptions: an exception belongs to the project that installs the
+  dependency, in its `.github/license-policy.json` (`security.md` §5), and the installer refuses a
+  `module.json` with `licenseExceptions`. A module whose package brings a license outside the
+  policy needs the exception in the core's policy, by package name, as `axe-core` is for `web`.
 
   When the file already existed (the module joins a project applied before), the installer prints
-  the rows, the lint lines, the gate lines, the CI lines or the exceptions to add by hand. No
-  placeholder is left in a project, with or without modules.
+  the rows, the lint lines, the gate lines or the CI lines to add by hand. No placeholder is left
+  in a project, with or without modules.
 - `README.md`: what it adds, which `core` files it extends and how.
 
 A module only adds. It brings its own `.sdd/knowledge/contexts/<area>.md`, lint blocks, CI jobs
-behind a bootstrap guard and rows for the core tables, and it never loosens a `core` rule. A
-license exception covers only the module's own packages, by name, with the reason the policy asks
-for; the core's list of allowed licenses does not change. The
-boilerplate's CI runs the smoke test with each installable module.
+behind a bootstrap guard and rows for the core tables, and it never loosens a `core` rule; the
+core's list of allowed licenses does not change. The boilerplate's CI runs the smoke test with each
+installable module, which also proves the `lint` and `ci` fields.
 
 | Module | Status | Adds |
 |---|---|---|

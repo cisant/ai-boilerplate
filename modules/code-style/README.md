@@ -22,8 +22,7 @@ standard or yours" when the module is missing.
   `codeStandards()`. The root `package.json` gets no dependency; the package uses the core's
   ESLint and `typescript-eslint`.
 - Its `gates` field makes `packages/style-lint/` a gate, as the core's `packages/eslint-config/`
-  is: a line in `.github/CODEOWNERS` and an entry in the `gate:human` list of the contract §3.2 and
-  its mirrors.
+  is: a line in `.github/CODEOWNERS`, the list of the gates the contract §3.2 points to.
 - The block sets no rule the core sets. It owns `no-restricted-syntax`, which the core leaves
   unset, and redefines it per kind of file (`*.constants.ts`, `*.types.ts`, `*.config.ts`) as the
   rule takes one list per file.

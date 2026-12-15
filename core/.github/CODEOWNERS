@@ -1,6 +1,6 @@
-# The gates of the repository need the owner's review (.sdd/EXECUTION-CONTRACT.md §2 and the
-# gate:human list in §3.2, which a test in scripts/scripts.test.mjs checks against this file).
-# With branch protection set to require code owner review, no change here merges unseen.
+# The gates of the repository: the one list of them, which the contracts and security.md §6 point
+# to (.sdd/EXECUTION-CONTRACT.md §2 and §3.2, gate:human). Each needs the owner's review: with
+# branch protection set to require code owner review, no change here merges unseen.
 /.github/          @{{OWNER}}
 /.claude/          @{{OWNER}}
 /.githooks/        @{{OWNER}}

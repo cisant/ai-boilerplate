@@ -30,8 +30,8 @@ of the context; everything else holds for any ORM.
   `pnpm verify` and the CI `test` job with no new root script. Renaming a field makes the ORM
   generate a `DROP` that passes review when nobody reads the SQL: that is data lost in silence, and
   `release.md` §3 alone, an instruction, does not hold it.
-- `gates` lists the three `scripts/destructive-migrations.*` files, so each gets a `CODEOWNERS` line
-  and an entry in the `gate:human` list. No new dependency; `.sdd/knowledge/` already is a gate.
+- `gates` lists the three `scripts/destructive-migrations.*` files, so each gets a `CODEOWNERS` line,
+  the list of the gates, and a change to one takes `gate:human`. No new dependency; `.sdd/knowledge/` already is a gate.
 - The cases of its test live in strings, never under a `prisma/migrations/` folder, which the copy
   in the project would read as its own migrations.
 

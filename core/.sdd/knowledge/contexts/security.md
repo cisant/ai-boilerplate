@@ -133,7 +133,9 @@ no playbook [`incidente.md`](../playbooks/incidente.md).
   `apps/*`. Licença fora da lista reprova: troque a dependência ou decida no PR (licença na lista,
   ou exceção nomeada, um pacote por entrada, com `package` e `reason`; sem um deles também
   reprova, e nenhum teste muda para registrar uma). O projeto já nasce com a exceção do
-  `lightningcss` (MPL-2.0, vem do `vitest`) e de cada binário de plataforma dele.
+  `lightningcss` (MPL-2.0, vem do `vitest`) e de cada binário de plataforma dele, e a do
+  `axe-core` (MPL-2.0, vem com o lint do módulo `web` e com os testes de navegador do
+  `playwright`). Exceção de outra dependência é do projeto que a instala, no mesmo arquivo.
 - CI: `pnpm audit --audit-level high`, Semgrep, gitleaks (`.gitleaks.toml`: todas as regras
   padrão, e só o `.boilerplate.json` liberado, porque guarda hashes que a regra genérica lê como
   chave; liberar outro arquivo é decisão do dono, no `CODEOWNERS`); Actions fixadas por SHA e imagens por
@@ -147,9 +149,10 @@ no playbook [`incidente.md`](../playbooks/incidente.md).
 
 ## §6 Portões do repositório
 
-Os portões são os arquivos que mudam o que o agente faz e o que o CI e o lint barram. Nunca
-afrouxados para passar, e push na `main` só por PR com `ci-ok` verde (contrato §2); a lista, o
-`gate:human` e a revisão do dono pelo `.github/CODEOWNERS` estão no contrato §3.2.
+Os portões são os arquivos que mudam o que o agente faz e o que o CI e o lint barram, listados num
+lugar só: o [`.github/CODEOWNERS`](../../../.github/CODEOWNERS), que pede a revisão do dono. Nunca
+afrouxados para passar, e push na `main` só por PR com `ci-ok` verde (contrato §2); o `gate:human`
+está no contrato §3.2.
 
 ## §7 Agentes de desenvolvimento
 

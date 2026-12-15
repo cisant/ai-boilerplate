@@ -49,6 +49,10 @@
     {
       "package": "lightningcss-android-arm64",
       "reason": "MPL-2.0: the android-arm64 binary of lightningcss, installed only on that platform, with the same use as lightningcss"
+    },
+    {
+      "package": "axe-core",
+      "reason": "MPL-2.0, copyleft per file: comes with eslint-plugin-jsx-a11y-x in packages/web-lint (web module) and with @axe-core/playwright in an app's browser tests (playwright module). Used unmodified, only by the lint and the tests, never shipped in an app bundle; not installed without them"
     }
   ]
 }

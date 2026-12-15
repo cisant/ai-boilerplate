@@ -153,10 +153,9 @@ falta.
 
 **`gate:human`.** Obrigatório quando a demanda toca: login, tokens ou sessão; pagamento; dado
 pessoal sensível; baseline visual; dependência nova; ou um dos portões, os arquivos que mudam o que
-o agente faz e o que o CI e o lint barram: `.github/`, `.claude/`, `.githooks/`, `AGENTS.md`,
-`CLAUDE.md`, `.mcp.json`, `.sdd/EXECUTION-CONTRACT.md`, `.sdd/REVIEW-CONTRACT.md`,
-`.sdd/knowledge/`, `.semgrep/`, `.gitleaks.toml`, `eslint.config.mjs`, `packages/eslint-config/`{{MODULE_GATE_LIST}}. Todo portão está no
-`.github/CODEOWNERS`, e um teste confere.
+o agente faz e o que o CI e o lint barram. A lista dos portões é uma só, a do
+[`.github/CODEOWNERS`](../.github/CODEOWNERS), que também pede a revisão do dono; os módulos
+aplicados acrescentam os seus lá.
 
 **Rótulos.** `status:` draft, ready, in-progress, blocked, awaiting-approval · `gate:human` ·
 `type:` feature, chore, security, docs, infra. Rótulos `area:` são do projeto (`MAP.md`).

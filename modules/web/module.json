@@ -14,11 +14,5 @@
     "imports": ["import { webStandards } from './packages/web-lint/index.mjs';"],
     "blocks": ["webStandards({ rootDir: import.meta.dirname })"]
   },
-  "gates": ["packages/web-lint/", "packages/security-headers/"],
-  "licenseExceptions": [
-    {
-      "package": "axe-core",
-      "reason": "MPL-2.0, copyleft per file: comes with eslint-plugin-jsx-a11y-x in packages/web-lint, used unmodified, only by the lint, never shipped in an app bundle"
-    }
-  ]
+  "gates": ["packages/web-lint/", "packages/security-headers/"]
 }
