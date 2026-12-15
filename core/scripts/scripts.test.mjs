@@ -110,28 +110,3 @@ describe('pnpm verify and the CI', () => {
     });
   }
 });
-
-describe('.github/CODEOWNERS', () => {
-  const contract = readFileSync(join(REPO_ROOT, '.sdd', 'EXECUTION-CONTRACT.md'), 'utf8');
-  const gateParagraph =
-    contract.split('\n\n').find((paragraph) => paragraph.startsWith('**`gate:human`.**')) ?? '';
-  const gatedPaths = [...gateParagraph.matchAll(/`([^`]+)`/g)]
-    .map((match) => match[1] ?? '')
-    .filter((token) => /[./]/.test(token));
-  const ownedPatterns = readFileSync(join(REPO_ROOT, '.github', 'CODEOWNERS'), 'utf8')
-    .split('\n')
-    .filter((line) => line.trim() !== '' && !line.startsWith('#'))
-    .map((line) => (line.split(/\s+/)[0] ?? '').replace(/^\//, ''));
-  const isOwned = (path) =>
-    ownedPatterns.some((pattern) => (pattern.endsWith('/') ? path.startsWith(pattern) : path === pattern));
-
-  test('the gate:human paragraph of the contract names the gated paths', () => {
-    assert.ok(gatedPaths.includes('AGENTS.md'), `parsed: ${gatedPaths.join(', ')}`);
-  });
-
-  for (const path of gatedPaths) {
-    test(`requires the owner's review for ${path}`, () => {
-      assert.ok(isOwned(path), `${path} is a gate in the contract but not in CODEOWNERS`);
-    });
-  }
-});

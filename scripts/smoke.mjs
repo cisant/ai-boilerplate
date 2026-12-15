@@ -1,15 +1,13 @@
 #!/usr/bin/env node
 // End-to-end proof: applies the boilerplate to a throwaway project, installs it and runs that
 // project's own gates. What passes here is what a new project gets on its first `pnpm verify`.
-// It applies from a copy of what npm packs, which also holds the fixture modules (lint-fixture,
-// ci-fixture).
-// A module with a lint block also gets a planted violation that its block must fail, one with a CI
-// job a planted test failure that pnpm test:e2e must report (playwright: the files that turn its
-// job on and leave it off), one with a check in pnpm test:tooling
-// a planted file it must fail (the database module's destructive migration), and a module with
-// gates has each one checked in CODEOWNERS and the gate:human list. With and without code-style, a style violation, a
-// commit message out of format and a package without the coverage floor show whether the style
-// standard is on.
+// It applies from a copy of what npm packs. The real modules prove the installer's fields (#132): a
+// module with a lint block (web, code-style) also gets a planted violation that its block must
+// fail, one with a CI job (playwright) the files that turn its job on and leave it off, one with a
+// check in pnpm test:tooling a planted file it must fail (the database module's destructive
+// migration), and a module with gates has each one checked in CODEOWNERS. With and without
+// code-style, a style violation, a commit message out of format and a package without the coverage
+// floor show whether the style standard is on.
 // Usage: node scripts/smoke.mjs [--modules a,b] [--keep]
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -29,25 +27,10 @@ const STYLE_VIOLATION = {
 // in apps/, the only place its block lints.
 const PLANTED_LINT = {
   'code-style': STYLE_VIOLATION,
-  'lint-fixture': {
-    file: 'planted.mjs',
-    content: '// TODO: fails only through the module block\nexport const x = 1;\n',
-    ruleId: 'no-warning-comments',
-  },
   web: {
     file: 'apps/web/app/planted.jsx',
     content: 'export const Note = ({ html }) => <div dangerouslySetInnerHTML={{ __html: html }} />;\n',
     ruleId: 'web-security/no-raw-html',
-  },
-};
-
-// Per module with a CI job: a failing test it plants and the text that must show in the failure of
-// the project's pnpm test:e2e, the task the job runs.
-const PLANTED_E2E = {
-  'ci-fixture': {
-    file: 'packages/ci-fixture/planted.test.mjs',
-    content: "import { test } from 'node:test';\n\ntest('planted e2e failure', () => {\n  throw new Error('planted');\n});\n",
-    marker: 'planted e2e failure',
   },
 };
 
@@ -106,16 +89,14 @@ step({
   args: ['-c', "! grep -rIn --exclude-dir=node_modules -E '\\{\\{[A-Z_]+\\}\\}' ."],
 });
 
-// Each gate a module declares is owned in CODEOWNERS and named in the contract's gate:human list
-// (#114). pnpm verify then runs the project's own test that checks one against the other.
+// Each gate a module declares is owned in CODEOWNERS (#114), the one list of the gates (#132)
 for (const module of moduleList.split(',').filter(Boolean)) {
   const manifest = JSON.parse(readFileSync(join(dirname(applyScript), 'modules', module, 'module.json'), 'utf8'));
   for (const gate of manifest.gates ?? []) {
-    const title = `the ${module} gate ${gate} is in CODEOWNERS and in the gate:human list`;
+    const title = `the ${module} gate ${gate} is in CODEOWNERS`;
     process.stdout.write(`\n▶ ${title}\n`);
     const owners = readFileSync(join(project, '.github', 'CODEOWNERS'), 'utf8');
-    const contract = readFileSync(join(project, '.sdd', 'EXECUTION-CONTRACT.md'), 'utf8');
-    if (!owners.includes(`\n/${gate} `) || !contract.includes(`\`${gate}\``)) stepFailed(title);
+    if (!owners.includes(`\n/${gate} `)) stepFailed(title);
   }
 }
 
@@ -204,17 +185,6 @@ if (hasCodeStyle) {
   process.stdout.write(tooling.stdout);
   rmSync(join(project, 'packages', 'planted'), { recursive: true, force: true });
   if (tooling.status === 0 || !tooling.stdout.includes('packages/planted')) stepFailed(title);
-}
-
-// A module's CI job runs pnpm test:e2e, which pnpm verify also runs (#73): a planted failure fails it
-for (const [module, { file, content, marker }] of Object.entries(PLANTED_E2E)) {
-  if (!moduleList.split(',').includes(module)) continue;
-  const title = `pnpm test:e2e fails a planted ${module} failure`;
-  process.stdout.write(`\n▶ ${title}\n`);
-  writeFileSync(join(project, file), content);
-  const e2e = spawnSync('pnpm', ['test:e2e'], { cwd: project, encoding: 'utf8' });
-  process.stdout.write(e2e.stdout);
-  if (e2e.status === 0 || !e2e.stdout.includes(marker)) stepFailed(title);
 }
 
 // A module's check runs in pnpm test:tooling, which pnpm verify also runs: a planted file fails it

@@ -280,6 +280,25 @@ version.
   copies, since the installer never deletes or overwrites: copy the four new contexts and their
   trigger rows from the boilerplate, and replace `security.md` and `code.md` if they were not
   changed.
+- A leaner installer, and the list of gates in one place (#132, last of the #136 epic). The
+  `licenseExceptions` field of `module.json` leaves, with its validation, its "add by hand" message
+  and its tests: a license exception is the project's, which installs the dependency
+  (`security.md` §5), and the installer now refuses a `module.json` that still has the field,
+  naming the module and where the exception goes. `axe-core`, the one exception a module still
+  brought (`web`, through `eslint-plugin-jsx-a11y-x`; the `playwright` module's browser tests bring
+  it too), moves to the core's `.github/license-policy.json`, by name and with its reason; it is
+  installed only with those modules. `.github/CODEOWNERS` becomes the one list of the gates: the
+  contract §3.2, `REVIEW-CONTRACT.md` and `security.md` §6 point to it instead of repeating it, the
+  `MODULE_GATE_LIST` placeholder leaves both contracts, and a module's `gates` field writes only to
+  `CODEOWNERS`. The project's test in `scripts/scripts.test.mjs` that checked the contract list
+  against `CODEOWNERS` leaves with the second list. The fixture modules (`lint-fixture`,
+  `ci-fixture` in `scripts/fixtures/modules/`) and their `smoke` jobs leave: `web` and `code-style`
+  prove the `lint` field and `playwright` the `ci` field, in `apply.test.mjs` and in the smoke
+  test. An applied project keeps its copies, since the installer never deletes or overwrites:
+  replace the two contracts, `security.md` and `CODEOWNERS`'s header if they were not changed,
+  delete the `.github/CODEOWNERS` describe block from `scripts/scripts.test.mjs`, and add the
+  `axe-core` exception to `.github/license-policy.json` if the project has neither `web` nor its
+  exception yet and installs `@axe-core/playwright`.
 
 ### Fixed
 

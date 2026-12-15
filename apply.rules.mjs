@@ -9,19 +9,17 @@ import {
   FILE_STATES,
   GATE_PATH,
   GITHUB_OWNER,
-  LICENSE_EXCEPTIONS_END,
   MESSAGES,
   MODULE_CI_PLACEHOLDERS,
   MODULE_CI_TARGET,
-  MODULE_GATE_LIST,
   MODULE_GATE_OWNERS,
-  MODULE_LICENSE_TARGET,
   MODULE_LINT_FIELDS,
   MODULE_LINT_TARGET,
   MODULE_ROW_TARGETS,
   NO_MODULES,
   NPM_NAME,
   PLACEHOLDER,
+  REMOVED_LICENSE_FIELD,
 } from './apply.constants.mjs';
 
 const OPTIONS_WITH_VALUE = ['--target', '--owner', '--name', '--scope', '--modules'];
@@ -157,38 +155,13 @@ export function ciToAddByHand({ moduleCi, existingPaths }) {
   return [{ file: MODULE_CI_TARGET, lines }];
 }
 
-const isFilled = (value) => typeof value === 'string' && value.trim() !== '';
-
 /**
- * The license exceptions of every module, each with its package and reason, or { error }.
- * @param {{ module: string, manifest: { licenseExceptions?: Array<{ package?: unknown, reason?: unknown }> } }[]} modules
+ * { error } for the first module whose module.json still brings license exceptions, otherwise {}.
+ * @param {{ module: string, manifest: Record<string, unknown> }[]} modules
  */
-export function collectModuleLicenseExceptions(modules) {
-  const exceptions = [];
-  for (const { module, manifest } of modules) {
-    for (const { package: name, reason } of manifest.licenseExceptions ?? []) {
-      if (!isFilled(name) || !isFilled(reason)) return { error: MESSAGES.incompleteLicenseException(module) };
-      exceptions.push({ package: name, reason });
-    }
-  }
-  return { exceptions };
-}
-
-/**
- * The license policy with the module exceptions after the core's own, laid out as Prettier writes
- * it, so the project's format check passes.
- */
-export function addLicenseExceptions({ text, exceptions }) {
-  if (exceptions.length === 0) return text;
-  const entries = exceptions.map((exception) => `    ${JSON.stringify(exception, null, 2).replaceAll('\n', '\n    ')}`);
-  // A function, so a `$` in a reason is not read as a replacement pattern
-  return text.replace(LICENSE_EXCEPTIONS_END, () => `,\n${entries.join(',\n')}${LICENSE_EXCEPTIONS_END}`);
-}
-
-/** The license exceptions a policy that already existed in the target did not get. */
-export function licenseToAddByHand({ exceptions, existingPaths }) {
-  if (exceptions.length === 0 || !existingPaths.includes(MODULE_LICENSE_TARGET)) return [];
-  return [{ file: MODULE_LICENSE_TARGET, exceptions }];
+export function refuseLicenseExceptions(modules) {
+  const found = modules.find(({ manifest }) => REMOVED_LICENSE_FIELD in manifest);
+  return found ? { error: MESSAGES.licenseExceptionsRemoved(found.module) } : {};
 }
 
 /**
@@ -212,25 +185,16 @@ export function gateOwnerLines({ paths, owner }) {
   return paths.map((path) => `${`/${path}`.padEnd(CODEOWNERS_OWNER_COLUMN - 1)} @${owner}`);
 }
 
-/** Each gate path as the gate:human list names it. */
-export const gateListEntries = (paths) => paths.map((path) => `\`${path}\``);
-
-/** The module gates the CODEOWNERS and gate lists that already existed in the target did not get. */
+/** The module gates a CODEOWNERS that already existed in the target did not get. */
 export function gatesToAddByHand({ paths, owner, existingPaths }) {
-  if (paths.length === 0) return [];
-  const owners = existingPaths.includes(MODULE_GATE_OWNERS.file)
-    ? [MESSAGES.gateOwnersByHand({ file: MODULE_GATE_OWNERS.file, lines: gateOwnerLines({ paths, owner }) })]
-    : [];
-  const lists = MODULE_GATE_LIST.files
-    .filter((file) => existingPaths.includes(file))
-    .map((file) => MESSAGES.gateListByHand({ file, lines: gateListEntries(paths) }));
-  return [...owners, ...lists];
+  if (paths.length === 0 || !existingPaths.includes(MODULE_GATE_OWNERS.file)) return [];
+  return [MESSAGES.gateOwnersByHand({ file: MODULE_GATE_OWNERS.file, lines: gateOwnerLines({ paths, owner }) })];
 }
 
 /**
  * The values each {{PLACEHOLDER}} becomes. OWNER stays a placeholder when none was given.
  * `moduleLines`: the lines modules add, by placeholder (table rows, lint and CI), each appended on its own line.
- * `gatePaths`: the paths modules add as gates, a CODEOWNERS line each and an entry each in the gate lists.
+ * `gatePaths`: the paths modules add as gates, a CODEOWNERS line each.
  */
 export function placeholderValues({ settings, version, date, moduleLines, gatePaths = [] }) {
   const owner = settings.owner ?? '{{OWNER}}';
@@ -240,9 +204,6 @@ export function placeholderValues({ settings, version, date, moduleLines, gatePa
   );
   return {
     ...lineValues,
-    [MODULE_GATE_LIST.placeholder]: gateListEntries(gatePaths)
-      .map((entry) => `, ${entry}`)
-      .join(''),
     PROJECT_NAME: settings.name,
     NPM_SCOPE: settings.scope,
     OWNER: owner,

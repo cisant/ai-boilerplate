@@ -45,19 +45,14 @@ export const MODULE_CI_PLACEHOLDERS = {
 };
 // Guard and job names go into YAML keys and a shell echo: plain names only
 export const CI_NAME = /^[a-z][a-z0-9_-]*$/;
-// License exceptions a module brings (module.json "licenseExceptions") go after the core's own, at
-// the end of the policy's exceptions list, which closes the file.
-export const MODULE_LICENSE_TARGET = '.github/license-policy.json';
-export const LICENSE_EXCEPTIONS_END = '\n  ]\n}';
-// Paths a module adds as gates (module.json "gates"): a line each in CODEOWNERS, and a name each in
-// the gate:human list of the contract §3.2 and in the review contract's copy of it. Both placeholders sit at
-// the end of the last entry, so they vanish when no module declares a gate.
+// A license exception is the project's, which installs the dependency (security.md §5): a module.json
+// that still brings one is refused instead of silently dropped.
+export const REMOVED_LICENSE_FIELD = 'licenseExceptions';
+// Paths a module adds as gates (module.json "gates"): a line each in CODEOWNERS, the one list of the
+// gates, which the contracts point to. The placeholder sits at the end of the last line, so it
+// vanishes when no module declares a gate.
 export const MODULE_GATE_OWNERS = { placeholder: 'MODULE_GATE_OWNERS', file: '.github/CODEOWNERS' };
-export const MODULE_GATE_LIST = {
-  placeholder: 'MODULE_GATE_LIST',
-  files: ['.sdd/EXECUTION-CONTRACT.md', '.sdd/REVIEW-CONTRACT.md'],
-};
-// A folder or file inside the project, as CODEOWNERS and the contract name it: no leading slash, no ..
+// A folder or file inside the project, as CODEOWNERS names it: no leading slash, no ..
 export const GATE_PATH = /^(?!.*(^|\/)\.\.?(\/|$))[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*\/?$/;
 // CODEOWNERS lines line up their owner at this column, as the core's own second block does
 export const CODEOWNERS_OWNER_COLUMN = 29;
@@ -107,18 +102,14 @@ export const MESSAGES = {
   missingCiJob: (module, file) => `Module "${module}" points a CI job to "${file}", which does not exist.`,
   ciByHand: ({ file, lines }) =>
     `${file} already existed: add the module CI by hand, in order: each output under the outputs of detect, each echo inside its step, each job before ci-ok, and each job name to the needs of ci-ok:\n${lines.join('\n')}`,
-  incompleteLicenseException: (module) =>
-    `Module "${module}" has a license exception without "package" or without "reason": each one names the package and why.`,
-  licenseByHand: ({ file, exceptions }) =>
-    `${file} already existed: add these exceptions to its "exceptions" by hand:\n${JSON.stringify(exceptions, null, 2)}`,
+  licenseExceptionsRemoved: (module) =>
+    `Module "${module}" has "${REMOVED_LICENSE_FIELD}", which the installer no longer takes: a license exception is the project's, which installs the dependency, recorded in its .github/license-policy.json (security.md §5). Remove the field from module.json.`,
   lintByHand: ({ file, lines }) =>
     `${file} already existed: add the module lint by hand, each import after the codeStandards import and each push after \`const config = codeStandards(...)\`:\n${lines.map((line) => `  ${line}`).join('\n')}`,
   invalidGates: (module, gate) =>
     `Module "${module}" declares gate ${JSON.stringify(gate)}: "gates" is a list of paths inside the project, such as "packages/name/".`,
   gateOwnersByHand: ({ file, lines }) =>
     `${file} already existed: add these lines by hand, so the module gates need the owner's review:\n${lines.map((line) => `  ${line}`).join('\n')}`,
-  gateListByHand: ({ file, lines }) =>
-    `${file} already existed: add these paths to its list of gates (gate:human) by hand:\n${lines.map((line) => `  ${line}`).join('\n')}`,
   nextSteps: (target) => `Next steps, in order. An agent relaying them gives the dev only the next one and waits for its result:
   cd ${target}
   git init -b main            # if it is not a repository yet

@@ -36,9 +36,9 @@ projeto não instala navegador, o `pnpm verify` não roda teste de tela e o CI n
   });
   ```
 
-- **Licença.** `axe-core` (que o `@axe-core/playwright` traz) e o próprio `@axe-core/playwright`
-  são MPL-2.0, fora da lista de `.github/license-policy.json`, e o `pnpm check:licenses` reprova
-  até o projeto registrar a exceção (`security.md` §5), uma entrada por pacote em `exceptions`:
+- **Licença.** O `@axe-core/playwright` é MPL-2.0, fora da lista de `.github/license-policy.json`,
+  e o `pnpm check:licenses` reprova até o projeto registrar a exceção (`security.md` §5) em
+  `exceptions`:
 
   ```json
   {
@@ -47,9 +47,8 @@ projeto não instala navegador, o `pnpm verify` não roda teste de tela e o CI n
   }
   ```
 
-  O mesmo para `axe-core`, se a política ainda não a tem (com o módulo `web`, que a traz para o
-  lint, já tem). A lista de licenças permitidas não muda. `.github/` é portão (contrato §2): o dev
-  aprova.
+  O `axe-core`, que ele traz, a política do projeto já excetua. A lista de licenças permitidas não
+  muda. `.github/` é portão (contrato §2): o dev aprova.
 - **Chromium, uma vez por máquina** (cerca de 300 MB):
   `pnpm --filter ./apps/<app> exec playwright install chromium`. Com um app com Playwright, o
   `pnpm verify` roda os testes de tela e precisa dele; sem ele, o Playwright falha dizendo o comando.
@@ -109,7 +108,7 @@ O caminho do print é relativo à pasta do app, de onde o `pnpm test:e2e` roda o
 ## Checklist
 
 - [ ] App com Playwright: dependências exatas no app, `test:e2e`, `playwright.config.ts` e a
-      exceção de licença de `@axe-core/playwright` (e de `axe-core`, se faltar) com o motivo (§1).
+      exceção de licença de `@axe-core/playwright` com o motivo (§1).
 - [ ] Demanda que muda tela: um teste por linha do roteiro, com print em `prints/` e axe na mesma
       página; o print sai do teste antes do commit de código (§2).
 - [ ] Teste de tela com axe nas tags de WCAG 2.2 AA e busca por papel e nome (§3).

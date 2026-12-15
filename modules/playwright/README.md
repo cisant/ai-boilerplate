@@ -13,7 +13,7 @@ and the CI job turns on only when an app has a Playwright config (#131).
 
 | Path in the project | What it is |
 |---|---|
-| `.sdd/knowledge/contexts/playwright.md` | How an app turns Playwright on (its dependencies, `test:e2e` script, `playwright.config.ts`, the license exception for `axe-core` and `@axe-core/playwright`, installing Chromium once per machine); how `/next` turns the `VALIDATION.md` script into the demand's test, with the screenshot in `prints/` and the `AxeBuilder` call on the WCAG 2.2 AA tags; and what every screen test does |
+| `.sdd/knowledge/contexts/playwright.md` | How an app turns Playwright on (its dependencies, `test:e2e` script, `playwright.config.ts`, the license exception for `@axe-core/playwright` (`axe-core` is already in the core's policy), installing Chromium once per machine); how `/next` turns the `VALIDATION.md` script into the demand's test, with the screenshot in `prints/` and the `AxeBuilder` call on the WCAG 2.2 AA tags; and what every screen test does |
 | Job `playwright` in `.github/workflows/ci.yml` | Behind a guard of `detect`, on when the repository has an `apps/*/playwright.config.*`, in the `needs` of `ci-ok`. Installs Chromium with its system libraries in each such app and runs `pnpm test:e2e` |
 
 ## How it extends the core
@@ -22,9 +22,9 @@ and the CI job turns on only when an app has a Playwright config (#131).
 - `module.json` `ci` adds the guard and the job. The core's `pnpm test:e2e` runs the `test:e2e`
   script of every app, and `pnpm verify` runs it too.
 
-No gate and no license exception: the context is under `.sdd/knowledge/`, already a gate, and the
-dependency under an MPL-2.0 license is the app's, so the project records its exception when an app
-brings it (`playwright.md` §1).
+No gate and no license exception: the context is under `.sdd/knowledge/`, already a gate, and
+`@axe-core/playwright`, under an MPL-2.0 license, is the app's dependency, so the project records
+its exception when an app brings it (`playwright.md` §1).
 
 ## Without an app, with an app
 
