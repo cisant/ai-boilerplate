@@ -4,6 +4,8 @@ export const SKIPPED_PATHS = [
   /^\.sdd\/features\/\d{4}-\d{2}-\d{2}-/,
   // Other Claude Code sessions' worktrees: another branch's files, not this tree's
   /^\.claude\/worktrees\//,
+  // Scratch files outside Git, such as a PR body whose links are relative to the repository on GitHub
+  /^tmp\//,
 ];
 export const MARKDOWN_LINK = /\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
 // CLAUDE.md imports: a line that is only `@path`

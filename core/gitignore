@@ -14,6 +14,9 @@ dist/
 *.key
 secrets/
 
+# Scratch files, such as the PR or issue body that /next passes with --body-file.
+tmp/
+
 # Per-machine preferences (see .sdd/local/README.md) and Claude Code local settings.
 .sdd/local/*
 !.sdd/local/README.md

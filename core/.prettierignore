@@ -13,3 +13,5 @@ dist/
 .semgrep/
 # Other Claude Code sessions' worktrees: another branch's files.
 .claude/worktrees/
+# Scratch files outside Git, such as the PR body /next passes with --body-file.
+tmp/
