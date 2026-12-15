@@ -28,7 +28,10 @@ Depois, **só por gatilho**:
 - **Sempre, antes de planejar:** `ls .sdd/features/`. Se um slug é sobre o seu assunto, leia o
   mais recente sobre o assunto.
 
-Não varra `.sdd/` nem o código. Abra um arquivo porque um gatilho disparou.
+Um documento de `.sdd/` entra porque um gatilho disparou, não por varredura. Ele diz onde olhar e
+por quê; o código diz o que existe. Leia o código que a tarefa toca e confirme nele antes de
+afirmar ou mudar algo. Documentação que diverge do código é defeito pré-existente (§5), a não ser
+que a demanda mude o que ela descreve.
 
 Por último, sempre: `ls .sdd/local/` e leia tudo o que houver. Vazio é o caso normal.
 

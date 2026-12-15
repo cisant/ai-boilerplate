@@ -29,8 +29,9 @@ Classifique primeiro:
 - **Ideia ainda sem plano** (produto novo ou feature que é só ideia) →
   [`/brainstorm`](.claude/commands/brainstorm.md): brief e issues da milestone em `status:draft`.
 - **Próxima issue da fila** → [`/next`](.claude/commands/next.md).
-- **Análise ou pergunta** → responda pelo `MAP.md` e pelo arquivo de `.sdd/knowledge/` que o
-  assunto aciona. Só busque no código se a documentação não cobrir, e então com busca dirigida.
+- **Análise ou pergunta** → o `MAP.md` e o arquivo de `.sdd/knowledge/` que o assunto aciona dizem
+  onde olhar e por quê. Abra o código que eles apontam e confirme nele antes de responder: se os
+  dois divergem, vale o código, e a resposta diz a divergência.
 - **Revisão** → [`/review`](.claude/commands/review.md), sob
   [`.sdd/REVIEW-CONTRACT.md`](.sdd/REVIEW-CONTRACT.md), **numa sessão que não escreveu o código**.
 - **Mapa desatualizado** → [`/bootstrap`](.claude/commands/bootstrap.md).
@@ -48,7 +49,7 @@ Classifique primeiro:
   premissa ausente, quando as leituras possíveis levam a entregas diferentes. Uma pergunta
   objetiva, com o que você faria sem a resposta.
 - **Paradas que não ajudam:** pedir confirmação do que já está aprovado (o plano, a issue com
-  `status:ready`), perguntar o que a documentação responde, ou parar numa escolha reversível que
+  `status:ready`), perguntar o que a documentação ou o código responde, ou parar numa escolha reversível que
   a lista de cima deixa com você. Cada uma custa uma volta ao dev sem mudar o resultado.
 - **Faça o que foi pedido**: sem arquivo extra, sem refatoração não pedida.
 - **Aprovação antes de qualquer artefato ou código:** o plano aprovado, ou o próprio pedido do dev

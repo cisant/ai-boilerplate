@@ -1,12 +1,13 @@
 # `knowledge/`: mapa do código real
 
-> Guias vivos. Existem para o agente responder pela documentação em vez de varrer o código. O
-> contrato os mantém honestos (§5: mudou o comportamento, corrige o guia no mesmo PR).
+> Guias vivos. Dizem onde olhar no código e por quê, e o que o código sozinho não conta: padrões,
+> armadilhas, decisões. O contrato os mantém honestos (§5: mudou o comportamento, corrige o guia
+> no mesmo PR).
 
 ## Princípios
 
-- **Responda pelo conhecimento antes de varrer código.** Busca no código é dirigida e só quando a
-  documentação não cobre.
+- **O guia diz onde olhar; o código confirma.** Use o guia para achar o arquivo e confirme nele
+  antes de afirmar ou mudar algo. Se os dois divergem, vale o código (contrato §1).
 - **Análise feita para uma demanda não vem para cá:** fica na pasta da demanda.
 
 ## Pastas e gatilhos
