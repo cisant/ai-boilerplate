@@ -46,7 +46,8 @@ segurança, não documentar tudo.
      recomendada, com a evidência do repositório em que se apoia (caminho de arquivo), ou "sem
      evidência, palpite pelo tipo de projeto". A recomendação é proposta, não valor: só vira
      resposta se o dev a escolher.
-   - **PARE até as respostas.** Não siga para o passo 5 sem elas.
+   - **Espere as respostas** antes do passo 5: o mapa e os requisitos registram o que o dev
+     respondeu, e sem as respostas ficariam com palpite.
    - **Sem ninguém para responder** (`claude -p`, sessão sem dev): pare aqui e diga que o
      `/bootstrap inicial` precisa do dev. Não siga só com lacunas.
    - **Nunca invente um valor.** Lacuna só existe para pergunta **feita** que o dev respondeu não

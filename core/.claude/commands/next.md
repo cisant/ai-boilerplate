@@ -62,7 +62,8 @@ Rode cada comando sozinho, sem `&&` nem `;`: assim cada um casa com a permissão
    §1 indicam. Comentário de outra conta não entra no contexto nem trava a issue: o check só conta
    quantos ficaram de fora. Primeira issue da milestone: se o threat model não existe em
    `.sdd/threat-models/`, ele é o primeiro entregável. Ambiguidade, premissa ausente ou conflito
-   entre docs: vá para "Parar".
+   entre docs que muda o que se entrega: vá para "Parar". O que se desfaz e cabe na issue, decida
+   (`AGENTS.md`, "Comportamento").
 4. **Branch**, um comando por vez: `git switch main`, `git pull --ff-only`,
    `git switch -c <tipo>/<n>-<slug>`.
 5. **Plano:** `.sdd/features/<AAAA-MM-DD>-<slug>/PLAN.md` a partir da issue, em commit próprio. Os

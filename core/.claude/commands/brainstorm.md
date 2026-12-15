@@ -20,10 +20,10 @@ que o `/brainstorm` precisa do dev e pare, sem editar nada.
    mão), e os itens de Produto do passo 4.
    - **Como perguntar:** com a ferramenta interativa de perguntas (no Claude Code, a de múltipla
      escolha, que sempre oferece "Outro"). Sem ela, uma mensagem com as perguntas numeradas.
-   - **PARE até as respostas.**
+   - **Espere as respostas** antes de propor caminhos: eles saem delas.
    - Com as respostas, proponha **2 ou 3 caminhos de produto**, cada um com o fluxo principal, os
      prós e os contras. Diga qual recomenda e por quê, como proposta.
-3. **Convergir.** O dev escolhe um caminho (ou mistura). **PARE até a escolha.** Recomendação não é
+3. **Convergir.** O dev escolhe um caminho (ou mistura). **Espere a escolha:** recomendação não é
    escolha.
 4. **Brief.** Preencha no `PROJECT-BRIEF.md` **só** estas seções, com as respostas e a escolha:
    - **Produto:** o que é e para quem, o fluxo principal, os tipos de usuário e quem paga, o
@@ -32,7 +32,7 @@ que o `/brainstorm` precisa do dev e pare, sem editar nada.
    - **Limites e prioridades**, **Glossário** e **Perguntas abertas**.
    - O que o dev não decidiu ou pulou vai para **Perguntas abertas**, com a pergunta feita, e nunca
      vira palpite. Não toque em "Forma de trabalho" nem em "Decisões humanas".
-   - Mostre o diff do brief e **PARE até a aprovação**.
+   - Mostre o diff do brief e **espere a aprovação**: o brief é mantido por pessoas.
 5. **Decompor.** Proponha as milestones e, só para a primeira, as issues, numa lista:
    - Cada issue com título, o que entrega, critérios de aceite que uma máquina verifica (um teste,
      um comando, uma saída) e "Blocked by #N" quando depender de outra.
@@ -48,7 +48,7 @@ que o `/brainstorm` precisa do dev e pare, sem editar nada.
    - Cada issue cabe num PR do contrato §5 (até umas 400 linhas de código e 8 arquivos). Maior:
      divida.
    - Issue que casa com o `gate:human` do contrato §3.2 leva esse rótulo.
-   - Criar milestone e issue no GitHub é ação externa: mostre a lista e **PARE até a aprovação**.
+   - Criar milestone e issue no GitHub é ação externa: mostre a lista e **espere a aprovação**.
 6. **Criar**, aprovado, um comando por vez: a milestone
    (`gh api repos/{owner}/{repo}/milestones -f title=<título>`) e cada issue com
    `gh issue create --title <título> --body-file <arquivo> --milestone <título> --label status:draft`

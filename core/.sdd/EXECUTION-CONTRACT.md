@@ -37,7 +37,8 @@ Por último, sempre: `ls .sdd/local/` e leia tudo o que houver. Vazio é o caso 
 Valem nos dois modos (§3).
 
 - Entregue o que foi pedido. Nada a mais, nada a menos.
-- Ambiguidade, premissa ausente ou conflito entre documentos: pergunte. Não assuma.
+- Ambiguidade, premissa ausente ou conflito entre documentos que muda o que se entrega: pergunte.
+  O que se desfaz e cabe no escopo aprovado, decida (`AGENTS.md`, "Comportamento").
 - Plano aprovado antes de qualquer artefato e de qualquer código. No modo assistido, a aprovação
   vem na conversa. No modo autônomo, **a issue com `status:ready` é a aprovação**, e o `PLAN.md`
   não pode sair do que a issue pede.

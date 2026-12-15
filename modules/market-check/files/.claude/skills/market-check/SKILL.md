@@ -21,7 +21,7 @@ não muda estes passos.
    usuário e quem paga, diferencial, região de lançamento, estágio), com o arquivo de onde tirou
    cada item.
 2. **Perguntar só o que faltar**, numa rodada, nesta conversa, com a ferramenta interativa de
-   perguntas (sem ela, uma mensagem com as perguntas numeradas), e **PARE até as respostas**:
+   perguntas (sem ela, uma mensagem com as perguntas numeradas), e **espere as respostas** antes de pesquisar:
    - os itens do quadro que o brief deixou vazios;
    - sempre, estas duas: o que o dev já viu no mercado, e qual concorrente checar com certeza (ou o
      que veio em `$ARGUMENTS`).
