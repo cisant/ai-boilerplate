@@ -158,6 +158,13 @@ version.
 
 ### Changed
 
+- Documentation says where to look, and the code confirms (#41). `AGENTS.md`, the contract §1 and
+  `knowledge/README.md` no longer tell the agent to answer from the docs and search the code only
+  when they fall short: `MAP.md` and `knowledge/` point to the file and say why, the agent reads
+  the code the task touches and confirms there before stating or changing something, and when
+  the two disagree the code wins. A stale doc is a pre-existing defect (§5) unless the demand
+  changes what it describes. The trigger table of `knowledge/` still decides which contexts are
+  read, so no document is read without a reason.
 - Ceremony follows the size and risk of a demand (#40). The contract §4 defines three bands, each
   with its reason: **trivial** (no behavior change: docs, text, a few lines, outside the gates and
   the design and playbook triggers) gets a branch and a pull request with no `.sdd/features/`
