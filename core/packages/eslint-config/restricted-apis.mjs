@@ -1,12 +1,12 @@
 // Globals, properties and imports a file may use only in the one module that owns them. Each group
 // enforces a section of the standards; the message names the section so the fix is one click away.
 
-const SECURITY = '.sdd/knowledge/contexts/security.md';
+const OUTBOUND_CONTEXT = '.sdd/knowledge/contexts/outbound-http.md';
 const STANDARDS = '.sdd/knowledge/contexts/code.md';
 
-// security.md §9: an outbound call goes through the project's *.http.ts module, which checks the
+// outbound-http.md: an outbound call goes through the project's *.http.ts module, which checks the
 // host, blocks private ranges after DNS, refuses automatic redirects and caps time and size
-const OUTBOUND_MESSAGE = `Outbound HTTP goes through the project's *.http.ts module (${SECURITY} §9).`;
+const OUTBOUND_MESSAGE = `Outbound HTTP goes through the project's *.http.ts module (${OUTBOUND_CONTEXT}).`;
 const OUTBOUND_MODULES = [
   'http',
   'https',

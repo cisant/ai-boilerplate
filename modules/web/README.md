@@ -13,7 +13,7 @@ that use it.
 |---|---|
 | `.sdd/knowledge/contexts/accessibility.md` | WCAG 2.2 AA by default (or the "Meta de acessibilidade" row of `NON-FUNCTIONAL-REQUIREMENTS.md`): semantics, keyboard and focus, forms, content and media, contrast and zoom, dynamic changes, and how to test them. Ends in a checklist |
 | `.sdd/knowledge/contexts/design-system.md` | Layers from tokens to features, semantic tokens, using and creating components, breaking changes to props. Ends in a checklist |
-| `.sdd/knowledge/contexts/web-security.md` | What the browser adds to `security.md`: output escaping and raw HTML, URL schemes, public bundle variables, CSRF, CORS, security headers where the app builds its responses, `security.txt`, and the session cookie details `security.md` §8 leaves to the module; §4 holds what is Next's (`NEXT_PUBLIC_`, the `proxy`, the Next lint). Ends in a checklist |
+| `.sdd/knowledge/contexts/web-security.md` | What the browser adds to `security.md`: output escaping and raw HTML, URL schemes, public bundle variables, CSRF, CORS, security headers where the app builds its responses, `security.txt`, and the session cookie details `authentication.md` §1 leaves to the module; §4 holds what is Next's (`NEXT_PUBLIC_`, the `proxy`, the Next lint). Ends in a checklist |
 | `packages/web-lint` | The lint of the apps under `apps/` (#71), as `webStandards()`. In every app: the recommended set of `eslint-plugin-jsx-a11y-x` and two rules of its own for `web-security.md` §1, `web-security/no-raw-html` and `web-security/no-public-secret` (a secret-sounding name behind the public prefix of Next, Vite, SvelteKit and Astro, Create React App, Expo, Nuxt or Gatsby). Only in an app whose own `package.json` depends on `next` (`next-apps.mjs`): the Next plugin's `core-web-vitals` set. Every rule it turns on is an error. Each rule of its own has a fixture in `lint-fixtures/` that proves it fires, and one case per plugin proves which apps get it, where `web/` is a Next app and `spa/` an app without Next; a rule of `jsx-a11y-x` or of the Next plugin has none, since its plugin tests it |
 | `packages/security-headers` | The headers of `web-security.md` §2 for wherever the app builds its responses (#72): `createNonce()` (Web Crypto, once per request) and `buildSecurityHeaders({ nonce, origins })`, a CSP with the nonce and `'strict-dynamic'` and no `'unsafe-inline'` or `'unsafe-eval'`, plus HSTS, `nosniff`, `Referrer-Policy` and framing protection. An app's own origins widen only the directive they are listed under, and a malformed origin or nonce throws instead of silently breaking the policy. Its README shows the call from a plain Node server and from a Next `proxy.ts`. No dependency |
 
@@ -45,7 +45,7 @@ that use it.
 - Two Pages Router rules of the Next plugin are off, `no-head-element` and
   `no-before-interactive-script-outside-document`: they tell the router by an `app/` anywhere in the
   absolute path, so they go silent in a repository under a folder like `my-app/` or `/app`.
-- The contexts point to `security.md` §1, §2, §3 and §8, `code.md` §1 and `release.md` §4 instead of
+- The contexts point to `security.md` §1, §2 and §3, `authentication.md` §1, `code.md` §1 and `release.md` §4 instead of
   repeating them, and each section of `accessibility.md` and `web-security.md` names the rules that
   enforce it.
 - The module does not write the app's server or `proxy.ts`: the app calls

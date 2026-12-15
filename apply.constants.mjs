@@ -50,12 +50,12 @@ export const CI_NAME = /^[a-z][a-z0-9_-]*$/;
 export const MODULE_LICENSE_TARGET = '.github/license-policy.json';
 export const LICENSE_EXCEPTIONS_END = '\n  ]\n}';
 // Paths a module adds as gates (module.json "gates"): a line each in CODEOWNERS, and a name each in
-// the gate:human list of the contract §3.2 and in the lists that mirror it. Both placeholders sit at
+// the gate:human list of the contract §3.2 and in the review contract's copy of it. Both placeholders sit at
 // the end of the last entry, so they vanish when no module declares a gate.
 export const MODULE_GATE_OWNERS = { placeholder: 'MODULE_GATE_OWNERS', file: '.github/CODEOWNERS' };
 export const MODULE_GATE_LIST = {
   placeholder: 'MODULE_GATE_LIST',
-  files: ['.sdd/EXECUTION-CONTRACT.md', '.sdd/REVIEW-CONTRACT.md', '.sdd/knowledge/contexts/security.md'],
+  files: ['.sdd/EXECUTION-CONTRACT.md', '.sdd/REVIEW-CONTRACT.md'],
 };
 // A folder or file inside the project, as CODEOWNERS and the contract name it: no leading slash, no ..
 export const GATE_PATH = /^(?!.*(^|\/)\.\.?(\/|$))[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*\/?$/;

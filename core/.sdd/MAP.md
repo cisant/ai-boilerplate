@@ -22,7 +22,7 @@ Onde as coisas estão. As regras estão em [`EXECUTION-CONTRACT.md`](EXECUTION-C
 | Uma decisão de plataforma já tomada | [`DECISIONS/`](DECISIONS/README.md) |
 | Padrões de código (o que o lint garante e o checklist de entrega) | [`knowledge/contexts/code.md`](knowledge/contexts/code.md) |
 | Requisitos de segurança, LGPD e checklist | [`knowledge/contexts/security.md`](knowledge/contexts/security.md) |
-| Escalabilidade, resiliência, observabilidade, release e rollback | [`knowledge/README.md`](knowledge/README.md) (contexto por gatilho) |
+| Autenticação, chamada de saída, upload, decisão automatizada, escalabilidade, resiliência, observabilidade, release e rollback | [`knowledge/README.md`](knowledge/README.md) (contexto por gatilho) |
 | As metas em número (latência, volume, SLO, retenção, limites) | [`NON-FUNCTIONAL-REQUIREMENTS.md`](NON-FUNCTIONAL-REQUIREMENTS.md) |
 | Quando uma demanda precisa de design doc, e o molde | [`features/template/DESIGN.md`](features/template/DESIGN.md) |
 | Uma receita para demanda recorrente | [`knowledge/playbooks/README.md`](knowledge/playbooks/README.md) |

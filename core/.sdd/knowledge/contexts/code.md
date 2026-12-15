@@ -100,7 +100,9 @@ nunca frase literal.
 - **Erro esperado de negócio é valor**, não exceção: retorne `Failure<Reason>` (`{ reason:
   'not-found' }`) e mapeie `reason` para status ou texto numa tabela (`Record<Reason, ...>`).
   Exceção é para bug e para falha de infraestrutura.
-- O usuário só vê texto de `*.content.ts`, nunca mensagem interna nem stack.
+- O usuário só vê texto de `*.content.ts`, genérico e dizendo o que fazer: stack, consulta, host
+  interno e versão ficam no servidor. Modo debug desligado em produção e impossível de ligar por
+  uma requisição.
 - Não engula erro: `catch` vazio ou que só loga e segue precisa do porquê.
 
 ## §6 Validação
@@ -133,11 +135,8 @@ comando com interpolação, SQL cru do Prisma (`$queryRawUnsafe`, `$executeRawUn
 `$queryRaw`, `$executeRaw` ou `Prisma.raw` chamados como função com string montada) e outros
 padrões perigosos.
 
-**O módulo `*.http.ts`** é um só no projeto (ou um por app) e cumpre o contrato mínimo do
-[`security.md`](security.md) §9: lista de hosts e esquemas permitidos, faixas privadas e link-local
-bloqueadas depois de resolver o DNS, sem redirect automático (ou cada salto conferido de novo),
-timeout e limite de tamanho da resposta. O resto do código chama esse módulo; SDK de provedor com
-host fixo continua permitido.
+**O módulo `*.http.ts`** é um só no projeto (ou um por app), cumpre o contrato de
+[`outbound-http.md`](outbound-http.md), e o resto do código o chama.
 
 O resto (segredos, dados pessoais, autorização, dependências) está em
 [`security.md`](security.md).
@@ -155,100 +154,36 @@ alertas estão em [`observability.md`](observability.md).
 
 ## §9 Testes
 
-- Unitário com Vitest, `*.test.ts` ao lado do código. Integração contra a dependência real (banco
-  em container), nunca mock do ORM.
-- **Os `thresholds` de cobertura** de um pacote ficam no `vitest.config.mts` dele, e o
-  `pnpm test:coverage` (no `pnpm verify` e no CI) falha abaixo deles. Sobem, nunca descem. Cobertura
-  é piso, não meta: branch importa mais que linha.
-- **Piso de 80% em todo pacote (módulo `code-style`):** em linhas, funções, branches e statements,
-  no `vitest.config.mts` de cada pacote e app. **Check:** `scripts/check-coverage.mjs`, que o
-  `pnpm test:tooling` roda sobre o projeto (no `pnpm verify` e no CI), falha se um `apps/*` ou
-  `packages/*` com TypeScript não tem o script `test:coverage` (Vitest com `--coverage`) e os
-  quatro `thresholds` em 80 ou mais escritos no próprio `vitest.config`. Sem isso, o
-  `pnpm test:coverage` pularia o pacote em silêncio.
-- Critério de aceite tem teste que o exercita. Teste escrito antes do código no modo autônomo.
-- Proibido: `.skip`, `.only`, teste que passa sem afirmar nada.
-
-**A pirâmide.**
-
-| Nível | Escopo | Quantidade |
-|---|---|---|
-| Unitário | Regra pura (`*.rules.ts`), helper, guarda | Muitos |
-| Integração | Módulo com a dependência real que ele possui (banco em container) e as externas no ponto de integração | Médio |
-| Contrato | O acordo entre provedor e consumidor | Um por contrato |
-| E2E | Jornada completa | Poucos, só os críticos |
-
-**O que vale um teste.** Ele falharia se o comportamento quebrasse. Se nenhuma mudança no código de
-produção o derrubaria, apague-o.
-
-- Teste o comportamento pela superfície pública, não o detalhe de implementação.
-- **Afirme o resultado, não a chamada.** "O registro foi gravado com estes valores" vale mais que
-  "o método save foi chamado".
-- Um conceito por teste; nome que descreve o comportamento (`rejects an expired token`).
-- Sem `if` nem laço no corpo do teste: são dois testes. Nunca afirme um valor calculado com a
-  própria lógica de produção.
-
-**O que testar sempre.** A regra de negócio e seus casos de borda (nulo, vazio, limite); o
-**caminho negado** de toda regra de autorização (`security.md` §2); o **caminho de falha** de cada
-dependência: timeout, retry, fallback ([`resilience.md`](resilience.md)); os dois ramos de uma flag
-([`release.md`](release.md) §1); a idempotência (rodar duas vezes produz um efeito).
-
-**Dados de teste.** Factory que devolve um objeto válido, e o teste sobrescreve só o campo em
-questão. Cada teste cria o que precisa e não depende de ordem. Só dado falso (`security.md` §4).
-
-**Isolamento.** Sem rede real; relógio e aleatoriedade injetados; configuração injetada, nunca lida
-da máquina do dev. Os testes passam em qualquer ordem e em paralelo.
-
-**Mock é dívida rastreada.** Só no ponto de integração com o sistema externo (o client ou adapter),
-nunca no meio da lógica: trocar o mock pela chamada real é a mudança de um arquivo. Todo mock de
-dependência ainda não pronta tem, no local, `// MOCK: <sistema>, trocar quando <issue ou condição>`
-e uma linha no `PLAN.md` da demanda (contrato §2, dependência externa ausente). A fixture devolve o
-formato atual do contrato, com os casos de borda.
-
-**Contrato.** O tipo do consumidor espelha o contrato do provedor: gerado do schema quando houver
-pipeline, ou espelhado à mão com a fonte citada num comentário no ponto de integração. O contrato é
-publicado antes de o consumidor chamá-lo.
-
-**Teste instável é bug**, não ruído: ache a causa (estado compartilhado, relógio real, ordem, rede,
-promessa sem `await`). Nunca rode de novo até passar e siga.
+- Vitest, `*.test.ts` ao lado do código. Integração contra a dependência real (banco em
+  container), nunca mock do ORM.
+- **Um teste vale se falharia quando o comportamento quebrasse.** Afirme o resultado pela
+  superfície pública ("gravou estes valores"), não a chamada nem o detalhe de implementação, e
+  nunca com a própria lógica de produção.
+- **Teste sempre** a regra de negócio e suas bordas (nulo, vazio, limite), o **caminho negado** de
+  toda autorização (`security.md` §2) e o **caminho de falha** de cada dependência
+  ([`resilience.md`](resilience.md)).
+- **Isolamento:** sem rede real; relógio, aleatoriedade e configuração injetados, nunca lidos da
+  máquina do dev. Os testes passam em qualquer ordem e em paralelo. **Teste instável é bug:** ache
+  a causa, nunca rode de novo até passar.
+- **Mock só no ponto de integração** (o client ou adapter), com a fixture no formato atual do
+  contrato e os casos de borda. Mock de dependência ainda não pronta leva `// MOCK: <sistema>, trocar quando <issue ou
+  condição>` e uma linha no `PLAN.md` (contrato §2).
+- Os `thresholds` de cobertura ficam no `vitest.config.mts` do pacote e só sobem. Com o módulo
+  `code-style`, o piso é 80% em todo pacote (`scripts/check-coverage.mjs`).
 
 ## §10 Comentários
 
-Vale para todo arquivo que aceita comentário: código, teste, workflow de CI, Dockerfile, shell,
-config.
+Em todo arquivo que aceita comentário (código, teste, workflow, Dockerfile, shell, config), o
+comentário explica **o porquê** que o código não diz: regra não óbvia, decisão e trade-off,
+contorno de limitação externa com a condição de removê-lo, restrição invisível, armadilha.
 
-Comentário explica **o porquê** que o código não consegue dizer, para quem abre o arquivo sem o
-diff. **Nunca narra a mudança.** Código autoexplicativo dispensa comentário.
-
-**Comente quando houver:**
-
-- **Regra de negócio não óbvia:** a regra em si, não a issue que a pediu.
-- **Decisão e motivo:** por que assim e não do jeito que pareceria natural; o trade-off aceito.
-- **Contorno de limitação externa** (biblioteca, API, ferramenta, plataforma), com a condição para
-  removê-lo.
-- **Restrição invisível:** unidade, ordem obrigatória, timing, o que `null` ou `undefined` significa.
-- **Armadilha:** o trecho que parece errado e que alguém "corrigiria", quebrando o comportamento.
-
-**Não comente:**
-
-- O que o código faz ou o que o nome já diz. Se o nome não diz, renomeie.
-- **O histórico da mudança:** "antes era", "agora", "trocado de A para B", "este ajuste corrige", a
-  versão anterior de uma dependência. Histórico vai no commit e no `RECORD.md`. Se a escolha nova
-  tem motivo, escreva a restrição no presente:
-  `# v1.10+: older releases panic on the Go 1.27 stdlib`, não
-  `# v1.1.4 panics on the Go 1.27 stdlib`.
-- Número de issue ou PR, fase, data ou autor. Exceção: o marcador `MOCK:` do §9, onde a issue é a
-  condição de remoção. Decisão que vive num ADR é citada pelo nome do ADR.
-- `TODO` ou `FIXME`: pendência vira issue ou entra no `MAP.md` → "Dívidas conhecidas".
-- Código morto: bloco comentado "para depois", import sem uso, log de depuração.
-
-**Forma.** No idioma do contrato ("Idioma"), no presente, uma ou duas linhas acima do que explica.
-Passou disso, o assunto é uma decisão: vai para um ADR, e o comentário cita o nome dele. Siga o
-estilo e a densidade de comentários do arquivo em volta.
-
-**Comentário falso é defeito.** Mudou o comportamento de um dado: busque o nome dele e reescreva, no
-mesmo commit, cada comentário que deixou de ser verdade. Narração de histórico no trecho que você
-alterou sai junto; fora dele, é defeito pré-existente (contrato §5).
+- **Nunca narra a mudança** nem repete o que o nome diz: histórico vai no commit e no `RECORD.md`.
+- Sem número de issue ou PR, fase, data ou autor (exceto o `MOCK:` do §9; decisão de ADR é citada
+  pelo nome dele), sem `TODO` (pendência vira issue ou `MAP.md` → "Dívidas conhecidas") e sem
+  código morto.
+- No presente, uma ou duas linhas, no estilo e na densidade do arquivo; passou disso, é um ADR.
+- Comentário que a mudança tornou falso, ou que narra histórico no trecho alterado, sai ou é
+  reescrito no mesmo commit; fora do trecho, é defeito pré-existente (contrato §5).
 
 ## §11 Dependências
 
@@ -262,10 +197,8 @@ alterou sai junto; fora dele, é defeito pré-existente (contrato §5).
   confira: o repositório de código existe e é o mesmo do nome, quem mantém, idade e downloads
   semanais, e se o nome não é variação de um pacote conhecido. O PR registra isso na seção
   "Dependências novas". Pacote novo, sem repositório ou com poucos downloads: pergunte ao dev.
-- Licença fora de [`.github/license-policy.json`](../../../.github/license-policy.json) reprova o
-  `pnpm check:licenses`. A saída é trocar a dependência ou decidir no PR (licença na lista, ou
-  exceção para o pacote com o motivo). Exceção sem `package` ou sem `reason` também reprova; nenhum
-  teste precisa mudar para registrar uma.
+- Licença: só as da política, com a saída quando o `pnpm check:licenses` reprova, no
+  [`security.md`](security.md) §5.
 - Isenção no `pnpm audit` só em `auditConfig.ignoreGhsas`, com o motivo e o que a remove, espelhada
   no `MAP.md` → "Dívidas conhecidas".
 
@@ -305,14 +238,12 @@ O que o diff precisa atender. É referência do que conferir, não roteiro:
 
 - [ ] Cada arquivo novo tem uma responsabilidade e o sufixo da camada (§1).
 - [ ] Nenhum tipo, busca ou constante duplicado do que já existe (§1, §3).
-- [ ] Erro esperado retornado como valor; texto do usuário em `*.content.ts` (§4, §5).
+- [ ] Erro esperado retornado como valor; texto do usuário em `*.content.ts`, sem detalhe interno (§4, §5).
 - [ ] Toda entrada externa nova validada com Zod; nenhum `process.env` fora do módulo de env (§6).
 - [ ] Nenhum `console`, nenhum dado pessoal ou segredo em log (§8).
-- [ ] Cada critério de aceite com teste; cobertura acima do piso (§9).
 - [ ] Caminho negado e caminho de falha testados; mock novo marcado e registrado no plano (§9).
-- [ ] Nenhum comentário que narra o quê ou a mudança, ou que cita issue, PR, fase ou data fora do
-      `MOCK:`; nenhum `TODO`, nenhum código morto; comentário que a mudança tornou falso foi
-      reescrito (§10).
+- [ ] Comentário só com o porquê: nada que narre a mudança, cite issue, PR, fase ou data fora do
+      `MOCK:`, nenhum `TODO`, código morto nem comentário que ficou falso (§10).
 - [ ] Dependência nova justificada no PR, versão exata (§11).
 - [ ] Data em UTC até a borda, dinheiro em unidade mínima ou decimal, texto normalizado antes de comparar (§12).
 - [ ] Checklist de [`security.md`](security.md) percorrido, e o dos contextos que a tarefa acionou

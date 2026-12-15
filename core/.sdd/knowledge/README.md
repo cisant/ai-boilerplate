@@ -15,6 +15,10 @@
 |---|---|
 | [`contexts/code.md`](contexts/code.md) | toca qualquer código |
 | [`contexts/security.md`](contexts/security.md) | toca qualquer código, dependência, CI ou `.claude/` |
+| [`contexts/authentication.md`](contexts/authentication.md) | cria ou muda login, cadastro, sessão, token, senha, ação sensível, rota pública ou operação cara |
+| [`contexts/outbound-http.md`](contexts/outbound-http.md) | cria ou muda o módulo `*.http.ts`, ou faz o servidor buscar uma URL que vem de fora ou de uma integração nova |
+| [`contexts/uploads.md`](contexts/uploads.md) | recebe arquivo enviado de fora ou serve um download |
+| [`contexts/automated-decisions.md`](contexts/automated-decisions.md) | decide algo sobre uma pessoa sem intervenção humana (crédito, preço, aprovação, moderação, perfil), com regra fixa ou com IA |
 | [`contexts/scalability.md`](contexts/scalability.md) | toca consulta, lista, cache, job, fila ou um caminho quente |
 | [`contexts/resilience.md`](contexts/resilience.md) | adiciona ou muda chamada a dependência externa (HTTP, banco, cache, fila, SDK), webhook, job, escritas que precisam acontecer juntas ou escrita em mais de um sistema |
 | [`contexts/observability.md`](contexts/observability.md) | adiciona caminho de falha, dependência externa, jornada do usuário ou evento de segurança ou dinheiro |
