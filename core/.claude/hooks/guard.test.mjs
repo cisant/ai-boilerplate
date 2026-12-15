@@ -6,10 +6,16 @@ import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 
 import {
+  HEAD_SHA,
+  MERGE_READY,
+  OTHER_SHA,
   PROTECTED,
   RULESET_PROTECTED,
   UNPROTECTED,
+  briefWith,
+  checkRun,
   fakeGhEnv,
+  pullRequestWith,
 } from '../scripts/next-check-test.constants.mjs';
 import {
   ALLOWED_ON_FEATURE_BRANCH,
@@ -306,6 +312,77 @@ describe('gh pr merge (merge step of /next, contract §3.2)', () => {
 
   test('checks a merge chained after another command', () => {
     assert.equal(merge({ command: 'gh pr checks 5 && gh pr merge 5 --squash', answers: UNPROTECTED }), 'ask');
+  });
+
+  // Without protection, the brief's opt-in and next-check.mjs merge are the lock (ADR "merge sem
+  // proteção de branch"); the merge must be locked to the SHA that was checked.
+  describe('without protection, on the opt-in of the brief', () => {
+    const LOCKED = `gh pr merge 5 --squash --delete-branch --match-head-commit ${HEAD_SHA}`;
+
+    test('defers a merge locked to the checked SHA, with ci-ok green and an approved issue', () => {
+      assert.equal(merge({ command: LOCKED, answers: MERGE_READY }), 'none');
+    });
+
+    test('accepts the inline form of --match-head-commit and -s', () => {
+      assert.equal(
+        merge({ command: `gh pr merge 5 -s --match-head-commit=${HEAD_SHA}`, answers: MERGE_READY }),
+        'none',
+      );
+    });
+
+    for (const [name, overrides] of [
+      ['without the opt-in in the brief', { FAKE_GH_BRIEF: briefWith('- Aprovadores: owner') }],
+      [
+        'with ci-ok red',
+        {
+          FAKE_GH_PR: JSON.stringify(
+            pullRequestWith({ statusCheckRollup: [checkRun({ name: 'ci-ok', conclusion: 'FAILURE' })] }),
+          ),
+        },
+      ],
+      [
+        'with a check pending',
+        {
+          FAKE_GH_PR: JSON.stringify(
+            pullRequestWith({ statusCheckRollup: [checkRun({ name: 'ci-ok', status: 'IN_PROGRESS' })] }),
+          ),
+        },
+      ],
+      [
+        'when the head is not the SHA in the command',
+        { FAKE_GH_PR: JSON.stringify(pullRequestWith({ headRefOid: OTHER_SHA })) },
+      ],
+      ['with gate:human on the issue', { FAKE_GH_LABELS: 'gate:human\n' }],
+      [
+        'with gate:human on the PR',
+        { FAKE_GH_PR: JSON.stringify(pullRequestWith({ labels: [{ name: 'gate:human' }] })) },
+      ],
+      ['when the issue was edited after the approval', { FAKE_GH_EDITED: '2026-01-10T13:00:00Z' }],
+      ['when gh fails', { FAKE_GH_FAIL: 'HTTP 403' }],
+    ]) {
+      test(`asks ${name}`, () => {
+        assert.equal(merge({ command: LOCKED, answers: { ...MERGE_READY, ...overrides } }), 'ask');
+      });
+    }
+
+    for (const command of [
+      'gh pr merge 5 --squash',
+      'gh pr merge 5 --squash --delete-branch',
+      `gh pr merge 5 --squash --match-head-commit ${HEAD_SHA.slice(0, 7)}`,
+      `gh pr merge 5 --merge --match-head-commit ${HEAD_SHA}`,
+      `gh pr merge 5 --squash --auto --match-head-commit ${HEAD_SHA}`,
+      `gh pr merge 5 --squash -R acme/other --match-head-commit ${HEAD_SHA}`,
+      `gh pr merge --squash --match-head-commit ${HEAD_SHA}`,
+      `gh pr merge 5 --squash --match-head-commit ${HEAD_SHA} && gh pr merge 6 --squash`,
+    ]) {
+      test(`asks for a merge outside the checked shape: ${command}`, () => {
+        assert.equal(merge({ command, answers: MERGE_READY }), 'ask');
+      });
+    }
+
+    test('still blocks --admin', () => {
+      assert.equal(merge({ command: `${LOCKED} --admin`, answers: MERGE_READY }), 'deny');
+    });
   });
 });
 

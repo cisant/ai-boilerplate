@@ -139,6 +139,12 @@ It runs unattended and reads issues other people write, so it has hard limits
   requiring `ci-ok` on GitHub (the guard hook checks it before every merge), so GitHub refuses a red
   merge even if the agent errs. Changes to login, payments, sensitive data, new dependencies or the
   gates themselves always wait for a human.
+  Without branch protection (a private repository on GitHub Free), the default is no merge: the PR
+  waits for you. If you put `- Merge sem proteção de branch: sim` in the brief, `/next` merges anyway,
+  after a script checks `ci-ok` green on the PR's exact head SHA, no check failing or pending, no
+  `gate:human` and the issue approved and unedited; the merge is locked to that SHA
+  (`--match-head-commit`) and the hook runs the check again. The guarantee is then the script plus
+  the hook, not GitHub: the accepted risk is in the ADR "merge sem proteção de branch".
 - **Stop and call a human** on ambiguity, a criterion a machine cannot verify, the same failure
   three times or anything high risk: it comments the question on the issue, labels it
   `status:blocked` and ends the session.

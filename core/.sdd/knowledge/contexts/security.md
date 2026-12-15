@@ -182,6 +182,9 @@ está no contrato §3.2.
   `PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION`, que desliga a trava do próprio CLI. Esses comandos
   são do dev. Passam `generate`, `validate`, `format`, `migrate dev` (inclusive `--create-only`),
   `migrate status` e `migrate diff`. O hook julga o programa executado, não o texto de uma mensagem.
+- **Merge sem proteção de branch.** Sem a `main` exigir `ci-ok` no GitHub, o `/next` só faz merge
+  com a linha de opt-in do brief e pelo caminho conferido do contrato §3.2. Aí quem barra um merge
+  vermelho é o script mais o hook, não o GitHub (ADR "merge sem proteção de branch").
 - Revisão por IA no CI só com ADR que aceite o risco (ADR de adoção do boilerplate).
 
 ## Checklist de segurança do PR

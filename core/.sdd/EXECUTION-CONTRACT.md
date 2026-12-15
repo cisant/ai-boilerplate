@@ -148,13 +148,24 @@ falta.
   que a validação real (§6) sobe o sistema. A trava continua nos `deny` e no hook `guard.mjs`:
   push na `main`, push forçado e `--no-verify` seguem bloqueados;
   `gh pr merge --admin` é bloqueado; `gh pr merge` pede confirmação quando a `main` não exige
-  `ci-ok` no GitHub; e `ls` e `rg` só leem dentro do projeto (e da worktree do `/review`), sem
+  `ci-ok` no GitHub, salvo o merge travado no SHA que `next-check.mjs merge` aprovou sob o opt-in
+  do brief (item seguinte); e `ls` e `rg` só leem dentro do projeto (e da worktree do `/review`), sem
   `rg --pre`, porque o `/next` também comenta em issues. Arquivo se lê com a ferramenta de leitura,
   não com `cat`. `git fetch` e `git worktree` pedem confirmação: só o `/review` os usa, com o dev
   presente.
-- **Merge só atrás da proteção.** O `/next` faz merge só quando a proteção da `main` (ou um
+- **Merge só atrás da proteção.** O `/next` faz merge quando a proteção da `main` (ou um
   ruleset) exige o check `ci-ok`, inclusive para admins: assim o GitHub recusa um merge vermelho
   mesmo que o agente erre. Sem isso, a issue para em `status:awaiting-approval` com o PR aberto.
+- **Merge sem proteção, só por opt-in.** Onde o plano do GitHub não oferece proteção nem ruleset
+  (repositório privado no GitHub Free), uma pessoa pode autorizar o merge com a linha
+  `- Merge sem proteção de branch: sim` no brief, lida da `main` do GitHub por
+  `next-check.mjs merge-opt-in`. Então, antes do merge, `next-check.mjs merge <pr>` confere: o check
+  `ci-ok` com conclusão `success` no SHA exato do head do PR, nenhum check falhando ou pendente,
+  nenhum `gate:human` no PR nem na issue, e a issue que o PR fecha aprovada por um aprovador do brief
+  e sem edição desde o `status:ready`. O merge é
+  `gh pr merge <pr> --squash --delete-branch --match-head-commit <sha>`, travado no SHA conferido, e
+  o hook `guard.mjs` refaz a conferência para esse SHA antes de deixá-lo passar. Sem o GitHub
+  barrar, a garantia é o script mais o hook (`DECISIONS/`, ADR "merge sem proteção de branch").
 - **Uma issue por sessão.** O `/next` trata uma issue e termina, para o contexto não crescer de
   uma issue para a outra. Issue com `gate:human` nunca é mergeada por ele.
 - **Dois tipos de parada.** Problema da issue (ambiguidade, critério que máquina não verifica,

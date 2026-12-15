@@ -141,6 +141,12 @@ Ele roda sem ninguém olhando e lê issues que outras pessoas escrevem, então t
   `main` exigindo `ci-ok` no GitHub (o hook confere antes de cada merge), para o GitHub recusar um
   merge vermelho mesmo que o agente erre. Mudança em login, pagamento, dado sensível, dependência
   nova ou nos próprios portões sempre espera um humano.
+  Sem proteção de branch (repositório privado no GitHub Free), o padrão é não fazer merge: o PR
+  espera você. Se você puser `- Merge sem proteção de branch: sim` no brief, o `/next` faz o merge
+  mesmo assim, depois de um script conferir `ci-ok` verde no SHA exato do PR, nenhum check falhando
+  ou pendente, nenhum `gate:human` e a issue aprovada sem edição; o merge trava nesse SHA
+  (`--match-head-commit`) e o hook refaz a conferência. Aí a garantia é o script mais o hook, não o
+  GitHub: o risco aceito está no ADR "merge sem proteção de branch".
 - **Para e chama um humano** diante de ambiguidade, critério que máquina não verifica, a mesma
   falha três vezes ou qualquer ação de alto risco: comenta a pergunta na issue, põe
   `status:blocked` e encerra a sessão.

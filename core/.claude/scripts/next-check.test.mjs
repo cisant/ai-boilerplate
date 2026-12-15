@@ -6,22 +6,32 @@ import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 
 import {
+  GREEN_CHECKS,
+  HEAD_SHA,
+  MERGE_READY,
   NEXT_CHECK,
+  OTHER_SHA,
   PROTECTED,
   RULESET_PROTECTED,
   UNPROTECTED,
   branchWith,
   briefWith,
+  checkRun,
   fakeGhEnv,
+  pullRequestWith,
 } from './next-check-test.constants.mjs';
 import {
   classicRequiresCheck,
   formatApproverComments,
   judgeApproval,
+  judgeChecks,
   judgeIdentity,
+  judgeIssueLabels,
+  judgePullRequest,
   parseApprovers,
   parseComments,
   parseLastEditedAt,
+  parseMergeOptIn,
   parseReadyEvents,
   rulesetRequiresCheck,
   selectApproverComments,
@@ -221,6 +231,142 @@ describe('parsers', () => {
   });
 });
 
+describe('parseMergeOptIn', () => {
+  const OPT_IN = '- Merge sem proteção de branch:';
+
+  test('opts in with "sim", case-insensitive', () => {
+    assert.equal(parseMergeOptIn(briefWith(`${OPT_IN} Sim`)).ok, true);
+  });
+
+  for (const [name, brief, reason] of [
+    ['no opt-in line (the default)', briefWith('- Aprovadores: owner'), /falta a linha/],
+    ['"não"', briefWith(`${OPT_IN} não`), /valor "não"/],
+    ['an empty value', briefWith(`${OPT_IN}`), /valor ""/],
+    ['a value with more words', briefWith(`${OPT_IN} sim, mas só docs`), /só "sim" autoriza/],
+    ['two lines', briefWith(`${OPT_IN} sim\n${OPT_IN} sim`), /2 linhas/],
+  ]) {
+    test(`keeps merges behind protection with ${name}`, () => {
+      const verdict = parseMergeOptIn(brief);
+      assert.equal(verdict.ok, false);
+      assert.match(verdict.reason, reason);
+    });
+  }
+});
+
+describe('judgeChecks', () => {
+  test('passes ci-ok green with the other checks passed or skipped', () => {
+    assert.equal(judgeChecks({ rollup: GREEN_CHECKS, check: CHECK }).ok, true);
+  });
+
+  for (const [name, rollup, reason] of [
+    [
+      'ci-ok red',
+      [checkRun({ name: 'lint' }), checkRun({ name: CHECK, conclusion: 'FAILURE' })],
+      /falhando.*ci-ok/,
+    ],
+    [
+      'another check red',
+      [checkRun({ name: 'lint', conclusion: 'CANCELLED' }), checkRun({ name: CHECK })],
+      /falhando.*lint/,
+    ],
+    [
+      'a check still running',
+      [checkRun({ name: 'test', status: 'IN_PROGRESS' }), checkRun({ name: CHECK })],
+      /pendente.*test/,
+    ],
+    ['ci-ok queued', [checkRun({ name: CHECK, status: 'QUEUED' })], /pendente.*ci-ok/],
+    [
+      'a commit status pending',
+      [{ __typename: 'StatusContext', context: 'deploy', state: 'PENDING' }, checkRun({ name: CHECK })],
+      /pendente.*deploy/,
+    ],
+    [
+      'a commit status failed',
+      [{ __typename: 'StatusContext', context: 'deploy', state: 'ERROR' }, checkRun({ name: CHECK })],
+      /falhando.*deploy/,
+    ],
+    ['no ci-ok', [checkRun({ name: 'lint' })], /não rodou/],
+    [
+      'ci-ok only as a commit status',
+      [{ __typename: 'StatusContext', context: CHECK, state: 'SUCCESS' }],
+      /não rodou/,
+    ],
+    ['ci-ok skipped', [checkRun({ name: CHECK, conclusion: 'SKIPPED' })], /SKIPPED/],
+    ['no checks at all', [], /não rodou/],
+  ]) {
+    test(`refuses ${name}`, () => {
+      const verdict = judgeChecks({ rollup, check: CHECK });
+      assert.equal(verdict.ok, false);
+      assert.match(verdict.reason, reason);
+    });
+  }
+});
+
+describe('judgePullRequest', () => {
+  test('passes a ready PR and names the issue it closes and the head it checked', () => {
+    assert.deepEqual(judgePullRequest({ pullRequest: pullRequestWith(), sha: HEAD_SHA }), {
+      ok: true,
+      issue: '7',
+      head: HEAD_SHA,
+    });
+  });
+
+  test('checks the current head when no SHA is given', () => {
+    assert.equal(judgePullRequest({ pullRequest: pullRequestWith(), sha: null }).ok, true);
+  });
+
+  for (const [name, overrides, sha, reason] of [
+    ['a head pushed after the check', {}, OTHER_SHA, /head do PR é a+, não o b+/],
+    ['a head that is not a full SHA', { headRefOid: 'abc' }, null, /head do PR é abc/],
+    ['gate:human on the PR', { labels: [{ name: 'gate:human' }] }, HEAD_SHA, /gate:human/],
+    ['a closed PR', { state: 'MERGED' }, HEAD_SHA, /MERGED/],
+    ['a draft', { isDraft: true }, HEAD_SHA, /rascunho/],
+    ['another base', { baseRefName: 'release' }, HEAD_SHA, /release/],
+    ['no closing issue', { closingIssuesReferences: [] }, HEAD_SHA, /0 issue/],
+    [
+      'two closing issues',
+      {
+        closingIssuesReferences: [
+          { number: 7, url: 'https://github.com/acme/app/issues/7' },
+          { number: 8, url: 'https://github.com/acme/app/issues/8' },
+        ],
+      },
+      HEAD_SHA,
+      /2 issue/,
+    ],
+    [
+      'an issue of another repository',
+      { closingIssuesReferences: [{ number: 7, url: 'https://github.com/other/app/issues/7' }] },
+      HEAD_SHA,
+      /other\/app/,
+    ],
+    [
+      'ci-ok red on the head',
+      { statusCheckRollup: [checkRun({ name: CHECK, conclusion: 'FAILURE' })] },
+      HEAD_SHA,
+      /ci-ok/,
+    ],
+    ['not an object', null, HEAD_SHA, /não aberto/],
+  ]) {
+    test(`refuses ${name}`, () => {
+      const pullRequest = overrides === null ? null : pullRequestWith(overrides);
+      const verdict = judgePullRequest({ pullRequest, sha });
+      assert.equal(verdict.ok, false);
+      assert.match(verdict.reason, reason);
+    });
+  }
+});
+
+describe('judgeIssueLabels', () => {
+  test('refuses an issue with gate:human, case-insensitive', () => {
+    assert.equal(judgeIssueLabels({ issue: '7', output: 'type:infra\nGate:Human\n' }).ok, false);
+  });
+
+  test('passes an issue without it', () => {
+    assert.equal(judgeIssueLabels({ issue: '7', output: 'type:infra\nstatus:in-progress\n' }).ok, true);
+  });
+});
+
 describe('next-check.mjs', () => {
   let binDir;
 
@@ -329,6 +475,101 @@ describe('next-check.mjs', () => {
     assert.equal(run({ args: ['comments', '7'], answers }).status, 1);
   });
 
+  test('merge-opt-in passes when the brief on main says sim', () => {
+    const result = run({ args: ['merge-opt-in'], answers: MERGE_READY });
+    assert.equal(result.status, 0, result.stdout);
+  });
+
+  test('merge-opt-in refuses by default, without the line', () => {
+    const result = run({
+      args: ['merge-opt-in'],
+      answers: { FAKE_GH_BRIEF: briefWith('- Aprovadores: owner') },
+    });
+    assert.equal(result.status, 1, result.stdout);
+    assert.match(result.stdout, /falta a linha/);
+  });
+
+  test('merge defers to GitHub when main requires ci-ok', () => {
+    const result = run({ args: ['merge', '5', HEAD_SHA], answers: { ...MERGE_READY, ...PROTECTED } });
+    assert.equal(result.status, 0, result.stdout);
+    assert.match(result.stdout, /recusa o merge vermelho/);
+  });
+
+  test('merge passes a ready PR without protection when the brief opts in, and prints the locked command', () => {
+    const result = run({ args: ['merge', '5'], answers: MERGE_READY });
+    assert.equal(result.status, 0, result.stdout);
+    assert.match(
+      result.stdout,
+      new RegExp(`gh pr merge 5 --squash --delete-branch --match-head-commit ${HEAD_SHA}`),
+    );
+  });
+
+  test('merge runs the full check when the protection cannot be read', () => {
+    const answers = { ...MERGE_READY, FAKE_GH_RULES: 'not json' };
+    assert.equal(run({ args: ['merge', '5', HEAD_SHA], answers }).status, 0);
+    const red = JSON.stringify(
+      pullRequestWith({ statusCheckRollup: [checkRun({ name: CHECK, conclusion: 'FAILURE' })] }),
+    );
+    assert.equal(run({ args: ['merge', '5', HEAD_SHA], answers: { ...answers, FAKE_GH_PR: red } }).status, 1);
+  });
+
+  test('merge passes the SHA the guard read from --match-head-commit', () => {
+    assert.equal(run({ args: ['merge', '5', HEAD_SHA], answers: MERGE_READY }).status, 0);
+  });
+
+  for (const [name, overrides, pattern] of [
+    ['without the opt-in', { FAKE_GH_BRIEF: briefWith('- Aprovadores: owner') }, /não autoriza/],
+    [
+      'with the opt-in set to não',
+      { FAKE_GH_BRIEF: `${briefWith('- Aprovadores: owner')}- Merge sem proteção de branch: não\n` },
+      /não autoriza/,
+    ],
+    [
+      'with ci-ok red',
+      {
+        FAKE_GH_PR: JSON.stringify(
+          pullRequestWith({ statusCheckRollup: [checkRun({ name: CHECK, conclusion: 'FAILURE' })] }),
+        ),
+      },
+      /falhando/,
+    ],
+    [
+      'with a check pending',
+      {
+        FAKE_GH_PR: JSON.stringify(
+          pullRequestWith({
+            statusCheckRollup: [...GREEN_CHECKS, checkRun({ name: 'e2e', status: 'IN_PROGRESS' })],
+          }),
+        ),
+      },
+      /pendente/,
+    ],
+    [
+      'with a head that moved after the check',
+      { FAKE_GH_PR: JSON.stringify(pullRequestWith({ headRefOid: OTHER_SHA })) },
+      /mudou depois/,
+    ],
+    [
+      'with gate:human on the PR',
+      { FAKE_GH_PR: JSON.stringify(pullRequestWith({ labels: [{ name: 'gate:human' }] })) },
+      /gate:human/,
+    ],
+    ['with gate:human on the issue', { FAKE_GH_LABELS: 'gate:human\n' }, /#7 tem gate:human/],
+    [
+      'when the issue was not approved by an approver',
+      { FAKE_GH_EVENTS: '{"actor":"outsider","at":"2026-01-10T12:00:00Z"}\n' },
+      /outsider/,
+    ],
+    ['when the issue changed after the approval', { FAKE_GH_EDITED: '2026-01-10T13:00:00Z' }, /mudou/],
+    ['when gh cannot read the PR', { FAKE_GH_PR: 'not json' }, /resposta inesperada/],
+  ]) {
+    test(`merge refuses ${name}`, () => {
+      const result = run({ args: ['merge', '5', HEAD_SHA], answers: { ...MERGE_READY, ...overrides } });
+      assert.equal(result.status, 1, result.stdout);
+      assert.match(result.stdout, pattern);
+    });
+  }
+
   // The approver logins never come from the command line: an extra one is refused, not ignored.
   for (const args of [
     [],
@@ -341,6 +582,9 @@ describe('next-check.mjs', () => {
     ['comments', '7', 'outsider'],
     ['protection', 'extra'],
     ['merge'],
+    ['merge', '5', 'abc123'],
+    ['merge', '5', HEAD_SHA, 'extra'],
+    ['merge-opt-in', 'sim'],
   ]) {
     test(`refuses bad usage: ${args.join(' ') || '(none)'}`, () => {
       assert.equal(run({ args, answers: PROTECTED }).status, 2);
