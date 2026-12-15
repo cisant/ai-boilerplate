@@ -158,6 +158,16 @@ version.
 
 ### Changed
 
+- The review sets no order of reasoning, and the instructions drop the pressure tone (#46). In
+  `REVIEW-CONTRACT.md` and `/review`, the lenses are criteria to cover, in whatever order the diff
+  calls for, and the two phases are two scopes: phase 2 still never reopens a code finding, and
+  the report keeps its strict template, whose first line `review-verdict.mjs` reads. `AGENTS.md`
+  replaces "Nunca assuma" with what the agent decides alone (reversible and inside the approved
+  scope), what needs a question (an open question of the brief, a high-risk action of the contract
+  §2, a conflict between documents that changes what is delivered, an ambiguous request) and the
+  stops that do not help; the contract §2 and `/next` step 3 point to it. Capitalized emphasis
+  ("**PARE**", "PERGUNTE e ESPERE") leaves every instruction document, `/brainstorm`,
+  `/bootstrap` and the `market-check` skill included: each wait now says why.
 - The `web-next` module is now `web` (#127): web apps whatever the framework, with what is Next's
   in its own section. Apply it with `--modules web` (or `web,playwright`); `--modules web-next` now
   stops with `Unknown module "web-next"`, with no alias, and a project that applied `web-next` keeps
