@@ -22,7 +22,7 @@ Onde as coisas estão. As regras estão em [`EXECUTION-CONTRACT.md`](EXECUTION-C
 | Uma decisão de plataforma já tomada | [`DECISIONS/`](DECISIONS/README.md) |
 | Padrões de código (o que o lint garante e o checklist de entrega) | [`knowledge/contexts/code.md`](knowledge/contexts/code.md) |
 | Requisitos de segurança, LGPD e checklist | [`knowledge/contexts/security.md`](knowledge/contexts/security.md) |
-| Escalabilidade, resiliência, observabilidade, release e rollback | [`knowledge/README.md`](knowledge/README.md) (contexto por gatilho) |
+| Autenticação, chamada de saída, upload, decisão automatizada, escalabilidade, resiliência, observabilidade, release e rollback | [`knowledge/README.md`](knowledge/README.md) (contexto por gatilho) |
 | As metas em número (latência, volume, SLO, retenção, limites) | [`NON-FUNCTIONAL-REQUIREMENTS.md`](NON-FUNCTIONAL-REQUIREMENTS.md) |
 | Quando uma demanda precisa de design doc, e o molde | [`features/template/DESIGN.md`](features/template/DESIGN.md) |
 | Uma receita para demanda recorrente | [`knowledge/playbooks/README.md`](knowledge/playbooks/README.md) |
@@ -30,29 +30,29 @@ Onde as coisas estão. As regras estão em [`EXECUTION-CONTRACT.md`](EXECUTION-C
 | O threat model de uma milestone | [`threat-models/`](threat-models/README.md) |
 | Registro de tratamento, RIPD, encarregado e aviso de privacidade (LGPD) | [`lgpd/`](lgpd/README.md) |
 | O que uma demanda passada decidiu e entregou | `features/<AAAA-MM-DD>-<slug>/` (`ls` é a linha do tempo) |
-| A próxima demanda, quem está em quê | Issues do GitHub (`gh issue list`), nunca esta pasta |
+| A próxima demanda, quem está em quê | Issues do GitHub (`gh issue list`), nunca esta pasta |{{MODULE_LOOKUP_ROWS}}
 
 ## Apps e pacotes
 
 | Caminho | Responsabilidade | Estado |
 |---|---|---|
 | `packages/tsconfig` | TypeScript estrito compartilhado (`base.json`) | IMPLEMENTADO |
-| `packages/eslint-config` | Regras de código (`index.mjs`, `selectors.mjs`, `value-selectors.mjs`, `restricted-apis.mjs`), com a prova de cada regra em `lint-fixtures/` e `eslint-config.test.ts` | IMPLEMENTADO |{{MODULE_PACKAGE_ROWS}}
+| `packages/eslint-config` | Regras de código de correção e segurança (`index.mjs`, `restricted-apis.mjs`), com a prova de cada regra própria em `lint-fixtures/` e `eslint-config.test.ts`. O padrão de estilo é do módulo `code-style` (`code.md`) | IMPLEMENTADO |{{MODULE_PACKAGE_ROWS}}
 
 ## Ferramental e portões
 
 | Caminho | O que faz | Estado |
 |---|---|---|
 | `eslint.config.mjs` | Lint único da raiz, `codeStandards()` mais os blocos dos módulos | IMPLEMENTADO |
-| `.github/workflows/ci.yml` | CI em PR e na `main`: `detect` (guardas de bootstrap), lint, formatação, typecheck, testes com cobertura, `pnpm audit`, Semgrep, gitleaks e o agregador `ci-ok` | IMPLEMENTADO |
+| `.github/workflows/ci.yml` | CI em PR e na `main`: `detect` (guardas de bootstrap), lint, formatação, typecheck, testes com cobertura, `pnpm audit`, Semgrep, gitleaks, os jobs dos módulos aplicados (cada um atrás de uma guarda do `detect`) e o agregador `ci-ok` | IMPLEMENTADO |
 | `.github/workflows/ai-review.yml` | Revisão por IA no CI, desligada até a variável `AI_REVIEW_ENABLED` valer `true` | IMPLEMENTADO (desligado) |
 | `.github/scripts/` | `review-verdict.mjs`: transforma a primeira linha do relatório da revisão no resultado do check | IMPLEMENTADO |
-| `.githooks/` | `pre-push` recusa push na `main`; `commit-msg` confere Conventional Commits e o rodapé `Refs:`. Ativados pelo `prepare` | IMPLEMENTADO |
-| `.claude/` | Permissões e servidores MCP aprovados por nome (`settings.json`), hook `hooks/guard.mjs` (também mantém `ls` e `rg` dentro do projeto), leituras do modo autônomo (`scripts/next-check.mjs`: proteção da `main`, aprovadores do brief, conta do agente, aprovação da issue, comentários dos aprovadores, opt-in de merge sem proteção e a conferência do PR antes desse merge), agente `auditor-padroes` com hook de Bash somente leitura, `/next`, `/review`, `/bootstrap`, `/auditar` | IMPLEMENTADO |
-| `.semgrep/` | Regras próprias de SAST, com código de teste anotado | IMPLEMENTADO |
+| `.githooks/` | `pre-push` recusa push na `main` (com o módulo `code-style`, também o `commit-msg`). Ativados pelo `prepare` | IMPLEMENTADO |
+| `.claude/` | Permissões e servidores MCP aprovados por nome (`settings.json`), hook `hooks/guard.mjs` (também mantém `ls` e `rg` dentro do projeto e barra os comandos destrutivos do CLI do Prisma por qualquer caminho, `security.md` §7; numa branch sem o arquivo, o registro dele só deixa passar `git status`, `git pull --ff-only` e `git switch <branch>`), hook `hooks/node-env.mjs` (no início da sessão, põe no `PATH` o Node instalado que atende ao `.nvmrc` e ao `engines`, ou diz o que instalar), leituras do modo autônomo (`scripts/next-check.mjs`: proteção da `main`, aprovadores do brief, conta do agente, aprovação da issue, comentários dos aprovadores, opt-in de merge sem proteção e a conferência do PR antes desse merge), `/next`, `/review`, `/bootstrap`, `/brainstorm` | IMPLEMENTADO |
+| `.semgrep/` | Regras próprias de SAST, rodadas pelo job `semgrep` do CI. O boilerplate as prova contra código anotado no CI dele | IMPLEMENTADO |
+| `.gitleaks.toml` | Configuração do gitleaks: regras padrão, só o manifesto `.boilerplate.json` liberado (`security.md` §5) | IMPLEMENTADO |
 | `scripts/check-doc-refs.mjs` | Falha se um link da documentação aponta para arquivo que não existe | IMPLEMENTADO |
-| `scripts/check-licenses.mjs` | Falha se um pacote instalado tem licença fora de `.github/license-policy.json` (`security.md` §5) | IMPLEMENTADO |
-| `scripts/check-coverage.mjs` | Falha se um app ou pacote com TypeScript não declara `test:coverage` e o piso de 80% no `vitest.config` (`code.md` §9) | IMPLEMENTADO |
+| `scripts/check-licenses.mjs` | Falha se um pacote instalado em qualquer parte do workspace (raiz, `packages/*`, `apps/*`) tem licença fora de `.github/license-policy.json` (`security.md` §5) | IMPLEMENTADO |
 | `scripts/check-unicode.mjs` | Falha se um arquivo de texto tem caractere invisível ou bidirecional (`security.md` §7) | IMPLEMENTADO |
 | `scripts/next-loop.mjs` | Loop do modo autônomo (`pnpm next:loop`): uma sessão `claude -p` por issue, com o teto de tempo e custo do contrato §3.2 (`README.md`, "Rodar o modo autônomo") | IMPLEMENTADO |
 | `.github/renovate.json` | Atualização de dependências, Actions e imagens, sem automerge | IMPLEMENTADO |
@@ -67,11 +67,13 @@ typescript-eslint (regras com tipo) · Prettier · Vitest com `@vitest/coverage-
 ## Como executar
 
 ```
-nvm use                      # Node do .nvmrc
+nvm use                      # Node do .nvmrc (no Claude Code, o hook node-env.mjs já o põe no PATH se estiver instalado)
 corepack enable              # pnpm do packageManager
 pnpm install                 # também ativa os hooks de .githooks/ (script prepare)
-pnpm verify                  # §6: lint, formatação, typecheck, testes, ferramental, docs, Unicode, licenças, piso de cobertura, build
-pnpm test:coverage           # testes com o piso de cobertura
+pnpm dev                     # sobe os apps em desenvolvimento (a validação real do contrato §6 usa)
+pnpm verify                  # §6, o mesmo que o CI: lint, formatação, typecheck, testes com cobertura, ferramental, docs, Unicode, licenças, build
+pnpm test:coverage           # testes com os thresholds de cobertura de cada pacote
+pnpm test:e2e                # testes de navegador e ponta a ponta que um módulo traga (também no verify)
 pnpm format                  # aplica o Prettier
 ```
 

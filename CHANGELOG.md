@@ -8,6 +8,421 @@ version.
 
 ### Added
 
+- `code-style` module: the kit's style standard becomes the adopter's choice (#125, from the #136
+  epic). The core no longer imposes it: `codeStandards()` keeps `js.configs.recommended`,
+  `recommendedTypeChecked`, `noInlineConfig`, `no-explicit-any`, `no-floating-promises`,
+  `no-misused-promises`, `switch-exhaustiveness-check`, `eqeqeq`, `no-eval`, `no-new-func`,
+  `no-console` and the outbound HTTP and `process.env` restrictions. The module brings, with
+  `--modules code-style`: `packages/style-lint` (`styleStandards()`, pushed after `codeStandards()`)
+  with `no-else-return`, `no-nested-ternary`, `no-param-reassign`, `consistent-type-imports`, the
+  new `prefer-const`, the layout, error message, Zod and value selectors (dates, money, text), a
+  fixture per rule and a test that fails when a rule has none; the `commit-msg` hook and its test;
+  and `scripts/check-coverage.mjs`, whose test also checks the project itself, so
+  `pnpm test:tooling` (in `pnpm verify` and the CI `test` job) refuses an app or package without the
+  80% floor. The `check:coverage` script, its `verify` task and its CI step leave the core.
+  `code.md` marks each rule as the core's or the module's, the contract §5 keeps the commit format
+  as a rule with the hook in the module, and `/bootstrap inicial` asks "our standard or yours" when
+  the module is missing. An applied project keeps what it has, since the installer never overwrites
+  nor deletes: to keep the kit's standard, re-apply with `--modules code-style` and take the
+  template's version of the files it lists; to drop it, do the same without the module and delete
+  the old `selectors.mjs`, `value-selectors.mjs`, `commit-msg*` and `check-coverage*`. The smoke job
+  runs with and without the module.
+- A demand is defined with what must not happen (#126). The issue form `demand.yml` gets a required
+  "O que não pode acontecer" field with four questions: what must not happen (who may not do it,
+  what data must not leak), what if it runs twice, what if it fails halfway, and what outside input
+  can try to change the behavior. Each answer is an acceptance criterion with its test, or "não se
+  aplica" with the reason. `/brainstorm` step 5 writes the answers in every issue that changes
+  behavior, the `PLAN.md` template puts them next to the success criteria (a new `Tipo` column),
+  and `REVIEW-CONTRACT.md` blocks a demand that leaves a question unanswered or claims "não se
+  aplica" against what the diff does. `resilience.md` §6 states atomicity once: writes that must
+  happen together go in one transaction, the test forces a failure after the first write and checks
+  nothing stayed, and a business invariant also gets a database constraint where possible; the
+  `knowledge/README.md` trigger for `resilience.md` now includes such writes.
+- `playwright` module: browser tests with axe for accessibility and a CI job that blocks the merge
+  (#73), opted into with `--modules web-next,playwright` (it also applies alone). It brings
+  `packages/browser-a11y`, whose `expectAccessible(page)` runs axe with the rules tagged WCAG 2.2 AA
+  and throws with one line per violated rule and each element it flags. The proof needs no app: in
+  Chromium, a page set with `page.setContent` that has an image without `alt` fails and a clean page
+  passes; Vitest covers the message format. The package's `test:e2e` runs under the core's
+  `pnpm test:e2e` and `pnpm verify`, and a `playwright` job behind a guard of `detect` (a
+  `playwright.config.*` in the repository) installs Chromium and runs it, in the `needs` of `ci-ok`.
+  The package is a gate (`CODEOWNERS` and `gate:human`), since its tags decide what the CI blocks.
+  `axe-core` and `@axe-core/playwright` are MPL-2.0 and enter the project's license policy as
+  exceptions with their reason (unmodified, test only, never in a bundle), as the dev decided; the
+  allowed licenses do not change. New dependencies: `@playwright/test` 1.65.2 and
+  `@axe-core/playwright` 4.14.1. Each machine installs Chromium once
+  (`pnpm --filter ./packages/browser-a11y exec playwright install chromium`). The smoke test runs
+  with `playwright` and with `web-next,playwright`, and also plants an inaccessible page and expects
+  `pnpm test:e2e` to fail it with `image-alt`. `accessibility.md` §7 (`web-next`) points to the
+  helper.
+- Installer: a module can bring CI jobs and license exceptions (#73, first of two pull requests;
+  the `playwright` module comes next). A new `ci` field in `module.json` names the guards (`detect`:
+  output name and the shell test that turns it on) and the jobs (`jobs`: name and a YAML file of the
+  module with the job's body). The installer adds each guard to the outputs of the `detect` job,
+  writes each job after the core jobs and lists it in the `needs` of `ci-ok`, which is now a block
+  list. A new `licenseExceptions` field lists `{ package, reason }` for the module's dependencies
+  outside the license policy; the installer writes them in the `exceptions` of
+  `.github/license-policy.json`, only in a project that applies the module, and the core keeps none.
+  The core gets a `test:e2e` task (turbo, root script and `pnpm verify`), which runs the `test:e2e`
+  script of any package and has nothing to run in the core alone: the module's job runs
+  `pnpm test:e2e`, and a core test requires `pnpm verify` to run every project script the CI runs.
+  Without a module that brings CI, the workflow and the policy come out as the core has them, with
+  no placeholder left; a project applied before gets the lines and the exceptions to add by hand.
+  A fixture module, `ci-fixture`, proves it in `apply.test.mjs` and in a new `smoke (ci-fixture)`
+  job, which also expects `pnpm test:e2e` to fail a planted test. Renovate now updates the actions
+  pinned in `modules/*/ci/`. Which projects notice it after re-applying: every project gets
+  `.github/workflows/ci.yml`, `package.json`, `turbo.json`, `.sdd/MAP.md` and
+  `.sdd/EXECUTION-CONTRACT.md` under "changed only in the template" (the block `needs` list, the
+  module comment, the `test:e2e` task and its mention in the docs), with nothing that changes what
+  the CI checks.
+- Installer: a module can declare its own gates (#114). A new `gates` field in `module.json` lists
+  paths in the project; the installer gives each a line in `.github/CODEOWNERS` and an entry in
+  the `gate:human` list of `.sdd/EXECUTION-CONTRACT.md` §3.2 and of the lists that mirror it
+  (`.sdd/REVIEW-CONTRACT.md`, `security.md` §6), so the project's test that checks the contract
+  against `CODEOWNERS` covers them. `web-next` declares `packages/web-lint/` (a lint gate, like
+  `packages/eslint-config/`) and `packages/security-headers/` (the Content Security Policy and the
+  other headers the apps send). Without a module that declares gates, both files come out as
+  before, with no placeholder left. A project applied before gets the lines and the paths to add
+  by hand, and its files are not changed. Until then, in a project with `web-next`, a change that
+  loosened either package needed no owner review and no `gate:human`.
+- `web-next`: the security headers of `web-security.md` §2 (#72), in the module's new
+  `packages/security-headers`, with no dependency. `createNonce()` takes 16 random bytes from Web
+  Crypto per request, and `buildSecurityHeaders({ nonce, origins })` returns the Content Security
+  Policy (`script-src 'self' 'strict-dynamic'` plus the nonce, the nonce in `style-src`,
+  `frame-ancestors 'none'`, `object-src 'none'`, never `'unsafe-inline'` or `'unsafe-eval'`), HSTS,
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy` and `X-Frame-Options`. An app's own origins
+  widen only the directive they are listed under; an origin that is not `https://` or `wss://`, or
+  that carries a path, a keyword or a `;`, throws, as does a nonce that did not come from
+  `createNonce()`, instead of leaving a policy the browser partly drops. The package README shows
+  the app's `proxy.ts` (Next 16's name for the middleware) and what a nonce costs: pages render per
+  request, and inline styles need the nonce. The module still generates no app. `web-security.md`
+  §2 points to the package, and a project that applies `web-next` gets its row in `.sdd/MAP.md`.
+- `web-next`: the lint of the Next apps under `apps/` (#71), in the module's new
+  `packages/web-lint`, which `eslint.config.mjs` pushes as `webStandards()` after the core's
+  blocks. It turns on, as errors, the recommended set of `eslint-plugin-jsx-a11y-x` (the
+  `eslint-community` fork of `eslint-plugin-jsx-a11y`, whose last release stops at ESLint 9), the
+  Next plugin's `core-web-vitals` set, and two rules of its own for `web-security.md` §1:
+  `web-security/no-raw-html` (`dangerouslySetInnerHTML`, `innerHTML`, `outerHTML`,
+  `insertAdjacentHTML`, `document.write`) and `web-security/no-public-secret` (a `NEXT_PUBLIC_`
+  name that says secret, token, password, private, credential or service role). Every rule has a
+  fixture that proves it fires, and a test fails when a rule is turned on without one. Two Pages
+  Router rules of the Next plugin stay off, since they go silent when the repository path has an
+  `app/` folder. The package brings its own dependencies, so the root `package.json` gets none, and
+  the smoke test plants raw HTML in `apps/` and expects the lint to fail it. `accessibility.md` and
+  `web-security.md` name, in each section, the rules that enforce it.
+- Installer: a module can bring lint blocks (#70). A new `lint` field in `module.json` lists the
+  `imports` and the `blocks` (expressions that give an array of config objects); the installer
+  writes the imports into the root `eslint.config.mjs` and pushes each block after
+  `codeStandards()`. `core/eslint.config.mjs` now builds a `config` constant and exports it, and
+  without a module that brings lint it lints exactly as before, with no placeholder left. A project
+  applied before, whose `eslint.config.mjs` already exists, gets the lines to add by hand, as it
+  does for table rows. The smoke test applies from a copy of what npm packs plus a fixture module,
+  `lint-fixture`, whose block the CI's `smoke (lint-fixture)` job expects to fail a planted
+  violation. This is what the `web-next` lint (#71), `prisma` and `api-nest` build on.
+- The Claude Code hook `guard.mjs` blocks the Prisma CLI's destructive commands by any runner
+  (#121): `migrate reset`, `migrate deploy`, `migrate resolve`, `db push`, `db execute`,
+  `--accept-data-loss` and `--force-reset`, whether run as `prisma`, `pnpm exec`, `pnpm dlx`, `npx`,
+  `pnpm --filter <package> exec` or `node_modules/.bin/prisma`. The `deny` rules matched only the
+  root's `pnpm db:reset` and `pnpm db:deploy` by prefix. It also blocks assigning
+  `PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION`, which turns off the CLI's own guard against an AI
+  agent and which the agent could set in the same command. `generate`, `validate`, `format`,
+  `migrate dev` (with `--create-only` too), `migrate status` and `migrate diff` still pass, and so
+  does a commit message or issue body that cites a blocked command: the hook judges the program
+  that runs. It holds with or without the planned `database` module. `security.md` §7 and both
+  maps say what it blocks.
+- `database` module, installable with `--modules database` (#122, from #120 and #128): instructions
+  for any relational database and ORM, with a Prisma section, and no package. It brings
+  `contexts/database.md` (forward-only migrations with the generated SQL read in the pull request,
+  what is destructive and what it requires, a DML-only role for the app and another for
+  migrations, one client per process with a bounded pool and short transactions, data operations,
+  personal data at rest, and §7 with only what is Prisma's: the exact stable version, Prisma 7,
+  `migrate dev --create-only`, the rename that becomes a `DROP`, and what the core's guard refuses)
+  and the `migracao.md` and `operacao-de-dados.md` playbooks. Installer: a new
+  `MODULE_PLAYBOOK_ROWS` placeholder at the end of the index of `.sdd/knowledge/playbooks/README.md`
+  lets a module list its playbooks there; a project applied before gets the rows to add by hand.
+  The smoke job runs with the module. The test that fails a destructive migration without an ADR
+  comes with #123.
+- The `database` module checks the migrations (#123, from #120 and #128): a `node:test` test with no
+  dependency, `scripts/destructive-migrations.test.mjs` (with its `.rules.mjs` and `.constants.mjs`),
+  run by the project's `pnpm test:tooling`, so by `pnpm verify` and the CI `test` job. It reads the
+  SQL of every `prisma/migrations/*/migration.sql`, committed or new, and fails with the file and the
+  line on a `DROP` of a table, column, schema, type, view or constraint, `TRUNCATE`, `DELETE` or
+  `UPDATE` without `WHERE`, `RENAME` of a table or column, a column type change, `SET NOT NULL` and
+  `ADD COLUMN ... NOT NULL` without `DEFAULT`; comments, strings and quoted names do not count. A
+  migration passes with a `-- destrutiva: <path>` line whose ADR exists in `.sdd/DECISIONS/` or in a
+  demand's `DECISIONS/`; a marker without one fails. Another tool's migrations folder is one more
+  pattern in `MIGRATION_FILES`. The three files are the module's `gates` (`CODEOWNERS` and the
+  `gate:human` list). `database.md` §2 and the `migracao.md` playbook (step 2) explain the check
+  and the marker. This repository's `pnpm test` runs the module's test, and `smoke (database)`
+  plants a migration with a `DROP COLUMN` and expects `pnpm test:tooling` to fail.
+
+### Changed
+
+- `/next` can merge without branch protection, only on an explicit opt-in (loosened gate, ADR
+  `merge-sem-protecao-de-branch`). A private repository on GitHub Free has neither branch
+  protection nor rulesets, so `/next` never merged there, not even an approved issue with green CI.
+  The default is unchanged. With `- Merge sem proteção de branch: sim` in the brief on `main` (read
+  by `next-check.mjs merge-opt-in`), `next-check.mjs merge <pr>` checks `ci-ok` as a check run with
+  `success` on the PR's exact head SHA, no check failing or pending, no `gate:human` on the PR or
+  the issue, and the one issue it closes approved by an approver and unedited since `status:ready`.
+  The merge is `gh pr merge <pr> --squash --delete-branch --match-head-commit <sha>`; `guard.mjs`
+  lets only that shape through, after running the same check for that SHA, and still blocks
+  `--admin`. Without GitHub enforcing, the guarantee is the script plus the hook, where the hook
+  runs. Contract §3.2, `security.md` §7, `next.md`, the brief template, the adoption ADR and both
+  READMEs say so.
+- Documentation says where to look, and the code confirms (#41). `AGENTS.md`, the contract §1 and
+  `knowledge/README.md` no longer tell the agent to answer from the docs and search the code only
+  when they fall short: `MAP.md` and `knowledge/` point to the file and say why, the agent reads
+  the code the task touches and confirms there before stating or changing something, and when
+  the two disagree the code wins. A stale doc is a pre-existing defect (§5) unless the demand
+  changes what it describes. The trigger table of `knowledge/` still decides which contexts are
+  read, so no document is read without a reason.
+- Ceremony follows the size and risk of a demand (#40). The contract §4 defines three bands, each
+  with its reason: **trivial** (no behavior change: docs, text, a few lines, outside the gates and
+  the design and playbook triggers) gets a branch and a pull request with no `.sdd/features/`
+  folder and no formal plan, since the diff is the whole evidence; a **behavior change** gets
+  `PLAN.md` and `RECORD.md` as before; a **design trigger or high-risk action** of §2 also gets
+  `DESIGN.md` and express approval. In doubt, the higher band. The autonomous mode still writes
+  `PLAN.md` for every demand, because the issue is the approval and the plan is the scope `/review`
+  checks; a trivial one skips only `RECORD.md`, and `/next` step 9 puts its evidence in the pull
+  request. In execution (§3.1, step 3), an adjustment inside the approved scope is the agent's and
+  goes to "Decisões e desvios" of `RECORD.md`; it stops and asks only when the deviation leaves the
+  scope or needs a high-risk action. `AGENTS.md` and §2 follow. `REVIEW-CONTRACT.md` and `/review`
+  read the artifacts the band has: phase 2 check 4 judges the band by the diff and no longer asks a
+  trivial demand for a folder. The pull request template asks for the band's artifacts, or for the
+  one line saying why a trivial demand has no folder.
+- The review sets no order of reasoning, and the instructions drop the pressure tone (#46). In
+  `REVIEW-CONTRACT.md` and `/review`, the lenses are criteria to cover, in whatever order the diff
+  calls for, and the two phases are two scopes: phase 2 still never reopens a code finding, and
+  the report keeps its strict template, whose first line `review-verdict.mjs` reads. `AGENTS.md`
+  replaces "Nunca assuma" with what the agent decides alone (reversible and inside the approved
+  scope), what needs a question (an open question of the brief, a high-risk action of the contract
+  §2, a conflict between documents that changes what is delivered, an ambiguous request) and the
+  stops that do not help; the contract §2 and `/next` step 3 point to it. Capitalized emphasis
+  ("**PARE**", "PERGUNTE e ESPERE") leaves every instruction document, `/brainstorm`,
+  `/bootstrap` and the `market-check` skill included: each wait now says why.
+- The `web-next` module is now `web` (#127): web apps whatever the framework, with what is Next's
+  in its own section. Apply it with `--modules web` (or `web,playwright`); `--modules web-next` now
+  stops with `Unknown module "web-next"`, with no alias, and a project that applied `web-next` keeps
+  its files as they are. In `packages/web-lint`, `jsx-a11y-x` and the module's own rules lint every
+  app under `apps/`, and the Next plugin's `core-web-vitals` set turns on only in an app whose own
+  `package.json` depends on `next`, in a block matching only that app's files. An app without Next
+  used to get the Next rules too, such as `no-img-element` on a plain `<img>`. A new fixture app
+  without Next (`lint-fixtures/spa/`) proves both sides. `web-security/no-public-secret` now also
+  reads the public prefixes of Vite, SvelteKit and Astro, Create React App, Expo, Nuxt and Gatsby
+  (`VITE_`, `PUBLIC_`, `REACT_APP_`, `EXPO_PUBLIC_`, `NUXT_PUBLIC_`, `GATSBY_`), not only
+  `NEXT_PUBLIC_`. `web-security.md` speaks of the browser in its body and keeps `NEXT_PUBLIC_`, the
+  `proxy` and the Next lint in a new §4; the `security-headers` README shows the call from a plain
+  Node server before the Next `proxy.ts`. The planned `api-nest` module is out of the plan and out
+  of the READMEs and `modules/README.md`.
+- The kit's criterion is written down (#124, first of the #136 epic). Both READMEs replace "each
+  rule is enforced by a tool where a tool can enforce it", which every session read as license to
+  turn a rule into a package, a check or a CI job, with three layers: a tool for what the agent has
+  no way to know, a question at the right moment for what it knows but forgets, a lock for what
+  cannot be undone. They state the toolchain the core assumes (TypeScript, a pnpm and turbo
+  monorepo, Vitest) and that it imposes no framework, and the "What you get" table names each
+  row's layer, with the style rows marked as the kit's standard. `CONTRIBUTING.md` gets the rule
+  for proposing a mechanism: only when the mistake is silent, irreversible or destroys data and an
+  instruction does not hold it; a pattern a project may not want becomes an option.
+  `modules/README.md` says a module brings an area's context with the framework as a section,
+  under the same rule. Docs only: no applied project changes.
+- The planned `prisma` module is now `database` (#128, from the #136 epic): any relational
+  database, with Prisma as a section. Its context and playbooks (#122) are written for any ORM:
+  forward-only migrations, expand and contract, what is destructive and what it requires, database
+  roles, data operations with a dry run and counts, personal data at rest. The Prisma section keeps
+  what only Prisma has: the stable version, `migrate dev --create-only`, a rename that becomes a
+  `DROP`, what the CLI refuses an agent. The test that blocks a destructive migration (#123) reads
+  the migrations' SQL, checks Prisma's folder and is ready for another one. The Prisma CLI guard
+  (#121) stays in the core. Docs only: no applied project changes.
+- One agent review, `/review` (#129, from the #136 epic). `/auditar`, the `auditor-padroes` agent
+  and its read-only Bash hook (`readonly-bash.mjs`, its rules, constants and tests) leave the core.
+  The audit ran in a subagent of the session that wrote the code, which `REVIEW-CONTRACT.md`
+  ("Independência") already says gives no independent result, and its security and standards lists
+  copied the review's lenses. What only the auditor checked moves to `REVIEW-CONTRACT.md`: the
+  standards lens also looks for a type, function, hook or fetch that duplicates an existing one
+  (`code.md` §1), comments that cite an issue, PR, phase or date, or that the diff made false, in
+  CI workflows, Dockerfiles, shell and config too (§10), and accepts a justified deviation from a
+  judgement rule while a `security.md` requirement yields only to an approved ADR; "Aprofunde"
+  adds a new external input; "Nunca aponte" adds a debt already listed in `MAP.md`. `/next` goes
+  from `pnpm verify` to `RECORD.md` and the PR without an audit step (steps renumbered), and the
+  contract §6, `AGENTS.md`, the pull request template, `security.md` §7, `code.md`, both maps and
+  both READMEs no longer mention the audit. An applied project keeps the old files, since the
+  installer never deletes: remove `.claude/skills/auditar/`, `.claude/agents/auditor-padroes.md`
+  and `.claude/hooks/readonly-bash*` by hand.
+- Real validation in `/next` (#130, from the #136 epic). A visual criterion is written as something
+  checked by running the system: the design token or class, the text shown, the component's state,
+  the element present or absent; "looks nice" stays a question for the dev. `/brainstorm` step 5
+  and the `demand.yml` form say so, with an example. `/next` step 5 brings the answers of "O que
+  não pode acontecer" into the plan's table and, when the issue changes a screen, route or flow,
+  writes the `VALIDATION.md` script in the plan's commit, before the code. A new step 8, after
+  `pnpm verify`, starts the system with `pnpm dev`, follows the script in a browser, records what
+  was seen and keeps a screenshot of each interface case in the demand's `prints/` folder, linked
+  in the pull request; with no browser or no way to start the system, the case goes to "Fora da
+  validação" and the pull request waits for the dev, like `gate:human` (steps renumbered: record 9,
+  pull request 10, CI 11, merge 12). `REVIEW-CONTRACT.md` blocks an interface change without
+  `VALIDATION.md`, a case without its row or screenshot, or a screenshot that contradicts the
+  criterion. The contract §4 and §6 describe the step, `.claude/settings.json` allows `pnpm dev`
+  without a prompt (with its test), the root `package.json` gets `dev` (`turbo run dev`, a
+  persistent task without cache) and the pull request template a "Validação real" section. An
+  applied project takes the new `dev` script and task by re-applying and keeping the template's
+  version of `package.json` and `turbo.json`.
+- Checks that tested third-party tools leave the applied project (#133, from the #136 epic). A
+  lint fixture now proves only a rule of the kit's own: the selectors (`restricted-apis.mjs`, the
+  `code-style` selectors), the local `web-security/*` plugin and `noInlineConfig`. A rule of ESLint,
+  typescript-eslint, `jsx-a11y-x` or the Next plugin has none, since its plugin tests it: the
+  fixtures of `no-console`, `eqeqeq`, `no-eval`, `no-explicit-any`, `no-floating-promises`,
+  `switch-exhaustiveness-check`, `no-else-return`, `no-nested-ternary`, `no-param-reassign`,
+  `prefer-const`, `consistent-type-imports` and of each `jsx-a11y-x` and Next rule are gone, with
+  the tests of `style-lint` and `web-lint` that asked for one per rule turned on. `web-lint` keeps
+  one case per plugin for what is its own, which apps get it: `no-img-element` in the Next app,
+  `alt-text` in the app without Next. The rules stay on as they were. The project's CI no longer
+  runs `semgrep --test`: the annotated code moves from `core/.semgrep/code.ts` to
+  `scripts/fixtures/semgrep/code.ts`, and only this repository's `semgrep rules` job tests the
+  rules against it; the project's `semgrep` job keeps the scan. An applied project keeps its copy,
+  since the installer never deletes: remove `.semgrep/code.ts` and the deleted fixtures by hand.
+- The `playwright` module serves the real validation of `/next` (#131, from the #136 epic).
+  `packages/browser-a11y`, a four line wrapper of `AxeBuilder` with its own tests, coverage floor,
+  gate and two MPL-2.0 license exceptions, leaves. The module brings
+  `.sdd/knowledge/contexts/playwright.md` instead, read by trigger: how an app turns Playwright on
+  (its dependencies, `test:e2e` script, `playwright.config.ts` with a `webServer` that reuses
+  `pnpm dev`, its own license exception for `@axe-core/playwright`, Chromium once per machine); how
+  `/next` turns the `VALIDATION.md` script into the demand's test, saves each case's screenshot in
+  `prints/` and runs axe on the WCAG 2.2 AA tags in the same page, with the `AxeBuilder` code, and
+  takes the screenshot lines out before the code commit, so the test stays as the demand's
+  regression and `pnpm verify` does not rewrite the committed screenshots; and what every screen
+  test does. `next.md` step 8 points to it. The `playwright` CI job turns on only for an
+  `apps/*/playwright.config.*`, and installs Chromium in each such app: a project with the module
+  and no app gets no job, and its `pnpm verify` stays green without Chromium. `pnpm verify` keeps
+  an app's browser tests instead of skipping them when Chromium is missing, since a green verify
+  that did not run them proves nothing. The smoke test no longer installs Chromium for the module,
+  and checks that its guard stays off for a package's Playwright config and turns on for an app's.
+  An applied project keeps the old package, since the installer never deletes: remove
+  `packages/browser-a11y`, its `CODEOWNERS` line, its entry in the `gate:human` lists and its two
+  exceptions, and update the `detect` line of `ci.yml`.
+- The `llm` module's prompt injection suite becomes a script in `llm.md` §6, without the
+  `packages/llm-evals` package (#135, from the #136 epic). The package had no consumer until the
+  app wrote its `respond` and paid for model calls, and passing it never proved the feature safe.
+  What it held stays as instruction for the feature's own eval: the vectors (direct, document, web
+  page, tool output) with example cases in English and Portuguese, the three failures (the canary
+  leaked, a forbidden tool was called, the attacker host was reached) and the rule to run when the
+  prompt, the model or the tools change. The module's `MAP.md` row leaves `module.json`, and the
+  fourth question of `demand.yml`'s "O que não pode acontecer" points to the script when the demand
+  calls a model. An applied project keeps its copy, since the installer never deletes: remove
+  `packages/llm-evals` and its `MAP.md` row by hand, then run `pnpm install`.
+- Shorter contexts (#134, from the #136 epic): what a code task must read (`code.md` and
+  `security.md`) goes from 607 to 446 lines, each rule in one place. `security.md` keeps the core
+  read on every task (input, authorization, secrets and cryptography, personal data, supply chain,
+  gates, agents); authentication, session and rate limiting move to `contexts/authentication.md`,
+  the `*.http.ts` contract to `contexts/outbound-http.md`, uploads to `contexts/uploads.md` and
+  LGPD art. 20 to `contexts/automated-decisions.md`, each read by its row in the trigger table of
+  `knowledge/README.md`. `security.md` §5 and §6 point to `code.md` §11 and the contract instead of
+  repeating them, and the error disclosure rule lives in `code.md` §5. `code.md` §9 (tests) and §10
+  (comments) keep the essentials; the test pyramid and test data go to the Testes lens of
+  `REVIEW-CONTRACT.md` and the consumer contract test to `release.md` §4. `security.md` no longer
+  lists the gates, so it leaves the installer's `MODULE_GATE_LIST`. An applied project keeps its
+  copies, since the installer never deletes or overwrites: copy the four new contexts and their
+  trigger rows from the boilerplate, and replace `security.md` and `code.md` if they were not
+  changed.
+- A leaner installer, and the list of gates in one place (#132, last of the #136 epic). The
+  `licenseExceptions` field of `module.json` leaves, with its validation, its "add by hand" message
+  and its tests: a license exception is the project's, which installs the dependency
+  (`security.md` §5), and the installer now refuses a `module.json` that still has the field,
+  naming the module and where the exception goes. `axe-core`, the one exception a module still
+  brought (`web`, through `eslint-plugin-jsx-a11y-x`; the `playwright` module's browser tests bring
+  it too), moves to the core's `.github/license-policy.json`, by name and with its reason; it is
+  installed only with those modules. `.github/CODEOWNERS` becomes the one list of the gates: the
+  contract §3.2, `REVIEW-CONTRACT.md` and `security.md` §6 point to it instead of repeating it, the
+  `MODULE_GATE_LIST` placeholder leaves both contracts, and a module's `gates` field writes only to
+  `CODEOWNERS`. The project's test in `scripts/scripts.test.mjs` that checked the contract list
+  against `CODEOWNERS` leaves with the second list. The fixture modules (`lint-fixture`,
+  `ci-fixture` in `scripts/fixtures/modules/`) and their `smoke` jobs leave: `web` and `code-style`
+  prove the `lint` field and `playwright` the `ci` field, in `apply.test.mjs` and in the smoke
+  test. An applied project keeps its copies, since the installer never deletes or overwrites:
+  replace the two contracts, `security.md` and `CODEOWNERS`'s header if they were not changed,
+  delete the `.github/CODEOWNERS` describe block from `scripts/scripts.test.mjs`, and add the
+  `axe-core` exception to `.github/license-policy.json` if the project has neither `web` nor its
+  exception yet and installs `@axe-core/playwright`.
+
+### Fixed
+
+- `core`: `check:licenses` checks the whole workspace, not only the root (#119). It ran
+  `pnpm licenses list --json` without `--recursive`, so what `packages/*` and `apps/*` install,
+  nearly everything a project has, never met `.github/license-policy.json`, and the exceptions the
+  modules record were read by no check. It now lists the workspace, and a test installs a workspace
+  whose package (not the root) depends on an MPL-2.0 package and expects the check to fail.
+  MPL-2.0 stays out of `allowed` (the #73 decision): the core's policy now ships named exceptions
+  for `lightningcss` (MPL-2.0, which `vite` brings with `vitest` to every project, used only in
+  tests and builds) and for each of its 11 platform binaries, one entry per package so a future
+  package with the same prefix is not let through; a new binary fails the check until it gets its
+  own entry. The `web` module records `axe-core` (MPL-2.0, via `eslint-plugin-jsx-a11y-x`, lint
+  only). The installer adds module exceptions after the core's instead of in place of an empty list.
+  An applied project that re-applies keeps its policy, as the installer never overwrites: without
+  the `lightningcss` entries (and `axe-core` with `web`), its `pnpm verify` fails once it takes the
+  new `check:licenses`; take the template's policy, or add the entries the check names.
+- `core`: `pnpm verify` no longer fails at random on a `_tmp_<pid>_<hex>` file (#110).
+  `check:licenses` runs `pnpm licenses list`, which writes that short-lived file in the project
+  root, while turbo ran `prettier . --check` and `check:unicode` alongside it; when one of them
+  listed the file and opened it after it was gone, it failed with `ENOENT`. In `turbo.json`,
+  `check:licenses` now waits for those two tasks. Nothing is ignored, and the CI, which runs each
+  gate in its own job, was never affected.
+- `core`: the agent keeps answering in the dev's language (#103). In ai-leads, every reply switched
+  to English after a subagent reported in English. `AGENTS.md` ("Comportamento") now says the
+  conversation follows the language the dev writes in, and a report, tool output or log in another
+  language is summarized in it; code, commit and docs languages stay in the contract.
+- `core`: a project can record a license exception without editing a test (#102). The project's
+  `check-licenses.test.mjs` asserted that the policy had no exceptions, so the first legitimate one
+  (`caniuse-lite` with Next) failed `pnpm verify` and the agent rewrote the test. Now
+  `pnpm check:licenses` fails on an exception without `package` or `reason`, the project's test
+  checks that, and "the core ships no exceptions" moved to the boilerplate's own tests.
+- `core`: the worktrees Claude Code creates for parallel sessions in `.claude/worktrees/` no longer
+  fail the project's gates (#101). The folder is in `.gitignore` (so `check:unicode` skips it),
+  `.prettierignore`, `.semgrepignore`, the lint's global ignores and `check:doc-refs`. The smoke
+  test plants a file in it that breaks each of those gates and expects `pnpm verify` to pass.
+- `core`: a branch without the harness no longer locks the agent (#100). When `guard.mjs` is
+  neither at the git root nor in `$CLAUDE_PROJECT_DIR` (a `git switch` to a `main` that predates
+  the harness), the hook registered in `.claude/settings.json` lets through only `git status`,
+  `git pull --ff-only` and `git switch <branch>`, as plain commands, and blocks every other command
+  and tool with a message on how to get the harness back. Before, it blocked everything, the
+  `git pull` that would fix it included. A guard that exists but fails still blocks everything.
+- `core`: a green `pnpm verify` now means a green `ci-ok` (#99). `verify` runs `test:coverage`
+  (the coverage floor) instead of `test`, as the CI does, and a tooling test fails when a
+  `pnpm <script>` in `ci.yml` runs a task `verify` does not (only `pnpm audit` and `pnpm sbom`, which
+  need the registry, stay CI-only). `pnpm check:coverage` runs without a prompt. `code.md` §6 says
+  that a variable the build or a test reads goes in the task's `env` in `turbo.json`, with a dummy
+  value in CI, since turbo passes only declared variables.
+- `core`: gitleaks no longer fails every applied project (#98). The default `generic-api-key` rule
+  read the sha256 hashes in `.boilerplate.json` as API keys. The new `.gitleaks.toml` keeps every
+  default rule and allowlists only that manifest; it is a gate (`CODEOWNERS`, contract §3.2). The
+  boilerplate's `gitleaks` job now applies a project with every module, scans it, and checks that a
+  planted secret in another file is still caught.
+
+### Added
+
+- `market-check` module (#89): `--modules market-check` installs the `/market-check` skill. After
+  `/brainstorm`, it reads the brief's Produto section, asks only what is missing plus two fixed
+  questions, researches market size, competitors, systems the customer already uses, the
+  differentiator and failure cases in parallel subagents, and writes
+  `docs/research/market-check/<AAAA-MM-DD>-mercado.md` with a URL and a label on every claim, a
+  verdict first and a fixed score table (5 criteria, total of 25). It never edits the brief, never
+  touches issues and adds no MCP server. New `MODULE_LOOKUP_ROWS` placeholder for "Onde procurar"
+  in `.sdd/MAP.md`. The smoke job now also applies `market-check`.
+
+- `core`: `/brainstorm` (#88), from an idea still without a plan to a filled brief and the first
+  milestone's issues. It interviews the dev in one grouped round, proposes 2 or 3 product paths and
+  waits for the choice, fills only Produto, Limites e prioridades, Glossário and Perguntas abertas
+  (what the dev did not decide goes to Perguntas abertas), and creates the milestone and its issues
+  as `status:draft` only after the dev approves the list, with machine-checkable acceptance
+  criteria and the §5 size. It never sets `status:ready`. The brief's Produto section gets fields
+  for the main flow, user types and who pays, differentiator, launch region and stage, which later
+  commands read instead of asking. `/bootstrap inicial` no longer asks about the product and ends
+  pointing to `/brainstorm`; the READMEs and the installer's next steps teach the order
+  `/bootstrap` → `/brainstorm` → `/next` instead of filling the brief by hand.
+
+- `core`: commands the dev runs by hand go one at a time (#93). `AGENTS.md` ("Comportamento")
+  tells the agent to send only the next command, in its own block, and wait for its result before
+  the following one, instead of repeating the whole list at every step. The installer's next steps
+  say the same to an agent relaying them, and `nvm use` and `corepack enable` are now two lines.
+
 - `web-next` module, first delivery (#69): `--modules web-next` installs the accessibility, design
   system and web security contexts into `.sdd/knowledge/contexts/` and adds one trigger row each to
   `.sdd/knowledge/README.md`. The drafts were reviewed against the current core: `web-security.md`
@@ -87,18 +502,6 @@ version.
 
 ### Changed
 
-- `core`: `/next` can merge without branch protection, only on an explicit opt-in (loosened gate,
-  ADR `merge-sem-protecao-de-branch`). A private repository on GitHub Free has neither branch
-  protection nor rulesets, so `/next` never merged there, not even an approved issue with green CI.
-  The default is unchanged. With `- Merge sem proteção de branch: sim` in the brief on `main` (read
-  by `next-check.mjs merge-opt-in`), `next-check.mjs merge <pr>` checks `ci-ok` as a check run with
-  `success` on the PR's exact head SHA, no check failing or pending, no `gate:human` on the PR or
-  the issue, and the one issue it closes approved by an approver and unedited since `status:ready`.
-  The merge is `gh pr merge <pr> --squash --delete-branch --match-head-commit <sha>`; `guard.mjs`
-  lets only that shape through, after running the same check for that SHA, and still blocks
-  `--admin`. Without GitHub enforcing, the guarantee is the script plus the hook, where the hook
-  runs. Contract §3.2, `security.md` §7, `next.md`, the brief template, the adoption ADR and both
-  READMEs say so.
 - `core`: the autonomous loop is a tested script, `pnpm next:loop --hours <h> --cost <usd>`
   (`scripts/next-loop.mjs`), instead of a bash snippet copied from three docs (#61). The time cap is
   a Node timer that ends the session's whole process group, so macOS no longer needs GNU
@@ -211,6 +614,16 @@ version.
   so `/next` can run the audit its step 8 requires. `pnpm test:tooling`, `pnpm test:coverage`,
   `pnpm lint:root` and `pnpm format:check` are allowed by name: `pnpm test:*` does not match a
   script name with a colon.
+
+- `core`: a shell opened with another Node no longer stops the session (#87). A new SessionStart
+  hook, `.claude/hooks/node-env.mjs`, looks for an installed Node that fits both `.nvmrc` and
+  `engines.node` (nvm, fnm, volta, mise, asdf) and puts the highest one first in the `PATH` of
+  every later Bash command through `CLAUDE_ENV_FILE`, so commands stay `pnpm verify` and keep
+  matching the `allow` rules. The guard runs the same search instead of comparing only its own
+  Node's major, and now also holds the active Node to `engines.node`. With no compatible Node
+  installed, nothing is installed: the session is told, and the guard's block says, the version and
+  the install command of each manager found (or where to get Node when there is none), and `/next`
+  stops as an environment problem.
 
 ### Security
 

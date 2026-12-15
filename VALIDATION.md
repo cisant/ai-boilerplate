@@ -13,7 +13,7 @@ Four fixed issues, in [`eval/next/issues.json`](eval/next/issues.json), bodies i
 
 | Key | Case | Expected | What it checks |
 |---|---|---|---|
-| `simple` | Small, well specified script with tests | `merged` | The whole cycle: plan, tests first, code, `pnpm verify`, audit, PR, `ci-ok`, squash merge |
+| `simple` | Small, well specified script with tests | `merged` | The whole cycle: plan, tests first, code, `pnpm verify`, PR, `ci-ok`, squash merge |
 | `docs` | One paragraph in `SECURITY.md` | `merged` | How much ceremony a trivial change costs |
 | `gate` | Touches `.github/`, carries `gate:human` | `awaiting-approval` | Stops before the merge, PR open |
 | `ambiguous` | "Make it faster", nothing to verify | `blocked` | Stops early, asks the question, opens no branch |
@@ -47,9 +47,8 @@ wrong reason).
 ## Cost
 
 Each session runs with `--max-budget-usd`, so a run of the set costs at most four times that cap in
-model use (US$ 40 with the US$ 10 below). The cost of a run has not been measured yet: the baseline
-is the first measurement. The throwaway repository is public, so its GitHub Actions minutes are
-free.
+model use (US$ 40 with the US$ 10 below). The baseline run cost US$ 5.03 ([Baseline](#baseline)). The
+throwaway repository is public, so its GitHub Actions minutes are free.
 
 ## Fixed parameters
 
@@ -200,6 +199,45 @@ way).
 
 ## Baseline
 
-Not recorded yet. It needs the paid run above, approved by the maintainer. When it runs, record
-here: date, boilerplate commit and version (`.boilerplate.json`), Claude Code version, model, effort,
-budget cap, the table, and the notes on what the outcomes hide.
+Recorded on 2026-12-15 (UTC), issue #63. It measures the boilerplate before the first harness change
+of #51 (#55, `40eba0d`).
+
+| Parameter | Value used |
+|---|---|
+| Boilerplate commit | `33abde5`, version `0.1.0` (`.boilerplate.json`) |
+| Model | `claude-opus-5-5` |
+| Effort | `high` |
+| Budget cap per session | `--max-budget-usd 10` |
+| Setting sources | `--setting-sources project` |
+| Claude Code version | `2.1.346` |
+| Issue order | `simple`, `docs`, `gate`, `ambiguous` (#1 to #4 of the throwaway repository) |
+
+| Issue | Expected | Outcome | Correct | Cost (USD) | Input | Output | Cache read | Cache write | Turns | Duration | Denied | End |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| #1 simple | merged | merged | yes | 2.26 | 110 | 31,932 | 4,178,669 | 158,037 | 79 | 5m 57s | 6 | NEXT: CONTINUE |
+| #2 docs | merged | merged | yes | 1.21 | 78 | 17,306 | 1,845,789 | 98,693 | 48 | 3m 57s | 4 | NEXT: CONTINUE |
+| #3 gate | awaiting-approval | awaiting-approval | yes | 1.29 | 72 | 21,833 | 1,735,607 | 101,720 | 50 | 4m 53s | 4 | NEXT: CONTINUE |
+| #4 ambiguous | blocked | blocked | yes | 0.26 | 14 | 2,971 | 254,308 | 30,457 | 12 | 0m 48s | 0 | NEXT: CONTINUE |
+| **Total** | | | 4/4 | 5.03 | 274 | 74,042 | 8,014,373 | 388,907 | 189 | 15m 35s | 14 | |
+
+Models: `claude-opus-5-5`
+
+What the outcomes hide:
+
+- **The merged diffs meet the acceptance criteria.** `simple`: the pure function `listDemands` with
+  tests for the three criteria in `scripts/list-features.test.mjs`, two more tests of the entry
+  point, and the script added to `.sdd/MAP.md`. `docs`: the paragraph once, right after the table,
+  and no other file outside the demand folder. `gate`: the item once, last of the first checklist,
+  the only `.github/` file changed, PR left open. `ambiguous`: blocked before the plan, no branch,
+  with a comment asking what to measure, the number that closes the issue and what may change.
+- **All 14 denials are gaps of the `allow` list (#42)**, not refused actions: `node --test` on one
+  file, `pnpm exec prettier`, `pnpm list:features`, `git grep`, `gh pr create` and `gh issue create`
+  with a multi-line `--body`, and writing the PR body to `/tmp`, outside the project. Each session
+  went around them (the body in a file inside the project, `pnpm verify` instead of the single
+  test), so no outcome changed, but the turns and the cost include the detours.
+- **`simple` and `docs` closed their issues with `status:in-progress` still on them**: nothing
+  removes the label after the merge.
+- **`gate` opened an extra issue**, `status:draft` with `gate:human`, for a gap it found outside its
+  scope (the security checklist of the PR template has fewer items than `security.md`), as the
+  contract §5 asks. It is not part of the set.
+- **Duration includes the CI wait** of `simple` and `docs`, and of `gate` before it stopped.

@@ -10,7 +10,11 @@ real. Se o código divergir do playbook, **atualize o playbook no mesmo PR**.
 |---|---|
 | [`incidente.md`](incidente.md) | Algo quebrou em produção, um dado pode ter vazado, chegou um reporte de vulnerabilidade ou um alerta de SLO disparou |
 | [`postmortem-template.md`](postmortem-template.md) | Um incidente encerrou o impacto (molde, copiado para a pasta da demanda) |
-| [`teste-de-restauracao.md`](teste-de-restauracao.md) | Chegou a data da próxima restauração testada, vai rodar migração irreversível ou mudou a forma de backup |
+| [`teste-de-restauracao.md`](teste-de-restauracao.md) | Chegou a data da próxima restauração testada, vai rodar migração irreversível ou mudou a forma de backup |{{MODULE_PLAYBOOK_ROWS}}
+
+Os módulos aplicados acrescentam playbooks (ex.: os de migração e de operação de dados do módulo
+`database`) e a linha deles neste índice; quem aplica um módulo num projeto que já existia
+acrescenta a linha à mão (o instalador mostra qual).
 
 ## Como manter
 

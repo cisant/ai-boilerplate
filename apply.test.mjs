@@ -7,20 +7,29 @@ import { dirname, join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { FILE_STATES, MANIFEST_FILE } from './apply.constants.mjs';
+import { FILE_STATES, MANIFEST_FILE, MODULE_GATE_OWNERS } from './apply.constants.mjs';
 import { parseApprovers } from './core/.claude/scripts/next-check.rules.mjs';
 import {
+  ciToAddByHand,
   classifyFile,
+  collectModuleCi,
+  collectModuleGates,
+  collectModuleLint,
   collectModuleRows,
   destinationPath,
   displayTarget,
   fillPlaceholders,
+  gateOwnerLines,
+  gatesToAddByHand,
   hashToRecord,
+  lintToAddByHand,
   parseArguments,
   placeholderValues,
+  refuseLicenseExceptions,
   resolveSettings,
   rowsToAddByHand,
 } from './apply.rules.mjs';
+import { copyBoilerplate } from './scripts/boilerplate-copy.mjs';
 
 const APPLY = join(dirname(fileURLToPath(import.meta.url)), 'apply.mjs');
 
@@ -37,6 +46,12 @@ const writeManifest = (target, manifest) =>
 const TEMPLATE = 'template-now';
 const APPLIED = 'template-then';
 const PROJECT = 'project-edit';
+
+// Where a module's gates land: CODEOWNERS, the one list of the gates
+const GATE_FILE = MODULE_GATE_OWNERS.file;
+
+const LICENSE_POLICY = '.github/license-policy.json';
+const readCore = (path) => readFileSync(join(dirname(APPLY), 'core', path), 'utf8');
 
 describe('apply rules', () => {
   test('parses options and the module list', () => {
@@ -74,7 +89,7 @@ describe('apply rules', () => {
     const settings = resolveSettings({
       options: { target: 'x', modules: ['nope'], dryRun: false },
       targetName: 'app',
-      availableModules: ['web-next'],
+      availableModules: ['web'],
     });
     assert.match(settings.error, /Unknown module "nope"/);
   });
@@ -115,9 +130,11 @@ describe('module rows', () => {
     assert.deepEqual(collected.rows, {
       MODULE_CONTEXT_ROWS: ['| a |', '| b |'],
       MODULE_PACKAGE_ROWS: ['| p |'],
+      MODULE_LOOKUP_ROWS: [],
       MODULE_LIMIT_ROWS: [],
       MODULE_COST_ROWS: [],
       MODULE_RETENTION_ROWS: [],
+      MODULE_PLAYBOOK_ROWS: [],
     });
   });
 
@@ -131,7 +148,7 @@ describe('module rows', () => {
       settings,
       version: '1',
       date: '2026-01-01',
-      moduleRows: { MODULE_CONTEXT_ROWS: ['| a |', '| b |'], MODULE_PACKAGE_ROWS: [] },
+      moduleLines: { MODULE_CONTEXT_ROWS: ['| a |', '| b |'], MODULE_PACKAGE_ROWS: [] },
     });
     assert.equal(fillPlaceholders({ text: '| last |{{MODULE_CONTEXT_ROWS}}\n', values }), '| last |\n| a |\n| b |\n');
     assert.equal(fillPlaceholders({ text: '| last |{{MODULE_PACKAGE_ROWS}}\n', values }), '| last |\n');
@@ -142,6 +159,142 @@ describe('module rows', () => {
     assert.deepEqual(rowsToAddByHand({ moduleRows, existingPaths: ['.sdd/MAP.md', 'AGENTS.md'] }), [
       { file: '.sdd/MAP.md', rows: ['| p |'] },
     ]);
+  });
+});
+
+describe('module lint', () => {
+  test('merges the imports and pushes each block after codeStandards()', () => {
+    const collected = collectModuleLint([
+      { module: 'a', manifest: { lint: { imports: ["import { a } from './a.mjs';"], blocks: ['a()'] } } },
+      { module: 'b', manifest: { rows: {} } },
+      { module: 'c', manifest: { lint: { blocks: ['c({ strict: true })'] } } },
+    ]);
+    assert.deepEqual(collected.lines, {
+      MODULE_LINT_IMPORTS: ["import { a } from './a.mjs';"],
+      MODULE_LINT_BLOCKS: ['config.push(...a());', 'config.push(...c({ strict: true }));'],
+    });
+  });
+
+  test('rejects a lint field the installer does not know', () => {
+    const collected = collectModuleLint([{ module: 'a', manifest: { lint: { rules: ['x'] } } }]);
+    assert.match(collected.error, /Module "a" has lint field "rules"/);
+  });
+
+  test('lists the lint an eslint.config.mjs that already existed did not get', () => {
+    const moduleLint = { MODULE_LINT_IMPORTS: ['import a;'], MODULE_LINT_BLOCKS: ['config.push(...a());'] };
+    assert.deepEqual(lintToAddByHand({ moduleLint, existingPaths: ['eslint.config.mjs'] }), [
+      { file: 'eslint.config.mjs', lines: ['import a;', 'config.push(...a());'] },
+    ]);
+    assert.deepEqual(lintToAddByHand({ moduleLint, existingPaths: ['AGENTS.md'] }), []);
+    const noLint = { MODULE_LINT_IMPORTS: [], MODULE_LINT_BLOCKS: [] };
+    assert.deepEqual(lintToAddByHand({ moduleLint: noLint, existingPaths: ['eslint.config.mjs'] }), []);
+  });
+});
+
+describe('module CI', () => {
+  test('adds each guard to detect, each job after the core ones and each job to the needs of ci-ok', () => {
+    const collected = collectModuleCi([
+      {
+        module: 'a',
+        ci: { detect: { a_on: 'test -f a' }, jobs: { 'a-job': 'name: a\nsteps:\n\n  - run: pnpm a\n' } },
+      },
+      { module: 'b' },
+    ]);
+    assert.deepEqual(collected.lines, {
+      MODULE_CI_OUTPUTS: ['      a_on: ${{ steps.detect.outputs.a_on }}'],
+      MODULE_CI_DETECT: ['            echo "a_on=$(test -f a && echo true || echo false)"'],
+      MODULE_CI_JOBS: ['', '  a-job:', '    name: a', '    steps:', '', '      - run: pnpm a'],
+      MODULE_CI_NEEDS: ['      - a-job'],
+    });
+  });
+
+  test('rejects a CI field the installer does not know', () => {
+    const collected = collectModuleCi([{ module: 'a', ci: { steps: {} } }]);
+    assert.match(collected.error, /Module "a" has CI field "steps"/);
+  });
+
+  test('rejects a guard or job name that is not a plain name', () => {
+    const collected = collectModuleCi([{ module: 'a', ci: { detect: { 'on"; rm -rf': 'true' } } }]);
+    assert.match(collected.error, /Module "a" names a CI guard or job/);
+  });
+
+  test('lists the CI a workflow that already existed did not get', () => {
+    const moduleCi = { MODULE_CI_OUTPUTS: ['o'], MODULE_CI_DETECT: [], MODULE_CI_JOBS: ['j'], MODULE_CI_NEEDS: ['n'] };
+    assert.deepEqual(ciToAddByHand({ moduleCi, existingPaths: ['.github/workflows/ci.yml'] }), [
+      { file: '.github/workflows/ci.yml', lines: ['o', 'j', 'n'] },
+    ]);
+    assert.deepEqual(ciToAddByHand({ moduleCi, existingPaths: ['AGENTS.md'] }), []);
+  });
+});
+
+// A license exception is the project's (security.md §5): the installer no longer writes one (#132)
+describe('module license exceptions', () => {
+  test('refuses a module that still brings them, naming the module and where the exception goes', () => {
+    const refused = refuseLicenseExceptions([
+      { module: 'a', manifest: { rows: {} } },
+      { module: 'b', manifest: { licenseExceptions: [] } },
+    ]);
+    assert.match(refused.error ?? '', /^Module "b" has "licenseExceptions", which the installer no longer takes/);
+    assert.match(refused.error ?? '', /\.github\/license-policy\.json/);
+  });
+
+  test('lets through modules without the field', () => {
+    assert.deepEqual(refuseLicenseExceptions([{ module: 'a', manifest: { gates: [] } }]), {});
+  });
+});
+
+describe('module gates', () => {
+  const settings = { name: 'app', scope: 'app', owner: 'octocat', modules: [] };
+  const fill = (text, gatePaths) =>
+    fillPlaceholders({
+      text,
+      values: placeholderValues({ settings, version: '1', date: '2026-01-01', moduleLines: {}, gatePaths }),
+    });
+
+  test('merges the gates of every module in module order', () => {
+    const collected = collectModuleGates([
+      { module: 'a', manifest: { gates: ['packages/a/'] } },
+      { module: 'b', manifest: { rows: {} } },
+      { module: 'c', manifest: { gates: ['packages/c/', 'c.config.mjs'] } },
+    ]);
+    assert.deepEqual(collected.paths, ['packages/a/', 'packages/c/', 'c.config.mjs']);
+  });
+
+  test('rejects gates that are not a list of paths inside the project', () => {
+    for (const gates of ['packages/a/', ['/packages/a/'], ['../outside/'], ['packages/../a/'], ['a b'], [7]]) {
+      const collected = collectModuleGates([{ module: 'a', manifest: { gates } }]);
+      assert.match(collected.error ?? '', /Module "a" declares gate/, JSON.stringify(gates));
+    }
+  });
+
+  test('lines the owner up with the core CODEOWNERS lines', () => {
+    const paths = ['packages/web-lint/', 'packages/security-headers/'];
+    assert.deepEqual(gateOwnerLines({ paths, owner: 'octocat' }), [
+      '/packages/web-lint/          @octocat',
+      '/packages/security-headers/  @octocat',
+    ]);
+  });
+
+  test('appends a CODEOWNERS line per gate', () => {
+    const gates = ['packages/a/', 'packages/b/'];
+    assert.equal(
+      fill('/x  @{{OWNER}}{{MODULE_GATE_OWNERS}}\n', gates),
+      `/x  @octocat\n${'/packages/a/'.padEnd(28)} @octocat\n${'/packages/b/'.padEnd(28)} @octocat\n`,
+    );
+  });
+
+  test('without gates the placeholder vanishes', () => {
+    assert.equal(fill('/x  @{{OWNER}}{{MODULE_GATE_OWNERS}}\n', []), '/x  @octocat\n');
+  });
+
+  test('lists the gates a CODEOWNERS that already existed did not get', () => {
+    const paths = ['packages/a/'];
+    const existingPaths = ['.github/CODEOWNERS', '.sdd/REVIEW-CONTRACT.md', 'AGENTS.md'];
+    const messages = gatesToAddByHand({ paths, owner: 'octocat', existingPaths });
+    assert.equal(messages.length, 1);
+    assert.match(messages[0] ?? '', /^\.github\/CODEOWNERS already existed[^\n]*\n {2}\/packages\/a\/ +@octocat$/);
+    assert.deepEqual(gatesToAddByHand({ paths: [], owner: 'octocat', existingPaths }), []);
+    assert.deepEqual(gatesToAddByHand({ paths, owner: 'octocat', existingPaths: ['AGENTS.md'] }), []);
   });
 });
 
@@ -293,9 +446,8 @@ describe('apply.mjs', () => {
     const result = apply(['--target', target, '--owner', 'octocat', '--modules', 'llm']);
 
     assert.equal(result.status, 0, result.stderr);
-    assert.ok(existsSync(join(target, 'packages/llm-evals/run-injection-suite.ts')));
+    assert.ok(existsSync(join(target, '.sdd/knowledge/contexts/llm.md')));
     assert.match(readFileSync(join(target, '.sdd/knowledge/README.md'), 'utf8'), /\|\n\| \[`contexts\/llm\.md`\]/);
-    assert.match(readFileSync(join(target, '.sdd/MAP.md'), 'utf8'), /\|\n\| `packages\/llm-evals`/);
     assert.match(
       readFileSync(join(target, '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md'), 'utf8'),
       /\|\n\| Chamadas a modelo por usuário/,
@@ -310,12 +462,205 @@ describe('apply.mjs', () => {
     );
   });
 
-  test('leaves no row placeholder behind without modules', () => {
+  // The database module's playbooks are found by trigger, from a row of the core's playbook index (#122)
+  test('adds the playbooks of a module and their rows to the playbook index', () => {
+    const target = join(sandbox, 'database-app');
+    const result = apply(['--target', target, '--owner', 'octocat', '--modules', 'database']);
+
+    assert.equal(result.status, 0, result.stderr);
+    for (const file of ['contexts/database.md', 'playbooks/migracao.md', 'playbooks/operacao-de-dados.md']) {
+      assert.ok(existsSync(join(target, '.sdd/knowledge', file)), file);
+    }
+    assert.match(readFileSync(join(target, '.sdd/knowledge/README.md'), 'utf8'), /\|\n\| \[`contexts\/database\.md`\]/);
+    const index = readFileSync(join(target, '.sdd/knowledge/playbooks/README.md'), 'utf8');
+    assert.match(index, /\|\n\| \[`migracao\.md`\]\(migracao\.md\) \|[^\n]*\|\n\| \[`operacao-de-dados\.md`\]/);
+  });
+
+  test('shows the playbook rows to add by hand and leaves an existing index as it is', () => {
+    const target = join(sandbox, 'later-database-app');
+    apply(['--target', target, '--owner', 'octocat']);
+    const indexPath = join(target, '.sdd/knowledge/playbooks/README.md');
+    const before = readFileSync(indexPath, 'utf8');
+
+    const result = apply(['--target', target, '--owner', 'octocat', '--modules', 'database']);
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(readFileSync(indexPath, 'utf8'), before);
+    assert.match(
+      result.stdout,
+      /\.sdd\/knowledge\/playbooks\/README\.md already existed: add these rows[^\n]*\n {2}\| \[`migracao\.md`\][^\n]*\n {2}\| \[`operacao-de-dados\.md`\]/,
+    );
+  });
+
+  test('leaves no module placeholder behind without modules', () => {
     const target = join(sandbox, 'plain-app');
     apply(['--target', target, '--owner', 'octocat']);
-    for (const file of ['.sdd/knowledge/README.md', '.sdd/MAP.md', '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md']) {
+    for (const file of [
+      '.sdd/knowledge/README.md',
+      '.sdd/knowledge/playbooks/README.md',
+      '.sdd/MAP.md',
+      '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md',
+      'eslint.config.mjs',
+      '.github/workflows/ci.yml',
+      GATE_FILE,
+      '.sdd/EXECUTION-CONTRACT.md',
+      '.sdd/REVIEW-CONTRACT.md',
+    ]) {
       assert.doesNotMatch(readFileSync(join(target, file), 'utf8'), /MODULE_/, file);
     }
+  });
+
+  test('a module without CI leaves the workflow as the core alone has it', () => {
+    const target = join(sandbox, 'llm-ci-app');
+    apply(['--target', target, '--owner', 'octocat', '--modules', 'llm']);
+    assert.equal(
+      readFileSync(join(target, '.github/workflows/ci.yml'), 'utf8'),
+      readCore('.github/workflows/ci.yml').replace(/\{\{MODULE_CI_[A-Z]+\}\}/g, ''),
+    );
+  });
+
+  test('the playwright module adds its context and its job behind a guard on apps only, with no package, exception or gate', () => {
+    const target = join(sandbox, 'playwright-app');
+    const result = apply(['--target', target, '--owner', 'octocat', '--modules', 'web,playwright']);
+
+    assert.equal(result.status, 0, result.stderr);
+    const workflow = readFileSync(join(target, '.github/workflows/ci.yml'), 'utf8');
+    assert.match(workflow, /\n {6}playwright: \$\{\{ steps\.detect\.outputs\.playwright \}\}\n/);
+    assert.match(
+      workflow,
+      /\n {12}echo "playwright=\$\(git ls-files 'apps\/\*\/playwright\.config\.\*' \| grep -q \. && echo true/,
+    );
+    assert.match(
+      workflow,
+      /\n {2}playwright:\n {4}name: playwright\n {4}needs: detect\n {4}if: needs\.detect\.outputs\.playwright == 'true'\n[\s\S]*\n {6}- run: pnpm test:e2e\n\n {2}ci-ok:\n/,
+    );
+    assert.match(workflow, /\n {6}- trivy\n {6}- playwright\n/);
+    assert.match(
+      readFileSync(join(target, '.sdd/knowledge/README.md'), 'utf8'),
+      /\n\| \[`contexts\/playwright\.md`\]\(contexts\/playwright\.md\) \|/,
+    );
+    assert.ok(existsSync(join(target, '.sdd/knowledge/contexts/playwright.md')));
+    // axe-core is in the core's policy; @axe-core/playwright is the app's, which records its own
+    assert.equal(readFileSync(join(target, LICENSE_POLICY), 'utf8'), readCore(LICENSE_POLICY));
+    assert.doesNotMatch(readFileSync(join(target, '.github/CODEOWNERS'), 'utf8'), /browser-a11y/);
+    assert.ok(!existsSync(join(target, 'packages/browser-a11y')));
+  });
+
+  test('without a module that declares gates, CODEOWNERS stays as the core has it', () => {
+    const target = join(sandbox, 'llm-gates-app');
+    apply(['--target', target, '--owner', 'octocat', '--modules', 'llm']);
+    assert.match(
+      readFileSync(join(target, GATE_FILE), 'utf8'),
+      /\n\/packages\/eslint-config\/ {5}@octocat\n\/pnpm-workspace\.yaml {9}@octocat\n$/,
+    );
+  });
+
+  describe('with a module that declares gates', () => {
+    test('owns each gate in CODEOWNERS, the one list the contracts point to', () => {
+      const target = join(sandbox, 'web-app');
+      const result = apply(['--target', target, '--owner', 'octocat', '--modules', 'web']);
+
+      assert.equal(result.status, 0, result.stderr);
+      assert.match(
+        readFileSync(join(target, GATE_FILE), 'utf8'),
+        /\n\/pnpm-workspace\.yaml {9}@octocat\n\/packages\/web-lint\/ {10}@octocat\n\/packages\/security-headers\/ {2}@octocat\n$/,
+      );
+      for (const contract of ['.sdd/EXECUTION-CONTRACT.md', '.sdd/REVIEW-CONTRACT.md']) {
+        const text = readFileSync(join(target, contract), 'utf8');
+        assert.match(text, /\.github\/CODEOWNERS/, contract);
+        assert.doesNotMatch(text, /web-lint/, contract);
+      }
+    });
+
+    test('prints the gates to add by hand when CODEOWNERS already existed, and leaves it as it was', () => {
+      const target = join(sandbox, 'later-web-app');
+      apply(['--target', target, '--owner', 'octocat']);
+      const original = readFileSync(join(target, GATE_FILE), 'utf8');
+
+      const result = apply(['--target', target, '--owner', 'octocat', '--modules', 'web']);
+
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(readFileSync(join(target, GATE_FILE), 'utf8'), original);
+      assert.match(
+        result.stdout,
+        /\.github\/CODEOWNERS already existed: add these lines[^\n]*\n {2}\/packages\/web-lint\/ +@octocat\n {2}\/packages\/security-headers\/ +@octocat\n/,
+      );
+      assert.doesNotMatch(result.stdout, /list of gates/);
+    });
+  });
+
+  test('a module without lint leaves the lint config as the core alone has it', () => {
+    const target = join(sandbox, 'llm-lint-app');
+    apply(['--target', target, '--owner', 'octocat', '--scope', 'acme', '--modules', 'llm']);
+    const config = readFileSync(join(target, 'eslint.config.mjs'), 'utf8');
+    assert.match(
+      config,
+      /import \{ codeStandards \} from '@acme\/eslint-config';\n\nconst config = codeStandards\(\{ rootDir: import\.meta\.dirname \}\);\n\nexport default config;\n$/,
+    );
+  });
+
+  // The real modules prove the lint and CI fields (#132): web brings lint, playwright brings CI
+  describe('with a module that brings lint', () => {
+    test('imports the module lint and pushes its block after codeStandards()', () => {
+      const target = join(sandbox, 'lint-app');
+      const result = apply(['--target', target, '--owner', 'octocat', '--modules', 'web']);
+
+      assert.equal(result.status, 0, result.stderr);
+      assert.match(
+        readFileSync(join(target, 'eslint.config.mjs'), 'utf8'),
+        /eslint-config';\nimport \{ webStandards \} from '\.\/packages\/web-lint\/index\.mjs';\n\nconst config = codeStandards\(\{ rootDir: import\.meta\.dirname \}\);\nconfig\.push\(\.\.\.webStandards\(\{ rootDir: import\.meta\.dirname \}\)\);\n\nexport default config;\n$/,
+      );
+    });
+
+    test('prints the lint to add by hand when the lint config already existed, and leaves it as it was', () => {
+      const target = join(sandbox, 'later-lint-app');
+      apply(['--target', target, '--owner', 'octocat']);
+      const original = readFileSync(join(target, 'eslint.config.mjs'), 'utf8');
+
+      const result = apply(['--target', target, '--owner', 'octocat', '--modules', 'web']);
+
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(readFileSync(join(target, 'eslint.config.mjs'), 'utf8'), original);
+      assert.match(
+        result.stdout,
+        /eslint\.config\.mjs already existed: add the module lint by hand[^\n]*\n {2}import \{ webStandards \} from '\.\/packages\/web-lint\/index\.mjs';\n {2}config\.push\(\.\.\.webStandards\(\{ rootDir: import\.meta\.dirname \}\)\);\n/,
+      );
+    });
+  });
+
+  test('prints the CI to add by hand to a project applied before, and leaves the workflow as it was', () => {
+    const target = join(sandbox, 'later-ci-app');
+    apply(['--target', target, '--owner', 'octocat']);
+    const workflow = readFileSync(join(target, '.github/workflows/ci.yml'), 'utf8');
+
+    const result = apply(['--target', target, '--owner', 'octocat', '--modules', 'playwright']);
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(readFileSync(join(target, '.github/workflows/ci.yml'), 'utf8'), workflow);
+    assert.match(
+      result.stdout,
+      /ci\.yml already existed: add the module CI by hand[^\n]*\n {6}playwright: [^\n]*\n {12}echo "playwright=[^\n]*\n\n {2}playwright:\n[\s\S]*\n {6}- playwright\n/,
+    );
+  });
+
+  test('refuses a module.json that still brings license exceptions, and writes nothing', () => {
+    const script = copyBoilerplate({ into: join(sandbox, 'boilerplate') });
+    const legacy = join(dirname(script), 'modules', 'legacy');
+    mkdirSync(join(legacy, 'files'), { recursive: true });
+    writeFileSync(join(legacy, 'files', 'legacy.md'), 'legacy\n');
+    writeFileSync(
+      join(legacy, 'module.json'),
+      JSON.stringify({ licenseExceptions: [{ package: 'p', reason: 'r' }] }),
+    );
+    const target = join(sandbox, 'legacy-app');
+
+    const result = spawnSync(process.execPath, [script, '--target', target, '--modules', 'legacy'], {
+      encoding: 'utf8',
+    });
+
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /^Module "legacy" has "licenseExceptions", which the installer no longer takes/);
+    assert.equal(existsSync(target), false);
   });
 
   test('shows the rows to add by hand when a module joins an existing project', () => {
@@ -341,5 +686,16 @@ describe('apply.mjs', () => {
   test('warns when no owner is given', () => {
     const result = apply(['--target', join(sandbox, 'no-owner'), '--dry-run']);
     assert.match(result.stdout, /No --owner given/);
+  });
+});
+
+// A project records its own license exceptions; the template starts every project with the ones its
+// own test tooling needs (lightningcss, via vitest, #119) and axe-core, which the web module's lint
+// and the playwright module's browser tests bring (#132)
+describe('what the core ships', () => {
+  test('the license policy excepts only lightningcss, its platform binaries and axe-core', () => {
+    for (const exception of JSON.parse(readCore(LICENSE_POLICY)).exceptions) {
+      assert.match(exception.package, /^(lightningcss(-[a-z0-9]+)*|axe-core)$/);
+    }
   });
 });

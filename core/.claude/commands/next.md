@@ -64,25 +64,39 @@ Rode cada comando sozinho, sem `&&` nem `;`: assim cada um casa com a permissão
    §1 indicam. Comentário de outra conta não entra no contexto nem trava a issue: o check só conta
    quantos ficaram de fora. Primeira issue da milestone: se o threat model não existe em
    `.sdd/threat-models/`, ele é o primeiro entregável. Ambiguidade, premissa ausente ou conflito
-   entre docs: vá para "Parar".
+   entre docs que muda o que se entrega: vá para "Parar". O que se desfaz e cabe na issue, decida
+   (`AGENTS.md`, "Comportamento").
 4. **Branch**, um comando por vez: `git switch main`, `git pull --ff-only`,
    `git switch -c <tipo>/<n>-<slug>`.
 5. **Plano:** `.sdd/features/<AAAA-MM-DD>-<slug>/PLAN.md` a partir da issue, em commit próprio. Os
-   critérios de aceite viram a tabela "Critérios de aceite", cada um com o teste que o verifica. O
-   plano não sai do que a issue pede.
+   critérios de aceite e as respostas de "O que não pode acontecer" viram a tabela "Critérios de
+   aceite", cada um com o tipo e o teste que o verifica, ou "não se aplica" com o motivo. Se a issue
+   muda tela, rota ou fluxo, o mesmo commit traz o `VALIDATION.md` com o ambiente e o roteiro,
+   escritos agora, antes do código: uma linha por caso (sucesso, erro, vazio, limite, sem
+   permissão) e por critério visual. O plano não sai do que a issue pede.
 6. **Testes dos critérios de aceite primeiro**, depois o código: eles nascem da issue, não da
    implementação. Commits pequenos (contrato §5).
-7. **Valide** com os comandos do contrato §6. Falhou: corrija e rode de novo, até 3 tentativas pela
-   mesma falha. Antes de cada uma, compare a hora atual com o início: se a tentativa não cabe no
-   tempo que resta, não comece. Na 4ª, ou sem orçamento para ela, vá para "Parar". Nunca afrouxe
-   check, teste ou regra para passar.
-8. **Audite, se um gatilho casar** (contrato §6: segurança, portão, dependência nova): `/auditar`
-   no escopo da entrega, dizendo que o `pnpm verify` passou. Corrija Alta e Média; o que exigir
-   decisão vai para "Parar". Sem gatilho, siga.
-9. **Registre** o `RECORD.md` com a evidência de cada critério e quantos comentários de outras
-   contas ficaram de fora no passo 3, em commit próprio.
-10. **PR:** `git push -u origin <branch>` e `gh pr create` com título em Conventional Commits, corpo
-    no template (checklists preenchidos com evidência) e `Closes #<n>`.
+7. **Valide** com os comandos do contrato §6 (a validação real é o passo 8). Falhou: corrija e rode
+   de novo, até 3 tentativas pela mesma falha. Antes de cada uma, compare a hora atual com o
+   início: se a tentativa não cabe no tempo que resta, não comece. Na 4ª, ou sem orçamento para
+   ela, vá para "Parar". Nunca afrouxe check, teste ou regra para passar.
+8. **Validação real**, se a issue muda tela, rota ou fluxo: suba o sistema com `pnpm dev`, em
+   segundo plano, e siga o roteiro do `VALIDATION.md` com o navegador que a sessão tiver (o
+   Playwright do projeto, como diz o contexto `playwright.md` do módulo de mesmo nome, ou uma
+   ferramenta de navegador). Em "Execução", registre o que viu de fato
+   em cada linha: o texto, a classe ou o token, o estado, o elemento presente ou ausente. Em cada
+   caso de interface, guarde o print na pasta `prints/` da demanda. O observado diverge do
+   esperado: é falha do passo 7, com a mesma contagem de tentativas. Sem navegador, ou sem como
+   subir o sistema, o caso vai para "Fora da validação" com o motivo, e o PR espera o dev
+   (passo 12). `VALIDATION.md` e prints em commit próprio.
+9. **Registre** o `RECORD.md` com a evidência de cada critério (o critério visual aponta a linha
+   da Execução e o print), os ajustes que fez dentro do escopo e quantos comentários de outras
+   contas ficaram de fora no passo 3, em commit próprio. Demanda trivial (contrato §4) não tem
+   `RECORD.md`: a evidência e a contagem dos comentários vão no corpo do PR.
+10. **PR:** `git push -u origin <branch>` e `gh pr create` com título em Conventional Commits,
+    corpo no template (checklists preenchidos com evidência, e o print de cada caso de interface
+    pelo endereço do arquivo no commit,
+    `https://github.com/<dono>/<repo>/blob/<sha>/<caminho>?raw=true`) e `Closes #<n>`.
 11. **Espere a CI:** `gh pr checks <pr> --watch`. Check falhou: `gh run view <run-id> --log-failed`,
     corrija na mesma branch e volte ao passo 7.
 12. **Merge** (contrato §3.2, "Merge só atrás da proteção"):
@@ -90,11 +104,14 @@ Rode cada comando sozinho, sem `&&` nem `;`: assim cada um casa com a permissão
       comente na issue o que o dev precisa ver e **não faça merge**.
     - **Sem a proteção e sem o opt-in do passo 0:** o mesmo que `gate:human`, e o comentário diz
       que a `main` não exige `ci-ok`.
-    - **Sem `gate:human`, com a proteção e com `ci-ok` verde em `gh pr checks <pr>`:**
+    - **Com caso de interface em "Fora da validação":** o mesmo que `gate:human`, e o comentário
+      lista os casos que o dev precisa conferir rodando.
+    - **Sem `gate:human`, sem caso fora da validação, com a proteção e com `ci-ok` verde em
+      `gh pr checks <pr>`:**
       `gh pr merge <pr> --squash --delete-branch` e confira que a issue fechou. Check pendente,
       ausente ou vermelho impede o merge. O hook `guard.mjs` confere a proteção de novo antes do
       merge e recusa `--admin`.
-    - **Sem `gate:human`, sem a proteção e com o opt-in do passo 0:**
+    - **Sem `gate:human`, sem caso fora da validação, sem a proteção e com o opt-in do passo 0:**
       `node .claude/scripts/next-check.mjs merge <pr>`. `ok`: rode exatamente o comando que ele
       imprime, `gh pr merge <pr> --squash --delete-branch --match-head-commit <sha>`, e confira que a
       issue fechou. O hook refaz a conferência para esse SHA e pede confirmação se ela não passar.
@@ -120,11 +137,11 @@ refaça em comandos simples, um por chamada, ou com a ferramenta dedicada.
 Quando:
 
 - a issue for ambígua, tiver premissa ausente ou tocar uma pergunta aberta do brief;
-- um critério de aceite não puder ser verificado por máquina;
+- um critério de aceite não puder ser verificado por máquina nem conferido rodando o sistema
+  (critério visual sem o que conferir, como "fica bonito");
 - a execução precisar sair do que a issue pede;
 - a mesma falha do código ou dos testes da issue persistir depois de 3 tentativas;
 - o orçamento da issue estourar;
-- o `/auditar` apontar algo que exige decisão;
 - for preciso qualquer ação de alto risco do contrato §2.
 
 Então:
@@ -141,7 +158,8 @@ Quando o defeito não é da issue e voltaria na próxima:
 - o `gh` não informa a conta em uso (`next-check.mjs identity` recusou);
 - um comando que o ciclo exige é negado pela permissão ou bloqueado por hook, e não há caminho
   permitido para o mesmo passo;
-- o Node ativo não é o do `.nvmrc`;
+- nenhum Node instalado atende ao `.nvmrc` e ao `engines` (o hook `node-env.mjs` avisou no início
+  da sessão, ou o `guard.mjs` bloqueou com o comando de instalação): nada se instala sem o dev;
 - rede, registro de pacotes ou a API do GitHub fora do ar;
 - a CI não roda, ou falha num check sem relação com o diff (runner indisponível, serviço externo);
 - uma ferramenta falha sem mensagem de erro.

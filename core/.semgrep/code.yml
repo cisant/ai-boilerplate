@@ -1,5 +1,6 @@
 # Project SAST rules (.sdd/knowledge/contexts/code.md §7 and security.md §1 and §3).
-# Each rule is proven by annotated code in code.ts: `semgrep --test .semgrep/` runs in CI.
+# The boilerplate proves each of these rules against annotated code in its own CI (`semgrep --test`);
+# the project's CI only scans with them.
 rules:
   - id: shell-command-with-interpolation
     languages: [typescript, javascript]

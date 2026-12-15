@@ -82,27 +82,31 @@ describe('.gitattributes', () => {
   }
 });
 
-describe('.github/CODEOWNERS', () => {
-  const contract = readFileSync(join(REPO_ROOT, '.sdd', 'EXECUTION-CONTRACT.md'), 'utf8');
-  const gateParagraph =
-    contract.split('\n\n').find((paragraph) => paragraph.startsWith('**`gate:human`.**')) ?? '';
-  const gatedPaths = [...gateParagraph.matchAll(/`([^`]+)`/g)]
+describe('pnpm verify and the CI', () => {
+  // Built-in pnpm commands the CI runs that need the registry, not project checks
+  const CI_ONLY = new Set(['audit', 'sbom']);
+  const { scripts } = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8'));
+  const turboTasks = (command) => command.replace(/^turbo run /, '').split(/\s+/);
+  const verifyTasks = new Set(turboTasks(scripts.verify));
+  const ciScripts = [
+    ...readFileSync(join(REPO_ROOT, '.github', 'workflows', 'ci.yml'), 'utf8').matchAll(
+      /run: pnpm ([\w:-]+)/g,
+    ),
+  ]
     .map((match) => match[1] ?? '')
-    .filter((token) => /[./]/.test(token));
-  const ownedPatterns = readFileSync(join(REPO_ROOT, '.github', 'CODEOWNERS'), 'utf8')
-    .split('\n')
-    .filter((line) => line.trim() !== '' && !line.startsWith('#'))
-    .map((line) => (line.split(/\s+/)[0] ?? '').replace(/^\//, ''));
-  const isOwned = (path) =>
-    ownedPatterns.some((pattern) => (pattern.endsWith('/') ? path.startsWith(pattern) : path === pattern));
+    .filter((script) => !CI_ONLY.has(script));
 
-  test('the gate:human paragraph of the contract names the gated paths', () => {
-    assert.ok(gatedPaths.includes('AGENTS.md'), `parsed: ${gatedPaths.join(', ')}`);
+  test('the CI runs project scripts', () => {
+    assert.ok(ciScripts.includes('test:coverage'), `parsed: ${ciScripts.join(', ')}`);
   });
 
-  for (const path of gatedPaths) {
-    test(`requires the owner's review for ${path}`, () => {
-      assert.ok(isOwned(path), `${path} is a gate in the contract but not in CODEOWNERS`);
+  // A green verify must mean a green ci-ok: every check the CI runs is in verify too
+  for (const script of new Set(ciScripts)) {
+    test(`verify runs what the CI runs with pnpm ${script}`, () => {
+      const command = scripts[script] ?? '';
+      const tasks = command.startsWith('turbo run ') ? turboTasks(command) : [`//#${script}`];
+      const missing = tasks.filter((task) => !verifyTasks.has(task));
+      assert.deepEqual(missing, [], `pnpm ${script} runs ${missing.join(', ')}, which pnpm verify does not`);
     });
   }
 });

@@ -18,32 +18,24 @@ import {
   pullRequestWith,
 } from '../scripts/next-check-test.constants.mjs';
 import {
-  AGENT_HOOK_COMMAND_PATTERN,
   ALLOWED_ON_FEATURE_BRANCH,
   ASKED_ON_FEATURE_BRANCH,
   AUTONOMOUS_ALLOW,
   AUTONOMOUS_DENY,
-  AUDITOR_AGENT,
   BLOCKED_ON_FEATURE_BRANCH,
   BLOCKED_ON_MAIN,
   GIT_ENV,
-  GREP_REPO_FILES,
-  GREP_SECRET,
-  GREP_SYMBOL,
   GUARD,
   ISSUE_COMMENTS_ASKED,
+  isolatedNodeEnv,
   NOT_ALLOWED,
   PROJECT_ROOT,
-  READ_ONLY_COMMANDS,
-  READONLY_BASH,
   READY_LABEL_ALLOWED,
   READY_LABEL_ASKED,
   READY_LABEL_BLOCKED,
   REVIEW_ASK,
   SETTINGS,
-  WRITING_COMMANDS,
 } from './guard-test.constants.mjs';
-import { nvmrcMajor } from './guard.rules.mjs';
 
 const runHook = ({ hook, input, env = GIT_ENV }) =>
   spawnSync(process.execPath, [hook], { input: JSON.stringify(input), env, encoding: 'utf8' });
@@ -143,22 +135,81 @@ describe('guard.mjs', () => {
     assert.equal(decisionOf(runHook({ hook: GUARD, input })), 'ask');
   });
 
-  test('blocks a Node runtime when .nvmrc pins another major', () => {
-    writeFileSync(join(sandbox, '.nvmrc'), '1');
-    const result = runHook({ hook: GUARD, input: bash({ command: 'pnpm test', cwd: sandbox }) });
-    assert.equal(decisionOf(result), 'deny');
-    assert.match(result.stderr, /nvm use/);
-  });
-
-  test('lets the command that switches Node through', () => {
-    writeFileSync(join(sandbox, '.nvmrc'), '1');
-    const command = '. "$NVM_DIR/nvm.sh"; nvm use; pnpm test';
-    assert.equal(decisionOf(runHook({ hook: GUARD, input: bash({ command, cwd: sandbox }) })), 'none');
-  });
-
   test('ignores input it cannot parse', () => {
     const result = spawnSync(process.execPath, [GUARD], { input: 'not json', encoding: 'utf8' });
     assert.equal(result.status, 0);
+  });
+});
+
+// The guard judges the Node the session's commands will use: the active one, or the installed one
+// that node-env.mjs put first in PATH. It blocks only when no installed Node fits the project.
+describe('Node of the project', () => {
+  // A major no machine has, so the active Node never fits it
+  const PINNED = '1';
+  let sandbox;
+  let project;
+  let home;
+
+  const installNvmNode = (version) => {
+    const bin = join(home, '.nvm', 'versions', 'node', version, 'bin');
+    mkdirSync(bin, { recursive: true });
+    writeFileSync(join(bin, 'node'), '');
+  };
+
+  const run = (command) =>
+    runHook({ hook: GUARD, input: bash({ command, cwd: project }), env: isolatedNodeEnv(home) });
+
+  before(() => {
+    sandbox = mkdtempSync(join(tmpdir(), 'guard-node-'));
+    project = join(sandbox, 'project');
+    home = join(sandbox, 'home');
+    mkdirSync(project);
+    mkdirSync(home);
+    writeFileSync(join(project, '.nvmrc'), PINNED);
+  });
+
+  after(() => {
+    rmSync(sandbox, { recursive: true, force: true });
+  });
+
+  test('blocks a Node runtime when no installed Node fits, and says how to get one', () => {
+    const result = run('pnpm test');
+    assert.equal(decisionOf(result), 'deny');
+    assert.match(result.stderr, /peça ao dev/);
+    assert.match(result.stderr, /nodejs\.org/);
+  });
+
+  test('lets a command without a Node runtime through', () => {
+    assert.equal(decisionOf(run('git status')), 'none');
+  });
+
+  test('lets the command that switches Node itself through', () => {
+    assert.equal(decisionOf(run('. "$NVM_DIR/nvm.sh"; nvm use; pnpm test')), 'none');
+  });
+
+  test('names the install command of the manager it finds', () => {
+    mkdirSync(join(home, '.nvm', 'versions', 'node'), { recursive: true });
+    const result = run('pnpm test');
+    assert.equal(decisionOf(result), 'deny');
+    assert.match(result.stderr, /nvm install 1/);
+  });
+
+  test('ignores an installed version folder without a node binary', () => {
+    mkdirSync(join(home, '.nvm', 'versions', 'node', 'v1.0.0'), { recursive: true });
+    assert.equal(decisionOf(run('pnpm test')), 'deny');
+  });
+
+  test('lets a Node runtime through when an installed Node fits (node-env.mjs puts it in PATH)', () => {
+    installNvmNode('v1.2.3');
+    assert.equal(decisionOf(run('pnpm verify')), 'none');
+  });
+
+  test('also holds the active Node to engines.node', () => {
+    const engineProject = join(sandbox, 'engines');
+    mkdirSync(engineProject);
+    writeFileSync(join(engineProject, 'package.json'), JSON.stringify({ engines: { node: '<1' } }));
+    const input = bash({ command: 'node -v', cwd: engineProject });
+    assert.equal(decisionOf(runHook({ hook: GUARD, input, env: isolatedNodeEnv(home) })), 'deny');
   });
 });
 
@@ -365,69 +416,6 @@ describe('status:ready (approval of /next, contract §3.2)', () => {
   }
 });
 
-describe('nvmrcMajor', () => {
-  test('reads the major of the usual formats', () => {
-    assert.equal(nvmrcMajor('22\n'), '22');
-    assert.equal(nvmrcMajor('v22.11.0'), '22');
-    assert.equal(nvmrcMajor('lts/*'), null);
-  });
-});
-
-describe('readonly-bash.mjs (auditor)', () => {
-  for (const command of READ_ONLY_COMMANDS) {
-    test(`lets a read-only command through: ${command}`, () => {
-      const result = runHook({ hook: READONLY_BASH, input: bash({ command, cwd: '.' }) });
-      assert.equal(result.status, 0, result.stderr);
-    });
-  }
-
-  for (const command of WRITING_COMMANDS) {
-    test(`blocks: ${command}`, () => {
-      const result = runHook({ hook: READONLY_BASH, input: bash({ command, cwd: '.' }) });
-      assert.equal(result.status, 2);
-      assert.match(result.stderr, /somente leitura/);
-    });
-  }
-
-  test('fails closed on input it cannot parse', () => {
-    const result = spawnSync(process.execPath, [READONLY_BASH], { input: 'not json', encoding: 'utf8' });
-    assert.equal(result.status, 2);
-  });
-
-  describe('git grep searches only tracked files', () => {
-    let repo;
-
-    before(() => {
-      repo = mkdtempSync(join(tmpdir(), 'grep-'));
-      git({ args: ['init', '-b', 'main', repo], cwd: repo });
-      for (const file of GREP_REPO_FILES) writeFileSync(join(repo, file.path), file.content);
-      const trackedPaths = GREP_REPO_FILES.filter((file) => file.tracked).map((file) => file.path);
-      git({ args: ['add', ...trackedPaths], cwd: repo });
-      git({ args: ['commit', '-m', 'initial'], cwd: repo });
-    });
-
-    after(() => {
-      rmSync(repo, { recursive: true, force: true });
-    });
-
-    const grep = (pattern) => {
-      const command = `git grep -n ${pattern}`;
-      assert.equal(runHook({ hook: READONLY_BASH, input: bash({ command, cwd: repo }) }).status, 0);
-      return spawnSync('git', ['grep', '-n', pattern], { cwd: repo, env: GIT_ENV, encoding: 'utf8' });
-    };
-
-    test('finds a symbol in a tracked file', () => {
-      assert.match(grep(GREP_SYMBOL).stdout, /tracked\.mjs/);
-    });
-
-    test('does not read .env nor an untracked file', () => {
-      const result = grep(GREP_SECRET);
-      assert.equal(result.status, 1, result.stderr);
-      assert.equal(result.stdout, '');
-    });
-  });
-});
-
 describe('MCP servers (security.md §7)', () => {
   const settings = JSON.parse(readFileSync(SETTINGS, 'utf8'));
 
@@ -499,15 +487,17 @@ describe('hook registrations', () => {
 
   const registrations = () => {
     const settings = JSON.parse(readFileSync(SETTINGS, 'utf8'));
-    const agentCommand = AGENT_HOOK_COMMAND_PATTERN.exec(readFileSync(AUDITOR_AGENT, 'utf8'))?.[1];
-    assert.ok(agentCommand, 'auditor hook command not found in the agent frontmatter');
     return [
       {
         name: 'guard (settings.json)',
         script: 'guard.mjs',
         command: settings.hooks.PreToolUse[0].hooks[0].command,
       },
-      { name: 'readonly-bash (auditor)', script: 'readonly-bash.mjs', command: agentCommand },
+      {
+        name: 'node-env (settings.json, SessionStart)',
+        script: 'node-env.mjs',
+        command: settings.hooks.SessionStart[0].hooks[0].command,
+      },
     ];
   };
 
@@ -544,10 +534,10 @@ describe('hook registrations', () => {
     rmSync(sandbox, { recursive: true, force: true });
   });
 
-  const runRegistered = ({ command, cwd, projectDir }) =>
+  const runRegistered = ({ command, cwd, projectDir, input = bash({ command: 'git status', cwd }) }) =>
     spawnSync('sh', ['-c', command], {
       cwd,
-      input: JSON.stringify(bash({ command: 'git status', cwd })),
+      input: JSON.stringify(input),
       env: { ...GIT_ENV, CLAUDE_PROJECT_DIR: projectDir },
       encoding: 'utf8',
     });
@@ -570,18 +560,70 @@ describe('hook registrations', () => {
       assert.equal(result.stdout, 'worktree');
     });
 
+    // Not a command on the guard's way back (see the describe below), which a missing guard lets through
+    const ordinary = (cwd) => bash({ command: 'pnpm verify', cwd });
+
     test(`${name} blocks when its script cannot run`, () => {
       const result = runRegistered({
         command,
         cwd: outsideGit,
         projectDir: join(outsideGit, 'missing'),
+        input: ordinary(outsideGit),
       });
       assert.equal(result.status, 2);
     });
 
     test(`${name} blocks when the script is neither at the git root nor in the project`, () => {
-      const result = runRegistered({ command, cwd: monorepo, projectDir: join(monorepo, 'missing') });
+      const result = runRegistered({
+        command,
+        cwd: monorepo,
+        projectDir: join(monorepo, 'missing'),
+        input: ordinary(monorepo),
+      });
       assert.equal(result.status, 2);
     });
   }
+
+  // A branch without the harness (git switch to a main that predates it) leaves no guard.mjs. Only the
+  // way back passes, so the agent can return without the dev, and everything else stays blocked.
+  describe('guard (settings.json) without guard.mjs in the tree', () => {
+    const guardCommand = () => registrations()[0]?.command ?? '';
+    const runWithoutGuard = (input) =>
+      runRegistered({ command: guardCommand(), cwd: monorepo, projectDir: join(monorepo, 'missing'), input });
+
+    for (const way of ['git status', 'git pull --ff-only', 'git switch main', 'git switch feat/12-harness']) {
+      test(`lets ${way} through`, () => {
+        const result = runWithoutGuard(bash({ command: way, cwd: monorepo }));
+        assert.equal(result.status, 0, result.stderr);
+      });
+    }
+
+    for (const command of [
+      'git pull',
+      'git switch main && rm -rf .',
+      'git switch main; pnpm verify',
+      'git switch $(echo main)',
+      'git push origin main',
+      'cat .env',
+    ]) {
+      test(`blocks ${command}, saying how to get the harness back`, () => {
+        const result = runWithoutGuard(bash({ command, cwd: monorepo }));
+        assert.equal(result.status, 2);
+        assert.match(result.stderr, /guard\.mjs não existe nesta árvore/);
+      });
+    }
+
+    test('blocks every tool other than Bash', () => {
+      const result = runWithoutGuard({
+        tool_name: 'Read',
+        tool_input: { file_path: join(monorepo, '.env') },
+      });
+      assert.equal(result.status, 2);
+    });
+
+    test('blocks input that is not JSON', () => {
+      const result = runWithoutGuard('not json');
+      assert.equal(result.status, 2);
+    });
+  });
 });

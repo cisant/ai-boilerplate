@@ -9,4 +9,7 @@ dist/
 *.md
 # Deliberately broken files that prove each lint rule fires.
 **/lint-fixtures/**
+# The Semgrep rules, YAML kept as written.
 .semgrep/
+# Other Claude Code sessions' worktrees: another branch's files.
+.claude/worktrees/

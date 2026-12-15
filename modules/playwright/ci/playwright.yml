@@ -1,0 +1,20 @@
+name: playwright
+needs: detect
+if: needs.detect.outputs.playwright == 'true'
+runs-on: ubuntu-latest
+timeout-minutes: 20
+steps:
+  - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+  - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+  - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+    with:
+      node-version-file: .nvmrc
+      cache: pnpm
+  - run: ${{ env.PNPM_INSTALL }}
+  # Chromium and its system libraries, at the Playwright version of each app that has a config
+  - run: |
+      for config in $(git ls-files 'apps/*/playwright.config.*'); do
+        pnpm --dir "$(dirname "$config")" exec playwright install --with-deps chromium
+      done
+  # The browser tests of every app, also run by pnpm verify
+  - run: pnpm test:e2e

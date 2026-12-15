@@ -67,6 +67,10 @@ Para cada dependência que a demanda adiciona, o plano diz o que acontece quando
 
 - Operação em vários passos que pode falhar no meio tem recuperação declarada: ação compensatória,
   job durável que repete até completar, ou janela de inconsistência aceita por escrito.
+- **Escritas que precisam acontecer juntas vão numa transação.** O teste força a falha depois da
+  primeira escrita e confere que nada ficou. Invariante de negócio (pagar uma vez, um cupom por
+  pessoa) tem também a restrição no banco quando der (chave única), porque ela segura mesmo quando
+  o código erra.
 - Escrever em dois sistemas não é atômico. Se os dois precisam mudar, use outbox ou job durável para
   repetir o segundo.
 - Escritores concorrentes no mesmo registro usam trava otimista (versão) ou trava com escopo.
@@ -90,4 +94,6 @@ Para cada dependência que a demanda adiciona, o plano diz o que acontece quando
 - [ ] Escrita ou consumidor novo idempotente; reentrega segura (§3).
 - [ ] Comportamento com cada dependência nova fora do ar declarado e implementado (§5).
 - [ ] Fallback logado e medido, nunca silencioso; falha de permissão nega (§5).
+- [ ] Escritas que andam juntas numa transação, com teste que falha no meio; invariante de negócio
+      com restrição no banco quando der (§6).
 - [ ] Caminho de falha coberto por teste, não só o caminho feliz (`code.md` §9).

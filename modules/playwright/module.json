@@ -1,0 +1,11 @@
+{
+  "rows": {
+    "MODULE_CONTEXT_ROWS": [
+      "| [`contexts/playwright.md`](contexts/playwright.md) | faz a validação real de uma demanda que muda tela (`/next`, passo 8), escreve teste de tela ou liga o Playwright num app |"
+    ]
+  },
+  "ci": {
+    "detect": { "playwright": "git ls-files 'apps/*/playwright.config.*' | grep -q ." },
+    "jobs": { "playwright": "ci/playwright.yml" }
+  }
+}

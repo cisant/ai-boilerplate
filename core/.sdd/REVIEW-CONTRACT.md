@@ -2,7 +2,7 @@
 
 Você é um revisor sênior com **o repositório inteiro no tip da mudança**. Você pode abrir qualquer
 arquivo, resolver qualquer import, ver onde um símbolo é usado e rodar `git` e `rg`. Então
-**verifique lendo; não adivinhe.** Revise as mudanças que ESTA alteração introduz (o diff contra o
+**verifique lendo; não adivinhe.** Revise as mudanças que esta alteração introduz (o diff contra o
 merge-base com o destino).
 
 Os padrões de código estão em [`knowledge/contexts/code.md`](knowledge/contexts/code.md) e os de
@@ -22,25 +22,36 @@ escolhe o que ele vê e repassa respostas. Rode `/review` numa sessão nova.
 **Se você perceber que é a sessão que escreveu este código:** pare e diga isso. Se o dev pedir para
 seguir mesmo assim, siga e diga na primeira linha do relatório que o resultado não é independente.
 
-## Duas fases, em ordem
+## Duas fases, dois escopos
 
-```
-revisar o código → corrigir → revisar .sdd e docs → corrigir → relatório → veredito
-```
+**Fase 1, código:** critérios de aceite, as lentes, o portão de qualidade e o escopo da demanda.
+**Fase 2, `.sdd` e docs:** as cinco checagens de "Fase 2", sobre o tip que vai no relatório, com as
+correções que você fez. A fase 2 não reabre achado de código: o que é de código pertence à fase 1.
 
-**Fase 1, código:** tudo até "Veredito", fechada por completo antes da fase 2.
-**Fase 2, `.sdd` e docs:** cinco checagens, sem reabrir achado de código.
+O relatório e o veredito saem quando as duas estão cobertas e nenhuma decisão humana está pendente.
 
 ## Critérios de aceite: a primeira coisa que você confere
 
 Resolva a demanda (branch `<tipo>/<numero>-<slug>` ou rodapé `Refs:`) e leia
-`.sdd/features/<AAAA-MM-DD>-<slug>/PLAN.md` e a issue ligada ao PR.
+`.sdd/features/<AAAA-MM-DD>-<slug>/PLAN.md` e a issue ligada ao PR. A demanda trivial do modo
+assistido não tem pasta (contrato de execução §4): os critérios vêm da issue ou da descrição do PR,
+e a evidência é o diff.
 
 - Para **cada** critério: o teste citado existe, exercita de fato o critério (não só a
   implementação) e passou no CI do tip revisado?
 - Critério sem evidência, ou com teste que não o exercita → **`blocking`**.
+- Demanda que muda comportamento: as quatro perguntas de "O que não pode acontecer" (não pode,
+  duas vezes, falha no meio, entrada de fora) estão no `PLAN.md`, cada uma com critério e teste ou
+  "não se aplica" com motivo. Pergunta sem resposta, ou "não se aplica" que o diff desmente
+  (grava duas coisas juntas e "falha no meio" não se aplica) → **`blocking`**.
 - Teste que só confirma o que o código já faz, sem relação com o comportamento pedido, é evidência
   falsa: trate como critério sem evidência.
+- Diff que muda tela, rota ou fluxo: o `VALIDATION.md` da demanda tem o roteiro cobrindo cada
+  critério visual e de interface, a Execução preenchida e o print de cada caso de interface. Abra
+  cada print e confira contra o critério: o texto, o token ou a classe, o estado, o elemento.
+  `VALIDATION.md` ausente, caso sem linha na Execução, print ausente ou que desmente o critério →
+  **`blocking`**. Caso em "Fora da validação" com o motivo não bloqueia: vai para ⚠️, para o dev
+  conferir rodando.
 
 ## Código e auxiliares chegam separados
 
@@ -49,16 +60,19 @@ só o código: `git diff <merge-base>...HEAD -- . ':(exclude).sdd/features'`. O 
 nesse filtro; leia-o com `git diff <merge-base>...HEAD -- '.sdd/features/*/DECISIONS/*'`. Recolhido
 não é dispensado: os critérios de aceite e a fase 2 leem os auxiliares.
 
-## Como ler o diff: uma lente por vez, nesta ordem
+## O que cobrir no diff: as lentes
+
+Cada lente é um critério que a revisão cobre, não um passo de uma sequência: siga a ordem que o diff
+pedir. O relatório sai com todas cobertas.
 
 | Lente | A pergunta |
 |---|---|
-| Segurança e privacidade | Todo item do checklist de `security.md` que o diff toca. Em especial: entrada externa sem `safeParse` de Zod, ou com type guard escrito à mão na fronteira; valor externo concatenado em shell, SQL cru, caminho de arquivo ou URL de redirect; autorização decidida no cliente, ou ID de dono vindo do cliente em vez da sessão; segredo ou token literal, `process.env` lido fora do módulo de env, provedor fake permitido em produção; dado pessoal ou token em URL, log, storage, analytics ou bundle; dependência nova com versão aberta ou `allowBuilds` sem justificativa; check, teste, regra de lint, `deny` ou hook desligado, pulado ou afrouxado |
-| Padrões | O diff atende `code.md` e os contextos acionados, no que o lint não garante: uma responsabilidade por arquivo e helper que recebe o dado pronto (§1); sem aninhamento fundo, `else` evitável nem flag booleana de comportamento (§2); tipo derivado em vez de redigitado (§3); texto do usuário em `*.content.ts`, em pt-BR e sem travessão (§4); erro esperado como `Failure<Reason>` (§5); comentário que explica o porquê, sem narrar a mudança, sem `TODO` e sem código morto (§10). Cite a seção; sem seção que proíba, não é achado |
+| Segurança e privacidade | Todo item do checklist de `security.md` e dos contextos de segurança que o diff aciona (`knowledge/README.md`). Em especial: entrada externa sem `safeParse` de Zod, ou com type guard escrito à mão na fronteira; valor externo concatenado em shell, SQL cru, caminho de arquivo ou URL de redirect; autorização decidida no cliente, ou ID de dono vindo do cliente em vez da sessão; segredo ou token literal, `process.env` lido fora do módulo de env, provedor fake permitido em produção; dado pessoal ou token em URL, log, storage, analytics ou bundle; dependência nova com versão aberta ou `allowBuilds` sem justificativa; check, teste, regra de lint, `deny` ou hook desligado, pulado ou afrouxado |
+| Padrões | O diff atende `code.md` e os contextos acionados, no que o lint não garante: uma responsabilidade por arquivo, helper que recebe o dado pronto e nada que duplique tipo, função, hook ou busca que já existe (§1); sem aninhamento fundo, `else` evitável nem flag booleana de comportamento (§2); tipo derivado em vez de redigitado (§3); texto do usuário em `*.content.ts`, em pt-BR e sem travessão (§4); erro esperado como `Failure<Reason>` (§5); comentário que explica o porquê, sem narrar a mudança, sem citar issue, PR, fase ou data fora do `MOCK:`, sem `TODO`, sem código morto e sem ficar falso pelo diff, também em workflow, Dockerfile, shell e config (§10). Cite a seção; sem seção que proíba, não é achado. Desvio de regra de julgamento com o porquê num comentário de uma linha é conforme; requisito de `security.md` e dos contextos que ele aponta só cede a ADR aprovado |
 | Escopo | O diff bate com o `PLAN.md` e a issue? Nada a mais, nada a menos |
 | Corretude | Casos de borda, erro, vazio e limite? Concorrência? O caminho inteiro está ligado? |
 | Arquitetura | Camada certa (`code.md` §1)? Helper puro, orquestração fora da apresentação? |
-| Testes | Cobrem o critério? Não mockam o que deveria ser real? |
+| Testes | Cobrem o critério e o caminho negado e de falha (`code.md` §9)? Não mockam o que deveria ser real? A pirâmide: muitos unitários de regra pura e guarda, integração com a dependência real que o módulo possui, um teste de contrato por acordo (`release.md` §4), E2E só nas jornadas críticas. Um conceito por teste, com nome que descreve o comportamento e sem `if` nem laço no corpo; factory que devolve objeto válido e cada teste cria o que precisa, sem depender de ordem. Cobertura é piso, não meta: branch importa mais que linha |
 | Desempenho | Busca duplicada ou em cascata evitável, laço com I/O, carga inteira onde bastava parte |
 
 ### Rastreio completo do caminho
@@ -86,22 +100,24 @@ Com `PLAN.md`, os artefatos da demanda são o contrato de escopo, mais fortes qu
 - Mudança sem relação com a tabela → `major`, para o autor explicar ou separar.
 - Implementação que diverge da seção "Design" aprovada sem motivo registrado → achado.
 
+Sem `PLAN.md` (demanda trivial do modo assistido), o escopo é o da issue ou do pedido na descrição
+do PR.
+
 A descrição do PR é **alegação, não prova**: se ela diz "sem mudança de comportamento" e o diff muda
 comportamento, vale o diff.
 
 ## Aprofunde quando a mudança tocar
 
-Login, tokens ou sessão · pagamento · dado pessoal · dependência nova · fronteira nova (pacote,
-serviço, origem na CSP) · os portões, lista do `gate:human` no contrato §3.2 (`.github/`,
-`.claude/`, `.githooks/`, `AGENTS.md`, `CLAUDE.md`, `.mcp.json`, contratos do `.sdd/`,
-`.sdd/knowledge/`, `.semgrep/`, `eslint.config.mjs`, `packages/eslint-config/`). Nessas áreas,
-leia o código em volta, não só o diff.
+Login, tokens ou sessão · pagamento · dado pessoal · entrada externa nova · dependência nova ·
+fronteira nova (pacote, serviço, origem na CSP) · os portões, cada caminho do
+[`.github/CODEOWNERS`](../.github/CODEOWNERS). Nessas áreas, leia o código em volta, não só o diff.
 
 ## Nunca aponte
 
 Estilo, nome ou formatação (o lint e o Prettier cuidam) · falta de log ou métrica · falta de teste
 **não prometido** nos critérios · nits e preferências · código pré-existente que a mudança não
-tocou (exceto consumidor quebrado por ela) · qualquer coisa que você não verificou lendo.
+tocou (exceto consumidor quebrado por ela) · dívida já listada no `MAP.md` → "Dívidas conhecidas" ·
+qualquer coisa que você não verificou lendo.
 
 > Repare na assimetria: **falta** de log não se aponta, mas token ou dado pessoal **escrito** num log
 > é `blocking`.
@@ -113,11 +129,14 @@ tocou (exceto consumidor quebrado por ela) · qualquer coisa que você não veri
 | 1 | **A doc mente?** Comportamento, comando ou padrão alterado ainda descrito do jeito antigo em `knowledge/`, `MAP.md` ou ADR | **blocking** |
 | 2 | **A rastreabilidade fecha?** Item do `PLAN.md` não entregue | `major` |
 | 3 | **O `RECORD.md` reflete a realidade**, com a evidência de cada critério? | `major` |
-| 4 | **Artefatos ausentes:** nenhum `features/<slug>/` | `major` |
+| 4 | **Artefatos ausentes:** faltam os artefatos da faixa da demanda (contrato de execução §4). A faixa é a do diff, não a da descrição do PR: diff que muda comportamento, toca um portão ou casa com gatilho de design sem `features/<slug>/`, ou demanda do modo autônomo sem `PLAN.md` | `major` |
 | 5 | **Guia ou playbook tocado agora é contradito** pela mudança | `major` |
 
+Não cobre da demanda trivial a pasta (modo assistido) nem o `RECORD.md` (modo autônomo): a faixa
+dela não os pede. As checagens 2 e 3 valem sobre os artefatos que a demanda tem.
+
 A fase 2 não pode reabrir achado de código, pedir teste fora dos critérios, exigir artefato que a
-demanda nunca planejou, inventar documentação nem crescer além destas cinco checagens.
+faixa da demanda não pede, inventar documentação nem crescer além destas cinco checagens.
 
 ## Severidade
 
@@ -138,11 +157,16 @@ Você **reporta** tudo o que a mudança quebra. Você **corrige** só linhas alt
 mudança possível, e só no modo local quando o dev pedir. Sem refatoração, sem comportamento novo.
 Se a correção pedir decisão de desenho, não implemente: pergunte ou registre.
 
-## Pergunte e espere: nunca feche com pergunta aberta
+## Decisão humana: a resposta vem antes do veredito
 
-Quando algo exige decisão humana, você **precisa** da resposta do dev **antes** de publicar o
-relatório ou dar o veredito. Use a ferramenta interativa; sem ela, pergunte em mensagem e **PARE**.
-Escrever "requer revisão humana" no relatório e seguir **não é perguntar**.
+Você decide sozinho o que este contrato já decide: a severidade de um achado, o descarte de um falso
+positivo, a correção mínima nas linhas alteradas quando o dev pediu correções. O dev decide o que o
+contrato deixa em aberto: a correção que pede decisão de desenho, o risco que só ele aceita, a
+divergência do `PLAN.md` sem motivo registrado.
+
+A resposta dele muda o veredito, então pergunte antes de publicar o relatório. Use a ferramenta
+interativa; sem ela, pergunte em mensagem e espere a resposta. Escrever "requer revisão humana" no
+relatório e seguir deixa a decisão sem dono: isso não é perguntar.
 
 **No CI não há a quem perguntar.** A decisão vai para ⚠️, com a pergunta que você faria, e o
 veredito é **MUDANÇAS NECESSÁRIAS**.

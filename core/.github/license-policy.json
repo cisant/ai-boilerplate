@@ -1,5 +1,58 @@
 {
-  "$comment": "Licenses accepted for any dependency (scripts/check-licenses.mjs, security.md §5). Lives under .github/ so a change needs the owner's review (CODEOWNERS). A license outside the list needs a decision: add it here, or add an exception for one package with the reason.",
+  "$comment": "Licenses accepted for any dependency of the whole workspace (scripts/check-licenses.mjs, security.md §5). Lives under .github/ so a change needs the owner's review (CODEOWNERS). A license outside the list needs a decision: add it here, or add an exception for one package with the reason. Exceptions name each package: a new platform binary of lightningcss fails the check until it gets its own entry.",
   "allowed": ["MIT", "ISC", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "0BSD", "BlueOak-1.0.0", "CC0-1.0"],
-  "exceptions": []
+  "exceptions": [
+    {
+      "package": "lightningcss",
+      "reason": "MPL-2.0, copyleft per file: the CSS transformer of vite, which vitest brings to packages/eslint-config in every project. Used unmodified, only in tests and builds, never shipped in an app bundle"
+    },
+    {
+      "package": "lightningcss-darwin-arm64",
+      "reason": "MPL-2.0: the darwin-arm64 binary of lightningcss, installed only on that platform, with the same use as lightningcss"
+    },
+    {
+      "package": "lightningcss-darwin-x64",
+      "reason": "MPL-2.0: the darwin-x64 binary of lightningcss, installed only on that platform, with the same use as lightningcss"
+    },
+    {
+      "package": "lightningcss-linux-x64-gnu",
+      "reason": "MPL-2.0: the linux-x64-gnu binary of lightningcss, installed only on that platform, with the same use as lightningcss"
+    },
+    {
+      "package": "lightningcss-linux-x64-musl",
+      "reason": "MPL-2.0: the linux-x64-musl binary of lightningcss, installed only on that platform, with the same use as lightningcss"
+    },
+    {
+      "package": "lightningcss-linux-arm64-gnu",
+      "reason": "MPL-2.0: the linux-arm64-gnu binary of lightningcss, installed only on that platform, with the same use as lightningcss"
+    },
+    {
+      "package": "lightningcss-linux-arm64-musl",
+      "reason": "MPL-2.0: the linux-arm64-musl binary of lightningcss, installed only on that platform, with the same use as lightningcss"
+    },
+    {
+      "package": "lightningcss-linux-arm-gnueabihf",
+      "reason": "MPL-2.0: the linux-arm-gnueabihf binary of lightningcss, installed only on that platform, with the same use as lightningcss"
+    },
+    {
+      "package": "lightningcss-win32-x64-msvc",
+      "reason": "MPL-2.0: the win32-x64-msvc binary of lightningcss, installed only on that platform, with the same use as lightningcss"
+    },
+    {
+      "package": "lightningcss-win32-arm64-msvc",
+      "reason": "MPL-2.0: the win32-arm64-msvc binary of lightningcss, installed only on that platform, with the same use as lightningcss"
+    },
+    {
+      "package": "lightningcss-freebsd-x64",
+      "reason": "MPL-2.0: the freebsd-x64 binary of lightningcss, installed only on that platform, with the same use as lightningcss"
+    },
+    {
+      "package": "lightningcss-android-arm64",
+      "reason": "MPL-2.0: the android-arm64 binary of lightningcss, installed only on that platform, with the same use as lightningcss"
+    },
+    {
+      "package": "axe-core",
+      "reason": "MPL-2.0, copyleft per file: comes with eslint-plugin-jsx-a11y-x in packages/web-lint (web module) and with @axe-core/playwright in an app's browser tests (playwright module). Used unmodified, only by the lint and the tests, never shipped in an app bundle; not installed without them"
+    }
+  ]
 }

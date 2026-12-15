@@ -7,14 +7,15 @@ applied project. **Planned** is the roadmap.
 
 | Path | What it does | Status |
 |---|---|---|
-| `apply.mjs`, `apply.rules.mjs`, `apply.constants.mjs` | Copies `core/` and modules, fills placeholders, adds each module's rows (`module.json`) to the core tables, never overwrites (groups each existing file by what changed since it was applied, and prints the rows a table that already existed did not get), writes `.boilerplate.json` with a hash per applied file | Implemented |
+| `apply.mjs`, `apply.rules.mjs`, `apply.constants.mjs` | Copies `core/` and modules, fills placeholders, adds each module's rows (`module.json` `rows`) to the core tables, its lint blocks (`module.json` `lint`) to `eslint.config.mjs`, its gates (`module.json` `gates`) to `.github/CODEOWNERS`, the one list of the gates, and its CI guards and jobs (`module.json` `ci`) to `.github/workflows/ci.yml` and the `needs` of `ci-ok`; refuses a `module.json` with `licenseExceptions`, since an exception is the project's; never overwrites (groups each existing file by what changed since it was applied, and prints the rows, lint lines, gate lines or CI lines a file that already existed did not get), writes `.boilerplate.json` with a hash per applied file | Implemented |
 | `apply.test.mjs` | Installer tests (`node:test`) | Implemented |
-| `scripts/smoke.mjs` | Applies to a throwaway project (core alone, or with `--modules`), installs, runs `pnpm verify` and `pnpm test:coverage` | Implemented |
+| `scripts/smoke.mjs` | Applies to a throwaway project (core alone, or with `--modules`), installs, runs `pnpm verify` and `pnpm test:coverage`; the real modules prove the installer's fields: with a module that brings lint (`web`, `code-style`), it also expects its lint block to fail a planted violation, and with `playwright`, which brings a CI job and no package, expects its guard to stay off for a package's Playwright config and turn on for an app's, and `pnpm verify` green without Chromium; each module gate is checked in `CODEOWNERS`; with `code-style`, expects the `commit-msg` hook to refuse a message out of format and `pnpm test:tooling` to refuse a package without the coverage floor, and without it, expects the core to let a style violation and that message through | Implemented |
+| `scripts/boilerplate-copy.mjs` | A copy of what npm packs, which the smoke test applies and to which a test of the installer adds a module of its own | Implemented |
 | `scripts/check-private-terms.mjs` | Pre-commit check against the maintainer's `.private-terms` list | Implemented |
 | `VALIDATION.md`, `eval/next/`, `scripts/next-eval.mjs` | Measures `/next` before and after a harness change: the fixed issue set, the run in a throwaway repository, the metrics table. Baseline not recorded yet | Implemented |
 | `.githooks/pre-commit` | Private terms, then `core/scripts/check-unicode.mjs` over the whole repository (also a step of the `test` job) | Implemented |
-| `.github/renovate.json` | Updates this repository and the pins `core/` and `modules/` ship (7-day release age, no automerge) | Implemented |
-| `.github/workflows/ci.yml` | `test`, `smoke` (core alone and with each installable module), `semgrep rules`, `gitleaks`, aggregated in `ci-ok` | Implemented |
+| `.github/renovate.json` | Updates this repository and the pins `core/` and `modules/` ship, the actions of the modules' CI jobs in `modules/*/ci/` included (7-day release age, no automerge) | Implemented |
+| `.github/workflows/ci.yml` | `test` (the installer, the scripts and the hooks and scripts of `core/` and `code-style`), `smoke` (core alone, with each installable module and with `web,playwright`), `semgrep rules` (`semgrep --test` of `core/.semgrep/` against `scripts/fixtures/semgrep/code.ts`, which no project gets), `gitleaks`, aggregated in `ci-ok` | Implemented |
 
 ## Repository settings
 
@@ -28,34 +29,47 @@ Dependabot alerts and security updates. Releases are tags (`v<version>`), never 
 |---|---|---|
 | Agent instructions | `AGENTS.md` (single source), `CLAUDE.md` (loader) | Implemented |
 | Process (spec-driven) | `.sdd/`: execution and review contracts, map, brief, ADRs, threat models, demand templates, `knowledge/` | Implemented |
-| Code standards | `.sdd/knowledge/contexts/code.md`, enforced by `packages/eslint-config` with a test per rule | Implemented |
-| Coverage floor | `scripts/check-coverage.mjs`: every app and package with TypeScript declares `test:coverage` and thresholds of 80 or more (`pnpm verify`, CI) | Implemented |
-| Security requirements | `.sdd/knowledge/contexts/security.md` (input, authorization, secrets, LGPD, supply chain, gates, agents, authentication, outbound calls, uploads, rate limiting, cryptography, error disclosure), PR checklist, `.semgrep/` rules with tests | Implemented |
+| Code standards | `.sdd/knowledge/contexts/code.md`; its correctness and security rules enforced by `packages/eslint-config`, with a fixture per rule of its own (the restricted API groups and `noInlineConfig`); a rule of ESLint or typescript-eslint has none, since its plugin tests it. The style rules, the `commit-msg` hook and the coverage floor are the `code-style` module's, and `code.md` marks each one | Implemented |
+| Security requirements | `.sdd/knowledge/contexts/security.md`, the core read on every code task (input, authorization, secrets and cryptography, LGPD, supply chain, gates, agents), and the contexts read by trigger: `authentication.md` (authentication, session, rate limiting), `outbound-http.md` (the `*.http.ts` contract), `uploads.md`, `automated-decisions.md` (LGPD art. 20); PR checklist, `.semgrep/` rules (scanned in the project's CI, tested in this repository's) | Implemented |
 | Engineering contexts read by trigger | `.sdd/knowledge/contexts/scalability.md`, `resilience.md`, `observability.md`, `release.md`, each with a checklist | Implemented |
 | LGPD formal documents | `.sdd/lgpd/`: record of processing (art. 37), impact assessment template and its triggers (art. 38), data protection officer contact (art. 41), privacy notice naming every third party that receives personal data (art. 9) | Implemented |
 | Operations | `SECURITY.md` (private vulnerability reporting to `{{OWNER}}`, supported versions); playbooks for incident response, blameless postmortem and the periodic restore test, which updates the backup lines of the NFR | Implemented |
 | Design and targets | `.sdd/features/template/DESIGN.md` (when a design doc is mandatory, and its template), `.sdd/NON-FUNCTIONAL-REQUIREMENTS.md` (targets as numbers) | Implemented |
 | TypeScript | `packages/tsconfig/base.json` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) | Implemented |
 | Formatting | Prettier (`.prettierrc.json`), checked in `pnpm verify` and CI | Implemented |
-| Claude Code | `.claude/settings.json` (MCP servers only by explicit list; the writes `/next` needs run without a prompt), `hooks/guard.mjs` (also checks that `main` requires `ci-ok` before `gh pr merge`, or, on the brief's opt-in, that `next-check.mjs merge` passed for the SHA the merge is locked to), `scripts/next-check.mjs` (reads of the protection, the brief's approvers, the agent's account, the issue approval, the approvers' comments, the opt-in for merging without branch protection and the PR check before that merge), read-only auditor with its own hook, `/next` (one issue per session), `/review`, `/bootstrap`, `/auditar` | Implemented |
-| Git hooks | `.githooks/pre-push` (main), `.githooks/commit-msg` (Conventional Commits + `Refs:`), activated by `prepare` | Implemented |
-| CI | `.github/workflows/ci.yml` with bootstrap guards and `ci-ok`; `ai-review.yml` off by default | Implemented |
+| Claude Code | `.claude/settings.json` (MCP servers only by explicit list; the writes `/next` needs run without a prompt), `hooks/guard.mjs` (also checks that `main` requires `ci-ok` before `gh pr merge`, or, on the brief's opt-in, that `next-check.mjs merge` passed for the SHA the merge is locked to, and blocks the Prisma CLI's destructive commands by any runner), `hooks/node-env.mjs` (SessionStart: puts the installed Node that fits `.nvmrc` and `engines` first in the session's `PATH`, or says what to install), `scripts/next-check.mjs` (reads of the protection, the brief's approvers, the agent's account, the issue approval, the approvers' comments, the opt-in for merging without branch protection and the PR check before that merge), `/next` (one issue per session), `/review`, `/bootstrap`, `/brainstorm` (from an idea to the brief and draft issues) | Implemented |
+| Git hooks | `.githooks/pre-push` (main), activated by `prepare` | Implemented |
+| CI | `.github/workflows/ci.yml` with bootstrap guards and `ci-ok`, where a module adds its jobs behind a guard; `ai-review.yml` off by default | Implemented |
+| End-to-end tests | `pnpm test:e2e` (turbo, in `pnpm verify`): runs the `test:e2e` script of each app or package that has one (an app with Playwright, `playwright` module); nothing to run in the core alone | Implemented |
 | Supply chain | Exact versions, `minimumReleaseAge` 7 days, `allowBuilds`, `pnpm audit`, license allowlist (`.github/license-policy.json`, `scripts/check-licenses.mjs`), SBOM artifact per CI run, Trivy on images, Renovate without automerge, Actions by SHA | Implemented |
 | Docs integrity | `scripts/check-doc-refs.mjs`: no markdown link to a missing file | Implemented |
 | Hidden Unicode | `scripts/check-unicode.mjs`: no zero-width, tag or bidirectional character in a text file (`pnpm verify`, CI) | Implemented |
 
 ## Modules
 
-See [`modules/README.md`](modules/README.md). `llm` and `web-next` are installable and the smoke job
-applies each on top of the core; `web-next` ships its accessibility, design system and web security
-contexts so far, with lint and the security headers helper to come; the rest is planned.
+See [`modules/README.md`](modules/README.md). `llm`, `web`, `market-check`, `playwright`,
+`code-style` and `database` are installable and the smoke job applies each on top of the core (`playwright` also
+with `web`); `code-style` ships the kit's style standard the core no longer imposes:
+`packages/style-lint`, the `commit-msg` hook and the coverage floor check, run by `pnpm test:tooling`;
+`web` ships its accessibility, design system and web security contexts (any framework, with a
+Next.js section) and `packages/web-lint`, the lint of the apps under `apps/` (`jsx-a11y-x` and its
+own rules on raw HTML and secret names behind a public prefix in every app, the Next plugin only in
+the apps that depend on `next`), and `packages/security-headers`, the CSP with a nonce per request
+and the security headers for wherever the app builds its responses; `playwright` ships
+`contexts/playwright.md`, how an app turns Playwright on and how `/next` runs the `VALIDATION.md`
+script with it (screenshot in `prints/`, axe on the WCAG 2.2 AA tags in the same page), and a
+`playwright` CI job in `ci-ok`, on only when an app has `apps/*/playwright.config.*`; no package and
+no dependency of its own; `database` (any relational database, with a Prisma section) ships
+`contexts/database.md` and the `migracao.md` and `operacao-de-dados.md` playbooks, listed in the
+core's playbook index through `MODULE_PLAYBOOK_ROWS`, and `scripts/destructive-migrations.test.mjs`,
+a gate run by `pnpm test:tooling` that fails a destructive migration without an ADR (#123).
 
 ## Known gaps
 
 - The Claude Code hooks are tested by feeding them the documented hook input, and the registered
   command strings are run through `sh` (path fallback, blocking when the script cannot run). That
-  Claude Code itself loads them from `.claude/settings.json` and the auditor frontmatter is only
-  exercised inside a real session.
+  Claude Code itself loads them from `.claude/settings.json` is only exercised inside a real
+  session.
 - The autonomous loop ran end to end on 2026-12-10 in a throwaway project applied from this
   repository (`cisant/ai-boilerplate-sandbox`, `main` protected with `ci-ok`), with project
   settings only and no prompt: a plain issue squash-merged behind `ci-ok`, an ambiguous one
@@ -63,5 +77,3 @@ contexts so far, with lint and the security headers helper to come; the rest is 
   request open, then `NEXT: STOP` on the empty queue (#14). Still manual: accepting the workspace
   trust dialog once per clone, and commands outside the `allow` list (a project's own new scripts,
   `node --test`) are refused, so the agent falls back to `pnpm verify`.
-- Project-level frontmatter hooks of a subagent run only after the workspace trust dialog is
-  accepted; until then the auditor's read-only hook does not run (the project guard does).

@@ -15,23 +15,23 @@ import {
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { FILE_STATES, HASH_ALGORITHM, MANIFEST_FILE, MESSAGES, MODULE_MANIFEST, USAGE } from './apply.constants.mjs';
 import {
-  FILE_STATES,
-  HASH_ALGORITHM,
-  MANIFEST_FILE,
-  MESSAGES,
-  MODULE_MANIFEST,
-  USAGE,
-} from './apply.constants.mjs';
-import {
+  ciToAddByHand,
   classifyFile,
+  collectModuleCi,
+  collectModuleGates,
+  collectModuleLint,
   collectModuleRows,
   destinationPath,
   displayTarget,
   fillPlaceholders,
+  gatesToAddByHand,
   hashToRecord,
+  lintToAddByHand,
   parseArguments,
   placeholderValues,
+  refuseLicenseExceptions,
   resolveSettings,
   rowsToAddByHand,
 } from './apply.rules.mjs';
@@ -69,17 +69,38 @@ const readModuleManifest = (module) => {
   return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
 };
 
-const collected = collectModuleRows(
-  settings.modules.map((module) => ({ module, manifest: readModuleManifest(module) })),
-);
+// A module's CI jobs, each body read from the file module.json names, relative to the module folder
+const readModuleCi = (module, ci) => {
+  if (ci?.jobs === undefined) return ci;
+  const jobs = Object.entries(ci.jobs).map(([name, file]) => {
+    const path = join(MODULES_DIR, module, file);
+    if (!existsSync(path)) fail(MESSAGES.missingCiJob(module, file));
+    return [name, readFileSync(path, 'utf8')];
+  });
+  return { ...ci, jobs: Object.fromEntries(jobs) };
+};
+
+const manifests = settings.modules.map((module) => ({ module, manifest: readModuleManifest(module) }));
+const refused = refuseLicenseExceptions(manifests);
+if (refused.error) fail(refused.error);
+const collected = collectModuleRows(manifests);
 if (collected.error) fail(collected.error);
+const collectedLint = collectModuleLint(manifests);
+if (collectedLint.error) fail(collectedLint.error);
+const collectedCi = collectModuleCi(
+  manifests.map(({ module, manifest }) => ({ module, ci: readModuleCi(module, manifest.ci) })),
+);
+if (collectedCi.error) fail(collectedCi.error);
+const collectedGates = collectModuleGates(manifests);
+if (collectedGates.error) fail(collectedGates.error);
 
 const { version } = JSON.parse(readFileSync(join(BOILERPLATE_ROOT, 'package.json'), 'utf8'));
 const values = placeholderValues({
   settings,
   version,
   date: new Date().toISOString().slice(0, 10),
-  moduleRows: collected.rows,
+  moduleLines: { ...collected.rows, ...collectedLint.lines, ...collectedCi.lines },
+  gatePaths: collectedGates.paths,
 });
 
 const sources = [
@@ -150,9 +171,13 @@ if (identical.length > 0) report.push(MESSAGES.identical(identical.length));
 if (projectChanged.length > 0) report.push(MESSAGES.projectChanged(projectChanged.length));
 report.push(...listed(MESSAGES.templateChangedHeader, templateChanged));
 report.push(...listed(MESSAGES.bothChangedHeader, bothChanged));
-// An identical table already has the module rows; any other existing one may lack them
+// An identical table, lint config, CODEOWNERS or workflow already has the module lines; any other
+// existing one may lack them
 const existingPaths = [...projectChanged, ...templateChanged, ...bothChanged];
 report.push(...rowsToAddByHand({ moduleRows: collected.rows, existingPaths }).map(MESSAGES.rowsByHand));
+report.push(...lintToAddByHand({ moduleLint: collectedLint.lines, existingPaths }).map(MESSAGES.lintByHand));
+report.push(...gatesToAddByHand({ paths: collectedGates.paths, owner: values.OWNER, existingPaths }));
+report.push(...ciToAddByHand({ moduleCi: collectedCi.lines, existingPaths }).map(MESSAGES.ciByHand));
 if (settings.owner === null) report.push(MESSAGES.missingOwner);
 if (!settings.dryRun) report.push(MESSAGES.nextSteps(displayTarget({ cwd: process.cwd(), target })));
 process.stdout.write(`${report.join('\n')}\n`);

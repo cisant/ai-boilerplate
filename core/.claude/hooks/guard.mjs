@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // PreToolUse guard for Claude Code (registered in .claude/settings.json; runs for subagents too).
 // Blocks what a `deny` rule cannot express: push to main by any refspec, force push, --no-verify,
-// .env* through Bash, the wrong Node, `ls`/`rg` outside the project, `rg --pre` and an issue label
-// status:ready set by the agent. Asks before an edit to the repository's own gates, and before
+// .env* through Bash, the wrong Node, `ls`/`rg` outside the project, `rg --pre`, an issue label
+// status:ready set by the agent, the Prisma CLI's destructive commands by any runner and the variable
+// that turns off the CLI's own agent guard. Asks before an edit to the repository's own gates, and before
 // `gh pr merge` unless GitHub itself requires ci-ok on main (the lock behind the allow rule) or,
 // when the brief opts in, next-check.mjs merge passed for the SHA the merge is locked to.
 // Contract: exit 2 + stderr blocks; JSON with permissionDecision "ask" on stdout asks; exit 0 defers.
@@ -24,10 +25,10 @@ import {
   judgePush,
   judgeScopedReads,
   looksLikeHiddenPush,
-  nvmrcMajor,
   resolveReadPath,
 } from './guard.rules.mjs';
 import { MESSAGES } from './guard.constants.mjs';
+import { resolveNode } from './node-runtime.mjs';
 
 const NEXT_CHECK = join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'next-check.mjs');
 const NEXT_CHECK_TIMEOUT_MS = 40000;
@@ -43,11 +44,6 @@ const readStdin = () => {
 const gitOutput = ({ repoDir, args }) => {
   const result = spawnSync('git', ['-C', repoDir, ...args], { encoding: 'utf8', timeout: 5000 });
   return result.status === 0 ? result.stdout.trim() : null;
-};
-
-const readWantedNodeMajor = (cwd) => {
-  const nvmrc = join(cwd, '.nvmrc');
-  return existsSync(nvmrc) ? nvmrcMajor(readFileSync(nvmrc, 'utf8')) : null;
 };
 
 const respond = (verdict) => {
@@ -102,11 +98,10 @@ const findOutsideRead = ({ pathTokens, cwd }) => {
 };
 
 const judgeBash = ({ command, cwd }) => {
-  const commandVerdict = judgeBashCommand({
-    command,
-    nodeMajor: process.versions.node.split('.')[0] ?? '',
-    wantedNodeMajor: readWantedNodeMajor(cwd),
-  });
+  // This hook runs on the shell's Node, but Bash commands run after CLAUDE_ENV_FILE, where
+  // node-env.mjs put the installed compatible Node first: the same search, so the same Node.
+  const node = resolveNode({ cwd, home: homedir(), env: process.env, activeVersion: process.versions.node });
+  const commandVerdict = judgeBashCommand({ command, node });
   if (commandVerdict) return commandVerdict;
 
   const reads = findScopedReads(command);

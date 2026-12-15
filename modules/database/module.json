@@ -1,0 +1,16 @@
+{
+  "rows": {
+    "MODULE_CONTEXT_ROWS": [
+      "| [`contexts/database.md`](contexts/database.md) | muda o esquema do banco, cria ou edita migração ou seed, escreve consulta nova ou faz operação em massa nos dados |"
+    ],
+    "MODULE_PLAYBOOK_ROWS": [
+      "| [`migracao.md`](migracao.md) | Vai criar, revisar ou aplicar uma migração de esquema, ou uma migração falhou |",
+      "| [`operacao-de-dados.md`](operacao-de-dados.md) | Vai rodar seed, backfill, carga ou correção de dados, em qualquer ambiente |"
+    ]
+  },
+  "gates": [
+    "scripts/destructive-migrations.test.mjs",
+    "scripts/destructive-migrations.rules.mjs",
+    "scripts/destructive-migrations.constants.mjs"
+  ]
+}

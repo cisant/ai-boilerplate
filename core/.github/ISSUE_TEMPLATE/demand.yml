@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Só troque `status:draft` por `status:ready` quando todos os critérios forem verificáveis por máquina e, se houver interface, o design estiver aprovado.
+        Só troque `status:draft` por `status:ready` quando todos os critérios forem verificáveis por máquina (o visual, conferível rodando o sistema), as quatro perguntas de "O que não pode acontecer" estiverem respondidas e, se houver interface, o design estiver aprovado.
         Dependências: escreva "Blocked by #N" no corpo para cada issue que bloqueia esta.
   - type: textarea
     id: goal
@@ -23,10 +23,29 @@ body:
     id: acceptance
     attributes:
       label: Critérios de aceite
-      description: Um por linha, no formato Dado / Quando / Então. Cada um precisa poder virar um teste.
+      description: |
+        Um por linha, no formato Dado / Quando / Então. Cada um precisa poder virar um teste.
+        Critério visual diz o que se confere rodando o sistema: o token de design ou a classe, o texto exibido, o estado do componente, o elemento presente ou ausente. "Fica bonito" não se confere: é pergunta para o dev.
       placeholder: |
         1. Dado um usuário logado, quando abre a lista de pedidos, então vê só os pedidos da própria conta.
-        2. Dado um pedido de outra conta, quando o usuário pede o pedido pelo ID, então recebe 404.
+        2. Dado um pedido pago, quando o usuário abre a lista, então o selo do pedido mostra "Pago" com o token `success`.
+    validations:
+      required: true
+  - type: textarea
+    id: must-not-happen
+    attributes:
+      label: O que não pode acontecer
+      description: |
+        Uma resposta por pergunta, como critério Dado / Quando / Então ou "não se aplica" com o motivo. Demanda que não muda comportamento diz só isso.
+        1. O que não pode acontecer? (quem não pode fazer isso, que dado não pode vazar)
+        2. E se rodar duas vezes? (clique duplo, reentrega, retry)
+        3. E se falhar no meio? (o que precisa ser desfeito)
+        4. Que entrada de fora pode tentar mudar o comportamento? (texto do usuário, arquivo, resposta de terceiro, saída de modelo) Se a demanda chama modelo, os casos vêm do roteiro de injeção do `llm.md` §6.
+      placeholder: |
+        1. Dado um pedido de outra conta, quando o usuário pede o pedido pelo ID, então recebe 404.
+        2. Dado o mesmo pagamento enviado duas vezes, quando o segundo chega, então nada é cobrado de novo.
+        3. Dado que gravar os itens falha depois de gravar o pedido, quando a ação termina, então nem o pedido ficou.
+        4. Não se aplica: a demanda não lê texto de fora.
     validations:
       required: true
   - type: textarea

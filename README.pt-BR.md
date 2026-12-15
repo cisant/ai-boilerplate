@@ -11,8 +11,32 @@ projeto novo já nasce com as regras que os projetos anteriores só aprenderam n
 - hooks de git e do Claude Code que recusam push na `main`;
 - um fluxo guiado por especificação, seguido do mesmo jeito por pessoas e por agentes de código.
 
-Ele foi extraído de projetos reais e guarda só o que se sustentou neles. Onde uma ferramenta consegue
-garantir a regra, ela garante. Onde a regra é de julgamento, ela está escrita.
+Ele foi extraído de projetos reais e guarda só o que se sustentou neles. O kit lembra o que importa
+mesmo quando você esquece, e deixa um loop agêntico construir a partir de demandas bem definidas.
+
+## O critério
+
+Cada coisa que o kit lembra entra por uma de três camadas, escolhida pelo tipo de erro:
+
+- **Ferramenta**, para o que o agente não tem como saber: vulnerabilidade de pacote, segredo
+  commitado, caractere invisível.
+- **Pergunta no momento certo**, para o que o agente sabe mas esquece: o caso negativo, a falha no
+  meio, a validação real. O momento é um ponto por onde o loop passa de qualquer jeito: a definição
+  da issue, o plano, antes de dizer pronto, a revisão.
+- **Trava**, para o que não tem volta: push na `main`, operação destrutiva, afrouxar um portão,
+  merge sem CI.
+
+Código, pacote, check, hook, job de CI ou opção do instalador só entra quando o erro é silencioso,
+irreversível ou destrói dado, e uma instrução não segura. Padrão que o projeto pode querer ou não
+vira opção, nunca imposição. Como propor um mecanismo novo está no
+[`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## O que o kit assume
+
+O kit é TypeScript. O toolchain do núcleo é escolha do kit, e ele assume: monorepo com pnpm e turbo,
+testes com Vitest. Framework ele não impõe: Next, Nest ou Prisma entram como seção de um módulo de
+área (web, banco, LLM), nunca como exigência do núcleo. O padrão de estilo é escolha de quem adota:
+o do kit ou o próprio.
 
 ## Começo rápido
 
@@ -30,9 +54,15 @@ pnpm verify
 Isso instala o que está na `main` hoje. Ou clone o repositório e rode
 `node ai-boilerplate/apply.mjs --target ./meu-app --owner meu-usuario-github`.
 
-Depois, preencha o `.sdd/PROJECT-BRIEF.md` e rode `/bootstrap inicial` no Claude Code. Ele lista os
-placeholders que sobraram, propõe os rótulos do GitHub e liga a proteção da `main` onde o seu plano
-permitir.
+Depois, no Claude Code, rode `/bootstrap inicial`. Ele lista os placeholders que sobraram, propõe os
+rótulos do GitHub e liga a proteção da `main` onde o seu plano permitir. Em seguida, `/brainstorm`
+leva a sua ideia ao `.sdd/PROJECT-BRIEF.md` preenchido e às issues da primeira milestone em
+`status:draft`, sem preencher o brief à mão. Você revisa as issues e troca `status:draft` por
+`status:ready` nas que aprova; o `/next` pega a partir daí. Ordem: `/bootstrap` → `/brainstorm` →
+`/next`. Com o módulo `market-check`, rode `/market-check` antes de aprovar as issues, para
+confrontar a ideia com o mercado. O núcleo só aplica lint de correção e segurança; o padrão de
+estilo do kit (lint de estilo, hook de mensagem de commit, piso de cobertura em todo pacote) é o
+módulo `code-style`, e o `/bootstrap inicial` pergunta "nosso padrão ou o seu" quando ele falta.
 
 ### Opções
 
@@ -51,27 +81,30 @@ nunca sobrescreve. Os arquivos que já existem saem numa lista para você juntar
 
 ## O que vem
 
-| Área | O quê | Quem garante |
-|---|---|---|
-| Código | Uma responsabilidade por arquivo, constantes e tipos em arquivos próprios, mensagem de erro em constante, sem `else` depois de `return`, sem ternário aninhado, sem `any`, sem promise solta, `switch` exaustivo | ESLint com tipos, `eslint-disable` desligado (`noInlineConfig`), um fixture por regra provando que ela dispara |
-| Tipos | `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax` | `tsc` no `pnpm verify` e no CI |
-| Validação | Zod em toda fronteira, schema declara o tipo (`satisfies z.ZodType<T>`), `process.env` lido só no módulo de env (`env.ts`) | Regras de lint e o auditor |
-| Segurança | Comando de shell com interpolação, `shell: true`, `Math.random` para segredo, `===` em assinatura, SQL cru do Prisma montado como string (`$queryRawUnsafe`, `$executeRawUnsafe`); chamada HTTP de saída só por um módulo de busca segura (`*.http.ts`, SSRF) | Regras de Semgrep com testes anotados; regra de lint com fixtures; gitleaks; `pnpm audit` |
-| Supply chain | Versões exatas, releases com mais de 7 dias, scripts de instalação bloqueados, Actions fixadas por SHA, imagens por digest | `pnpm-workspace.yaml`, `.npmrc`, Renovate sem automerge |
-| Git | Nenhum push na `main` por qualquer refspec, Conventional Commits com rodapé `Refs:` | `.githooks/` (testados), proteção de branch onde houver |
-| CI | Todos os jobs agregados num check obrigatório, o `ci-ok`. Job de peça que ainda não existe é pulado pelas guardas de bootstrap, nunca à mão | `.github/workflows/ci.yml` |
-| Agentes de código | O agente não lê `.env*`, não dá push na `main`, não força push, não pula hook. O auditor é somente leitura de fato, não por promessa | `.claude/settings.json` e hooks PreToolUse (testados) |
-| Processo | Uma pasta por demanda com plano, registro e validação; ADRs; threat model por milestone; fila de issues com rótulos `status:*` e `gate:human`; revisão independente que nunca roda na sessão que escreveu o código | `.sdd/`, `/next`, `/review`, `/auditar` |
-| Testes | Piso de cobertura de 80% em linhas, funções, branches e statements; app ou pacote novo com TypeScript não escapa dele | `thresholds` do `vitest.config.mts`, `scripts/check-coverage.mjs` no `pnpm verify` e no CI |
-| Docs | Doc nunca aponta para arquivo que não existe | `scripts/check-doc-refs.mjs` no `pnpm verify` |
-| Unicode oculto | Nenhum caractere de largura zero, de tag ou bidirecional esconde instrução do revisor ou faz o código ler diferente do que roda | `scripts/check-unicode.mjs` no `pnpm verify` |
+Cada linha diz a camada do critério. **Padrão** é escolha de estilo do kit, não uma das três
+camadas: hoje vem no núcleo, e vai para um módulo opcional, para quem adota ficar com o do kit ou
+com o próprio.
+
+| Área | O quê | Como | Camada |
+|---|---|---|---|
+| Segurança | Comando de shell com interpolação, `shell: true`, `Math.random` para segredo, `===` em assinatura, SQL cru do Prisma montado como string (`$queryRawUnsafe`, `$executeRawUnsafe`); chamada HTTP de saída só por um módulo de busca segura (`*.http.ts`, SSRF) | Regras de Semgrep com testes anotados; regra de lint com fixtures; gitleaks; `pnpm audit` | Ferramenta |
+| Supply chain | Versões exatas, releases com mais de 7 dias, scripts de instalação bloqueados, Actions fixadas por SHA, imagens por digest | `pnpm-workspace.yaml`, `.npmrc`, Renovate sem automerge | Ferramenta |
+| Unicode oculto | Nenhum caractere de largura zero, de tag ou bidirecional esconde instrução do revisor ou faz o código ler diferente do que roda | `scripts/check-unicode.mjs` no `pnpm verify` | Ferramenta |
+| Docs | Doc nunca aponta para arquivo que não existe | `scripts/check-doc-refs.mjs` no `pnpm verify` | Ferramenta |
+| Tipos | `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax` | `tsc` no `pnpm verify` e no CI | Ferramenta |
+| Processo | Cerimônia proporcional ao tamanho e ao risco da demanda: pasta com plano, registro e validação quando muda comportamento, só branch e PR numa correção de texto; ADRs; threat model por milestone; fila de issues com rótulos `status:*` e `gate:human`; revisão independente que nunca roda na sessão que escreveu o código | `.sdd/`, `/next`, `/review` | Pergunta no momento certo |
+| Git | Nenhum push na `main` por qualquer refspec | `.githooks/` (testados), proteção de branch onde houver | Trava |
+| CI | Todos os jobs agregados num check obrigatório, o `ci-ok`. Job de peça que ainda não existe é pulado pelas guardas de bootstrap, nunca à mão | `.github/workflows/ci.yml` | Trava |
+| Agentes de código | O agente não lê `.env*`, não dá push na `main`, não força push, não pula hook | `.claude/settings.json` e hooks PreToolUse (testados) | Trava |
+| Código | Uma responsabilidade por arquivo, constantes e tipos em arquivos próprios, mensagem de erro em constante, sem `else` depois de `return`, sem ternário aninhado, sem `any`, sem promise solta, `switch` exaustivo | ESLint com tipos, `eslint-disable` desligado (`noInlineConfig`), um fixture por regra própria provando que ela dispara | Padrão |
+| Validação | Zod em toda fronteira, schema declara o tipo (`satisfies z.ZodType<T>`), `process.env` lido só no módulo de env (`env.ts`) | Regras de lint e o `/review` | Padrão |
+| Testes | Piso de cobertura de 80% em linhas, funções, branches e statements; app ou pacote novo com TypeScript não escapa dele | `thresholds` do `vitest.config.mts`, `scripts/check-coverage.mjs` no `pnpm verify` e no CI | Padrão |
+| Commits | Conventional Commits com rodapé `Refs:` | `.githooks/commit-msg` (testado) | Padrão |
 
 ## Modo autônomo
 
 O `/next` pega a próxima issue `status:ready` da fila do GitHub e a leva até o PR: plano, testes dos
-critérios de aceite primeiro, código, `pnpm verify`, `/auditar` quando a mudança toca segurança,
-um portão ou dependência nova, e o PR. Ele trata uma issue por
-sessão e termina com `NEXT: CONTINUE` ou `NEXT: STOP`. Rode você mesmo, uma issue por vez, ou em
+critérios de aceite primeiro, código, `pnpm verify` e o PR. Ele trata uma issue por sessão e termina com `NEXT: CONTINUE` ou `NEXT: STOP`. Rode você mesmo, uma issue por vez, ou em
 loop com uma sessão nova por issue, para o contexto nunca crescer, com o orçamento por issue do
 brief:
 
@@ -101,8 +134,8 @@ Ele roda sem ninguém olhando e lê issues que outras pessoas escrevem, então t
   `--max-budget-usd`) e mostrado ao modelo. A issue deixada por uma sessão que o loop encerrou vai
   para `status:blocked` no `/next` seguinte.
 - **Sem confirmação, com as mesmas travas.** O `.claude/settings.json` libera só a escrita git e
-  `gh` que o contrato autoriza (push, PR, merge, rótulos e comentários de issue), mais `ls`, `rg` e
-  `git rev-parse`. Push na `main`, push forçado, `--no-verify` e `gh pr merge --admin` continuam
+  `gh` que o contrato autoriza (push, PR, merge, rótulos e comentários de issue), mais `ls`, `rg`,
+  `git rev-parse` e `pnpm dev`, com que a validação real sobe o app. Push na `main`, push forçado, `--no-verify` e `gh pr merge --admin` continuam
   bloqueados, e o hook mantém `ls` e `rg` dentro do projeto, porque o loop também comenta em issues.
 - **Merge só quando é seguro.** Squash merge só com `ci-ok` verde, sem o rótulo `gate:human` e com a
   `main` exigindo `ci-ok` no GitHub (o hook confere antes de cada merge), para o GitHub recusar um
@@ -122,14 +155,20 @@ Ele roda sem ninguém olhando e lê issues que outras pessoas escrevem, então t
 
 ## Módulos
 
-Pacotes opcionais por cima do núcleo, aplicados com `--modules`. Veja [`modules/README.md`](modules/README.md).
+Pacotes opcionais por cima do núcleo, aplicados com `--modules`. Um módulo só acrescenta: os
+contextos dele, as linhas dele nas tabelas do núcleo, os blocos de lint dele depois dos do núcleo
+no `eslint.config.mjs`, os jobs de CI dele atrás de uma guarda do `detect` e no `needs` do `ci-ok`,
+e uma exceção de licença, com o motivo, para cada dependência dele fora da política do núcleo. Veja
+[`modules/README.md`](modules/README.md).
 
 | Módulo | Estado |
 |---|---|
-| `web-next` (Next.js: contextos de acessibilidade, design system e segurança da web; lint e headers de segurança a seguir) | Disponível, primeira entrega |
-| `api-nest` (NestJS) | Planejado |
-| `prisma` (banco) | Planejado |
-| `llm` (OWASP Top 10 para aplicações com LLM, suíte de injeção de prompt) | Disponível |
+| `web` (apps web, qualquer framework, com uma seção de Next.js: contextos de acessibilidade, design system e segurança da web, e o lint de `apps/**` com regras de acessibilidade e de segurança da web, mais as do Next nos apps que usam Next, e a CSP com nonce e os headers de segurança para as respostas do app) | Disponível |
+| `playwright` (o Playwright como navegador do projeto na validação real do `/next`: o print de cada caso de interface e o axe nas regras de WCAG 2.2 AA na mesma página; sem pacote, e com um job de CI no `ci-ok` só quando um app tem configuração do Playwright; escolhido com `--modules web,playwright`) | Disponível |
+| `database` (qualquer banco relacional, com uma seção do Prisma: contexto e playbooks de migração e de operação de dados, e um teste que barra migração destrutiva sem ADR) | Disponível |
+| `llm` (OWASP Top 10 para aplicações com LLM, roteiro de injeção de prompt para o eval da feature) | Disponível |
+| `market-check` (`/market-check`: a ideia do brief diante do mercado, relatório com fonte e tabela de notas fixa) | Disponível |
+| `code-style` (o padrão de estilo do kit no lugar do próprio: lint de estilo com uma fixture por seletor próprio, `commit-msg` com Conventional Commits e `Refs:`, piso de cobertura de 80% em todo pacote) | Disponível |
 
 ## Desligando uma peça
 

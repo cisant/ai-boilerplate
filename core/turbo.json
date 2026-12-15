@@ -18,12 +18,24 @@
       "dependsOn": ["^build"],
       "outputs": ["coverage/**"]
     },
+    // The apps' development servers, which the real validation of /next starts (contract §6)
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    // Browser and end-to-end tests a module brings (the module's CI job runs pnpm test:e2e)
+    "test:e2e": {
+      "dependsOn": ["^build"]
+    },
     "//#lint:root": {},
     "//#format:check": {},
     "//#test:tooling": {},
     "//#check:doc-refs": {},
     "//#check:unicode": {},
-    "//#check:licenses": {},
-    "//#check:coverage": {}
+    // `pnpm licenses list` writes a short-lived _tmp_<pid>_<hex> in the root; the tasks that
+    // read every file of the tree must finish first, or they open it after it is gone (#110).
+    "//#check:licenses": {
+      "dependsOn": ["//#format:check", "//#check:unicode"]
+    }
   }
 }

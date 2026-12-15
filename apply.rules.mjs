@@ -3,14 +3,23 @@
 import { isAbsolute, relative } from 'node:path';
 
 import {
+  CI_NAME,
+  CODEOWNERS_OWNER_COLUMN,
   DOTFILE_RENAMES,
   FILE_STATES,
+  GATE_PATH,
   GITHUB_OWNER,
   MESSAGES,
+  MODULE_CI_PLACEHOLDERS,
+  MODULE_CI_TARGET,
+  MODULE_GATE_OWNERS,
+  MODULE_LINT_FIELDS,
+  MODULE_LINT_TARGET,
   MODULE_ROW_TARGETS,
   NO_MODULES,
   NPM_NAME,
   PLACEHOLDER,
+  REMOVED_LICENSE_FIELD,
 } from './apply.constants.mjs';
 
 const OPTIONS_WITH_VALUE = ['--target', '--owner', '--name', '--scope', '--modules'];
@@ -78,16 +87,126 @@ export function rowsToAddByHand({ moduleRows, existingPaths }) {
     .map(([key, rows]) => ({ file: MODULE_ROW_TARGETS[key], rows }));
 }
 
-/** The values each {{PLACEHOLDER}} becomes. OWNER stays a placeholder when none was given. */
-export function placeholderValues({ settings, version, date, moduleRows }) {
-  const rowValues = Object.fromEntries(
-    Object.entries(moduleRows).map(([key, rows]) => [key, rows.map((row) => `\n${row}`).join('')]),
+// Each block is an expression that gives an array of config objects, as codeStandards() does
+const pushBlock = (block) => `config.push(...${block});`;
+
+/**
+ * The lines the modules add to eslint.config.mjs, merged by placeholder, or { error }.
+ * @param {{ module: string, manifest: { lint?: { imports?: string[], blocks?: string[] } } }[]} modules
+ */
+export function collectModuleLint(modules) {
+  const merged = { [MODULE_LINT_FIELDS.imports]: [], [MODULE_LINT_FIELDS.blocks]: [] };
+  for (const { module, manifest } of modules) {
+    const { imports = [], blocks = [], ...unknown } = manifest.lint ?? {};
+    const [field] = Object.keys(unknown);
+    if (field) return { error: MESSAGES.unknownLintField(module, field) };
+    merged[MODULE_LINT_FIELDS.imports].push(...imports);
+    merged[MODULE_LINT_FIELDS.blocks].push(...blocks.map(pushBlock));
+  }
+  return { lines: merged };
+}
+
+/** The module lint an eslint.config.mjs that already existed in the target did not get. */
+export function lintToAddByHand({ moduleLint, existingPaths }) {
+  const lines = Object.values(moduleLint).flat();
+  if (lines.length === 0 || !existingPaths.includes(MODULE_LINT_TARGET)) return [];
+  return [{ file: MODULE_LINT_TARGET, lines }];
+}
+
+const ciOutputLine = (name) => `      ${name}: \${{ steps.detect.outputs.${name} }}`;
+const ciDetectLine = ([name, check]) => `            echo "${name}=$(${check} && echo true || echo false)"`;
+// A blank line before each job, its name at the jobs level and its body one level in
+const ciJobLines = ([name, body]) => [
+  '',
+  `  ${name}:`,
+  ...body
+    .trimEnd()
+    .split('\n')
+    .map((line) => (line === '' ? '' : `    ${line}`)),
+];
+const ciNeedsLine = (name) => `      - ${name}`;
+
+/**
+ * The lines the modules add to the CI workflow, merged by placeholder, or { error }.
+ * `ci.jobs` maps each job name to its body, already read from the module's file.
+ * @param {{ module: string, ci?: { detect?: Record<string, string>, jobs?: Record<string, string> } }[]} modules
+ */
+export function collectModuleCi(modules) {
+  const { outputs, detect, jobs, needs } = MODULE_CI_PLACEHOLDERS;
+  const merged = { [outputs]: [], [detect]: [], [jobs]: [], [needs]: [] };
+  for (const { module, ci } of modules) {
+    const { detect: guards = {}, jobs: bodies = {}, ...unknown } = ci ?? {};
+    const [field] = Object.keys(unknown);
+    if (field) return { error: MESSAGES.unknownCiField(module, field) };
+    const invalid = [...Object.keys(guards), ...Object.keys(bodies)].find((name) => !CI_NAME.test(name));
+    if (invalid !== undefined) return { error: MESSAGES.invalidCiName(module, invalid) };
+    merged[outputs].push(...Object.keys(guards).map(ciOutputLine));
+    merged[detect].push(...Object.entries(guards).map(ciDetectLine));
+    merged[jobs].push(...Object.entries(bodies).flatMap(ciJobLines));
+    merged[needs].push(...Object.keys(bodies).map(ciNeedsLine));
+  }
+  return { lines: merged };
+}
+
+/** The module CI a workflow that already existed in the target did not get. */
+export function ciToAddByHand({ moduleCi, existingPaths }) {
+  const lines = Object.values(moduleCi).flat();
+  if (lines.length === 0 || !existingPaths.includes(MODULE_CI_TARGET)) return [];
+  return [{ file: MODULE_CI_TARGET, lines }];
+}
+
+/**
+ * { error } for the first module whose module.json still brings license exceptions, otherwise {}.
+ * @param {{ module: string, manifest: Record<string, unknown> }[]} modules
+ */
+export function refuseLicenseExceptions(modules) {
+  const found = modules.find(({ manifest }) => REMOVED_LICENSE_FIELD in manifest);
+  return found ? { error: MESSAGES.licenseExceptionsRemoved(found.module) } : {};
+}
+
+/**
+ * The paths the modules add as gates, in module order, or { error }.
+ * @param {{ module: string, manifest: { gates?: unknown } }[]} modules
+ */
+export function collectModuleGates(modules) {
+  const paths = [];
+  for (const { module, manifest } of modules) {
+    const gates = manifest.gates ?? [];
+    if (!Array.isArray(gates)) return { error: MESSAGES.invalidGates(module, gates) };
+    const invalid = gates.find((gate) => typeof gate !== 'string' || !GATE_PATH.test(gate));
+    if (invalid !== undefined) return { error: MESSAGES.invalidGates(module, invalid) };
+    paths.push(...gates);
+  }
+  return { paths };
+}
+
+/** One CODEOWNERS line per gate path, the owner lined up with the core's own lines. */
+export function gateOwnerLines({ paths, owner }) {
+  return paths.map((path) => `${`/${path}`.padEnd(CODEOWNERS_OWNER_COLUMN - 1)} @${owner}`);
+}
+
+/** The module gates a CODEOWNERS that already existed in the target did not get. */
+export function gatesToAddByHand({ paths, owner, existingPaths }) {
+  if (paths.length === 0 || !existingPaths.includes(MODULE_GATE_OWNERS.file)) return [];
+  return [MESSAGES.gateOwnersByHand({ file: MODULE_GATE_OWNERS.file, lines: gateOwnerLines({ paths, owner }) })];
+}
+
+/**
+ * The values each {{PLACEHOLDER}} becomes. OWNER stays a placeholder when none was given.
+ * `moduleLines`: the lines modules add, by placeholder (table rows, lint and CI), each appended on its own line.
+ * `gatePaths`: the paths modules add as gates, a CODEOWNERS line each.
+ */
+export function placeholderValues({ settings, version, date, moduleLines, gatePaths = [] }) {
+  const owner = settings.owner ?? '{{OWNER}}';
+  const lines = { ...moduleLines, [MODULE_GATE_OWNERS.placeholder]: gateOwnerLines({ paths: gatePaths, owner }) };
+  const lineValues = Object.fromEntries(
+    Object.entries(lines).map(([key, values]) => [key, values.map((line) => `\n${line}`).join('')]),
   );
   return {
-    ...rowValues,
+    ...lineValues,
     PROJECT_NAME: settings.name,
     NPM_SCOPE: settings.scope,
-    OWNER: settings.owner ?? '{{OWNER}}',
+    OWNER: owner,
     DATE: date,
     BOILERPLATE_VERSION: version,
     MODULES: settings.modules.length > 0 ? settings.modules.join(', ') : NO_MODULES,

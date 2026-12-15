@@ -9,11 +9,34 @@ project needed it. Read [`README.md`](README.md) and [`MAP.md`](MAP.md) first.
 - The files copied into projects (`core/.sdd/`, `core/AGENTS.md`, `core/.claude/`): Brazilian
   Portuguese. That is a deliberate choice, explained in the README.
 
+## Instruction before mechanism
+
+The kit remembers what matters even when the dev or the agent forgets, through the three layers of
+the README's criterion: a tool for what the agent has no way to know, a question at the right
+moment for what it knows but forgets, a lock for what cannot be undone.
+
+A new mechanism (code, a package, a check, a hook, a CI job, an installer option) goes in only when
+the mistake it stops is silent, irreversible or destroys data, and an instruction does not hold it.
+Otherwise the contribution is the instruction: a line in a context, a question in a template or
+command at a point the loop passes through anyway (defining the issue, the plan, before saying it
+is done, the review). The pull request that adds a mechanism says which of the three kinds of
+mistake it stops and why an instruction is not enough.
+
+- **A pattern a project may or may not want becomes an option**, a module the adopter picks, never
+  something the core imposes.
+- **The core imposes no framework.** The kit is TypeScript on a pnpm and turbo monorepo with
+  Vitest; Next, Nest or Prisma are sections of an area module (web, database, LLM).
+- **Removal is for what has no value under any choice.** Anything a project might still want
+  becomes an option instead.
+
 ## What a good contribution looks like
 
-- **A rule comes with its proof.** A new lint rule ships with a failing fixture and a passing one
-  in `core/packages/eslint-config/lint-fixtures/`. A new hook behavior ships with a test case in
-  `core/.claude/hooks/guard.test.mjs`. A new Semgrep rule ships with annotated test code.
+- **A rule comes with its proof.** A new lint rule of the kit's own (a selector, a rule of a local
+  plugin) ships with a failing fixture and a passing one in the `lint-fixtures/` of its package. A
+  rule of ESLint or of a third-party plugin turned on needs none: its plugin tests it. A new hook
+  behavior ships with a test case in `core/.claude/hooks/guard.test.mjs`. A new Semgrep rule ships
+  with annotated test code in `scripts/fixtures/semgrep/code.ts`, which only this repository's CI
+  runs.
 - **A harness change comes with its measurement.** A change to what the autonomous mode reads or
   may do (`core/AGENTS.md`, `core/.sdd/EXECUTION-CONTRACT.md`, `core/.claude/`) reruns the issue
   set of [`VALIDATION.md`](VALIDATION.md) and puts the comparison with the baseline in the pull

@@ -5,6 +5,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { COMMIT_SHA, ISSUE_NUMBER } from '../scripts/next-check.constants.mjs';
 import {
   ADMIN_MERGE_FLAG,
+  ASSIGNING_BUILTINS,
   CHECKED_MERGE_FLAGS,
   COMMAND_PREFIXES,
   COMMENTS_FIELD,
@@ -31,6 +32,12 @@ import {
   NO_VERIFY_FLAG,
   NODE_RUNTIMES,
   NVM_ACTIVATION,
+  PACKAGE_RUNNERS,
+  PRISMA_BLOCKED_SUBCOMMANDS,
+  PRISMA_CONSENT_VARIABLE,
+  PRISMA_DATA_LOSS_FLAGS,
+  PRISMA_FLAGS_WITH_VALUE,
+  PRISMA_PROGRAM,
   PROTECTED_BRANCHES,
   PUSH_ALL_FLAGS,
   PUSH_FLAGS_WITH_VALUE,
@@ -351,10 +358,53 @@ export function runsNode(command) {
   });
 }
 
-/** Major of an .nvmrc value: "22", "v22.11.0", "22.22" → "22"; "lts/*" → null. */
-export function nvmrcMajor(raw) {
-  const match = /^v?(\d+)/.exec(raw.trim());
-  return match?.[1] ?? null;
+const programName = (token) => token.split('/').at(-1) ?? '';
+
+/** The arguments after each `prisma` a command line runs, directly or through a package runner. */
+export function findPrismaRuns(command) {
+  return splitShell(command)
+    .map(stripPrefixes)
+    .flatMap((words) => {
+      const program = programName(words[0] ?? '');
+      if (PRISMA_PROGRAM.test(program)) return [words.slice(1)];
+      if (!PACKAGE_RUNNERS.includes(program)) return [];
+      return words.flatMap((word, index) =>
+        index > 0 && PRISMA_PROGRAM.test(programName(word)) ? [words.slice(index + 1)] : [],
+      );
+    });
+}
+
+const prismaPositionals = (args) =>
+  args.filter(
+    (arg, index) => !arg.startsWith('-') && !PRISMA_FLAGS_WITH_VALUE.includes(args[index - 1] ?? ''),
+  );
+
+/** reset, deploy, resolve, db push, db execute and the data-loss flags are the dev's to run. */
+export function isDestructivePrismaRun(args) {
+  const losesData = args.some((arg) =>
+    PRISMA_DATA_LOSS_FLAGS.some((flag) => arg === flag || arg.startsWith(`${flag}=`)),
+  );
+  if (losesData) return true;
+  const [group, action] = prismaPositionals(args);
+  return PRISMA_BLOCKED_SUBCOMMANDS.includes(`${group} ${action}`);
+}
+
+const isConsentAssignment = (token) =>
+  token === PRISMA_CONSENT_VARIABLE || token.startsWith(`${PRISMA_CONSENT_VARIABLE}=`);
+
+/** `VAR=1 cmd`, `env VAR=1 cmd`, `export VAR=1`: assignments only, never the text of an argument. */
+function setsPrismaConsent(segment) {
+  const prefixLength = segment.length - stripPrefixes(segment).length;
+  if (segment.slice(0, prefixLength).some(isConsentAssignment)) return true;
+  const [program = '', ...args] = segment.slice(prefixLength);
+  return ASSIGNING_BUILTINS.includes(program) && args.some(isConsentAssignment);
+}
+
+/** The Prisma CLI's destructive commands, by any runner, and turning off its own agent guard. */
+export function judgePrismaCli(command) {
+  if (splitShell(command).some(setsPrismaConsent)) return deny(MESSAGES.prismaConsent);
+  if (findPrismaRuns(command).some(isDestructivePrismaRun)) return deny(MESSAGES.prismaCli);
+  return null;
 }
 
 /**
@@ -377,16 +427,18 @@ export function judgeFileTool({ toolName, toolInput }) {
 }
 
 /**
- * Everything about a Bash command except the push target, which needs git state.
- * @param {{ command: string, nodeMajor: string, wantedNodeMajor: string | null }} input
+ * Everything about a Bash command except the push target, which needs git state. `node` is what
+ * node-runtime.mjs resolved: the active Node is fine, an installed one is first in the session's PATH
+ * (node-env.mjs), or none fits.
+ * @param {{ command: string, node: { status: string, wanted?: string, active?: string, hint?: string } }} input
  */
-export function judgeBashCommand({ command, nodeMajor, wantedNodeMajor }) {
+export function judgeBashCommand({ command, node }) {
   if (mentionsEnvFile(command)) return deny(MESSAGES.envFile);
-  const bypass = judgeGitBypass(command);
+  const bypass = judgeGitBypass(command) ?? judgePrismaCli(command);
   if (bypass) return bypass;
   const issueVerdict = judgeReadyLabel(command) ?? judgeIssueComments(command);
   if (issueVerdict) return issueVerdict;
-  const isWrongNode = wantedNodeMajor !== null && wantedNodeMajor !== nodeMajor && runsNode(command);
-  if (isWrongNode) return deny(MESSAGES.nodeVersion(wantedNodeMajor, nodeMajor));
+  const isWrongNode = node.status === 'missing' && runsNode(command);
+  if (isWrongNode) return deny(MESSAGES.nodeMissing(node));
   return null;
 }

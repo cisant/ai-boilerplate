@@ -1,12 +1,13 @@
 # `knowledge/`: mapa do código real
 
-> Guias vivos. Existem para o agente responder pela documentação em vez de varrer o código. O
-> contrato os mantém honestos (§5: mudou o comportamento, corrige o guia no mesmo PR).
+> Guias vivos. Dizem onde olhar no código e por quê, e o que o código sozinho não conta: padrões,
+> armadilhas, decisões. O contrato os mantém honestos (§5: mudou o comportamento, corrige o guia
+> no mesmo PR).
 
 ## Princípios
 
-- **Responda pelo conhecimento antes de varrer código.** Busca no código é dirigida e só quando a
-  documentação não cobre.
+- **O guia diz onde olhar; o código confirma.** Use o guia para achar o arquivo e confirme nele
+  antes de afirmar ou mudar algo. Se os dois divergem, vale o código (contrato §1).
 - **Análise feita para uma demanda não vem para cá:** fica na pasta da demanda.
 
 ## Pastas e gatilhos
@@ -15,8 +16,12 @@
 |---|---|
 | [`contexts/code.md`](contexts/code.md) | toca qualquer código |
 | [`contexts/security.md`](contexts/security.md) | toca qualquer código, dependência, CI ou `.claude/` |
+| [`contexts/authentication.md`](contexts/authentication.md) | cria ou muda login, cadastro, sessão, token, senha, ação sensível, rota pública ou operação cara |
+| [`contexts/outbound-http.md`](contexts/outbound-http.md) | cria ou muda o módulo `*.http.ts`, ou faz o servidor buscar uma URL que vem de fora ou de uma integração nova |
+| [`contexts/uploads.md`](contexts/uploads.md) | recebe arquivo enviado de fora ou serve um download |
+| [`contexts/automated-decisions.md`](contexts/automated-decisions.md) | decide algo sobre uma pessoa sem intervenção humana (crédito, preço, aprovação, moderação, perfil), com regra fixa ou com IA |
 | [`contexts/scalability.md`](contexts/scalability.md) | toca consulta, lista, cache, job, fila ou um caminho quente |
-| [`contexts/resilience.md`](contexts/resilience.md) | adiciona ou muda chamada a dependência externa (HTTP, banco, cache, fila, SDK), webhook, job ou escrita em mais de um sistema |
+| [`contexts/resilience.md`](contexts/resilience.md) | adiciona ou muda chamada a dependência externa (HTTP, banco, cache, fila, SDK), webhook, job, escritas que precisam acontecer juntas ou escrita em mais de um sistema |
 | [`contexts/observability.md`](contexts/observability.md) | adiciona caminho de falha, dependência externa, jornada do usuário ou evento de segurança ou dinheiro |
 | [`contexts/release.md`](contexts/release.md) | muda esquema ou dados, um contrato consumido por outro, cria feature flag, ou é arriscada de expor de uma vez |
 | [`playbooks/README.md`](playbooks/README.md) | casa com um gatilho do índice |{{MODULE_CONTEXT_ROWS}}

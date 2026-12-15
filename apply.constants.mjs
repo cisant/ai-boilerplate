@@ -22,10 +22,40 @@ export const FILE_STATES = {
 export const MODULE_ROW_TARGETS = {
   MODULE_CONTEXT_ROWS: '.sdd/knowledge/README.md',
   MODULE_PACKAGE_ROWS: '.sdd/MAP.md',
+  MODULE_LOOKUP_ROWS: '.sdd/MAP.md',
   MODULE_LIMIT_ROWS: '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md',
   MODULE_COST_ROWS: '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md',
   MODULE_RETENTION_ROWS: '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md',
+  MODULE_PLAYBOOK_ROWS: '.sdd/knowledge/playbooks/README.md',
 };
+// Lint a module adds to the root lint config (module.json "lint"): each field fills a placeholder
+// that sits at the end of a line, so it vanishes when no module brings lint.
+export const MODULE_LINT_TARGET = 'eslint.config.mjs';
+export const MODULE_LINT_FIELDS = { imports: 'MODULE_LINT_IMPORTS', blocks: 'MODULE_LINT_BLOCKS' };
+// CI a module adds to the core workflow (module.json "ci"): `detect` gives the guards, as output name
+// and the shell test that turns it on, and `jobs` the job name and the file with its body. Each
+// placeholder sits at the end of a line of the workflow, so it vanishes when no module brings CI.
+export const MODULE_CI_TARGET = '.github/workflows/ci.yml';
+export const MODULE_CI_FIELDS = ['detect', 'jobs'];
+export const MODULE_CI_PLACEHOLDERS = {
+  outputs: 'MODULE_CI_OUTPUTS',
+  detect: 'MODULE_CI_DETECT',
+  jobs: 'MODULE_CI_JOBS',
+  needs: 'MODULE_CI_NEEDS',
+};
+// Guard and job names go into YAML keys and a shell echo: plain names only
+export const CI_NAME = /^[a-z][a-z0-9_-]*$/;
+// A license exception is the project's, which installs the dependency (security.md §5): a module.json
+// that still brings one is refused instead of silently dropped.
+export const REMOVED_LICENSE_FIELD = 'licenseExceptions';
+// Paths a module adds as gates (module.json "gates"): a line each in CODEOWNERS, the one list of the
+// gates, which the contracts point to. The placeholder sits at the end of the last line, so it
+// vanishes when no module declares a gate.
+export const MODULE_GATE_OWNERS = { placeholder: 'MODULE_GATE_OWNERS', file: '.github/CODEOWNERS' };
+// A folder or file inside the project, as CODEOWNERS names it: no leading slash, no ..
+export const GATE_PATH = /^(?!.*(^|\/)\.\.?(\/|$))[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*\/?$/;
+// CODEOWNERS lines line up their owner at this column, as the core's own second block does
+export const CODEOWNERS_OWNER_COLUMN = 29;
 
 export const USAGE = `Usage: apply.mjs --target <dir> [--owner <github-user-or-team>] [--name <project>] [--scope <npm-scope>] [--modules a,b] [--dry-run]
 
@@ -63,11 +93,29 @@ export const MESSAGES = {
     `Module "${module}" adds rows to "${key}", which is not one of: ${Object.keys(MODULE_ROW_TARGETS).join(', ')}.`,
   rowsByHand: ({ file, rows }) =>
     `${file} already existed: add these rows to its table by hand:\n${rows.map((row) => `  ${row}`).join('\n')}`,
-  nextSteps: (target) => `Next steps:
+  unknownLintField: (module, field) =>
+    `Module "${module}" has lint field "${field}", which is not one of: ${Object.keys(MODULE_LINT_FIELDS).join(', ')}.`,
+  unknownCiField: (module, field) =>
+    `Module "${module}" has CI field "${field}", which is not one of: ${MODULE_CI_FIELDS.join(', ')}.`,
+  invalidCiName: (module, name) =>
+    `Module "${module}" names a CI guard or job "${name}": use lowercase letters, digits, dash or underscore.`,
+  missingCiJob: (module, file) => `Module "${module}" points a CI job to "${file}", which does not exist.`,
+  ciByHand: ({ file, lines }) =>
+    `${file} already existed: add the module CI by hand, in order: each output under the outputs of detect, each echo inside its step, each job before ci-ok, and each job name to the needs of ci-ok:\n${lines.join('\n')}`,
+  licenseExceptionsRemoved: (module) =>
+    `Module "${module}" has "${REMOVED_LICENSE_FIELD}", which the installer no longer takes: a license exception is the project's, which installs the dependency, recorded in its .github/license-policy.json (security.md §5). Remove the field from module.json.`,
+  lintByHand: ({ file, lines }) =>
+    `${file} already existed: add the module lint by hand, each import after the codeStandards import and each push after \`const config = codeStandards(...)\`:\n${lines.map((line) => `  ${line}`).join('\n')}`,
+  invalidGates: (module, gate) =>
+    `Module "${module}" declares gate ${JSON.stringify(gate)}: "gates" is a list of paths inside the project, such as "packages/name/".`,
+  gateOwnersByHand: ({ file, lines }) =>
+    `${file} already existed: add these lines by hand, so the module gates need the owner's review:\n${lines.map((line) => `  ${line}`).join('\n')}`,
+  nextSteps: (target) => `Next steps, in order. An agent relaying them gives the dev only the next one and waits for its result:
   cd ${target}
   git init -b main            # if it is not a repository yet
-  nvm use && corepack enable
+  nvm use
+  corepack enable
   pnpm install                # also activates .githooks/
   pnpm verify
-  Fill .sdd/PROJECT-BRIEF.md, then run /bootstrap inicial in Claude Code.`,
+  In Claude Code, run /bootstrap inicial, then /brainstorm (fills .sdd/PROJECT-BRIEF.md and drafts the first issues).`,
 };

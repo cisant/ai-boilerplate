@@ -28,7 +28,10 @@ Depois, **só por gatilho**:
 - **Sempre, antes de planejar:** `ls .sdd/features/`. Se um slug é sobre o seu assunto, leia o
   mais recente sobre o assunto.
 
-Não varra `.sdd/` nem o código. Abra um arquivo porque um gatilho disparou.
+Um documento de `.sdd/` entra porque um gatilho disparou, não por varredura. Ele diz onde olhar e
+por quê; o código diz o que existe. Leia o código que a tarefa toca e confirme nele antes de
+afirmar ou mudar algo. Documentação que diverge do código é defeito pré-existente (§5), a não ser
+que a demanda mude o que ela descreve.
 
 Por último, sempre: `ls .sdd/local/` e leia tudo o que houver. Vazio é o caso normal.
 
@@ -37,10 +40,12 @@ Por último, sempre: `ls .sdd/local/` e leia tudo o que houver. Vazio é o caso 
 Valem nos dois modos (§3).
 
 - Entregue o que foi pedido. Nada a mais, nada a menos.
-- Ambiguidade, premissa ausente ou conflito entre documentos: pergunte. Não assuma.
-- Plano aprovado antes de qualquer artefato e de qualquer código. No modo assistido, a aprovação
-  vem na conversa. No modo autônomo, **a issue com `status:ready` é a aprovação**, e o `PLAN.md`
-  não pode sair do que a issue pede.
+- Ambiguidade, premissa ausente ou conflito entre documentos que muda o que se entrega: pergunte.
+  O que se desfaz e cabe no escopo aprovado, decida (`AGENTS.md`, "Comportamento").
+- Aprovação antes de qualquer artefato e de qualquer código, na medida da faixa da demanda (§4).
+  No modo assistido, a demanda trivial tem por aprovação o próprio pedido do dev, e as outras, o
+  plano aprovado na conversa. No modo autônomo, **a issue com `status:ready` é a aprovação**, e o
+  `PLAN.md` não pode sair do que a issue pede.
 - Dependência externa ausente: ofereça mock, contorno ou espera. O dev escolhe.
 - **Escrita git.** Lista fechada, que não cresce:
   - **Sem pedir, nos dois modos:** criar a branch da demanda a partir da `main` atualizada,
@@ -77,13 +82,21 @@ Valem nos dois modos (§3).
 
 ### 3.1 Modo assistido
 
-1. **Plano.** Leia o que os gatilhos do §1 indicam. Apresente o plano no formato do molde
-   `PLAN.md` e **pare** até a aprovação.
-2. **Artefatos e branch.** Aprovado: crie a branch e `.sdd/features/<AAAA-MM-DD>-<slug>/` com
-   `PLAN.md` e `RECORD.md` vazio.
-3. **Execução.** Na ordem do plano. Divergiu: pare e pergunte. Os auxiliares de `.sdd/features/`
-   vão em commit próprio, nunca junto de código (§5).
-4. **Validação.** Rode o §6 e preencha o `RECORD.md` com o resultado real.
+1. **Faixa e plano.** Classifique a demanda pelas faixas do §4. Trivial: diga em uma linha o que
+   vai mudar e siga, sem plano formal. Nas outras, leia o que os gatilhos do §1 indicam, apresente
+   o plano no formato do molde `PLAN.md` e espere a aprovação: o plano é o escopo que a execução e
+   a revisão conferem.
+2. **Artefatos e branch.** Crie a branch. Fora da faixa trivial, crie também
+   `.sdd/features/<AAAA-MM-DD>-<slug>/` com `PLAN.md`, `RECORD.md` vazio e, se a demanda muda tela,
+   rota ou fluxo, o roteiro do `VALIDATION.md`.
+3. **Execução.** O plano diz o que entregar, não a ordem de cada passo. Ajuste dentro do escopo
+   aprovado (outra ordem, outro lugar para um helper, um teste a mais para o mesmo critério) é seu:
+   faça e registre em "Decisões e desvios" do `RECORD.md`. Pare e pergunte só quando o desvio sai
+   do escopo (item novo, critério que muda, item da tabela que não vai ser entregue) ou exige uma
+   ação de alto risco do §2: a aprovação que você tem não cobre isso. Os auxiliares de
+   `.sdd/features/` vão em commit próprio, nunca junto de código (§5).
+4. **Validação.** Rode o §6 e registre o resultado real: no `RECORD.md` ou, na demanda trivial, na
+   tabela de evidência do PR.
 5. **PR.** Push da branch e PR aberto pelo agente, no template do repositório.
 6. **Revisão** humana no PR. Uma revisão por agente, se o dev quiser, roda em outra sessão
    (`/review`).
@@ -131,8 +144,9 @@ falta.
 - **Permissões.** O `.claude/settings.json` libera sem perguntar só a escrita git deste contrato
   (§2): `git switch main`, `git pull --ff-only`, push, `gh pr create`, `gh pr merge`,
   `gh issue edit`, `gh issue comment`, `gh issue create`, as leituras de
-  `.claude/scripts/next-check.mjs`, e `ls`, `rg`, `git rev-parse` e `date -u`. A trava continua nos
-  `deny` e no hook `guard.mjs`: push na `main`, push forçado e `--no-verify` seguem bloqueados;
+  `.claude/scripts/next-check.mjs`, `ls`, `rg`, `git rev-parse` e `date -u`, e o `pnpm dev` com
+  que a validação real (§6) sobe o sistema. A trava continua nos `deny` e no hook `guard.mjs`:
+  push na `main`, push forçado e `--no-verify` seguem bloqueados;
   `gh pr merge --admin` é bloqueado; `gh pr merge` pede confirmação quando a `main` não exige
   `ci-ok` no GitHub, salvo o merge travado no SHA que `next-check.mjs merge` aprovou sob o opt-in
   do brief (item seguinte); e `ls` e `rg` só leem dentro do projeto (e da worktree do `/review`), sem
@@ -162,25 +176,40 @@ falta.
 
 **`gate:human`.** Obrigatório quando a demanda toca: login, tokens ou sessão; pagamento; dado
 pessoal sensível; baseline visual; dependência nova; ou um dos portões, os arquivos que mudam o que
-o agente faz e o que o CI e o lint barram: `.github/`, `.claude/`, `.githooks/`, `AGENTS.md`,
-`CLAUDE.md`, `.mcp.json`, `.sdd/EXECUTION-CONTRACT.md`, `.sdd/REVIEW-CONTRACT.md`,
-`.sdd/knowledge/`, `.semgrep/`, `eslint.config.mjs`, `packages/eslint-config/`. Todo portão está no
-`.github/CODEOWNERS`, e um teste confere.
+o agente faz e o que o CI e o lint barram. A lista dos portões é uma só, a do
+[`.github/CODEOWNERS`](../.github/CODEOWNERS), que também pede a revisão do dono; os módulos
+aplicados acrescentam os seus lá.
 
 **Rótulos.** `status:` draft, ready, in-progress, blocked, awaiting-approval · `gate:human` ·
 `type:` feature, chore, security, docs, infra. Rótulos `area:` são do projeto (`MAP.md`).
 
 ## 4. Artefatos
 
-Por demanda, em `.sdd/features/<AAAA-MM-DD>-<slug>/`. **Toda demanda, inclusive hotfix e
-documentação.** A data é a do início. Copie os arquivos de [`features/template/`](features/template/PLAN.md).
+A cerimônia acompanha o tamanho e o risco da demanda. A pasta da demanda é contrato de escopo e
+memória: vale o custo quando há comportamento a provar ou escopo a conferir.
+
+| Faixa | Quando | O que leva | Por quê |
+|---|---|---|---|
+| **Trivial** | Nada muda de comportamento: documentação, texto, comentário, digitação ou formatação, em poucas linhas. Não toca um portão (a lista do [`.github/CODEOWNERS`](../.github/CODEOWNERS)) nem casa com gatilho de design ou de playbook (§1) | Branch e PR, sem pasta em `.sdd/features/`. No modo autônomo, só o `PLAN.md` (abaixo) | O diff é a evidência inteira, e o PR registra o porquê |
+| **Mudança de comportamento** | Muda o que o sistema faz: código, teste, configuração, script, dado. Hotfix inclusive | `PLAN.md` com os critérios de aceite e `RECORD.md` com a evidência | Cada critério precisa de teste, e o revisor confere escopo e evidência contra os dois |
+| **Design ou alto risco** | Casa com um gatilho do molde [`DESIGN.md`](features/template/DESIGN.md) ou exige uma ação de alto risco do §2 | O da faixa anterior, mais o `DESIGN.md` aprovado antes da execução (gatilho de design) e a autorização expressa do §2 (ação de alto risco) | Um erro de desenho ou uma ação que não se desfaz custa mais do que a pergunta |
+
+Na dúvida entre duas faixas, fique com a de cima: um artefato a mais custa um commit, e um a menos
+deixa critério sem prova.
+
+**No modo autônomo, toda demanda tem `PLAN.md`, também a trivial:** a issue é a aprovação, e o
+plano é o contrato de escopo que o `/review` confere. A demanda trivial dispensa só o `RECORD.md`,
+e a evidência vai na tabela do PR.
+
+Os artefatos ficam em `.sdd/features/<AAAA-MM-DD>-<slug>/`, com a data do início. Copie os arquivos
+de [`features/template/`](features/template/PLAN.md).
 
 | Arquivo | Quando | Contém |
 |---|---|---|
-| `PLAN.md` | toda demanda | O que será feito, critérios de aceite e como cada um é verificado |
-| `RECORD.md` | toda demanda | O que foi feito, no passado, com a evidência de cada critério |
+| `PLAN.md` | mudança de comportamento ou acima; no modo autônomo, toda demanda | O que será feito, critérios de aceite e como cada um é verificado |
+| `RECORD.md` | mudança de comportamento ou acima | O que foi feito, no passado, com a evidência de cada critério e os desvios dentro do escopo |
 | `DESIGN.md` | a demanda casa com um gatilho do molde [`DESIGN.md`](features/template/DESIGN.md) | O design aprovado **antes** do `PLAN.md` ser executado |
-| `VALIDATION.md` | a demanda muda comportamento que só se prova rodando (tela, fluxo, API) | Roteiro escrito antes e o que foi observado de fato |
+| `VALIDATION.md` | a demanda muda tela, rota ou fluxo: comportamento que só se prova rodando | Roteiro escrito antes do código, o que foi observado de fato (§6) e o print de cada caso de interface, em `prints/` |
 | `DECISIONS/ADR-<AAAA-MM-DD>-<slug>.md` | a mudança tomou uma decisão que sobrevive a ela | Decisão, alternativas, consequências |
 
 **Onde vai um ADR:** uma demanda **sem relação** com esta erraria por não saber dele? Sim →
@@ -203,7 +232,7 @@ Dívida que sobrevive à entrega vai para `MAP.md` → "Dívidas conhecidas".
 - Branch `<tipo>/<numero>-<slug>` (`feat/`, `fix/`, `chore/`, `docs/`), nunca direto na `main`.
 - **Commit:** Conventional Commits, tipo e escopo em inglês, descrição em pt-BR, rodapé
   `Refs: #<numero>`. Ex.: `feat(api): grava o evento de contato` + linha em branco +
-  `Refs: #42`. O hook [`.githooks/commit-msg`](../.githooks/commit-msg) confere o formato.
+  `Refs: #42`. Com o módulo `code-style`, o hook `.githooks/commit-msg` confere o formato.
 - **Auxiliar em commit próprio.** `PLAN.md`, `RECORD.md`, `VALIDATION.md` e afins nunca entram num
   commit com código: o revisor lê o código pelos commits dele, e no diff do GitHub os auxiliares
   chegam recolhidos (`.gitattributes`, `linguist-generated`). O ADR fica fora do recolhimento.
@@ -217,29 +246,21 @@ Dívida que sobrevive à entrega vai para `MAP.md` → "Dívidas conhecidas".
 
 | Comando | Quando | O que faz |
 |---|---|---|
-| `pnpm verify` | **toda** entrega | lint, formatação, typecheck, testes, testes do ferramental, links da documentação, Unicode oculto, licenças, piso de cobertura declarado em cada pacote e build |
-| `pnpm test:coverage` | mexeu em código de pacote ou app | testes com o piso de cobertura (`code.md` §9) |
+| `pnpm verify` | **toda** entrega | o que o CI roda, menos `pnpm audit`: lint, formatação, typecheck, testes com os `thresholds` de cobertura de cada pacote (`code.md` §9), os testes `test:e2e` que um módulo traga, testes do ferramental (com o módulo `code-style`, também o piso de cobertura declarado em cada pacote), links da documentação, Unicode oculto, licenças e build. Um teste do ferramental confere que nada do `ci.yml` fica de fora |
+| Validação real (`VALIDATION.md`) | a demanda muda tela, rota ou fluxo | Sobe o sistema (`pnpm dev`) e segue o roteiro escrito antes do código, registrando o que foi visto de fato e o print de cada caso de interface. Sem navegador, ou sem como subir o sistema, o caso vai para "Fora da validação" com o motivo, e o PR espera o dev |
 
-Os módulos aplicados acrescentam linhas a esta tabela (e2e, validação real, Lighthouse). Rode com o
-Node do `.nvmrc` e o pnpm do `packageManager` (`MAP.md` → "Como executar").
+Os módulos aplicados acrescentam linhas a esta tabela (e2e, Lighthouse). Rode com o Node do
+`.nvmrc` e o pnpm do `packageManager` (`MAP.md` → "Como executar").
 
-**Antes de dizer que terminou:** os comandos acima verdes, que são o critério de máquina, e o diff
-atendendo `code.md`, `security.md` e os contextos acionados. Os checklists no fim de cada contexto
-são referência do que conferir, não roteiro.
-
-**`/auditar` por gatilho.** Uma segunda leitura independente, num subagente, só quando a entrega:
-
-- toca login, tokens ou sessão, pagamento, dado pessoal ou uma entrada externa nova;
-- toca um portão (a lista do `gate:human` no §3.2);
-- adiciona dependência.
-
-Fora disso, a checagem independente é o `/review`. Chame o `/auditar` com o escopo e dizendo que o
-`pnpm verify` passou, para ele não rodar lint e typecheck de novo. Corrija Alta e Média; o que
-exigir decisão vai para o dev.
+**Antes de dizer que terminou:** as linhas acima que a demanda aciona, verdes, que são o critério
+de máquina, e o diff atendendo `code.md`, `security.md` e os contextos acionados. Os checklists no
+fim de cada contexto são referência do que conferir, não roteiro. A checagem independente é o `/review` (§9), numa
+sessão que não escreveu o código.
 
 - Testes unitários ficam ao lado do código (`*.test.ts`).
 - Não apague nem enfraqueça teste para a validação passar.
-- Critério de aceite sem teste que o exercite **não tem evidência**.
+- Critério de aceite sem teste que o exercite **não tem evidência**. O critério visual tem por
+  evidência a linha da Execução do `VALIDATION.md` e o print.
 - Nunca "passou" sem rodar. Não rodou: diga o quê e por quê.
 
 ## 7. Armadilhas

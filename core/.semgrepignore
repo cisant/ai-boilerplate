@@ -1,4 +1,6 @@
-# The deliberate violations that prove the project rules (semgrep --test runs them on purpose)
+# The project rules themselves
 .semgrep/
 # Deliberately broken files that prove each lint rule fires
 **/lint-fixtures/
+# Other Claude Code sessions' worktrees: another branch's files
+.claude/worktrees/

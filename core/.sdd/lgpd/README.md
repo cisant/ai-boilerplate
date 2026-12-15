@@ -1,7 +1,8 @@
 # LGPD: documentos formais
 
-O lado de engenharia da LGPD (classificação, coleta mínima, retenção, direitos do titular,
-decisões automatizadas) está em [`security.md` §4](../knowledge/contexts/security.md). Esta pasta
+O lado de engenharia da LGPD (classificação, coleta mínima, retenção, direitos do titular) está em
+[`security.md` §4](../knowledge/contexts/security.md), e o das decisões automatizadas em
+[`automated-decisions.md`](../knowledge/contexts/automated-decisions.md). Esta pasta
 guarda o que a lei pede **por escrito**, preenchido por pessoas.
 
 > Molde de engenharia, não parecer jurídico. Quem responde pelo conteúdo é o controlador, com o
@@ -20,7 +21,7 @@ O tratamento precisa de RIPD aprovado **antes do código** quando:
 
 - trata dado **sensível** ou de **criança ou adolescente** em volume relevante;
 - toma **decisão automatizada** que afeta a pessoa (crédito, preço, aprovação, moderação, perfil),
-  com ou sem IA (`security.md` §4, art. 20);
+  com ou sem IA (`automated-decisions.md`, art. 20);
 - **monitora** pessoas de forma sistemática (localização, comportamento, perfil de consumo);
 - usa **legítimo interesse** como base legal para dado pessoal que não é trivial;
 - manda dado pessoal para um **terceiro com finalidade nova**, ou para fora do país;
