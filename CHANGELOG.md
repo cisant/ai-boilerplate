@@ -162,11 +162,14 @@ version.
   list now name one inside it: a multi-line PR, issue or comment body is written to `tmp/`, a new
   scratch folder ignored by Git, Prettier and `check:doc-refs`, and passed with `--body-file`;
   formatting is `pnpm format` and `pnpm format:check`; tests run through `pnpm test:tooling` or
-  `pnpm test`, and a new script is proven by its own test, not run by hand. Two reads join the
-  `allow` list: `git remote get-url` (the `<owner>/<repo>` of screenshot links) and `gh run list`
-  (where the `run-id` of a failed check comes from). `pnpm verify` runs turbo with
-  `--output-logs=errors-only`, so a green run prints the summary only and a large output no longer
-  needs searching outside the project. The `guard.mjs` read scope is unchanged.
+  `pnpm test`, never `node --test <file>`, and a new script is proven by its own test, not run by
+  hand. Two reads join the `allow` list: `git remote get-url` (the `<owner>/<repo>` of screenshot
+  links) and `gh run list` (where the `run-id` of a failed check comes from). Large outputs are
+  avoided at the source, so they no longer need searching outside the project: `pnpm verify` runs
+  turbo with `--output-logs=errors-only` (a green run prints the summary only), and
+  `pnpm test:tooling` uses the `dot` reporter (a dot per passing test, the details of each failing
+  one) instead of the TAP that `node --test` prints when not on a terminal, about 110 KB in an
+  applied project. The `guard.mjs` read scope is unchanged.
 - `/next` can merge without branch protection, only on an explicit opt-in (loosened gate, ADR
   `merge-sem-protecao-de-branch`). A private repository on GitHub Free has neither branch
   protection nor rulesets, so `/next` never merged there, not even an approved issue with green CI.

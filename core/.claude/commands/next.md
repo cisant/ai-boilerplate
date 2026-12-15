@@ -80,8 +80,9 @@ escrita num arquivo de `tmp/`, a pasta de trabalho que o Git ignora, e passe com
 6. **Testes dos critérios de aceite primeiro**, depois o código: eles nascem da issue, não da
    implementação. Commits pequenos (contrato §5). Para ver um teste falhar ou passar, rode o
    conjunto, que leva segundos: `pnpm test:tooling` para os `*.test.mjs` de hooks e scripts,
-   `pnpm test` para os de pacote. Script novo se prova pelo teste dele, que o executa: não o rode à
-   mão.
+   `pnpm test` para os de pacote. `node --test <arquivo>` fica fora da permissão e é negado. Script
+   novo se prova pelo teste dele, que o executa: `pnpm <script novo>` também fica fora da permissão,
+   e o critério "o comando imprime X" tem por evidência esse teste, não uma execução à mão.
 7. **Valide** com os comandos do contrato §6 (a validação real é o passo 8). A formatação se
    aplica com `pnpm format` e se confere com `pnpm format:check`. Falhou: corrija e rode
    de novo, até 3 tentativas pela mesma falha. Antes de cada uma, compare a hora atual com o
