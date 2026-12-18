@@ -72,7 +72,9 @@ módulo `code-style`, e o `/bootstrap inicial` pergunta "nosso padrão ou o seu"
 | `--owner <usuário ou org/time>` | fica `{{OWNER}}` | Dono dos portões: `CODEOWNERS`, `gate:human` |
 | `--name <nome>` | nome da pasta | Nome do projeto no `package.json` e nas docs |
 | `--scope <escopo>` | o nome | Escopo npm dos pacotes internos (`@escopo/eslint-config`) |
+| `--date AAAA-MM-DD` | hoje | Data dos ADRs de adoção (`{{DATE}}`) |
 | `--modules a,b` | nenhum | Pacotes opcionais de `modules/` |
+| `--update` | | Atualiza um projeto já aplicado: reusa os parâmetros e os módulos do `.boilerplate.json` e também sobrescreve o que só o template mudou ([Atualizando](#atualizando)) |
 | `--dry-run` | | Mostra o que seria copiado, sem escrever nada |
 
 **Repositório que já existe?** Rode o mesmo comando com `--target` apontando para ele. O instalador
@@ -184,18 +186,23 @@ peça de novo. Duas peças já vêm desligadas de propósito:
 
 ## Atualizando
 
-O `.boilerplate.json` registra a versão aplicada e um hash de cada arquivo como foi aplicado. Para
-atualizar:
+O `.boilerplate.json` registra a versão aplicada, o commit do boilerplate (quando aplicado de um
+clone sem mudanças), os parâmetros (`--owner`, `--name`, `--scope`, `--date`), os módulos e um hash
+de cada arquivo como foi aplicado. Para atualizar, rode **`/update`** no Claude Code, dentro do
+projeto, com um clone do boilerplate
+([`core/.claude/commands/update.md`](core/.claude/commands/update.md)). Ele agrupa cada arquivo:
 
-1. Leia o [`CHANGELOG.md`](CHANGELOG.md) a partir dessa versão.
-2. Rode o instalador de novo, fixado na tag nova
-   (`npx github:cisant/ai-boilerplate#v<nova> --target .`), numa branch limpa. Arquivos novos
-   entram, e nenhum arquivo que você já tem é sobrescrito. O relatório os agrupa:
-   - **idênticos ao template** e **mudados só no projeto**: contados, nada a fazer;
-   - **mudados só no template** (a sua cópia ainda é a que foi aplicada): listados, pode copiar a
-     versão nova por cima;
-   - **mudados nos dois, ou sem registro** (projeto aplicado antes dos hashes, ou arquivo que você
-     já tinha antes de aplicar): listados, para comparar à mão.
+- **novos**: criados;
+- **mudados só no template** (a sua cópia ainda é a que foi aplicada): sobrescritos
+  (`apply.mjs --update`);
+- **mudados nos dois**: mesclados em três vias pelo `update.mjs`, com base no template como foi
+  aplicado, e cada merge só entra com a sua aprovação. Num manifest sem commit, o `update.mjs` acha
+  o commit pelos hashes gravados. Sem base (nenhum commit dá esses hashes, ou o arquivo já existia
+  antes de aplicar), a comparação é à mão;
+- **mudados só no projeto**: ficam como estão, nunca são tocados.
+
+Ele também oferece os módulos que você ainda não tem, lista o que não chega como arquivo e abre um
+PR.
 
 Versão major significa que reaplicar faria um projeto existente falhar nos próprios checks.
 

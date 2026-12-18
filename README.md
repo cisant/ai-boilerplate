@@ -68,7 +68,9 @@ lint, commit message hook, coverage floor in every package) is the `code-style` 
 | `--owner <user or org/team>` | left as `{{OWNER}}` | Owner of the gates: `CODEOWNERS`, `gate:human` |
 | `--name <name>` | folder name | Project name in `package.json` and the docs |
 | `--scope <scope>` | the name | npm scope of the internal packages (`@scope/eslint-config`) |
+| `--date YYYY-MM-DD` | today | Date of the adoption ADRs (`{{DATE}}`) |
 | `--modules a,b` | none | Optional packs from `modules/` |
+| `--update` | | Update a project already applied: reuse the parameters and modules of `.boilerplate.json` and also overwrite what only the template changed ([Updating](#updating)) |
 | `--dry-run` | | Show what would be copied, write nothing |
 
 **Existing repository?** Run the same command with `--target` pointing at it. The installer never
@@ -182,16 +184,23 @@ off on purpose:
 
 ## Updating
 
-`.boilerplate.json` records the version you applied and a hash of each file as it was applied. Read
-[`CHANGELOG.md`](CHANGELOG.md) from that version up, then re-run the installer pinned to the new tag
-(`npx github:cisant/ai-boilerplate#v<new> --target .`) on a clean branch. New files are added, and
-no file you already have is overwritten. The report groups them:
+`.boilerplate.json` records the version you applied, the boilerplate commit (when applied from a
+clean clone), the parameters (`--owner`, `--name`, `--scope`, `--date`), the modules and a hash of
+each file as it was applied. To update, run **`/update`** in Claude Code, inside the project, with a
+clone of the boilerplate ([`core/.claude/commands/update.md`](core/.claude/commands/update.md)). It
+groups each file:
 
-- **identical to the template** and **changed only in the project**: counted, nothing to do;
-- **changed only in the template** (your copy is still what was applied): listed, safe to copy the
-  new version over;
-- **changed in both, or with no record** (a project applied before the hashes, or a file you had
-  before applying): listed, compare by hand.
+- **new**: created;
+- **changed only in the template** (your copy is still what was applied): overwritten
+  (`apply.mjs --update`);
+- **changed in both**: merged three ways by `update.mjs`, from the template as it was applied, and
+  each merge goes in only with your approval. On a manifest without a commit, `update.mjs` finds it
+  by the recorded hashes. With no base (no commit gives those hashes, or you had the file before
+  applying), you compare by hand;
+- **changed only in the project**: left as they are, never touched.
+
+It also offers the modules you do not have yet, lists what does not arrive as a file and opens a
+pull request.
 
 A major version means re-applying would make an existing project fail its checks.
 
