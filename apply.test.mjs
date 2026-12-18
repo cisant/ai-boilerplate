@@ -566,7 +566,8 @@ describe('apply.mjs', () => {
       assert.match(readFileSync(join(target, 'package.json'), 'utf8'), /"@acme\/eslint-config"/);
       assert.ok(existsSync(join(target, '.sdd/DECISIONS/ADR-2026-12-13-adocao-do-boilerplate.md')), 'the first date');
       assert.match(result.stdout, /Overwrote the files changed only in the template[^\n]*\n {2}AGENTS\.md\n/);
-      assert.match(result.stdout, /compare by hand\):\n {2}CLAUDE\.md\n/);
+      assert.match(result.stdout, /merge them with update\.mjs\):\n {2}CLAUDE\.md\n/);
+      assert.match(result.stdout, /^Created 1 files; \d+ already existed and were left untouched\.$/m);
       const { files, parameters } = readManifest(target);
       assert.equal(files['AGENTS.md'], sha256(readFileSync(join(target, 'AGENTS.md'))), 'up to date');
       assert.equal(files['CLAUDE.md'], sha256(APPLIED), 'still the applied one, until it is merged');

@@ -211,15 +211,15 @@ const templateChanged = pathsIn(FILE_STATES.templateChanged);
 const bothChanged = pathsIn(FILE_STATES.bothChanged);
 
 const report = [
-  MESSAGES.done({ created: toCreate.length, existing: copies.length - toCreate.length, dryRun: settings.dryRun }),
+  MESSAGES.done({ created: toCreate.length, existing: copies.length - toWrite.length, dryRun: settings.dryRun }),
 ];
 if (identical.length > 0) report.push(MESSAGES.identical(identical.length));
 if (projectChanged.length > 0) report.push(MESSAGES.projectChanged(projectChanged.length));
-const templateChangedHeader = options.update
-  ? MESSAGES.overwrittenHeader(settings.dryRun)
-  : MESSAGES.templateChangedHeader;
-report.push(...listSection(templateChangedHeader, templateChanged));
-report.push(...listSection(MESSAGES.bothChangedHeader, bothChanged));
+const headers = options.update
+  ? { templateChanged: MESSAGES.overwrittenHeader(settings.dryRun), bothChanged: MESSAGES.mergeHeader }
+  : { templateChanged: MESSAGES.templateChangedHeader, bothChanged: MESSAGES.bothChangedHeader };
+report.push(...listSection(headers.templateChanged, templateChanged));
+report.push(...listSection(headers.bothChanged, bothChanged));
 // An identical or written table, lint config, CODEOWNERS or workflow has the module lines; any other
 // existing one may lack them
 const existingPaths = [...projectChanged, ...bothChanged, ...(options.update ? [] : templateChanged)];

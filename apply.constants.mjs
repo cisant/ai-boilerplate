@@ -96,6 +96,7 @@ export const MESSAGES = {
   missingManifest: (file) => `--update needs the ${file} of a project already applied, and the target has none.`,
   missingParameters: (names) =>
     `The manifest does not record ${names.map((name) => `--${name}`).join(', ')}: pass the values of the first apply (CODEOWNERS and package.json show them).`,
+  mergeHeader: 'Changed in the project and in the template, left as they are (merge them with update.mjs):',
   overwrittenHeader: (dryRun) =>
     `${dryRun ? 'Would overwrite' : 'Overwrote'} the files changed only in the template since it was applied:`,
   missingOwner:
