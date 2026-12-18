@@ -5,10 +5,12 @@ import { isAbsolute, relative } from 'node:path';
 import {
   CI_NAME,
   CODEOWNERS_OWNER_COLUMN,
+  DATE,
   DOTFILE_RENAMES,
   FILE_STATES,
   GATE_PATH,
   GITHUB_OWNER,
+  MANIFEST_FILE,
   MESSAGES,
   MODULE_CI_PLACEHOLDERS,
   MODULE_CI_TARGET,
@@ -18,22 +20,34 @@ import {
   MODULE_ROW_TARGETS,
   NO_MODULES,
   NPM_NAME,
+  PARAMETERS,
   PLACEHOLDER,
   REMOVED_LICENSE_FIELD,
 } from './apply.constants.mjs';
 
-const OPTIONS_WITH_VALUE = ['--target', '--owner', '--name', '--scope', '--modules'];
+const APPLY_OPTIONS_WITH_VALUE = ['--target', '--owner', '--name', '--scope', '--date', '--modules'];
+const APPLY_FLAGS = ['--dry-run', '--update'];
 
-/** argv (without node and the script) → options, or { error }. */
-export function parseArguments(argv) {
-  const options = { dryRun: false, modules: [] };
+// --dry-run → dryRun
+const optionKey = (option) => option.slice(2).replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
+
+/**
+ * argv → options, the words that are not options in `positional`, or { error }.
+ * @param {{ argv: string[], withValue: string[], flags: string[] }} input
+ */
+export function parseOptions({ argv, withValue, flags }) {
+  const options = { modules: [], positional: [], ...Object.fromEntries(flags.map((flag) => [optionKey(flag), false])) };
   for (let index = 0; index < argv.length; index += 1) {
     const option = argv[index] ?? '';
-    if (option === '--dry-run') {
-      options.dryRun = true;
+    if (flags.includes(option)) {
+      options[optionKey(option)] = true;
       continue;
     }
-    if (!OPTIONS_WITH_VALUE.includes(option)) return { error: MESSAGES.unknownOption(option) };
+    if (!option.startsWith('--')) {
+      options.positional.push(option);
+      continue;
+    }
+    if (!withValue.includes(option)) return { error: MESSAGES.unknownOption(option) };
     const value = argv[index + 1] ?? '';
     index += 1;
     if (option === '--modules') {
@@ -43,26 +57,59 @@ export function parseArguments(argv) {
         .filter(Boolean);
       continue;
     }
-    options[option.slice(2)] = value;
+    options[optionKey(option)] = value;
   }
   return options;
 }
 
+/** argv (without node and the script) → the installer's options, or { error }. */
+export function parseArguments(argv) {
+  const parsed = parseOptions({ argv, withValue: APPLY_OPTIONS_WITH_VALUE, flags: APPLY_FLAGS });
+  if (parsed.error) return parsed;
+  const { positional, ...options } = parsed;
+  const [stray] = positional;
+  return stray === undefined ? options : { error: MESSAGES.unknownOption(stray) };
+}
+
 /**
- * Checks the options and fills the defaults. `targetName` is the folder name of the target.
- * @param {{ options: Record<string, unknown>, targetName: string, availableModules: string[] }} input
+ * The options of an update: the parameters and modules the manifest recorded, each parameter given
+ * on the command line winning, and the given modules added to the recorded ones. A manifest from
+ * before the parameters were recorded needs them given; {{DATE}} then falls back to the day it was
+ * applied. `manifest` is null when the target has none.
+ * @param {{ options: Record<string, unknown> & { modules: string[] }, manifest: { parameters?: Record<string, unknown>, modules?: string[], appliedAt?: string } | null }} input
  */
-export function resolveSettings({ options, targetName, availableModules }) {
+export function updateOptions({ options, manifest }) {
+  if (manifest === null) return { error: MESSAGES.missingManifest(MANIFEST_FILE) };
+  const recorded = manifest.parameters ?? {};
+  const parameters = Object.fromEntries(PARAMETERS.map((name) => [name, options[name] ?? recorded[name]]));
+  const missing = PARAMETERS.filter((name) => parameters[name] === undefined);
+  if (missing.length > 0) return { error: MESSAGES.missingParameters(missing) };
+  return {
+    ...options,
+    ...parameters,
+    date: options.date ?? recorded.date ?? manifest.appliedAt,
+    modules: [...new Set([...(manifest.modules ?? []), ...options.modules])],
+  };
+}
+
+/**
+ * Checks the options and fills the defaults. `targetName` is the folder name of the target. An
+ * owner of null is a project applied without one, whose {{OWNER}} stays.
+ * @param {{ options: Record<string, unknown>, targetName: string, availableModules: string[], today: string }} input
+ */
+export function resolveSettings({ options, targetName, availableModules, today }) {
   if (!options.target) return { error: MESSAGES.missingTarget };
   const name = String(options.name ?? targetName.toLowerCase());
   if (!NPM_NAME.test(name)) return { error: MESSAGES.invalidName(name) };
   const scope = String(options.scope ?? name);
   if (!NPM_NAME.test(scope)) return { error: MESSAGES.invalidScope(scope) };
-  const owner = options.owner === undefined ? null : String(options.owner);
+  const owner = options.owner === undefined || options.owner === null ? null : String(options.owner);
   if (owner !== null && !GITHUB_OWNER.test(owner)) return { error: MESSAGES.invalidOwner(owner) };
+  const date = String(options.date ?? today);
+  if (!DATE.test(date)) return { error: MESSAGES.invalidDate(date) };
   const unknown = options.modules.find((module) => !availableModules.includes(module));
   if (unknown) return { error: MESSAGES.unknownModule(unknown, availableModules) };
-  return { name, scope, owner, modules: options.modules, dryRun: options.dryRun };
+  return { name, scope, owner, date, modules: options.modules, dryRun: options.dryRun };
 }
 
 /**
@@ -213,6 +260,11 @@ export function placeholderValues({ settings, version, date, moduleLines, gatePa
   };
 }
 
+/** A header and its paths, one per line, or nothing when there are none. */
+export function listSection(header, paths) {
+  return paths.length > 0 ? [header, ...paths.map((path) => `  ${path}`)] : [];
+}
+
 /** How to show the target in `cd`: relative while it is inside the current folder, absolute once it climbs out. */
 export function displayTarget({ cwd, target }) {
   const fromCwd = relative(cwd, target);
@@ -250,10 +302,11 @@ export function classifyFile({ templateHash, destinationHash, appliedHash }) {
 }
 
 /**
- * The hash .boilerplate.json keeps for a file: the template output when the project now has it,
- * otherwise the record of the last apply, since the installer did not write the file.
+ * The hash .boilerplate.json keeps for a file: the template output when the project now has it
+ * (identical, or in a state the installer writes), otherwise the record of the last apply.
+ * @param {{ state: string, writtenStates: string[], templateHash: string, appliedHash: string | undefined }} input
  */
-export function hashToRecord({ state, templateHash, appliedHash }) {
-  const projectHasTemplateOutput = state === FILE_STATES.created || state === FILE_STATES.identical;
+export function hashToRecord({ state, writtenStates, templateHash, appliedHash }) {
+  const projectHasTemplateOutput = state === FILE_STATES.identical || writtenStates.includes(state);
   return projectHasTemplateOutput ? templateHash : appliedHash;
 }

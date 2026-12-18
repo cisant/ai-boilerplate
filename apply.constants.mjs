@@ -17,6 +17,14 @@ export const FILE_STATES = {
   projectChanged: 'projectChanged',
   bothChanged: 'bothChanged',
 };
+// The files the installer writes: a new one always, and on --update also the one only the template
+// changed, since the project still has what was applied
+export const WRITTEN_ON_APPLY = [FILE_STATES.created];
+export const WRITTEN_ON_UPDATE = [FILE_STATES.created, FILE_STATES.templateChanged];
+// The value of {{DATE}}, recorded so an update fills it as the first apply did
+export const DATE = /^\d{4}-\d{2}-\d{2}$/;
+// The placeholder parameters an update must reuse: with other values every file would look changed
+export const PARAMETERS = ['owner', 'name', 'scope'];
 // Rows a module adds to a core table. Each placeholder sits at the end of the last row of the table
 // in the file named here, so it vanishes without leaving a blank line when no module adds a row.
 export const MODULE_ROW_TARGETS = {
@@ -57,7 +65,7 @@ export const GATE_PATH = /^(?!.*(^|\/)\.\.?(\/|$))[A-Za-z0-9._-]+(\/[A-Za-z0-9._
 // CODEOWNERS lines line up their owner at this column, as the core's own second block does
 export const CODEOWNERS_OWNER_COLUMN = 29;
 
-export const USAGE = `Usage: apply.mjs --target <dir> [--owner <github-user-or-team>] [--name <project>] [--scope <npm-scope>] [--modules a,b] [--dry-run]
+export const USAGE = `Usage: apply.mjs --target <dir> [--owner <github-user-or-team>] [--name <project>] [--scope <npm-scope>] [--date YYYY-MM-DD] [--modules a,b] [--update] [--dry-run]
 
 Copies core/ (and the chosen modules/) into <dir>, filling the placeholders.
 Never overwrites a file that already exists: conflicts are listed, the rest is copied.
@@ -66,7 +74,11 @@ Never overwrites a file that already exists: conflicts are listed, the rest is c
   --owner    GitHub user or team that owns the gates (CODEOWNERS, gate:human)
   --name     project name, default: the target folder name
   --scope    npm scope of the internal packages, default: the project name
+  --date     value of {{DATE}} (the ADR dates), default: today
   --modules  comma-separated list from modules/, default: none
+  --update   update a project already applied: reuse the parameters and modules .boilerplate.json
+             recorded (--modules adds to them) and also overwrite the files changed only in the
+             template. A file the project changed is never touched
   --dry-run  print what would be copied, write nothing
 `;
 
@@ -80,6 +92,12 @@ export const MESSAGES = {
   unknownModule: (name, available) =>
     `Unknown module "${name}". Available: ${available.length > 0 ? available.join(', ') : 'none yet'}.`,
   unknownOption: (option) => `Unknown option ${option}.`,
+  invalidDate: (value) => `Invalid --date "${value}": use YYYY-MM-DD.`,
+  missingManifest: (file) => `--update needs the ${file} of a project already applied, and the target has none.`,
+  missingParameters: (names) =>
+    `The manifest does not record ${names.map((name) => `--${name}`).join(', ')}: pass the values of the first apply (CODEOWNERS and package.json show them).`,
+  overwrittenHeader: (dryRun) =>
+    `${dryRun ? 'Would overwrite' : 'Overwrote'} the files changed only in the template since it was applied:`,
   missingOwner:
     'No --owner given: {{OWNER}} stays in CODEOWNERS, SECURITY.md and the brief. Fill it in, or run /bootstrap inicial, which lists leftovers.',
   done: ({ created, existing, dryRun }) =>
@@ -118,4 +136,6 @@ export const MESSAGES = {
   pnpm install                # also activates .githooks/
   pnpm verify
   In Claude Code, run /bootstrap inicial, then /brainstorm (fills .sdd/PROJECT-BRIEF.md and drafts the first issues).`,
+  updateNextSteps:
+    'Next: merge the files changed in both (update.mjs plan, then accept), add what is listed above by hand, then pnpm install and pnpm verify.',
 };
