@@ -372,6 +372,14 @@ version.
 
 ### Fixed
 
+- `apply.mjs` no longer copies what the git of its clone ignores (#161). It listed `core/` and
+  `modules/<m>/files/` from the disk, so a project applied from a maintainer's checkout got its
+  `core/.DS_Store` and `core/.claude/settings.local.json` (ignored by a global gitignore), with
+  their hashes in `.boilerplate.json`, and the recorded commit did not have them. When the
+  boilerplate is a clone of its own, the installer now drops what `git check-ignore` reports, by
+  any ignore file; a file not committed yet but not ignored is still copied. A copy from npm,
+  which `npm pack` already leaves without such files, or one inside another repository, is listed
+  as before.
 - `core`: `check:licenses` checks the whole workspace, not only the root (#119). It ran
   `pnpm licenses list --json` without `--recursive`, so what `packages/*` and `apps/*` install,
   nearly everything a project has, never met `.github/license-policy.json`, and the exceptions the

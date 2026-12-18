@@ -147,23 +147,45 @@ const sources = [
 
 const hashOf = (content) => createHash(HASH_ALGORITHM).update(content).digest('hex');
 
-// The commit of the boilerplate being applied, the base of the next update's merge. Only from a
-// clone of its own with nothing changed in what it copies: a copy from npm has no history, and a
-// copy inside another repository would give that repository's commit.
-const boilerplateCommit = () => {
-  const git = (args) => spawnSync('git', ['-C', BOILERPLATE_ROOT, ...args], { encoding: 'utf8' });
+const git = (args, input) => spawnSync('git', ['-C', BOILERPLATE_ROOT, ...args], { encoding: 'utf8', input });
+
+// Only a clone of its own answers for the boilerplate: a copy from npm has no history, and a copy
+// inside another repository would answer for that repository.
+const isOwnClone = () => {
   const toplevel = git(['rev-parse', '--show-toplevel']);
-  if (toplevel.status !== 0 || realpathSync(toplevel.stdout.trim()) !== realpathSync(BOILERPLATE_ROOT)) return undefined;
+  return toplevel.status === 0 && realpathSync(toplevel.stdout.trim()) === realpathSync(BOILERPLATE_ROOT);
+};
+const ownClone = isOwnClone();
+
+// The commit of the boilerplate being applied, the base of the next update's merge. Only with
+// nothing changed in what it copies.
+const boilerplateCommit = () => {
+  if (!ownClone) return undefined;
   const changes = git(['status', '--porcelain', '--', 'package.json', ...packedPaths]);
   if (changes.status !== 0 || changes.stdout !== '') return undefined;
   return git(['rev-parse', 'HEAD']).stdout.trim();
 };
 
+// What the clone's git ignores (a .DS_Store, an editor's local settings, by any ignore file, the
+// global one too) is not part of the boilerplate; a copy from npm comes without it already. Paths
+// relative to the clone, which git echoes back as given.
+const ignoredInClone = (paths) => {
+  if (!ownClone) return new Set();
+  const ignored = git(['check-ignore', '-z', '--stdin'], paths.join('\0'));
+  return new Set(ignored.stdout.split('\0').filter(Boolean));
+};
+
 // A manifest from before the hashes were recorded has none
 const appliedHashes = appliedManifest?.files ?? {};
 
-const copies = sources.flatMap((sourceRoot) =>
-  listFiles(sourceRoot).map((source) => {
+const sourceFiles = sources.flatMap((sourceRoot) =>
+  listFiles(sourceRoot).map((source) => ({ sourceRoot, source, fromRoot: relative(BOILERPLATE_ROOT, source) })),
+);
+const ignored = ignoredInClone(sourceFiles.map(({ fromRoot }) => fromRoot));
+
+const copies = sourceFiles
+  .filter(({ fromRoot }) => !ignored.has(fromRoot))
+  .map(({ sourceRoot, source }) => {
     const path = destinationPath({ relativePath: relative(sourceRoot, source), values });
     const destination = join(target, path);
     const content = fillPlaceholders({ text: readFileSync(source, 'utf8'), values });
@@ -172,8 +194,7 @@ const copies = sources.flatMap((sourceRoot) =>
     const destinationHash = existsSync(destination) ? hashOf(readFileSync(destination)) : null;
     const state = classifyFile({ templateHash, destinationHash, appliedHash });
     return { source, destination, path, content, templateHash, appliedHash, state };
-  }),
-);
+  });
 
 const pathsIn = (state) => copies.filter((copy) => copy.state === state).map(({ path }) => path);
 const toCreate = copies.filter(({ state }) => state === FILE_STATES.created);
