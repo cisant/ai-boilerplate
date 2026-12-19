@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Installer: copies core/ and the chosen modules/ into a project, filling the placeholders.
-// Never overwrites: a file that already exists in the target is left untouched and reported by
-// what changed since it was applied.
+// Never overwrites a file the project changed: an existing file is reported by what changed since
+// it was applied, and only --update writes over one, when the project still has what was applied.
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   chmodSync,
@@ -9,13 +10,23 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   statSync,
   writeFileSync,
 } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { FILE_STATES, HASH_ALGORITHM, MANIFEST_FILE, MESSAGES, MODULE_MANIFEST, USAGE } from './apply.constants.mjs';
+import {
+  FILE_STATES,
+  HASH_ALGORITHM,
+  MANIFEST_FILE,
+  MESSAGES,
+  MODULE_MANIFEST,
+  USAGE,
+  WRITTEN_ON_APPLY,
+  WRITTEN_ON_UPDATE,
+} from './apply.constants.mjs';
 import {
   ciToAddByHand,
   classifyFile,
@@ -29,11 +40,13 @@ import {
   gatesToAddByHand,
   hashToRecord,
   lintToAddByHand,
+  listSection,
   parseArguments,
   placeholderValues,
   refuseLicenseExceptions,
   resolveSettings,
   rowsToAddByHand,
+  updateOptions,
 } from './apply.rules.mjs';
 
 const BOILERPLATE_ROOT = dirname(fileURLToPath(import.meta.url));
@@ -61,8 +74,32 @@ const options = parseArguments(process.argv.slice(2));
 if (options.error) fail(options.error);
 
 const target = resolve(String(options.target ?? ''));
-const settings = resolveSettings({ options, targetName: basename(target), availableModules: listModules() });
+
+// What the last apply recorded. A manifest that does not parse counts as none: each existing file is
+// then compared by content alone.
+const readManifest = () => {
+  const path = join(target, MANIFEST_FILE);
+  if (!existsSync(path)) return null;
+  try {
+    return JSON.parse(readFileSync(path, 'utf8'));
+  } catch {
+    return null;
+  }
+};
+
+const appliedManifest = readManifest();
+const updated = options.update ? updateOptions({ options, manifest: appliedManifest }) : options;
+if (updated.error) fail(updated.error);
+
+const today = new Date().toISOString().slice(0, 10);
+const settings = resolveSettings({
+  options: updated,
+  targetName: basename(target),
+  availableModules: listModules(),
+  today,
+});
 if (settings.error) fail(settings.error);
+const writtenStates = options.update ? WRITTEN_ON_UPDATE : WRITTEN_ON_APPLY;
 
 const readModuleManifest = (module) => {
   const path = join(MODULES_DIR, module, MODULE_MANIFEST);
@@ -94,11 +131,11 @@ if (collectedCi.error) fail(collectedCi.error);
 const collectedGates = collectModuleGates(manifests);
 if (collectedGates.error) fail(collectedGates.error);
 
-const { version } = JSON.parse(readFileSync(join(BOILERPLATE_ROOT, 'package.json'), 'utf8'));
+const { version, files: packedPaths } = JSON.parse(readFileSync(join(BOILERPLATE_ROOT, 'package.json'), 'utf8'));
 const values = placeholderValues({
   settings,
   version,
-  date: new Date().toISOString().slice(0, 10),
+  date: settings.date,
   moduleLines: { ...collected.rows, ...collectedLint.lines, ...collectedCi.lines },
   gatePaths: collectedGates.paths,
 });
@@ -110,19 +147,20 @@ const sources = [
 
 const hashOf = (content) => createHash(HASH_ALGORITHM).update(content).digest('hex');
 
-// The hashes the last apply recorded. A manifest from before they were recorded, or one that does
-// not parse, has none: each existing file is then compared by content alone.
-const readAppliedHashes = () => {
-  const path = join(target, MANIFEST_FILE);
-  if (!existsSync(path)) return {};
-  try {
-    return JSON.parse(readFileSync(path, 'utf8')).files ?? {};
-  } catch {
-    return {};
-  }
+// The commit of the boilerplate being applied, the base of the next update's merge. Only from a
+// clone of its own with nothing changed in what it copies: a copy from npm has no history, and a
+// copy inside another repository would give that repository's commit.
+const boilerplateCommit = () => {
+  const git = (args) => spawnSync('git', ['-C', BOILERPLATE_ROOT, ...args], { encoding: 'utf8' });
+  const toplevel = git(['rev-parse', '--show-toplevel']);
+  if (toplevel.status !== 0 || realpathSync(toplevel.stdout.trim()) !== realpathSync(BOILERPLATE_ROOT)) return undefined;
+  const changes = git(['status', '--porcelain', '--', 'package.json', ...packedPaths]);
+  if (changes.status !== 0 || changes.stdout !== '') return undefined;
+  return git(['rev-parse', 'HEAD']).stdout.trim();
 };
 
-const appliedHashes = readAppliedHashes();
+// A manifest from before the hashes were recorded has none
+const appliedHashes = appliedManifest?.files ?? {};
 
 const copies = sources.flatMap((sourceRoot) =>
   listFiles(sourceRoot).map((source) => {
@@ -139,9 +177,10 @@ const copies = sources.flatMap((sourceRoot) =>
 
 const pathsIn = (state) => copies.filter((copy) => copy.state === state).map(({ path }) => path);
 const toCreate = copies.filter(({ state }) => state === FILE_STATES.created);
+const toWrite = copies.filter(({ state }) => writtenStates.includes(state));
 
 if (!settings.dryRun) {
-  for (const { source, destination, content } of toCreate) {
+  for (const { source, destination, content } of toWrite) {
     mkdirSync(dirname(destination), { recursive: true });
     writeFileSync(destination, content);
     chmodSync(destination, statSync(source).mode);
@@ -150,11 +189,19 @@ if (!settings.dryRun) {
     copies
       .map(({ path, state, templateHash, appliedHash }) => [
         path,
-        hashToRecord({ state, templateHash, appliedHash }),
+        hashToRecord({ state, writtenStates, templateHash, appliedHash }),
       ])
       .filter(([, hash]) => hash !== undefined),
   );
-  const manifest = { version, modules: settings.modules, appliedAt: values.DATE, files };
+  const { owner, name, scope, date } = settings;
+  const manifest = {
+    version,
+    commit: boilerplateCommit(),
+    parameters: { owner, name, scope, date },
+    modules: settings.modules,
+    appliedAt: today,
+    files,
+  };
   writeFileSync(join(target, MANIFEST_FILE), `${JSON.stringify(manifest, null, 2)}\n`);
 }
 
@@ -162,22 +209,27 @@ const identical = pathsIn(FILE_STATES.identical);
 const projectChanged = pathsIn(FILE_STATES.projectChanged);
 const templateChanged = pathsIn(FILE_STATES.templateChanged);
 const bothChanged = pathsIn(FILE_STATES.bothChanged);
-const listed = (header, paths) => (paths.length > 0 ? [header, ...paths.map((path) => `  ${path}`)] : []);
 
 const report = [
-  MESSAGES.done({ created: toCreate.length, existing: copies.length - toCreate.length, dryRun: settings.dryRun }),
+  MESSAGES.done({ created: toCreate.length, existing: copies.length - toWrite.length, dryRun: settings.dryRun }),
 ];
 if (identical.length > 0) report.push(MESSAGES.identical(identical.length));
 if (projectChanged.length > 0) report.push(MESSAGES.projectChanged(projectChanged.length));
-report.push(...listed(MESSAGES.templateChangedHeader, templateChanged));
-report.push(...listed(MESSAGES.bothChangedHeader, bothChanged));
-// An identical table, lint config, CODEOWNERS or workflow already has the module lines; any other
+const headers = options.update
+  ? { templateChanged: MESSAGES.overwrittenHeader(settings.dryRun), bothChanged: MESSAGES.mergeHeader }
+  : { templateChanged: MESSAGES.templateChangedHeader, bothChanged: MESSAGES.bothChangedHeader };
+report.push(...listSection(headers.templateChanged, templateChanged));
+report.push(...listSection(headers.bothChanged, bothChanged));
+// An identical or written table, lint config, CODEOWNERS or workflow has the module lines; any other
 // existing one may lack them
-const existingPaths = [...projectChanged, ...templateChanged, ...bothChanged];
+const existingPaths = [...projectChanged, ...bothChanged, ...(options.update ? [] : templateChanged)];
 report.push(...rowsToAddByHand({ moduleRows: collected.rows, existingPaths }).map(MESSAGES.rowsByHand));
 report.push(...lintToAddByHand({ moduleLint: collectedLint.lines, existingPaths }).map(MESSAGES.lintByHand));
 report.push(...gatesToAddByHand({ paths: collectedGates.paths, owner: values.OWNER, existingPaths }));
 report.push(...ciToAddByHand({ moduleCi: collectedCi.lines, existingPaths }).map(MESSAGES.ciByHand));
 if (settings.owner === null) report.push(MESSAGES.missingOwner);
-if (!settings.dryRun) report.push(MESSAGES.nextSteps(displayTarget({ cwd: process.cwd(), target })));
+const nextSteps = options.update
+  ? MESSAGES.updateNextSteps
+  : MESSAGES.nextSteps(displayTarget({ cwd: process.cwd(), target }));
+if (!settings.dryRun) report.push(nextSteps);
 process.stdout.write(`${report.join('\n')}\n`);

@@ -8,6 +8,21 @@ version.
 
 ### Added
 
+- `/update`, the path for a project already applied to get what the boilerplate gained since (#94).
+  The command (`core/.claude/commands/update.md`) runs in the project with a clone of the
+  boilerplate, and keeps what needs judgment: confirming the parameters of a project applied
+  before they were recorded, offering the modules it does not have, showing the plan with the
+  gates it touches, each merge with the dev's approval, what does not arrive as a file, and the
+  pull request. The mechanical part is tested code: `.boilerplate.json` now records the
+  `parameters` (`owner`, `name`, `scope`, `date`) and, when applied from a clean clone of its own,
+  the boilerplate `commit`; `apply.mjs --update` reuses them and the recorded modules (`--modules`
+  adds to them), creates the new files and overwrites only the ones the template changed and the
+  project did not; and `update.mjs` renders the template as the project applied it (from the
+  recorded commit, or, on an older manifest, the commit whose output has the recorded hashes) and
+  as it is now, merges three ways each file both sides changed (`plan`), and copies an approved
+  merge into the project, recording it as up to date (`accept`). A file only the project changed
+  is never touched. `apply.mjs` gets `--date`, the value of `{{DATE}}`, so an update keeps the
+  dates of the first apply.
 - `code-style` module: the kit's style standard becomes the adopter's choice (#125, from the #136
   epic). The core no longer imposes it: `codeStandards()` keeps `js.configs.recommended`,
   `recommendedTypeChecked`, `noInlineConfig`, `no-explicit-any`, `no-floating-promises`,

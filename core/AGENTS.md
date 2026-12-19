@@ -35,6 +35,7 @@ Classifique primeiro:
 - **Revisão** → [`/review`](.claude/commands/review.md), sob
   [`.sdd/REVIEW-CONTRACT.md`](.sdd/REVIEW-CONTRACT.md), **numa sessão que não escreveu o código**.
 - **Mapa desatualizado** → [`/bootstrap`](.claude/commands/bootstrap.md).
+- **Trazer as mudanças do boilerplate** → [`/update`](.claude/commands/update.md).
 
 ## Comportamento
 

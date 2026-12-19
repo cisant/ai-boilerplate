@@ -7,7 +7,13 @@ import { dirname, join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { FILE_STATES, MANIFEST_FILE, MODULE_GATE_OWNERS } from './apply.constants.mjs';
+import {
+  FILE_STATES,
+  MANIFEST_FILE,
+  MODULE_GATE_OWNERS,
+  WRITTEN_ON_APPLY,
+  WRITTEN_ON_UPDATE,
+} from './apply.constants.mjs';
 import { parseApprovers } from './core/.claude/scripts/next-check.rules.mjs';
 import {
   ciToAddByHand,
@@ -28,8 +34,9 @@ import {
   refuseLicenseExceptions,
   resolveSettings,
   rowsToAddByHand,
+  updateOptions,
 } from './apply.rules.mjs';
-import { copyBoilerplate } from './scripts/boilerplate-copy.mjs';
+import { commitAll, copyBoilerplate } from './scripts/boilerplate-copy.mjs';
 
 const APPLY = join(dirname(fileURLToPath(import.meta.url)), 'apply.mjs');
 
@@ -53,17 +60,32 @@ const GATE_FILE = MODULE_GATE_OWNERS.file;
 const LICENSE_POLICY = '.github/license-policy.json';
 const readCore = (path) => readFileSync(join(dirname(APPLY), 'core', path), 'utf8');
 
+const TODAY = '2026-01-01';
+
 describe('apply rules', () => {
   test('parses options and the module list', () => {
-    assert.deepEqual(parseArguments(['--target', 'x', '--modules', 'web, api', '--dry-run']), {
+    assert.deepEqual(parseArguments(['--target', 'x', '--modules', 'web, api', '--date', TODAY, '--dry-run']), {
       target: 'x',
       modules: ['web', 'api'],
+      date: TODAY,
       dryRun: true,
+      update: false,
     });
   });
 
-  test('rejects an unknown option', () => {
+  test('rejects an unknown option and a word that is not an option', () => {
     assert.ok(parseArguments(['--force']).error);
+    assert.match(parseArguments(['--target', 'x', 'stray']).error ?? '', /Unknown option stray/);
+  });
+
+  test('rejects a date that is not YYYY-MM-DD', () => {
+    const settings = resolveSettings({
+      options: { target: 'x', date: '13/12/2026', modules: [], dryRun: false },
+      targetName: 'app',
+      availableModules: [],
+      today: TODAY,
+    });
+    assert.match(settings.error ?? '', /Invalid --date "13\/12\/2026"/);
   });
 
   test('defaults the name and scope to the target folder', () => {
@@ -71,6 +93,7 @@ describe('apply rules', () => {
       options: { target: 'x', modules: [], dryRun: false },
       targetName: 'My-App',
       availableModules: [],
+      today: TODAY,
     });
     assert.equal(settings.name, 'my-app');
     assert.equal(settings.scope, 'my-app');
@@ -81,6 +104,7 @@ describe('apply rules', () => {
       options: { target: 'x', owner: 'a b', modules: [], dryRun: false },
       targetName: 'app',
       availableModules: [],
+      today: TODAY,
     });
     assert.ok(settings.error);
   });
@@ -90,6 +114,7 @@ describe('apply rules', () => {
       options: { target: 'x', modules: ['nope'], dryRun: false },
       targetName: 'app',
       availableModules: ['web'],
+      today: TODAY,
     });
     assert.match(settings.error, /Unknown module "nope"/);
   });
@@ -332,13 +357,58 @@ describe('reapplying', () => {
   });
 
   test('records the template output only for what the project now has from it', () => {
-    const record = (state, appliedHash) => hashToRecord({ state, templateHash: TEMPLATE, appliedHash });
+    const record = (state, appliedHash) =>
+      hashToRecord({ state, writtenStates: WRITTEN_ON_APPLY, templateHash: TEMPLATE, appliedHash });
     assert.equal(record(FILE_STATES.created, undefined), TEMPLATE);
     assert.equal(record(FILE_STATES.identical, APPLIED), TEMPLATE);
     assert.equal(record(FILE_STATES.templateChanged, APPLIED), APPLIED);
     assert.equal(record(FILE_STATES.projectChanged, APPLIED), APPLIED);
     assert.equal(record(FILE_STATES.bothChanged, APPLIED), APPLIED);
     assert.equal(record(FILE_STATES.bothChanged, undefined), undefined);
+  });
+
+  test('an update records the template output for the file it overwrote, and the old record for the rest', () => {
+    const record = (state) =>
+      hashToRecord({ state, writtenStates: WRITTEN_ON_UPDATE, templateHash: TEMPLATE, appliedHash: APPLIED });
+    assert.equal(record(FILE_STATES.templateChanged), TEMPLATE);
+    assert.equal(record(FILE_STATES.projectChanged), APPLIED);
+    assert.equal(record(FILE_STATES.bothChanged), APPLIED);
+  });
+});
+
+describe('update options', () => {
+  const options = { target: 'x', modules: [], dryRun: false, update: true };
+  const recorded = { owner: 'octocat', name: 'app', scope: 'acme', date: '2026-12-13' };
+
+  test('reuses the parameters and modules the manifest recorded, adding the given modules', () => {
+    const manifest = { parameters: recorded, modules: ['llm'], appliedAt: '2026-12-20' };
+    assert.deepEqual(updateOptions({ options: { ...options, modules: ['web', 'llm'] }, manifest }), {
+      ...options,
+      ...recorded,
+      modules: ['llm', 'web'],
+    });
+  });
+
+  test('a parameter given on the command line wins over the recorded one', () => {
+    const manifest = { parameters: recorded, modules: [] };
+    assert.equal(updateOptions({ options: { ...options, scope: 'other' }, manifest }).scope, 'other');
+  });
+
+  test('keeps a project applied without an owner without one', () => {
+    const manifest = { parameters: { ...recorded, owner: null }, modules: [] };
+    assert.equal(updateOptions({ options, manifest }).owner, null);
+  });
+
+  test('a manifest from before the parameters needs them given, and dates from when it was applied', () => {
+    const legacy = { modules: ['llm'], appliedAt: '2026-12-13' };
+    assert.match(updateOptions({ options, manifest: legacy }).error ?? '', /does not record --owner, --name, --scope/);
+    const given = updateOptions({ options: { ...options, owner: 'octocat', name: 'app', scope: 'app' }, manifest: legacy });
+    assert.equal(given.date, '2026-12-13');
+    assert.deepEqual(given.modules, ['llm']);
+  });
+
+  test('refuses a target without a manifest', () => {
+    assert.match(updateOptions({ options, manifest: null }).error ?? '', /--update needs the \.boilerplate\.json/);
   });
 });
 
@@ -439,6 +509,107 @@ describe('apply.mjs', () => {
     const { files } = readManifest(target);
     assert.ok(files['CLAUDE.md'], 'an identical file gets its hash');
     assert.equal(files['AGENTS.md'], undefined, 'an edited file with no record gets none');
+  });
+
+  test('records the parameters, and the commit of a clean clone of the boilerplate', () => {
+    const root = join(sandbox, 'clean-clone');
+    const script = copyBoilerplate({ into: root });
+    const commit = commitAll({ root, message: 'boilerplate' });
+    const target = join(sandbox, 'recorded-app');
+
+    const run = (into) => spawnSync(process.execPath, [script, '--target', into, '--owner', 'octocat', '--scope', 'acme'], { encoding: 'utf8' });
+    assert.equal(run(target).status, 0);
+
+    const manifest = readManifest(target);
+    assert.equal(manifest.commit, commit);
+    assert.deepEqual(manifest.parameters, { owner: 'octocat', name: 'recorded-app', scope: 'acme', date: manifest.appliedAt });
+
+    // A change in what it copies makes the commit a lie: none is recorded
+    writeFileSync(join(root, 'core', 'AGENTS.md'), PROJECT);
+    run(join(sandbox, 'dirty-clone-app'));
+    assert.equal(readManifest(join(sandbox, 'dirty-clone-app')).commit, undefined);
+  });
+
+  test('records no commit for a copy inside another repository', () => {
+    const outer = join(sandbox, 'outer-repo');
+    const script = copyBoilerplate({ into: join(outer, 'vendor', 'boilerplate') });
+    commitAll({ root: outer, message: 'project' });
+    const target = join(sandbox, 'vendored-app');
+    assert.equal(spawnSync(process.execPath, [script, '--target', target], { encoding: 'utf8' }).status, 0);
+    assert.equal(readManifest(target).commit, undefined);
+  });
+
+  describe('--update', () => {
+    test('reuses the recorded parameters, creates and overwrites what only the template changed, and touches nothing the project changed', () => {
+      const target = join(sandbox, 'update-app');
+      apply(['--target', target, '--owner', 'octocat', '--scope', 'acme', '--date', '2026-12-13']);
+      const manifest = readManifest(target);
+      // AGENTS.md still has what was applied, and the template changed since
+      writeFileSync(join(target, 'AGENTS.md'), APPLIED);
+      manifest.files['AGENTS.md'] = sha256(APPLIED);
+      // SECURITY.md changed in the project only, CLAUDE.md in both
+      writeFileSync(join(target, 'SECURITY.md'), PROJECT);
+      writeFileSync(join(target, 'CLAUDE.md'), PROJECT);
+      manifest.files['CLAUDE.md'] = sha256(APPLIED);
+      // A file the boilerplate added since
+      rmSync(join(target, '.sdd/MAP.md'));
+      delete manifest.files['.sdd/MAP.md'];
+      writeManifest(target, manifest);
+
+      const result = apply(['--target', target, '--update']);
+
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(readFileSync(join(target, 'AGENTS.md'), 'utf8'), readCore('AGENTS.md').replaceAll('{{PROJECT_NAME}}', 'update-app'));
+      assert.equal(readFileSync(join(target, 'SECURITY.md'), 'utf8'), PROJECT);
+      assert.equal(readFileSync(join(target, 'CLAUDE.md'), 'utf8'), PROJECT);
+      assert.ok(existsSync(join(target, '.sdd/MAP.md')));
+      assert.match(readFileSync(join(target, 'package.json'), 'utf8'), /"@acme\/eslint-config"/);
+      assert.ok(existsSync(join(target, '.sdd/DECISIONS/ADR-2026-12-13-adocao-do-boilerplate.md')), 'the first date');
+      assert.match(result.stdout, /Overwrote the files changed only in the template[^\n]*\n {2}AGENTS\.md\n/);
+      assert.match(result.stdout, /merge them with update\.mjs\):\n {2}CLAUDE\.md\n/);
+      assert.match(result.stdout, /^Created 1 files; \d+ already existed and were left untouched\.$/m);
+      const { files, parameters } = readManifest(target);
+      assert.equal(files['AGENTS.md'], sha256(readFileSync(join(target, 'AGENTS.md'))), 'up to date');
+      assert.equal(files['CLAUDE.md'], sha256(APPLIED), 'still the applied one, until it is merged');
+      assert.equal(parameters.scope, 'acme');
+    });
+
+    test('adds the given modules to the recorded ones', () => {
+      const target = join(sandbox, 'update-modules-app');
+      apply(['--target', target, '--owner', 'octocat', '--modules', 'llm']);
+      const result = apply(['--target', target, '--update', '--modules', 'market-check']);
+
+      assert.equal(result.status, 0, result.stderr);
+      assert.deepEqual(readManifest(target).modules, ['llm', 'market-check']);
+      assert.ok(existsSync(join(target, '.claude/skills/market-check/SKILL.md')));
+    });
+
+    test('writes nothing on a dry run', () => {
+      const target = join(sandbox, 'update-dry-app');
+      apply(['--target', target, '--owner', 'octocat']);
+      writeFileSync(join(target, 'AGENTS.md'), APPLIED);
+      const manifest = readManifest(target);
+      manifest.files['AGENTS.md'] = sha256(APPLIED);
+      writeManifest(target, manifest);
+
+      const result = apply(['--target', target, '--update', '--dry-run']);
+
+      assert.equal(result.status, 0, result.stderr);
+      assert.match(result.stdout, /Would overwrite[^\n]*\n {2}AGENTS\.md\n/);
+      assert.equal(readFileSync(join(target, 'AGENTS.md'), 'utf8'), APPLIED);
+    });
+
+    test('refuses a target that was never applied, and one whose manifest lacks the parameters', () => {
+      assert.match(apply(['--target', join(sandbox, 'never-applied'), '--update']).stderr, /--update needs/);
+      const target = join(sandbox, 'legacy-update-app');
+      apply(['--target', target, '--owner', 'octocat']);
+      const { parameters, ...legacy } = readManifest(target);
+      writeManifest(target, legacy);
+      const result = apply(['--target', target, '--update']);
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /does not record --owner, --name, --scope/);
+      assert.equal(apply(['--target', target, '--update', '--owner', 'octocat', '--name', 'legacy-update-app', '--scope', parameters.scope]).status, 0);
+    });
   });
 
   test('adds a module and its rows to the core tables', () => {
