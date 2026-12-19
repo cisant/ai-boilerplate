@@ -539,6 +539,28 @@ describe('apply.mjs', () => {
     assert.equal(readManifest(target).commit, undefined);
   });
 
+  test('leaves out what the git of its clone ignores, and still copies a new file it does not', () => {
+    const root = join(sandbox, 'clone-with-ignored');
+    const script = copyBoilerplate({ into: root });
+    writeFileSync(join(root, '.gitignore'), '.DS_Store\n');
+    const commit = commitAll({ root, message: 'boilerplate' });
+    writeFileSync(join(root, 'core', '.DS_Store'), 'finder');
+    const run = (into) => spawnSync(process.execPath, [script, '--target', into, '--owner', 'octocat'], { encoding: 'utf8' });
+
+    const target = join(sandbox, 'ignored-app');
+    assert.equal(run(target).status, 0);
+    assert.ok(!existsSync(join(target, '.DS_Store')));
+    const manifest = readManifest(target);
+    assert.equal(manifest.files['.DS_Store'], undefined);
+    assert.equal(manifest.commit, commit, 'what is ignored does not change what the commit copies');
+
+    // A file not committed yet but not ignored is part of what is being applied
+    writeFileSync(join(root, 'core', 'NEW.md'), PROJECT);
+    const withNew = join(sandbox, 'untracked-app');
+    assert.equal(run(withNew).status, 0);
+    assert.equal(readFileSync(join(withNew, 'NEW.md'), 'utf8'), PROJECT);
+  });
+
   describe('--update', () => {
     test('reuses the recorded parameters, creates and overwrites what only the template changed, and touches nothing the project changed', () => {
       const target = join(sandbox, 'update-app');
