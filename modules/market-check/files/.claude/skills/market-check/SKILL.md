@@ -27,8 +27,11 @@ não muda estes passos.
      que veio em `$ARGUMENTS`).
    - Sem fluxo principal, público, diferencial e região, não comece a pesquisa: diga o que falta e
      sugira rodar o `/brainstorm` de novo.
-3. **Pesquisar** em frentes paralelas, uma por subagente, cada uma com o quadro do passo 1 e as
-   respostas do passo 2:
+3. **Pesquisar** as frentes abaixo, independentes entre si. Subagente custa: ele reconstrói o
+   contexto do zero e você relê o relatório dele. Mande para um subagente a frente que pede muitas
+   buscas, com o quadro do passo 1 e as respostas do passo 2 de uma vez, e lance esses subagentes
+   juntos; a frente que se resolve em poucas buscas, faça você mesmo. Não refaça o que um subagente
+   trouxe.
    - tamanho de mercado na região de lançamento;
    - concorrentes diretos (o do dev entra sempre);
    - sistemas que já ocupam o cliente (planilha, ERP, processo à mão, marketplace);

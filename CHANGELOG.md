@@ -173,6 +173,17 @@ version.
 
 ### Changed
 
+- The `code.md` standard also applies to the file a demand changes (#159). `AGENTS.md` said "no
+  unrequested refactoring" and the `code.md` checklist checked single responsibility only in new
+  files, so a change of one line left a file that mixed types, rules and presentation as it was.
+  Now, in a file the demand changes, the agent applies `code.md`, splitting what the file mixes,
+  as long as the pull request stays within the size of contract §5; what does not fit follows the
+  pre-existing defect path of §5 (a line to the dev, or a `status:draft` issue in autonomous mode).
+  A file the demand does not change stays as it is. `AGENTS.md`, contract §2 and §5, the `code.md`
+  checklist and the scope lens of `REVIEW-CONTRACT.md` say the same.
+- `market-check` sends a research front to a subagent only when it needs many searches (#159). Step
+  3 opened one subagent per front, even for one settled in a few searches, and each subagent
+  rebuilds the context and repeats searches. The interview still never runs in a subagent.
 - Fewer permission denials in `/next` (#154). The steps that needed a command outside the `allow`
   list now name one inside it: a multi-line PR, issue or comment body is written to `tmp/`, a new
   scratch folder ignored by Git, Prettier and `check:doc-refs`, and passed with `--body-file`;
