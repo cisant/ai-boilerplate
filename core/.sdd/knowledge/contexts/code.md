@@ -236,7 +236,8 @@ dizer o que ele é, ou mude a regra aqui e no lint no mesmo PR.
 
 O que o diff precisa atender. É referência do que conferir, não roteiro:
 
-- [ ] Cada arquivo novo tem uma responsabilidade e o sufixo da camada (§1).
+- [ ] Cada arquivo novo ou alterado tem uma responsabilidade e o sufixo da camada (§1). O que não
+      coube no tamanho de PR do contrato §5 virou aviso ao dev ou issue (`AGENTS.md`).
 - [ ] Nenhum tipo, busca ou constante duplicado do que já existe (§1, §3).
 - [ ] Erro esperado retornado como valor; texto do usuário em `*.content.ts`, sem detalhe interno (§4, §5).
 - [ ] Toda entrada externa nova validada com Zod; nenhum `process.env` fora do módulo de env (§6).

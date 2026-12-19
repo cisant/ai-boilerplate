@@ -39,7 +39,8 @@ Por último, sempre: `ls .sdd/local/` e leia tudo o que houver. Vazio é o caso 
 
 Valem nos dois modos (§3).
 
-- Entregue o que foi pedido. Nada a mais, nada a menos.
+- Entregue o que foi pedido. Nada a mais, nada a menos. O padrão do `code.md` no arquivo que a
+  demanda altera faz parte do pedido, no limite de tamanho do §5.
 - Ambiguidade, premissa ausente ou conflito entre documentos que muda o que se entrega: pergunte.
   O que se desfaz e cabe no escopo aprovado, decida (`AGENTS.md`, "Comportamento").
 - Aprovação antes de qualquer artefato e de qualquer código, na medida da faixa da demanda (§4).
@@ -240,6 +241,9 @@ Dívida que sobrevive à entrega vai para `MAP.md` → "Dívidas conhecidas".
   quem o usa.
 - Achou um defeito pré-existente sem relação com a demanda: não corrija. Modo assistido: avise o
   dev em uma linha. Modo autônomo: abra uma issue `status:draft` descrevendo o defeito.
+- **O arquivo que a demanda altera segue o `code.md`**, inclusive separar o que ele mistura
+  (`code.md` §1), se o PR continuar no tamanho de cima. O que não couber segue o caminho do
+  defeito pré-existente (item anterior). Arquivo que a demanda não altera fica como está.
 - Mudou comportamento, comando ou padrão: corrija `knowledge/` e `MAP.md` no mesmo PR.
 
 ## 6. Validação
