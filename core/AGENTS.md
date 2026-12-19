@@ -52,7 +52,11 @@ Classifique primeiro:
 - **Paradas que não ajudam:** pedir confirmação do que já está aprovado (o plano, a issue com
   `status:ready`), perguntar o que a documentação ou o código responde, ou parar numa escolha reversível que
   a lista de cima deixa com você. Cada uma custa uma volta ao dev sem mudar o resultado.
-- **Faça o que foi pedido**: sem arquivo extra, sem refatoração não pedida.
+- **Faça o que foi pedido**, e nada fora do código que a demanda toca: sem arquivo extra, sem
+  refatoração em arquivo que ela não altera. No arquivo que você altera, aplique o
+  [`code.md`](.sdd/knowledge/contexts/code.md), inclusive separar o que ele mistura, no limite de
+  tamanho de PR do contrato §5; o que não couber segue o caminho do defeito pré-existente de lá
+  (aviso ao dev, ou issue `status:draft` no modo autônomo).
 - **Aprovação antes de qualquer artefato ou código:** o plano aprovado, ou o próprio pedido do dev
   na demanda trivial. Na execução, ajuste dentro do escopo aprovado é seu e vai para o
   `RECORD.md`; desvio que sai do escopo ou exige ação de alto risco pede uma pergunta.
