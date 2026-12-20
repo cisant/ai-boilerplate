@@ -383,6 +383,17 @@ version.
 
 ### Fixed
 
+- `apply.mjs --update` no longer lists module lines to add by hand (#166). On the first real
+  `/update` the list repeated what the merge brings (`MAP.md`, `eslint.config.mjs`, `ci.yml`) and
+  asked for `llm` rows the project already had in `NON-FUNCTIONAL-REQUIREMENTS.md`. On an update a
+  file changed in both goes through `update.mjs plan`, whose template has the module lines, and one
+  changed only in the project got the same lines when it was applied, since the template still
+  renders what was applied; so the update lists none, and its last line no longer asks to add
+  anything by hand. A new apply lists the same files as before, each item saying where its lines
+  go: a table row names its table; the lint shows the imports and each block spread into the list
+  of configs the file exports, without assuming `const config = codeStandards(...)`; the CI groups
+  its lines under the outputs of `detect`, the `detect` step, the jobs before `ci-ok` and the needs
+  of `ci-ok`; a `CODEOWNERS` line goes at its end. `/update` step 8 follows.
 - `apply.mjs` no longer copies what the git of its clone ignores (#161). It listed `core/` and
   `modules/<m>/files/` from the disk, so a project applied from a maintainer's checkout got its
   `core/.DS_Store` and `core/.claude/settings.local.json` (ignored by a global gitignore), with

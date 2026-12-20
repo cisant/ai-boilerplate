@@ -41,6 +41,7 @@ import {
   hashToRecord,
   lintToAddByHand,
   listSection,
+  moduleLintLines,
   parseArguments,
   placeholderValues,
   refuseLicenseExceptions,
@@ -136,7 +137,7 @@ const values = placeholderValues({
   settings,
   version,
   date: settings.date,
-  moduleLines: { ...collected.rows, ...collectedLint.lines, ...collectedCi.lines },
+  moduleLines: { ...collected.rows, ...moduleLintLines(collectedLint), ...collectedCi.lines },
   gatePaths: collectedGates.paths,
 });
 
@@ -242,10 +243,12 @@ const headers = options.update
 report.push(...listSection(headers.templateChanged, templateChanged));
 report.push(...listSection(headers.bothChanged, bothChanged));
 // An identical or written table, lint config, CODEOWNERS or workflow has the module lines; any other
-// existing one may lack them
-const existingPaths = [...projectChanged, ...bothChanged, ...(options.update ? [] : templateChanged)];
+// existing one may lack them. Not on an update: update.mjs plan merges each file changed in both
+// from the template, which has the lines, and one changed only in the project got the same lines
+// when it was applied, since the template still renders what was applied.
+const existingPaths = options.update ? [] : [...projectChanged, ...bothChanged, ...templateChanged];
 report.push(...rowsToAddByHand({ moduleRows: collected.rows, existingPaths }).map(MESSAGES.rowsByHand));
-report.push(...lintToAddByHand({ moduleLint: collectedLint.lines, existingPaths }).map(MESSAGES.lintByHand));
+report.push(...lintToAddByHand({ ...collectedLint, existingPaths }).map(MESSAGES.lintByHand));
 report.push(...gatesToAddByHand({ paths: collectedGates.paths, owner: values.OWNER, existingPaths }));
 report.push(...ciToAddByHand({ moduleCi: collectedCi.lines, existingPaths }).map(MESSAGES.ciByHand));
 if (settings.owner === null) report.push(MESSAGES.missingOwner);

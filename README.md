@@ -199,8 +199,8 @@ groups each file:
   applying), you compare by hand;
 - **changed only in the project**: left as they are, never touched.
 
-It also offers the modules you do not have yet, lists what does not arrive as a file and opens a
-pull request.
+It also offers the modules you do not have yet and opens a pull request. The lines a module adds to
+the core's tables, lint, `CODEOWNERS` and CI arrive with those files, with nothing to add by hand.
 
 A major version means re-applying would make an existing project fail its checks.
 

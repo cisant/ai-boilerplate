@@ -10,7 +10,10 @@ import { fileURLToPath } from 'node:url';
 import {
   FILE_STATES,
   MANIFEST_FILE,
+  MESSAGES,
   MODULE_GATE_OWNERS,
+  MODULE_LINT_PLACES,
+  MODULE_ROW_TARGETS,
   WRITTEN_ON_APPLY,
   WRITTEN_ON_UPDATE,
 } from './apply.constants.mjs';
@@ -29,6 +32,7 @@ import {
   gatesToAddByHand,
   hashToRecord,
   lintToAddByHand,
+  moduleLintLines,
   parseArguments,
   placeholderValues,
   refuseLicenseExceptions,
@@ -179,22 +183,33 @@ describe('module rows', () => {
     assert.equal(fillPlaceholders({ text: '| last |{{MODULE_PACKAGE_ROWS}}\n', values }), '| last |\n');
   });
 
-  test('lists the rows a table that already existed did not get', () => {
-    const moduleRows = { MODULE_CONTEXT_ROWS: ['| a |'], MODULE_PACKAGE_ROWS: ['| p |'] };
+  test('lists the rows a table that already existed did not get, naming the table', () => {
+    const moduleRows = { MODULE_CONTEXT_ROWS: ['| a |'], MODULE_PACKAGE_ROWS: ['| p |'], MODULE_LOOKUP_ROWS: [] };
     assert.deepEqual(rowsToAddByHand({ moduleRows, existingPaths: ['.sdd/MAP.md', 'AGENTS.md'] }), [
-      { file: '.sdd/MAP.md', rows: ['| p |'] },
+      { file: '.sdd/MAP.md', table: 'Apps e pacotes', rows: ['| p |'] },
     ]);
+  });
+
+  test('each table it names is the one whose last row holds the placeholder', () => {
+    for (const [key, { file, table }] of Object.entries(MODULE_ROW_TARGETS)) {
+      const text = readCore(file);
+      const placeholder = text.indexOf(`{{${key}}}`);
+      const heading = text.lastIndexOf('\n## ', placeholder);
+      assert.ok(placeholder > 0, `${key} in ${file}`);
+      assert.equal(text.slice(heading + 4, text.indexOf('\n', heading + 4)), table, key);
+    }
   });
 });
 
 describe('module lint', () => {
-  test('merges the imports and pushes each block after codeStandards()', () => {
+  test('merges the imports and blocks, and the template pushes each block after codeStandards()', () => {
     const collected = collectModuleLint([
       { module: 'a', manifest: { lint: { imports: ["import { a } from './a.mjs';"], blocks: ['a()'] } } },
       { module: 'b', manifest: { rows: {} } },
       { module: 'c', manifest: { lint: { blocks: ['c({ strict: true })'] } } },
     ]);
-    assert.deepEqual(collected.lines, {
+    assert.deepEqual(collected, { imports: ["import { a } from './a.mjs';"], blocks: ['a()', 'c({ strict: true })'] });
+    assert.deepEqual(moduleLintLines(collected), {
       MODULE_LINT_IMPORTS: ["import { a } from './a.mjs';"],
       MODULE_LINT_BLOCKS: ['config.push(...a());', 'config.push(...c({ strict: true }));'],
     });
@@ -205,14 +220,28 @@ describe('module lint', () => {
     assert.match(collected.error, /Module "a" has lint field "rules"/);
   });
 
-  test('lists the lint an eslint.config.mjs that already existed did not get', () => {
-    const moduleLint = { MODULE_LINT_IMPORTS: ['import a;'], MODULE_LINT_BLOCKS: ['config.push(...a());'] };
-    assert.deepEqual(lintToAddByHand({ moduleLint, existingPaths: ['eslint.config.mjs'] }), [
-      { file: 'eslint.config.mjs', lines: ['import a;', 'config.push(...a());'] },
+  test('lists the lint an eslint.config.mjs that already existed did not get, spreading each block', () => {
+    const lint = { imports: ['import a;'], blocks: ['a()'] };
+    assert.deepEqual(lintToAddByHand({ ...lint, existingPaths: ['eslint.config.mjs'] }), [
+      {
+        file: 'eslint.config.mjs',
+        parts: [
+          { place: MODULE_LINT_PLACES.imports, lines: ['  import a;'] },
+          { place: MODULE_LINT_PLACES.blocks, lines: ['  ...a(),'] },
+        ],
+      },
     ]);
-    assert.deepEqual(lintToAddByHand({ moduleLint, existingPaths: ['AGENTS.md'] }), []);
-    const noLint = { MODULE_LINT_IMPORTS: [], MODULE_LINT_BLOCKS: [] };
-    assert.deepEqual(lintToAddByHand({ moduleLint: noLint, existingPaths: ['eslint.config.mjs'] }), []);
+    assert.deepEqual(lintToAddByHand({ ...lint, existingPaths: ['AGENTS.md'] }), []);
+    assert.deepEqual(lintToAddByHand({ imports: [], blocks: [], existingPaths: ['eslint.config.mjs'] }), []);
+  });
+
+  test('says where the lint goes without assuming the shape of the file', () => {
+    const message = MESSAGES.lintByHand({
+      file: 'eslint.config.mjs',
+      parts: [{ place: MODULE_LINT_PLACES.blocks, lines: ['  ...a(),'] }],
+    });
+    assert.equal(message, `eslint.config.mjs already existed: add the module lint by hand:\n${MODULE_LINT_PLACES.blocks}\n  ...a(),`);
+    assert.doesNotMatch(message, /codeStandards|const config/);
   });
 });
 
@@ -243,12 +272,21 @@ describe('module CI', () => {
     assert.match(collected.error, /Module "a" names a CI guard or job/);
   });
 
-  test('lists the CI a workflow that already existed did not get', () => {
+  test('lists the CI a workflow that already existed did not get, each part under where it goes', () => {
     const moduleCi = { MODULE_CI_OUTPUTS: ['o'], MODULE_CI_DETECT: [], MODULE_CI_JOBS: ['j'], MODULE_CI_NEEDS: ['n'] };
     assert.deepEqual(ciToAddByHand({ moduleCi, existingPaths: ['.github/workflows/ci.yml'] }), [
-      { file: '.github/workflows/ci.yml', lines: ['o', 'j', 'n'] },
+      {
+        file: '.github/workflows/ci.yml',
+        parts: [
+          { place: 'Under the outputs of the job detect:', lines: ['o'] },
+          { place: 'Under jobs, before the job ci-ok:', lines: ['j'] },
+          { place: 'In the needs of the job ci-ok:', lines: ['n'] },
+        ],
+      },
     ]);
     assert.deepEqual(ciToAddByHand({ moduleCi, existingPaths: ['AGENTS.md'] }), []);
+    const noCi = { MODULE_CI_OUTPUTS: [], MODULE_CI_DETECT: [], MODULE_CI_JOBS: [], MODULE_CI_NEEDS: [] };
+    assert.deepEqual(ciToAddByHand({ moduleCi: noCi, existingPaths: ['.github/workflows/ci.yml'] }), []);
   });
 });
 
@@ -596,6 +634,35 @@ describe('apply.mjs', () => {
       assert.equal(parameters.scope, 'acme');
     });
 
+    test('lists nothing to add by hand: a file changed in both goes through the merge, one changed in the project has the module lines', () => {
+      const target = join(sandbox, 'update-by-hand-app');
+      apply(['--target', target, '--owner', 'octocat', '--modules', 'llm,web,playwright']);
+      const manifest = readManifest(target);
+      // The project filled the llm rows of its tables and added an owner line: changed in the project only
+      for (const path of ['.sdd/NON-FUNCTIONAL-REQUIREMENTS.md', GATE_FILE]) {
+        writeFileSync(join(target, path), `${readFileSync(join(target, path), 'utf8')}\n${PROJECT}\n`);
+      }
+      // Changed in both: the merge brings the module lines the template has
+      for (const path of ['.sdd/MAP.md', 'eslint.config.mjs', '.github/workflows/ci.yml']) {
+        writeFileSync(join(target, path), PROJECT);
+        manifest.files[path] = sha256(APPLIED);
+      }
+      writeManifest(target, manifest);
+
+      // A new apply over the same project still lists each of them
+      const fresh = apply(['--target', target, '--owner', 'octocat', '--modules', 'llm,web,playwright', '--dry-run']);
+      for (const file of ['NON-FUNCTIONAL-REQUIREMENTS.md', 'CODEOWNERS', 'MAP.md', 'eslint.config.mjs', 'ci.yml']) {
+        assert.match(fresh.stdout, new RegExp(`${file.replaceAll('.', '\\.')} already existed: add`), file);
+      }
+
+      const result = apply(['--target', target, '--update']);
+
+      assert.equal(result.status, 0, result.stderr);
+      assert.doesNotMatch(result.stdout, /already existed: add|by hand/);
+      assert.match(result.stdout, /merge them with update\.mjs\):\n {2}\.github\/workflows\/ci\.yml\n {2}\.sdd\/MAP\.md\n {2}eslint\.config\.mjs\n/);
+      assert.match(result.stdout, /which brings the module lines too/);
+    });
+
     test('adds the given modules to the recorded ones', () => {
       const target = join(sandbox, 'update-modules-app');
       apply(['--target', target, '--owner', 'octocat', '--modules', 'llm']);
@@ -816,7 +883,7 @@ describe('apply.mjs', () => {
       assert.equal(readFileSync(join(target, 'eslint.config.mjs'), 'utf8'), original);
       assert.match(
         result.stdout,
-        /eslint\.config\.mjs already existed: add the module lint by hand[^\n]*\n {2}import \{ webStandards \} from '\.\/packages\/web-lint\/index\.mjs';\n {2}config\.push\(\.\.\.webStandards\(\{ rootDir: import\.meta\.dirname \}\)\);\n/,
+        /eslint\.config\.mjs already existed: add the module lint by hand:\nWith the other imports:\n {2}import \{ webStandards \} from '\.\/packages\/web-lint\/index\.mjs';\nIn the list of configs the file exports[^\n]*\n {2}\.\.\.webStandards\(\{ rootDir: import\.meta\.dirname \}\),\n/,
       );
     });
   });
@@ -832,7 +899,7 @@ describe('apply.mjs', () => {
     assert.equal(readFileSync(join(target, '.github/workflows/ci.yml'), 'utf8'), workflow);
     assert.match(
       result.stdout,
-      /ci\.yml already existed: add the module CI by hand[^\n]*\n {6}playwright: [^\n]*\n {12}echo "playwright=[^\n]*\n\n {2}playwright:\n[\s\S]*\n {6}- playwright\n/,
+      /ci\.yml already existed: add the module CI by hand[^\n]*\nUnder the outputs of the job detect:\n {6}playwright: [^\n]*\nIn the run of the step detect[^\n]*\n {12}echo "playwright=[^\n]*\nUnder jobs, before the job ci-ok:\n\n {2}playwright:\n[\s\S]*\nIn the needs of the job ci-ok:\n {6}- playwright\n/,
     );
   });
 
