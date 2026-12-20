@@ -3,8 +3,15 @@
 export const TREES = { base: 'base', template: 'template', merged: 'merged' };
 // Where `plan` unpacks a commit of the boilerplate, inside --out, removed after each use
 export const SOURCES = '.sources';
-// What `plan` does with a file both sides changed
-export const MERGE_ACTIONS = { merge: 'merge', byHand: 'byHand' };
+// What `plan` does with a file both sides changed: merge it on the base that was applied, merge it
+// on a presumed base (the manifest has no hash for it, and the base commit renders it), or leave it
+// to compare by hand
+export const MERGE_ACTIONS = { merge: 'merge', presumedMerge: 'presumedMerge', byHand: 'byHand' };
+// The report section of a file `plan` merged, by its action and by whether it merged cleanly
+export const MERGED_SECTIONS = {
+  [MERGE_ACTIONS.merge]: { clean: 'clean', conflicted: 'conflicted' },
+  [MERGE_ACTIONS.presumedMerge]: { clean: 'presumedClean', conflicted: 'presumedConflicted' },
+};
 // git merge-file's conflict markers name the project, the template as applied and the template now
 export const MERGE_LABELS = ['project', 'applied', 'boilerplate'];
 export const CONFLICT_MARKER = /^(<{7}|>{7}) /m;
@@ -37,6 +44,8 @@ The merge half of updating a project already applied (the /update command calls 
   plan    renders under <dir> the template as the project applied it (base/, from the commit
           .boilerplate.json records, or the one whose output has the hashes it records) and as it
           is now (template/), and merges three ways into merged/ each file both sides changed.
+          A file .boilerplate.json has no hash for is merged on a presumed base: its version in
+          base/, when there is one.
           Run it before apply.mjs --update, which records the new commit. The options are the
           ones apply.mjs --update takes
   accept  copies the approved merge of each <path> into the project and records it as up to date
@@ -59,6 +68,10 @@ export const MESSAGES = {
   baseNone:'Base: none. No commit of the boilerplate gives the hashes .boilerplate.json recorded.',
   cleanHeader: (out) => `Merged without conflicts, in ${out}/merged (show each to the dev, then accept):`,
   conflictedHeader: (out) => `Merged with conflicts, marked in ${out}/merged (resolve, show to the dev, then accept):`,
+  presumedCleanHeader: (out) =>
+    `Merged without conflicts on a presumed base, in ${out}/merged (.boilerplate.json has no hash for them, so the base is the file in ${out}/base; show each to the dev, then accept):`,
+  presumedConflictedHeader: (out) =>
+    `Merged with conflicts on a presumed base, marked in ${out}/merged (.boilerplate.json has no hash for them, so the base is the file in ${out}/base; resolve, show to the dev, then accept):`,
   byHandHeader: (out) => `No base to merge (compare by hand with ${out}/template):`,
   projectOnlyHeader: 'Changed only in the project, kept as they are:',
   removedHeader: 'No longer in the boilerplate (the dev decides whether to delete):',

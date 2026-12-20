@@ -42,14 +42,17 @@ export function matchesRecord({ recorded, rendered }) {
 }
 
 /**
- * What plan does with a file both sides changed: merge it when the base is what was applied, and
- * otherwise leave it to compare by hand. null for any other state.
+ * What plan does with a file both sides changed: merge it when the base is what was applied; merge
+ * it on a presumed base when the manifest has no hash for it (the installer leaves out a file the
+ * project already had) and the base commit renders it; otherwise leave it to compare by hand. null
+ * for any other state.
  * @param {{ state: string, baseHash: string | undefined, appliedHash: string | undefined }} input
  */
 export function mergeAction({ state, baseHash, appliedHash }) {
   if (state !== FILE_STATES.bothChanged) return null;
-  const baseIsApplied = appliedHash !== undefined && baseHash === appliedHash;
-  return baseIsApplied ? MERGE_ACTIONS.merge : MERGE_ACTIONS.byHand;
+  if (baseHash === undefined) return MERGE_ACTIONS.byHand;
+  if (appliedHash === undefined) return MERGE_ACTIONS.presumedMerge;
+  return baseHash === appliedHash ? MERGE_ACTIONS.merge : MERGE_ACTIONS.byHand;
 }
 
 /** Whether a path given to accept stays inside the project. */

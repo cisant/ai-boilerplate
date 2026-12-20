@@ -38,10 +38,12 @@ describe('update rules', () => {
     assert.equal(matchesRecord({ recorded, rendered: {} }), false, 'a render that failed');
   });
 
-  test('merges a file both sides changed only when the base is what was applied', () => {
+  test('merges a file both sides changed on the applied base, or on a presumed one when none was recorded', () => {
     const { bothChanged, projectChanged } = FILE_STATES;
     assert.equal(mergeAction({ state: bothChanged, baseHash: 'h', appliedHash: 'h' }), MERGE_ACTIONS.merge);
     assert.equal(mergeAction({ state: bothChanged, baseHash: 'x', appliedHash: 'h' }), MERGE_ACTIONS.byHand);
+    assert.equal(mergeAction({ state: bothChanged, baseHash: undefined, appliedHash: 'h' }), MERGE_ACTIONS.byHand);
+    assert.equal(mergeAction({ state: bothChanged, baseHash: 'x', appliedHash: undefined }), MERGE_ACTIONS.presumedMerge);
     assert.equal(mergeAction({ state: bothChanged, baseHash: undefined, appliedHash: undefined }), MERGE_ACTIONS.byHand);
     assert.equal(mergeAction({ state: projectChanged, baseHash: 'h', appliedHash: 'h' }), null);
   });
@@ -85,6 +87,17 @@ describe('update.mjs', () => {
     // .editorconfig: only the project; .sdd/local/README.md: the boilerplate drops it
     appendFileSync(join(target, '.editorconfig'), '\n# do projeto\n');
     rmSync(join(root, 'core', '.sdd', 'local', 'README.md'));
+    // .sdd/README.md: both edit apart, and the manifest has no hash for it, as for a file the
+    // project had before applying
+    replaceIn(join(target, '.sdd', 'README.md'), /^# .*$/m, '# Como trabalhamos');
+    appendFileSync(join(root, 'core', '.sdd', 'README.md'), '\nLinha nova do boilerplate.\n');
+    const manifest = readManifest();
+    assert.ok(manifest.files['.sdd/README.md']);
+    delete manifest.files['.sdd/README.md'];
+    writeManifest(manifest);
+    // NOTES.md: new in the boilerplate, and the project already has its own, so the base has none
+    writeFileSync(join(root, 'core', 'NOTES.md'), 'Notas do boilerplate.\n');
+    writeFileSync(join(target, 'NOTES.md'), 'Notas do projeto.\n');
     commitAll({ root, message: 'later' });
   });
 
@@ -138,6 +151,7 @@ describe('update.mjs', () => {
     const found = plan(given);
     assert.equal(found.status, 0, found.stderr);
     assert.match(found.stdout, new RegExp(`^Base: ${commit} \\(found by the hashes`));
+    assert.match(found.stdout, /Merged without conflicts on a presumed base[^\n]*\n {2}\.sdd\/README\.md\n/);
     assert.equal(commit, applied);
 
     writeManifest({ ...legacy, files: { ...legacy.files, 'CLAUDE.md': sha256('never rendered') } });
@@ -145,6 +159,26 @@ describe('update.mjs', () => {
     assert.equal(none.status, 0, none.stderr);
     assert.match(none.stdout, /^Base: none\./);
     assert.match(none.stdout, /No base to merge[^\n]*\n(?: {2}[^\n]+\n)* {2}AGENTS\.md\n/);
+    assert.match(none.stdout, /No base to merge[^\n]*\n(?: {2}[^\n]+\n)* {2}\.sdd\/README\.md\n/);
     writeManifest({ commit, parameters, ...legacy });
+  });
+
+  // Last: accepting records the hash the manifest lacked, which the search by hashes above would see
+  test('merges on a presumed base a file the manifest has no hash for, and leaves one the base lacks by hand', () => {
+    const result = plan();
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /Merged without conflicts on a presumed base[^\n]*\n {2}\.sdd\/README\.md\n/);
+    assert.match(result.stdout, /No base to merge[^\n]*\n {2}NOTES\.md\n(?! )/);
+    const merged = readFileSync(join(out, 'merged', '.sdd', 'README.md'), 'utf8');
+    assert.match(merged, /^# Como trabalhamos\n/);
+    assert.match(merged, /Linha nova do boilerplate\.\n$/);
+    assert.equal(existsSync(join(out, 'merged', 'NOTES.md')), false);
+
+    const accepted = run('update.mjs', ['accept', '--target', target, '--out', out, '.sdd/README.md']);
+
+    assert.equal(accepted.status, 0, accepted.stderr);
+    assert.equal(readFileSync(join(target, '.sdd', 'README.md'), 'utf8'), merged);
+    assert.equal(readManifest().files['.sdd/README.md'], sha256(readFileSync(join(out, 'template', '.sdd', 'README.md'))));
   });
 });

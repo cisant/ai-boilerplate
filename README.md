@@ -195,8 +195,9 @@ groups each file:
   (`apply.mjs --update`);
 - **changed in both**: merged three ways by `update.mjs`, from the template as it was applied, and
   each merge goes in only with your approval. On a manifest without a commit, `update.mjs` finds it
-  by the recorded hashes. With no base (no commit gives those hashes, or you had the file before
-  applying), you compare by hand;
+  by the recorded hashes. A file you had before applying has no recorded hash, and is merged on a
+  presumed base: the version the boilerplate offered then. With no base (no commit gives those
+  hashes, or the base has no such file), you compare by hand;
 - **changed only in the project**: left as they are, never touched.
 
 It also offers the modules you do not have yet, lists what does not arrive as a file and opens a

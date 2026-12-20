@@ -173,6 +173,14 @@ version.
 
 ### Changed
 
+- `update.mjs plan` merges three ways a file `.boilerplate.json` has no hash for, when the base
+  commit renders it (#165). The installer records no hash for a file the project already had when
+  it was applied (`package.json`, `AGENTS.md`, `.gitignore`), so `plan` listed it as "No base to
+  merge", and `/update` merged it two ways by hand, although `<out>/base/` had the version the
+  boilerplate offered then. Now `plan` merges it on that presumed base and lists it apart, as
+  merged on a presumed base, cleanly or with conflicts. "No base to merge" is left for a file the
+  base does not have, or a recorded file whose base differs. Step 7 of `update.md` says what the
+  presumed base is and what to check in its diff.
 - The `code.md` standard also applies to the file a demand changes (#159). `AGENTS.md` said "no
   unrequested refactoring" and the `code.md` checklist checked single responsibility only in new
   files, so a change of one line left a file that mixed types, rules and presentation as it was.
