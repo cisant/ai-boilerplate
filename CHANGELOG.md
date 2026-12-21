@@ -217,6 +217,13 @@ version.
   project (`node <out>/template/scripts/check-licenses.mjs .`), showing each refused package and
   whether the template's policy, when the update brings it, already excepts it. The rest are
   license decisions taken in the same approval, and step 6 puts them in the `PLAN.md` risks.
+- `/update` on a manifest without `commit` shows the log from the base the plan found (#170). Step
+  2 showed the clone's `CHANGELOG.md` since `appliedAt`, but the base is found by `update.mjs plan`
+  from the recorded hashes, only in step 5: in a real run, a search by date showed over 50 commits
+  before the plan named the base. Now step 2 only says the plan finds the base, and step 5 shows
+  `git -C <clone> log --oneline <base>..HEAD` with the commit of the plan's `Base:` line, or the
+  `CHANGELOG.md` since `appliedAt` when there is none. With `commit` in the manifest, step 2 is as
+  it was.
 - Fewer permission denials in `/next` (#154). The steps that needed a command outside the `allow`
   list now name one inside it: a multi-line PR, issue or comment body is written to `tmp/`, a new
   scratch folder ignored by Git, Prettier and `check:doc-refs`, and passed with `--body-file`;

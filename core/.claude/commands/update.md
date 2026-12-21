@@ -35,9 +35,10 @@ escrevem, e você também não.
 2. **O clone.** Use o caminho que o dev passou, ou clone `https://github.com/cisant/ai-boilerplate`
    numa pasta fora do projeto (a que `mktemp -d` cria). O clone fica na `main` atualizada e sem
    mudanças (`git -C <clone> status --porcelain` vazio): só assim o `apply.mjs` grava o commit, que
-   é a base da próxima atualização. Mostre ao dev o que mudou desde a aplicação: com `commit` no
-   manifest, `git -C <clone> log --oneline <commit>..HEAD`; sem ele, o `CHANGELOG.md` do clone desde
-   o `appliedAt`.
+   é a base da próxima atualização. Com `commit` no manifest, mostre ao dev o que mudou desde a
+   aplicação: `git -C <clone> log --oneline <commit>..HEAD`. Sem ele, diga só que o plano do passo 5
+   acha a base pelos hashes do manifest, e mostre o log depois dele: uma busca pela data da
+   aplicação traz dezenas de commits antes de se saber qual é a base.
 3. **Os parâmetros.** Com `parameters` no manifest, os scripts os reusam e você não passa nenhum. Sem
    eles (projeto aplicado antes de o manifest gravá-los), deduza e **confirme com o dev** antes de
    seguir, porque valores errados fariam todo arquivo parecer mudado:
@@ -71,6 +72,10 @@ escrevem, e você também não.
    node <clone>/apply.mjs --target . --update --dry-run <parâmetros> <módulos>
    ```
 
+   `<base>` é o commit da linha `Base:` do plano. Sem `commit` no manifest, mostre agora o que mudou
+   desde a aplicação, que o passo 2 deixou para cá: `git -C <clone> log --oneline <base>..HEAD` ou,
+   com `Base: none`, o `CHANGELOG.md` do clone desde o `appliedAt`.
+
    Mostre ao dev o plano numa lista: os arquivos criados, os sobrescritos (só o boilerplate mudou),
    os mesclados sem conflito e com conflito, os mesclados numa base presumida (passo 7), os sem
    base (`Base: none`, ou um arquivo que a base não tem), os que só o projeto mudou (ficam como estão), os que passaram para um módulo que o dev não
@@ -81,7 +86,7 @@ escrevem, e você também não.
    Diga também o que os checks passam a recusar. O plano por arquivo não mostra isso, e o
    `pnpm verify` do passo 9 só o acharia com tudo já aplicado e mesclado:
    - **Mudanças de check desde a base:** leia `git -C <clone> diff <base> HEAD -- CHANGELOG.md`
-     (`<base>` é o commit da linha `Base:` do plano; sem ele, o `CHANGELOG.md` desde o `appliedAt`)
+     (com `Base: none`, o `CHANGELOG.md` desde o `appliedAt`)
      e liste as entradas que mudam o que um check recusa (lint, hook, job do CI, script `check:*`),
      cada uma com o que o projeto vai precisar fazer.
    - **Licenças:** rode o `check:licenses` do boilerplate de agora contra o projeto,
