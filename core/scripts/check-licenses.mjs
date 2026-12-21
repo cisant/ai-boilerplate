@@ -2,7 +2,7 @@
 // Fails when an installed package has a license outside .github/license-policy.json. A copyleft or
 // unknown license arrives with a dependency, often one an agent suggested (security.md §5).
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { LICENSES_COMMAND, MESSAGES, POLICY_FILE } from './check-licenses.constants.mjs';
@@ -15,6 +15,12 @@ const incomplete = findIncompleteExceptions({ policy });
 if (incomplete.length > 0) {
   const lines = incomplete.map((exception) => JSON.stringify(exception));
   process.stderr.write(`${MESSAGES.incomplete}\n- ${lines.join('\n- ')}\n${MESSAGES.incompleteFix}\n`);
+  process.exit(1);
+}
+
+// Without an install pnpm still lists every package, each one as Unknown, and exits 0 (#185)
+if (!existsSync(join(root, 'node_modules'))) {
+  process.stderr.write(MESSAGES.notInstalled);
   process.exit(1);
 }
 
