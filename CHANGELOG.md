@@ -181,6 +181,13 @@ version.
   merged on a presumed base, cleanly or with conflicts. "No base to merge" is left for a file the
   base does not have, or a recorded file whose base differs. Step 7 of `update.md` says what the
   presumed base is and what to check in its diff.
+- `update.mjs plan` tells a file that moved from the core to a module apart from one that left the
+  boilerplate (#169). The `commit-msg` hook and `check-coverage` went to the `code-style` module
+  (#138), so a project that did not choose it saw them under "No longer in the boilerplate", and
+  the dev could delete the commit hook not knowing it still exists. Now a recorded file the
+  template no longer renders, and that a module the project does not have writes, is listed under
+  "Now only in the module <name>". Step 4 of `update.md` runs `plan` without new modules before
+  offering them, and shows with each module the files of the project that now come only through it.
 - The `code.md` standard also applies to the file a demand changes (#159). `AGENTS.md` said "no
   unrequested refactoring" and the `code.md` checklist checked single responsibility only in new
   files, so a change of one line left a file that mixed types, rules and presentation as it was.
@@ -210,6 +217,13 @@ version.
   project (`node <out>/template/scripts/check-licenses.mjs .`), showing each refused package and
   whether the template's policy, when the update brings it, already excepts it. The rest are
   license decisions taken in the same approval, and step 6 puts them in the `PLAN.md` risks.
+- `/update` on a manifest without `commit` shows the log from the base the plan found (#170). Step
+  2 showed the clone's `CHANGELOG.md` since `appliedAt`, but the base is found by `update.mjs plan`
+  from the recorded hashes, only in step 5: in a real run, a search by date showed over 50 commits
+  before the plan named the base. Now step 2 only says the plan finds the base, and step 5 shows
+  `git -C <clone> log --oneline <base>..HEAD` with the commit of the plan's `Base:` line, or the
+  `CHANGELOG.md` since `appliedAt` when there is none. With `commit` in the manifest, step 2 is as
+  it was.
 - `/update` says how to see the clone and the output folder without `ls` (#171). Both sit outside
   the project, where the `guard.mjs` hook refuses `ls` and `rg`, and in a real run the session had
   to find another way. Step 2 now lists the clone with `git -C <clone> ls-tree -r --name-only HEAD`

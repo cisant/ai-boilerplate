@@ -35,11 +35,13 @@ escrevem, e você também não.
 2. **O clone.** Use o caminho que o dev passou, ou clone `https://github.com/cisant/ai-boilerplate`
    numa pasta fora do projeto (a que `mktemp -d` cria). O clone fica na `main` atualizada e sem
    mudanças (`git -C <clone> status --porcelain` vazio): só assim o `apply.mjs` grava o commit, que
-   é a base da próxima atualização. Mostre ao dev o que mudou desde a aplicação: com `commit` no
-   manifest, `git -C <clone> log --oneline <commit>..HEAD`; sem ele, o `CHANGELOG.md` do clone desde
-   o `appliedAt`. Fora do projeto, o hook `guard.mjs` barra `ls` e `rg`: o que o clone tem você vê
-   com `git -C <clone> ls-tree -r --name-only HEAD <pasta>` e busca com `git -C <clone> grep
-   <padrão>`, e um arquivo dele você abre com a ferramenta de leitura.
+   é a base da próxima atualização. Com `commit` no manifest, mostre ao dev o que mudou desde a
+   aplicação: `git -C <clone> log --oneline <commit>..HEAD`. Sem ele, diga só que o plano do passo 5
+   acha a base pelos hashes do manifest, e mostre o log depois dele: uma busca pela data da
+   aplicação traz dezenas de commits antes de se saber qual é a base. Fora do projeto, o hook
+   `guard.mjs` barra `ls` e `rg`: o que o clone tem você vê com
+   `git -C <clone> ls-tree -r --name-only HEAD <pasta>` e busca com `git -C <clone> grep <padrão>`,
+   e um arquivo dele você abre com a ferramenta de leitura.
 3. **Os parâmetros.** Com `parameters` no manifest, os scripts os reusam e você não passa nenhum. Sem
    eles (projeto aplicado antes de o manifest gravá-los), deduza e **confirme com o dev** antes de
    seguir, porque valores errados fariam todo arquivo parecer mudado:
@@ -50,9 +52,21 @@ escrevem, e você também não.
 
    Daqui em diante, `<parâmetros>` são esses valores, ou nada quando o manifest os tem.
 4. **Os módulos novos.** Liste os módulos do clone (`git -C <clone> ls-tree --name-only HEAD
-   modules/`) que não estão em `modules` do manifest, cada um com uma linha do `README.md` dele, e
-   ofereça com a ferramenta interativa de perguntas (escolha múltipla). Nenhum entra sem o dev escolher. `<módulos>` é
-   `--modules <escolhidos>`, ou nada; os que o manifest já tem entram sozinhos.
+   modules/`) que não estão em `modules` do manifest, cada um com uma linha do `README.md` dele. Um
+   arquivo que o projeto já usa pode ter saído do core para um desses módulos (o `commit-msg` foi
+   para o `code-style`): para ver quais, rode o plano sem módulos novos, numa pasta `<saída>` fora
+   do projeto (a que `mktemp -d` cria), a mesma do passo 5:
+
+   ```
+   node <clone>/update.mjs plan --target . --out <saída> <parâmetros>
+   ```
+
+   Cada seção `Now only in the module <módulo>` lista os arquivos do projeto que hoje só vêm por
+   esse módulo. Ao oferecer o módulo, mostre-os ("o `code-style` traz o `commit-msg` que o projeto
+   já usa"): sem ele, o projeto fica com esses arquivos como estão, e o boilerplate deixa de
+   atualizá-los. Ofereça com a ferramenta interativa de perguntas (escolha múltipla). Nenhum entra
+   sem o dev escolher. `<módulos>` é `--modules <escolhidos>`, ou nada; os que o manifest já tem
+   entram sozinhos.
 5. **Planejar**, numa pasta `<saída>` fora do projeto, **antes** de aplicar (o apply grava o commit
    novo, e o plano precisa do antigo):
 
@@ -61,6 +75,10 @@ escrevem, e você também não.
    node <clone>/apply.mjs --target . --update --dry-run <parâmetros> <módulos>
    ```
 
+   `<base>` é o commit da linha `Base:` do plano. Sem `commit` no manifest, mostre agora o que mudou
+   desde a aplicação, que o passo 2 deixou para cá: `git -C <clone> log --oneline <base>..HEAD` ou,
+   com `Base: none`, o `CHANGELOG.md` do clone desde o `appliedAt`.
+
    A `<saída>` também fica fora do projeto, onde o `ls` não lê, e não precisa ser listada: o
    relatório do `plan` diz cada arquivo mesclado, e `merged/`, `base/` e `template/` repetem o
    caminho que o arquivo tem no projeto (`<saída>/template/<arquivo>`). Abra-os com a ferramenta de
@@ -68,15 +86,15 @@ escrevem, e você também não.
 
    Mostre ao dev o plano numa lista: os arquivos criados, os sobrescritos (só o boilerplate mudou),
    os mesclados sem conflito e com conflito, os mesclados numa base presumida (passo 7), os sem
-   base (`Base: none`, ou um arquivo que a base não tem), os que só o projeto mudou (ficam como estão) e os que saíram do boilerplate (o dev decide se
-   apaga). Destaque os **portões** (os caminhos de `.github/CODEOWNERS`): num arquivo de portão que
+   base (`Base: none`, ou um arquivo que a base não tem), os que só o projeto mudou (ficam como estão), os que passaram para um módulo que o dev não
+   escolheu no passo 4 e os que saíram do boilerplate (nesses dois, o dev decide se apaga). Destaque os **portões** (os caminhos de `.github/CODEOWNERS`): num arquivo de portão que
    só o projeto mudou, ou no lado do projeto de um merge, diga o que o projeto afrouxou em relação ao
    boilerplate, porque o update mantém a versão do projeto.
 
    Diga também o que os checks passam a recusar. O plano por arquivo não mostra isso, e o
    `pnpm verify` do passo 9 só o acharia com tudo já aplicado e mesclado:
    - **Mudanças de check desde a base:** leia `git -C <clone> diff <base> HEAD -- CHANGELOG.md`
-     (`<base>` é o commit da linha `Base:` do plano; sem ele, o `CHANGELOG.md` desde o `appliedAt`)
+     (com `Base: none`, o `CHANGELOG.md` desde o `appliedAt`)
      e liste as entradas que mudam o que um check recusa (lint, hook, job do CI, script `check:*`),
      cada uma com o que o projeto vai precisar fazer.
    - **Licenças:** rode o `check:licenses` do boilerplate de agora contra o projeto,

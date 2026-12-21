@@ -55,6 +55,23 @@ export function mergeAction({ state, baseHash, appliedHash }) {
   return baseHash === appliedHash ? MERGE_ACTIONS.merge : MERGE_ACTIONS.byHand;
 }
 
+/**
+ * Splits the recorded files the template no longer renders: one a module the project does not have
+ * brings now goes under that module, so the dev sees it moved instead of left the boilerplate.
+ * @param {{ removed: string[], moduleFiles: Record<string, string[]> }} input the paths each module
+ *   left out of the render would write
+ * @returns {{ removed: string[], moved: Record<string, string[]> }}
+ */
+export function splitRemoved({ removed, moduleFiles }) {
+  const moved = Object.fromEntries(
+    Object.entries(moduleFiles)
+      .map(([module, paths]) => [module, removed.filter((path) => paths.includes(path))])
+      .filter(([, paths]) => paths.length > 0),
+  );
+  const inSomeModule = new Set(Object.values(moved).flat());
+  return { removed: removed.filter((path) => !inSomeModule.has(path)), moved };
+}
+
 /** Whether a path given to accept stays inside the project. */
 export function isInsideProject(path) {
   return path !== '' && !isAbsolute(path) && !path.split(/[\\/]/).includes('..');

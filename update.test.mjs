@@ -1,14 +1,21 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 
 import { FILE_STATES, MANIFEST_FILE } from './apply.constants.mjs';
 import { MERGE_ACTIONS } from './update.constants.mjs';
-import { isInsideProject, matchesRecord, mergeAction, parseUpdateArguments, searchUntil } from './update.rules.mjs';
+import {
+  isInsideProject,
+  matchesRecord,
+  mergeAction,
+  parseUpdateArguments,
+  searchUntil,
+  splitRemoved,
+} from './update.rules.mjs';
 import { commitAll, copyBoilerplate } from './scripts/boilerplate-copy.mjs';
 
 const sha256 = (content) => createHash('sha256').update(content).digest('hex');
@@ -46,6 +53,15 @@ describe('update rules', () => {
     assert.equal(mergeAction({ state: bothChanged, baseHash: 'x', appliedHash: undefined }), MERGE_ACTIONS.presumedMerge);
     assert.equal(mergeAction({ state: bothChanged, baseHash: undefined, appliedHash: undefined }), MERGE_ACTIONS.byHand);
     assert.equal(mergeAction({ state: projectChanged, baseHash: 'h', appliedHash: 'h' }), null);
+  });
+
+  test('lists a file the template no longer renders under the unchosen module that brings it now', () => {
+    const moduleFiles = { 'code-style': ['.githooks/commit-msg', 'scripts/check-coverage.mjs'], web: ['apps/web/x.ts'] };
+    assert.deepEqual(splitRemoved({ removed: ['.githooks/commit-msg', '.sdd/local/README.md'], moduleFiles }), {
+      removed: ['.sdd/local/README.md'],
+      moved: { 'code-style': ['.githooks/commit-msg'] },
+    });
+    assert.deepEqual(splitRemoved({ removed: ['a'], moduleFiles: {} }), { removed: ['a'], moved: {} });
   });
 
   test('accepts only paths inside the project', () => {
@@ -87,6 +103,8 @@ describe('update.mjs', () => {
     // .editorconfig: only the project; .sdd/local/README.md: the boilerplate drops it
     appendFileSync(join(target, '.editorconfig'), '\n# do projeto\n');
     rmSync(join(root, 'core', '.sdd', 'local', 'README.md'));
+    // .githooks/pre-push: the boilerplate moves it to a module the project does not have
+    renameSync(join(root, 'core', '.githooks', 'pre-push'), join(root, 'modules', 'code-style', 'files', '.githooks', 'pre-push'));
     // .sdd/README.md: both edit apart, and the manifest has no hash for it, as for a file the
     // project had before applying
     replaceIn(join(target, '.sdd', 'README.md'), /^# .*$/m, '# Como trabalhamos');
@@ -113,12 +131,17 @@ describe('update.mjs', () => {
     assert.match(result.stdout, /Merged without conflicts[^\n]*\n {2}AGENTS\.md\n/);
     assert.match(result.stdout, /Merged with conflicts[^\n]*\n {2}SECURITY\.md\n/);
     assert.match(result.stdout, /Changed only in the project[^\n]*\n(?: {2}[^\n]+\n)* {2}\.editorconfig\n/);
-    assert.match(result.stdout, /No longer in the boilerplate[^\n]*\n {2}\.sdd\/local\/README\.md\n/);
+    assert.match(result.stdout, /Now only in the module code-style[^\n]*\n {2}\.githooks\/pre-push\n(?! )/);
+    assert.match(result.stdout, /No longer in the boilerplate[^\n]*\n {2}\.sdd\/local\/README\.md\n(?! )/);
     const merged = readFileSync(join(out, 'merged', 'AGENTS.md'), 'utf8');
     assert.match(merged, /^# AGENTS\.md do projeto\n/);
     assert.match(merged, /Linha nova do boilerplate\.\n$/);
     assert.match(readFileSync(join(out, 'merged', 'SECURITY.md'), 'utf8'), /<<<<<<< project\n# Segurança do projeto\n/);
     assert.equal(existsSync(join(out, '.sources')), false, 'the unpacked commit is removed');
+
+    const withModule = plan(['--modules', 'code-style']);
+    assert.equal(withModule.status, 0, withModule.stderr);
+    assert.doesNotMatch(withModule.stdout, /Now only in the module|\.githooks\/pre-push/, 'the chosen module renders it');
   });
 
   test('accepts an approved merge, recording it as up to date, and refuses one with conflicts left', () => {
