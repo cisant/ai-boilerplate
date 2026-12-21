@@ -173,6 +173,18 @@ version.
 
 ### Changed
 
+- `/update` offers the modules the dev declined before, and `.boilerplate.json` records them. On
+  the third real `/update` of an adopter, a module declined on the second one was not offered again,
+  though the answer may have changed. Step 4 of `update.md` now offers every module the project does
+  not have, the declined ones marked as such, and `apply.mjs --declined a,b` records the ones offered
+  and not chosen in `declinedModules`. `--update` carries the list over, `--declined` replaces it
+  (`""` clears it) and a module applied leaves it.
+- A second `/update` on the same day names its folder `<date>-update-boilerplate-2`, a third `-3`.
+  Step 1 of `update.md` gave one folder per day, and the second run of a day found it taken.
+- No file the installer copies cites an issue of this repository. A comment such as `(#185)` in a
+  project reads as an issue of that project. The five in `core/scripts/check-licenses*` and
+  `core/turbo.json` lose the number, and a test of `apply.test.mjs` fails on any `(#<n>)` under
+  `core/` or a module's `files/`.
 - The `web` module README states the rule behind its `@next/next` helper, which holds in any
   format: no block that matches the files of a Next app registers `@next/next` (#187). The helper
   of #173 assumed `config.push(...nextVitals.map(...))`; a project that joins the plugins, rules and

@@ -222,6 +222,8 @@ if (!settings.dryRun) {
     commit: boilerplateCommit(),
     parameters: { owner, name, scope, date },
     modules: settings.modules,
+    // The modules the dev was offered and declined, offered again by the next /update as declined
+    ...(settings.declined.length > 0 && { declinedModules: settings.declined }),
     appliedAt: today,
     files,
   };

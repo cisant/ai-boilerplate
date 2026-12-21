@@ -18,7 +18,7 @@ if (incomplete.length > 0) {
   process.exit(1);
 }
 
-// Without an install pnpm still lists every package, each one as Unknown, and exits 0 (#185)
+// Without an install pnpm still lists every package, each one as Unknown, and exits 0
 if (!existsSync(join(root, 'node_modules'))) {
   process.stderr.write(MESSAGES.notInstalled);
   process.exit(1);

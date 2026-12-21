@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
@@ -122,6 +131,25 @@ describe('apply rules', () => {
       today: TODAY,
     });
     assert.match(settings.error, /Unknown module "nope"/);
+  });
+
+  test('declined modules: an unknown one is refused, a chosen one dropped, the rest sorted', () => {
+    const resolve = (declined) =>
+      resolveSettings({
+        options: { target: 'x', modules: ['web'], declined, dryRun: false },
+        targetName: 'app',
+        availableModules: ['llm', 'web', 'market-check'],
+        today: TODAY,
+      });
+    assert.match(resolve(['nope']).error, /Unknown module "nope"/);
+    assert.deepEqual(resolve(['web', 'market-check', 'llm', 'llm']).declined, ['llm', 'market-check']);
+    assert.deepEqual(resolve(undefined).declined, []);
+  });
+
+  test('parses --declined as a module list, empty when given ""', () => {
+    assert.deepEqual(parseArguments(['--target', 'x', '--declined', 'llm, web']).declined, ['llm', 'web']);
+    assert.deepEqual(parseArguments(['--target', 'x', '--declined', '']).declined, []);
+    assert.equal(parseArguments(['--target', 'x']).declined, undefined);
   });
 
   test('fills only the known placeholders', () => {
@@ -449,6 +477,12 @@ describe('update options', () => {
   test('refuses a target without a manifest', () => {
     assert.match(updateOptions({ options, manifest: null }).error ?? '', /--update needs the \.boilerplate\.json/);
   });
+
+  test('carries the recorded declined modules over, and the given ones replace them', () => {
+    const manifest = { parameters: recorded, modules: [], declinedModules: ['market-check'] };
+    assert.deepEqual(updateOptions({ options, manifest }).declined, ['market-check']);
+    assert.deepEqual(updateOptions({ options: { ...options, declined: [] }, manifest }).declined, []);
+  });
 });
 
 describe('manifest text', () => {
@@ -708,6 +742,24 @@ describe('apply.mjs', () => {
       assert.equal(result.status, 0, result.stderr);
       assert.deepEqual(readManifest(target).modules, ['llm', 'market-check']);
       assert.ok(existsSync(join(target, '.claude/skills/market-check/SKILL.md')));
+    });
+
+    test('records the declined modules, keeps them on the next update and drops one once it is chosen', () => {
+      const target = join(sandbox, 'update-declined-app');
+      apply(['--target', target, '--owner', 'octocat', '--modules', 'llm']);
+      assert.equal(readManifest(target).declinedModules, undefined, 'none declined, no key');
+
+      apply(['--target', target, '--update', '--declined', 'market-check,web']);
+      assert.deepEqual(readManifest(target).declinedModules, ['market-check', 'web']);
+
+      apply(['--target', target, '--update']);
+      assert.deepEqual(readManifest(target).declinedModules, ['market-check', 'web'], 'carried over');
+
+      apply(['--target', target, '--update', '--modules', 'web']);
+      assert.deepEqual(readManifest(target).declinedModules, ['market-check'], 'web applied, no longer declined');
+
+      apply(['--target', target, '--update', '--declined', '']);
+      assert.equal(readManifest(target).declinedModules, undefined, 'cleared');
     });
 
     test('writes nothing on a dry run', () => {
@@ -994,5 +1046,21 @@ describe('what the core ships', () => {
     for (const exception of JSON.parse(readCore(LICENSE_POLICY)).exceptions) {
       assert.match(exception.package, /^(lightningcss(-[a-z0-9]+)*|axe-core)$/);
     }
+  });
+
+  // An issue of this repository, cited as (#123), reads as an issue of the project that got the file
+  test('no copied file cites an issue number', () => {
+    const root = dirname(APPLY);
+    const modules = readdirSync(join(root, 'modules'), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && existsSync(join(root, 'modules', entry.name, 'files')))
+      .map((entry) => join('modules', entry.name, 'files'));
+    const citing = ['core', ...modules].flatMap((source) =>
+      readdirSync(join(root, source), { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => join(entry.parentPath, entry.name))
+        .filter((path) => /\(#\d+\)/.test(readFileSync(path, 'utf8')))
+        .map((path) => path.slice(root.length + 1)),
+    );
+    assert.deepEqual(citing, []);
   });
 });

@@ -135,7 +135,7 @@ describe('check-licenses.mjs', () => {
   });
 
   // pnpm lists an uninstalled project with every package as Unknown and exits 0, as in a fresh
-  // worktree (#185): the check says to install instead of failing hundreds of packages
+  // worktree: the check says to install instead of failing hundreds of packages
   test('refuses without node_modules instead of failing every package as Unknown', () => {
     rmSync(join(sandbox, 'node_modules'), { recursive: true });
     try {
@@ -150,7 +150,7 @@ describe('check-licenses.mjs', () => {
 });
 
 // With the real pnpm: a dependency of a workspace package, not of the root, is what the root-only
-// listing missed (#119). The dependency is a local folder, so the install needs no network.
+// listing missed. The dependency is a local folder, so the install needs no network.
 describe('check-licenses.mjs on a pnpm workspace', () => {
   let workspace;
 

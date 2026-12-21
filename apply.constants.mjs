@@ -82,7 +82,7 @@ export const GATE_PATH = /^(?!.*(^|\/)\.\.?(\/|$))[A-Za-z0-9._-]+(\/[A-Za-z0-9._
 // CODEOWNERS lines line up their owner at this column, as the core's own second block does
 export const CODEOWNERS_OWNER_COLUMN = 29;
 
-export const USAGE = `Usage: apply.mjs --target <dir> [--owner <github-user-or-team>] [--name <project>] [--scope <npm-scope>] [--date YYYY-MM-DD] [--modules a,b] [--update] [--dry-run]
+export const USAGE = `Usage: apply.mjs --target <dir> [--owner <github-user-or-team>] [--name <project>] [--scope <npm-scope>] [--date YYYY-MM-DD] [--modules a,b] [--declined a,b] [--update] [--dry-run]
 
 Copies core/ (and the chosen modules/) into <dir>, filling the placeholders.
 Never overwrites a file that already exists: conflicts are listed, the rest is copied.
@@ -93,9 +93,12 @@ Never overwrites a file that already exists: conflicts are listed, the rest is c
   --scope    npm scope of the internal packages, default: the project name
   --date     value of {{DATE}} (the ADR dates), default: today
   --modules  comma-separated list from modules/, default: none
-  --update   update a project already applied: reuse the parameters and modules .boilerplate.json
-             recorded (--modules adds to them) and also overwrite the files changed only in the
-             template. A file the project changed is never touched
+  --declined comma-separated list of the modules offered and not chosen, recorded in
+             .boilerplate.json so the next /update offers them again as declined; "" clears it
+  --update   update a project already applied: reuse the parameters, modules and declined modules
+             .boilerplate.json recorded (--modules adds to them, --declined replaces the declined)
+             and also overwrite the files changed only in the template. A file the project
+             changed is never touched
   --dry-run  print what would be copied, write nothing
 `;
 

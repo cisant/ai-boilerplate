@@ -28,7 +28,8 @@ escrevem, e você também não.
    - **Artefatos:** a faixa sai do plano do passo 5 (contrato §4). Ele quase sempre toca um portão,
      e a demanda deixa de ser trivial: leva `.sdd/features/<AAAA-MM-DD>-update-boilerplate/` com o
      `PLAN.md` (passo 6) e o `RECORD.md` (passo 10), cada um em commit próprio, sem código
-     (contrato §5). Mudar `.github/workflows/`, `.claude/`, `.githooks/` ou o contrato põe a
+     (contrato §5). Se a pasta do dia já existe, é outro `/update` do mesmo dia: o sufixo diz qual
+     é, `-update-boilerplate-2` no segundo, `-3` no terceiro. Mudar `.github/workflows/`, `.claude/`, `.githooks/` ou o contrato põe a
      demanda na faixa de alto risco, e a aprovação do passo 5 é a autorização expressa do §2.
      `DESIGN.md`, só se o plano casar com um gatilho do molde. Sem portão e sem mudança de
      comportamento (só texto), a demanda é trivial e dispensa a pasta.
@@ -51,8 +52,10 @@ escrevem, e você também não.
    - `--date`: a data no nome do ADR de adoção (`.sdd/DECISIONS/ADR-<data>-adocao-do-boilerplate.md`).
 
    Daqui em diante, `<parâmetros>` são esses valores, ou nada quando o manifest os tem.
-4. **Os módulos novos.** Liste os módulos do clone (`git -C <clone> ls-tree --name-only HEAD
-   modules/`) que não estão em `modules` do manifest, cada um com uma linha do `README.md` dele. Um
+4. **Os módulos que o projeto não tem.** Liste os módulos do clone (`git -C <clone> ls-tree
+   --name-only HEAD modules/`) que não estão em `modules` do manifest, cada um com uma linha do
+   `README.md` dele. Os que estão em `declinedModules` também: o dev os recusou num `/update`
+   anterior, e a resposta pode ter mudado. Ofereça-os de novo, marcados como recusados antes. Um
    arquivo que o projeto já usa pode ter saído do core para um desses módulos (o `commit-msg` foi
    para o `code-style`): para ver quais, rode o plano sem módulos novos, numa pasta `<saída>` fora
    do projeto (a que `mktemp -d` cria), a mesma do passo 5:
@@ -67,9 +70,12 @@ escrevem, e você também não.
    módulo, mostre-os ("o `code-style` traz o `commit-msg` e, em `packages/style-lint/`, o
    `selectors.mjs` que o projeto já usa"): sem ele, o projeto fica com esses arquivos como estão, e
    o boilerplate deixa de atualizá-los. Com ele, o arquivo de caminho novo chega no caminho novo, e
-   o antigo passa para os que saíram do boilerplate (passo 5). Ofereça com a ferramenta interativa de perguntas (escolha múltipla). Nenhum entra
-   sem o dev escolher. `<módulos>` é `--modules <escolhidos>`, ou nada; os que o manifest já tem
-   entram sozinhos.
+   o antigo passa para os que saíram do boilerplate (passo 5). Ofereça com a ferramenta interativa
+   de perguntas (escolha múltipla). Nenhum entra sem o dev escolher. `<módulos>` é
+   `--modules <escolhidos>`, ou nada; os que o manifest já tem entram sozinhos. `<recusas>` é
+   `--declined <os oferecidos e não escolhidos>`, ou `--declined ""` quando o dev escolheu todos: o
+   `apply.mjs` grava a lista em `declinedModules`, para o próximo `/update` dizer quais já foram
+   recusados. Sem módulo a oferecer, `<recusas>` é nada.
 5. **Planejar**, numa pasta `<saída>` fora do projeto, **antes** de aplicar (o apply grava o commit
    novo, e o plano precisa do antigo):
 
@@ -116,8 +122,8 @@ escrevem, e você também não.
    (`.sdd/features/template/`): a issue em "Origem", o plano aprovado em "Execução" (cada arquivo e o
    que acontece com ele), os portões e as decisões de licença em "Riscos" e, nos critérios de aceite, cada merge aprovado
    pelo dev e o `pnpm verify` verde. Commite-o. Depois,
-   `node <clone>/apply.mjs --target . --update <parâmetros> <módulos>`. Ele cria os arquivos novos,
-   sobrescreve os que só o boilerplate mudou e grava o manifest novo.
+   `node <clone>/apply.mjs --target . --update <parâmetros> <módulos> <recusas>`. Ele cria os
+   arquivos novos, sobrescreve os que só o boilerplate mudou e grava o manifest novo.
 7. **Mesclar**, um arquivo por vez, cada um com a aprovação do dev:
    - **Sem conflito:** mostre `git diff --no-index <arquivo> <saída>/merged/<arquivo>`.
    - **Com conflito:** resolva os marcadores em `<saída>/merged/<arquivo>` (`project` é o projeto,
