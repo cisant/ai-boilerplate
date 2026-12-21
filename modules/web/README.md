@@ -114,5 +114,20 @@ const withoutNextPlugin = (block) => ({
 config.push(...nextVitals.map(withoutNextPlugin));
 ```
 
+The rule holds in any format: no block that matches the files of a Next app registers `@next/next`.
+A project that joins the plugins, rules and settings of `eslint-config-next` into one block of its
+own filters them with the same `withoutNext`:
+
+```js
+const joined = (key) => Object.assign({}, ...nextVitals.map((block) => block[key] ?? {}));
+
+config.push({
+  files: ['apps/<app>/**/*.{js,jsx,mjs,ts,tsx,mts,cts}'],
+  plugins: withoutNext(joined('plugins')),
+  rules: withoutNext(joined('rules')),
+  settings: joined('settings'),
+});
+```
+
 Then `pnpm exec eslint apps/<app>` on a Next app loads the config with no `Cannot redefine plugin`
 error.
