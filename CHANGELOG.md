@@ -173,6 +173,11 @@ version.
 
 ### Changed
 
+- The `web` module README states the rule behind its `@next/next` helper, which holds in any
+  format: no block that matches the files of a Next app registers `@next/next` (#187). The helper
+  of #173 assumed `config.push(...nextVitals.map(...))`; a project that joins the plugins, rules and
+  settings of `eslint-config-next` into one block of its own now gets the same filter for that
+  block.
 - `check:licenses` refuses a project without `node_modules` and says to run
   `pnpm install --frozen-lockfile` (#185). Without an install, `pnpm licenses list` still lists
   every package, each one as `Unknown`, and exits 0, so the check failed hundreds of packages that
