@@ -181,6 +181,13 @@ version.
   merged on a presumed base, cleanly or with conflicts. "No base to merge" is left for a file the
   base does not have, or a recorded file whose base differs. Step 7 of `update.md` says what the
   presumed base is and what to check in its diff.
+- `update.mjs plan` tells a file that moved from the core to a module apart from one that left the
+  boilerplate (#169). The `commit-msg` hook and `check-coverage` went to the `code-style` module
+  (#138), so a project that did not choose it saw them under "No longer in the boilerplate", and
+  the dev could delete the commit hook not knowing it still exists. Now a recorded file the
+  template no longer renders, and that a module the project does not have writes, is listed under
+  "Now only in the module <name>". Step 4 of `update.md` runs `plan` without new modules before
+  offering them, and shows with each module the files of the project that now come only through it.
 - The `code.md` standard also applies to the file a demand changes (#159). `AGENTS.md` said "no
   unrequested refactoring" and the `code.md` checklist checked single responsibility only in new
   files, so a change of one line left a file that mixed types, rules and presentation as it was.

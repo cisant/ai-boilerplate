@@ -50,9 +50,20 @@ escrevem, e você também não.
    Daqui em diante, `<parâmetros>` são esses valores, ou nada quando o manifest os tem.
 4. **Os módulos novos.** Liste os módulos do clone (`git -C <clone> ls-tree --name-only HEAD
    modules/`, já que o `ls` só lê dentro do projeto) que não estão em `modules` do manifest, cada um
-   com uma linha do `README.md` dele, e ofereça com a ferramenta interativa de
-   perguntas (escolha múltipla). Nenhum entra sem o dev escolher. `<módulos>` é
-   `--modules <escolhidos>`, ou nada; os que o manifest já tem entram sozinhos.
+   com uma linha do `README.md` dele. Um arquivo que o projeto já usa pode ter saído do core para um
+   desses módulos (o `commit-msg` foi para o `code-style`): para ver quais, rode o plano sem
+   módulos novos, numa pasta `<saída>` fora do projeto (a que `mktemp -d` cria), a mesma do passo 5:
+
+   ```
+   node <clone>/update.mjs plan --target . --out <saída> <parâmetros>
+   ```
+
+   Cada seção `Now only in the module <módulo>` lista os arquivos do projeto que hoje só vêm por
+   esse módulo. Ao oferecer o módulo, mostre-os ("o `code-style` traz o `commit-msg` que o projeto
+   já usa"): sem ele, o projeto fica com esses arquivos como estão, e o boilerplate deixa de
+   atualizá-los. Ofereça com a ferramenta interativa de perguntas (escolha múltipla). Nenhum entra
+   sem o dev escolher. `<módulos>` é `--modules <escolhidos>`, ou nada; os que o manifest já tem
+   entram sozinhos.
 5. **Planejar**, numa pasta `<saída>` fora do projeto, **antes** de aplicar (o apply grava o commit
    novo, e o plano precisa do antigo):
 
@@ -67,8 +78,8 @@ escrevem, e você também não.
 
    Mostre ao dev o plano numa lista: os arquivos criados, os sobrescritos (só o boilerplate mudou),
    os mesclados sem conflito e com conflito, os mesclados numa base presumida (passo 7), os sem
-   base (`Base: none`, ou um arquivo que a base não tem), os que só o projeto mudou (ficam como estão) e os que saíram do boilerplate (o dev decide se
-   apaga). Destaque os **portões** (os caminhos de `.github/CODEOWNERS`): num arquivo de portão que
+   base (`Base: none`, ou um arquivo que a base não tem), os que só o projeto mudou (ficam como estão), os que passaram para um módulo que o dev não
+   escolheu no passo 4 e os que saíram do boilerplate (nesses dois, o dev decide se apaga). Destaque os **portões** (os caminhos de `.github/CODEOWNERS`): num arquivo de portão que
    só o projeto mudou, ou no lado do projeto de um merge, diga o que o projeto afrouxou em relação ao
    boilerplate, porque o update mantém a versão do projeto.
 
