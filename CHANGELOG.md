@@ -173,6 +173,15 @@ version.
 
 ### Changed
 
+- The `web` module README says what to do with a lint config of Next the project already has
+  (#173). A block of `eslint-config-next` registers `@next/next` for every file and the module
+  registers it again in each Next app, so ESLint 10 stops with `Cannot redefine plugin "@next/next"`
+  on the first file of a Next app, even with the same version; while the app sits in the `ignores`,
+  nothing shows it. The README says how to find the block and to take only `@next/next` out of it,
+  with a helper that keeps the block's `react`, `react-hooks`, `import` and `jsx-a11y` rules and its
+  global ignores, since removing the whole block would drop `react-hooks/rules-of-hooks` silently.
+  The installer does not look for the block: the ESLint error names the plugin, and an update,
+  where a module most often joins a project, prints no lint to add by hand.
 - A local `pnpm verify` without the project's `.env` gets the fictitious value the CI declares
   (#172). A worktree or a fresh clone has no `.env*`, which Git ignores, so a variable the build
   reads (the Prisma `DATABASE_URL` in a Next build) was missing there, and step 9 of `/update`

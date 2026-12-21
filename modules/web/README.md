@@ -84,3 +84,35 @@ by side, and `pnpm verify` runs both. A `typecheck` that starts with `next typeg
 ```
 
 The build then waits for the typecheck, in `pnpm verify` and in the CI `build` job alike.
+
+So is a lint config of Next the project already has. A block of `eslint-config-next` (the
+`next` and `next/core-web-vitals` configs Next generates) registers `@next/next` for every file,
+and the module registers it again for the files of each Next app, so ESLint stops on the first
+file of a Next app with `Cannot redefine plugin "@next/next"`, even with the same version. While
+the app is in the `ignores` of `eslint.config.mjs`, nothing fails, and it breaks the day the app
+enters the lint. When the module enters a project, look for the block with
+`grep -n "eslint-config-next" eslint.config.mjs`. If there is one, take only `@next/next` out of
+it, plugin and rules: the module already turns on the plugin's `core-web-vitals` set in each Next
+app. Keep the rest of the block (`react`, `react-hooks`, `import`, `jsx-a11y`, the TypeScript
+parser and the ignores of `out/`, `build/` and `next-env.d.ts`): the module does not bring them,
+and removing the whole block drops `react-hooks/rules-of-hooks` with no error to show it.
+
+```js
+import nextVitals from 'eslint-config-next/core-web-vitals';
+
+// The web module registers @next/next in each Next app; these blocks keep the rest of
+// eslint-config-next. A block without plugins or rules stays without them, so the one with only
+// `ignores` still ignores globally.
+const isNextPlugin = ([name]) => name === '@next/next' || name.startsWith('@next/next/');
+const withoutNext = (entries) => Object.fromEntries(Object.entries(entries).filter((entry) => !isNextPlugin(entry)));
+const withoutNextPlugin = (block) => ({
+  ...block,
+  ...(block.plugins && { plugins: withoutNext(block.plugins) }),
+  ...(block.rules && { rules: withoutNext(block.rules) }),
+});
+
+config.push(...nextVitals.map(withoutNextPlugin));
+```
+
+Then `pnpm exec eslint apps/<app>` on a Next app loads the config with no `Cannot redefine plugin`
+error.
