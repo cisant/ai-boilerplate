@@ -197,8 +197,9 @@ projeto, com um clone do boilerplate
   (`apply.mjs --update`);
 - **mudados nos dois**: mesclados em três vias pelo `update.mjs`, com base no template como foi
   aplicado, e cada merge só entra com a sua aprovação. Num manifest sem commit, o `update.mjs` acha
-  o commit pelos hashes gravados. Sem base (nenhum commit dá esses hashes, ou o arquivo já existia
-  antes de aplicar), a comparação é à mão;
+  o commit pelos hashes gravados. Um arquivo que já existia antes de aplicar não tem hash gravado, e
+  é mesclado numa base presumida: a versão que o boilerplate oferecia então. Sem base (nenhum commit
+  dá esses hashes, ou a base não tem o arquivo), a comparação é à mão;
 - **mudados só no projeto**: ficam como estão, nunca são tocados.
 
 Ele também oferece os módulos que você ainda não tem e abre um PR. As linhas que um módulo põe nas

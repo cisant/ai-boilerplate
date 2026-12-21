@@ -19,6 +19,7 @@ import {
   MAX_CONFLICTS,
   MERGE_ACTIONS,
   MERGE_LABELS,
+  MERGED_SECTIONS,
   MESSAGES,
   SOURCES,
   TREES,
@@ -148,7 +149,7 @@ const plan = () => {
   const template = hashTree(join(out, TREES.template));
   const base = findBase({ ...shared, modules: manifest.modules ?? [] });
 
-  const sections = { clean: [], conflicted: [], byHand: [], projectOnly: [] };
+  const sections = { clean: [], conflicted: [], presumedClean: [], presumedConflicted: [], byHand: [], projectOnly: [] };
   for (const [path, templateHash] of Object.entries(template)) {
     const destination = join(target, path);
     if (!existsSync(destination)) continue;
@@ -157,9 +158,12 @@ const plan = () => {
     if (state === FILE_STATES.projectChanged) sections.projectOnly.push(path);
     const action = mergeAction({ state, baseHash: base.hashes[path], appliedHash });
     if (action === null) continue;
-    const clean = action === MERGE_ACTIONS.merge ? mergeFile(path) : null;
-    if (clean === null) sections.byHand.push(path);
-    else sections[clean ? 'clean' : 'conflicted'].push(path);
+    const clean = action === MERGE_ACTIONS.byHand ? null : mergeFile(path);
+    if (clean === null) {
+      sections.byHand.push(path);
+      continue;
+    }
+    sections[MERGED_SECTIONS[action][clean ? 'clean' : 'conflicted']].push(path);
   }
   const removed = Object.keys(recorded).filter((path) => !(path in template) && existsSync(join(target, path)));
 
@@ -167,6 +171,8 @@ const plan = () => {
     base.message,
     ...listSection(MESSAGES.cleanHeader(out), sections.clean),
     ...listSection(MESSAGES.conflictedHeader(out), sections.conflicted),
+    ...listSection(MESSAGES.presumedCleanHeader(out), sections.presumedClean),
+    ...listSection(MESSAGES.presumedConflictedHeader(out), sections.presumedConflicted),
     ...listSection(MESSAGES.byHandHeader(out), sections.byHand),
     ...listSection(MESSAGES.projectOnlyHeader, sections.projectOnly),
     ...listSection(MESSAGES.removedHeader, removed),
