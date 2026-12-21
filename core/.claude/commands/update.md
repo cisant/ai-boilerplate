@@ -37,7 +37,9 @@ escrevem, e você também não.
    mudanças (`git -C <clone> status --porcelain` vazio): só assim o `apply.mjs` grava o commit, que
    é a base da próxima atualização. Mostre ao dev o que mudou desde a aplicação: com `commit` no
    manifest, `git -C <clone> log --oneline <commit>..HEAD`; sem ele, o `CHANGELOG.md` do clone desde
-   o `appliedAt`.
+   o `appliedAt`. Fora do projeto, o hook `guard.mjs` barra `ls` e `rg`: o que o clone tem você vê
+   com `git -C <clone> ls-tree -r --name-only HEAD <pasta>` e busca com `git -C <clone> grep
+   <padrão>`, e um arquivo dele você abre com a ferramenta de leitura.
 3. **Os parâmetros.** Com `parameters` no manifest, os scripts os reusam e você não passa nenhum. Sem
    eles (projeto aplicado antes de o manifest gravá-los), deduza e **confirme com o dev** antes de
    seguir, porque valores errados fariam todo arquivo parecer mudado:
@@ -48,9 +50,8 @@ escrevem, e você também não.
 
    Daqui em diante, `<parâmetros>` são esses valores, ou nada quando o manifest os tem.
 4. **Os módulos novos.** Liste os módulos do clone (`git -C <clone> ls-tree --name-only HEAD
-   modules/`, já que o `ls` só lê dentro do projeto) que não estão em `modules` do manifest, cada um
-   com uma linha do `README.md` dele, e ofereça com a ferramenta interativa de
-   perguntas (escolha múltipla). Nenhum entra sem o dev escolher. `<módulos>` é
+   modules/`) que não estão em `modules` do manifest, cada um com uma linha do `README.md` dele, e
+   ofereça com a ferramenta interativa de perguntas (escolha múltipla). Nenhum entra sem o dev escolher. `<módulos>` é
    `--modules <escolhidos>`, ou nada; os que o manifest já tem entram sozinhos.
 5. **Planejar**, numa pasta `<saída>` fora do projeto, **antes** de aplicar (o apply grava o commit
    novo, e o plano precisa do antigo):
@@ -59,6 +60,11 @@ escrevem, e você também não.
    node <clone>/update.mjs plan --target . --out <saída> <parâmetros> <módulos>
    node <clone>/apply.mjs --target . --update --dry-run <parâmetros> <módulos>
    ```
+
+   A `<saída>` também fica fora do projeto, onde o `ls` não lê, e não precisa ser listada: o
+   relatório do `plan` diz cada arquivo mesclado, e `merged/`, `base/` e `template/` repetem o
+   caminho que o arquivo tem no projeto (`<saída>/template/<arquivo>`). Abra-os com a ferramenta de
+   leitura, e compare com `git diff --no-index`.
 
    Mostre ao dev o plano numa lista: os arquivos criados, os sobrescritos (só o boilerplate mudou),
    os mesclados sem conflito e com conflito, os mesclados numa base presumida (passo 7), os sem

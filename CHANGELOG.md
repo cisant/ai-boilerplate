@@ -210,6 +210,13 @@ version.
   project (`node <out>/template/scripts/check-licenses.mjs .`), showing each refused package and
   whether the template's policy, when the update brings it, already excepts it. The rest are
   license decisions taken in the same approval, and step 6 puts them in the `PLAN.md` risks.
+- `/update` says how to see the clone and the output folder without `ls` (#171). Both sit outside
+  the project, where the `guard.mjs` hook refuses `ls` and `rg`, and in a real run the session had
+  to find another way. Step 2 now lists the clone with `git -C <clone> ls-tree -r --name-only HEAD`
+  and searches it with `git -C <clone> grep`; step 5 says the `plan` report names every merged
+  file and that `merged/`, `base/` and `template/` repeat the path the file has in the project. The
+  hook is unchanged: it cannot tell the random `mktemp -d` folder apart, and allowing the temporary
+  folder in general would widen what an unattended `/next` reads.
 - Fewer permission denials in `/next` (#154). The steps that needed a command outside the `allow`
   list now name one inside it: a multi-line PR, issue or comment body is written to `tmp/`, a new
   scratch folder ignored by Git, Prettier and `check:doc-refs`, and passed with `--body-file`;
