@@ -173,6 +173,11 @@ version.
 
 ### Changed
 
+- `check:licenses` refuses a project without `node_modules` and says to run
+  `pnpm install --frozen-lockfile` (#185). Without an install, `pnpm licenses list` still lists
+  every package, each one as `Unknown`, and exits 0, so the check failed hundreds of packages that
+  pass once installed: in step 5 of `/update`, which runs in a fresh worktree, that read as license
+  decisions for the dev to take. Step 5 of `update.md` now installs first.
 - The `web` module README says what to do with a lint config of Next the project already has
   (#173). A block of `eslint-config-next` registers `@next/next` for every file and the module
   registers it again in each Next app, so ESLint 10 stops with `Cannot redefine plugin "@next/next"`

@@ -103,7 +103,9 @@ escrevem, e você também não.
      cada uma com o que o projeto vai precisar fazer.
    - **Licenças:** rode o `check:licenses` do boilerplate de agora contra o projeto,
      `node <saída>/template/scripts/check-licenses.mjs .`, que confere os pacotes já instalados com a
-     política do projeto (os que o update acrescentar só aparecem no passo 9). Mostre cada pacote
+     política do projeto (os que o update acrescentar só aparecem no passo 9). Sem `node_modules`
+     (uma worktree nova não tem), rode antes `pnpm install --frozen-lockfile`: sem instalação o
+     pnpm não tem as licenças, e o script recusa em vez de conferir. Mostre cada pacote
      reprovado e se a política do template (`<saída>/template/.github/license-policy.json`) tem a
      exceção dele: ela chega com o update quando o plano sobrescreve ou mescla a política. O resto é
      decisão de licença do dev (`security.md` §5), tomada nesta aprovação.

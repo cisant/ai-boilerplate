@@ -97,6 +97,7 @@ describe('check-licenses.mjs', () => {
     sandbox = mkdtempSync(join(tmpdir(), 'check-licenses-'));
     mkdirSync(join(sandbox, '.github'));
     mkdirSync(join(sandbox, 'bin'));
+    mkdirSync(join(sandbox, 'node_modules'));
     writeFileSync(join(sandbox, 'bin', 'pnpm'), `#!/bin/sh\ncat "${join(sandbox, 'report.json')}"\n`);
     chmodSync(join(sandbox, 'bin', 'pnpm'), 0o755);
   });
@@ -131,6 +132,20 @@ describe('check-licenses.mjs', () => {
     const result = run(outsidePolicy, { ...POLICY, exceptions: [{ package: 'caniuse-lite' }] });
     assert.equal(result.status, 1);
     assert.match(result.stderr, /sem "package" ou sem "reason"/);
+  });
+
+  // pnpm lists an uninstalled project with every package as Unknown and exits 0, as in a fresh
+  // worktree (#185): the check says to install instead of failing hundreds of packages
+  test('refuses without node_modules instead of failing every package as Unknown', () => {
+    rmSync(join(sandbox, 'node_modules'), { recursive: true });
+    try {
+      const result = run({ Unknown: [{ name: 'fine', versions: ['1.0.0'] }] });
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /pnpm install --frozen-lockfile/);
+      assert.doesNotMatch(result.stderr, /fine@1\.0\.0/);
+    } finally {
+      mkdirSync(join(sandbox, 'node_modules'));
+    }
   });
 });
 
