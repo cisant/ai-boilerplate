@@ -75,10 +75,10 @@ escrevem, e você também não.
    Aprovado: `node <clone>/update.mjs accept --target . --out <saída> <arquivo>...`. Ele copia o
    merge para o projeto e o registra no manifest como em dia. Recusado: o arquivo fica como está, e
    o PR diz por quê.
-8. **O que não chega como arquivo.** O que o `apply.mjs --update` listou para juntar à mão (linhas
-   de módulo em tabelas do core, lint, `CODEOWNERS`, CI) e não entrou por um merge: proponha, mostre
-   e espere a aprovação, como no passo 7. Se o `package.json` mudou, `pnpm install` atualiza o
-   lockfile.
+8. **As linhas dos módulos** (nas tabelas do core, no lint, no `CODEOWNERS` e no CI) chegam pelos
+   arquivos: o template já as tem, e o `apply.mjs --update` não lista nada para juntar à mão. Num
+   merge recusado no passo 7, o PR diz quais linhas de módulo ficaram de fora. Se o `package.json`
+   mudou, `pnpm install` atualiza o lockfile.
 9. **Conferir:** `pnpm install` e `pnpm verify` verdes. Falhou: resolva antes do PR, sem afrouxar
    portão (contrato §2).
 10. **Entregar.** Commits na branch, push e PR, que passa pelo CI e pelo `gate:human` como qualquer

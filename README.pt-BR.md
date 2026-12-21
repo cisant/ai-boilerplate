@@ -202,8 +202,9 @@ projeto, com um clone do boilerplate
   dá esses hashes, ou a base não tem o arquivo), a comparação é à mão;
 - **mudados só no projeto**: ficam como estão, nunca são tocados.
 
-Ele também oferece os módulos que você ainda não tem, lista o que não chega como arquivo e abre um
-PR.
+Ele também oferece os módulos que você ainda não tem e abre um PR. As linhas que um módulo põe nas
+tabelas do core, no lint, no `CODEOWNERS` e no CI chegam com esses arquivos, sem nada para juntar à
+mão.
 
 Versão major significa que reaplicar faria um projeto existente falhar nos próprios checks.
 
