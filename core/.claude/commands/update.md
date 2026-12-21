@@ -76,11 +76,26 @@ escrevem, e você também não.
    base (`Base: none`, ou um arquivo que a base não tem), os que só o projeto mudou (ficam como estão), os que passaram para um módulo que o dev não
    escolheu no passo 4 e os que saíram do boilerplate (nesses dois, o dev decide se apaga). Destaque os **portões** (os caminhos de `.github/CODEOWNERS`): num arquivo de portão que
    só o projeto mudou, ou no lado do projeto de um merge, diga o que o projeto afrouxou em relação ao
-   boilerplate, porque o update mantém a versão do projeto. **Espere a aprovação:** ela é a
-   autorização expressa do contrato §2 para os portões que o plano lista.
+   boilerplate, porque o update mantém a versão do projeto.
+
+   Diga também o que os checks passam a recusar. O plano por arquivo não mostra isso, e o
+   `pnpm verify` do passo 9 só o acharia com tudo já aplicado e mesclado:
+   - **Mudanças de check desde a base:** leia `git -C <clone> diff <base> HEAD -- CHANGELOG.md`
+     (`<base>` é o commit da linha `Base:` do plano; sem ele, o `CHANGELOG.md` desde o `appliedAt`)
+     e liste as entradas que mudam o que um check recusa (lint, hook, job do CI, script `check:*`),
+     cada uma com o que o projeto vai precisar fazer.
+   - **Licenças:** rode o `check:licenses` do boilerplate de agora contra o projeto,
+     `node <saída>/template/scripts/check-licenses.mjs .`, que confere os pacotes já instalados com a
+     política do projeto (os que o update acrescentar só aparecem no passo 9). Mostre cada pacote
+     reprovado e se a política do template (`<saída>/template/.github/license-policy.json`) tem a
+     exceção dele: ela chega com o update quando o plano sobrescreve ou mescla a política. O resto é
+     decisão de licença do dev (`security.md` §5), tomada nesta aprovação.
+
+   **Espere a aprovação:** ela é a autorização expressa do contrato §2 para os portões e as
+   decisões de licença que o plano lista.
 6. **Aplicar.** Fora da faixa trivial, antes de tudo o `PLAN.md`, copiado do molde
    (`.sdd/features/template/`): a issue em "Origem", o plano aprovado em "Execução" (cada arquivo e o
-   que acontece com ele), os portões em "Riscos" e, nos critérios de aceite, cada merge aprovado
+   que acontece com ele), os portões e as decisões de licença em "Riscos" e, nos critérios de aceite, cada merge aprovado
    pelo dev e o `pnpm verify` verde. Commite-o. Depois,
    `node <clone>/apply.mjs --target . --update <parâmetros> <módulos>`. Ele cria os arquivos novos,
    sobrescreve os que só o boilerplate mudou e grava o manifest novo.

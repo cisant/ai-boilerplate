@@ -208,6 +208,15 @@ version.
   gate, `DESIGN.md` only on a trigger of its template, none for a text-only update. Step 6 writes
   the `PLAN.md` from the approved plan before applying, step 10 the `RECORD.md` before the pull
   request, each in a commit of its own, and the pull request closes the issue.
+- `/update` says what the checks start to refuse before the dev approves the plan (#168). Step 5
+  showed the plan file by file, so a check that changed since the base surfaced only in the
+  `pnpm verify` of step 9, with everything applied and merged: in a real run, the workspace-wide
+  `check:licenses` (#119) refused five packages the app already used, and a license decision, a
+  gate, came up halfway through. Now step 5 lists the entries of the clone's `CHANGELOG.md` since
+  the base that change what a check refuses, and runs the current `check:licenses` against the
+  project (`node <out>/template/scripts/check-licenses.mjs .`), showing each refused package and
+  whether the template's policy, when the update brings it, already excepts it. The rest are
+  license decisions taken in the same approval, and step 6 puts them in the `PLAN.md` risks.
 - Fewer permission denials in `/next` (#154). The steps that needed a command outside the `allow`
   list now name one inside it: a multi-line PR, issue or comment body is written to `tmp/`, a new
   scratch folder ignored by Git, Prettier and `check:doc-refs`, and passed with `--body-file`;
