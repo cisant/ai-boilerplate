@@ -41,6 +41,7 @@ import {
   hashToRecord,
   lintToAddByHand,
   listSection,
+  manifestText,
   moduleLintLines,
   parseArguments,
   placeholderValues,
@@ -224,7 +225,7 @@ if (!settings.dryRun) {
     appliedAt: today,
     files,
   };
-  writeFileSync(join(target, MANIFEST_FILE), `${JSON.stringify(manifest, null, 2)}\n`);
+  writeFileSync(join(target, MANIFEST_FILE), manifestText(manifest));
 }
 
 const identical = pathsIn(FILE_STATES.identical);
