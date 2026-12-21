@@ -32,6 +32,7 @@ import {
   gatesToAddByHand,
   hashToRecord,
   lintToAddByHand,
+  manifestText,
   moduleLintLines,
   parseArguments,
   placeholderValues,
@@ -450,6 +451,25 @@ describe('update options', () => {
   });
 });
 
+describe('manifest text', () => {
+  test('sorts the files by path, by code unit, and keeps the other keys as given', () => {
+    const manifest = { version: '1', modules: ['llm'], files: { 'b/c.md': 'h1', 'a.md': 'h2', '.env': 'h3', 'B.md': 'h4' } };
+    const text = manifestText(manifest);
+
+    assert.ok(text.endsWith('}\n'));
+    const parsed = JSON.parse(text);
+    assert.deepEqual(Object.keys(parsed), ['version', 'modules', 'files']);
+    assert.deepEqual(Object.keys(parsed.files), ['.env', 'B.md', 'a.md', 'b/c.md']);
+    assert.deepEqual(parsed.files, manifest.files);
+  });
+
+  test('the same hashes gathered in another order give the same text', () => {
+    const files = { 'AGENTS.md': 'h1', '.gitignore': 'h2', 'package.json': 'h3' };
+    const reversed = Object.fromEntries(Object.entries(files).reverse());
+    assert.equal(manifestText({ version: '1', files }), manifestText({ version: '1', files: reversed }));
+  });
+});
+
 describe('apply.mjs', () => {
   let sandbox;
 
@@ -661,6 +681,23 @@ describe('apply.mjs', () => {
       assert.doesNotMatch(result.stdout, /already existed: add|by hand/);
       assert.match(result.stdout, /merge them with update\.mjs\):\n {2}\.github\/workflows\/ci\.yml\n {2}\.sdd\/MAP\.md\n {2}eslint\.config\.mjs\n/);
       assert.match(result.stdout, /which brings the module lines too/);
+    });
+
+    test('an update that changes no file leaves the manifest as it was, whatever order its files were in', () => {
+      const target = join(sandbox, 'update-same-app');
+      apply(['--target', target, '--owner', 'octocat', '--modules', 'llm', '--date', '2026-12-13']);
+      const path = join(target, MANIFEST_FILE);
+      const applied = readFileSync(path, 'utf8');
+      assert.equal(applied, manifestText(JSON.parse(applied)), 'an apply writes the files sorted');
+      // As update.mjs accept left it before: a file recorded after the rest, at the end
+      const manifest = JSON.parse(applied);
+      const { 'AGENTS.md': agents, ...rest } = manifest.files;
+      writeManifest(target, { ...manifest, files: { ...rest, 'AGENTS.md': agents } });
+
+      const result = apply(['--target', target, '--update']);
+
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(readFileSync(path, 'utf8'), applied);
     });
 
     test('adds the given modules to the recorded ones', () => {

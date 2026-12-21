@@ -10,7 +10,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { FILE_STATES, HASH_ALGORITHM, MANIFEST_FILE } from './apply.constants.mjs';
-import { classifyFile, destinationPath, listSection, updateOptions } from './apply.rules.mjs';
+import { classifyFile, destinationPath, listSection, manifestText, updateOptions } from './apply.rules.mjs';
 import {
   COMMANDS,
   CONFLICT_MARKER,
@@ -234,7 +234,7 @@ const accept = () => {
     writeFileSync(join(target, path), content);
     recorded[path] = templateHash;
   }
-  writeFileSync(manifestPath, `${JSON.stringify({ ...manifest, files: recorded }, null, 2)}\n`);
+  writeFileSync(manifestPath, manifestText({ ...manifest, files: recorded }));
   process.stdout.write(`${listSection(MESSAGES.acceptedHeader, parsed.paths).join('\n')}\n`);
 };
 

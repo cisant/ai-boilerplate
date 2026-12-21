@@ -330,3 +330,15 @@ export function hashToRecord({ state, writtenStates, templateHash, appliedHash }
   const projectHasTemplateOutput = state === FILE_STATES.identical || writtenStates.includes(state);
   return projectHasTemplateOutput ? templateHash : appliedHash;
 }
+
+/**
+ * The text of .boilerplate.json, its files sorted by path. The order they were gathered in differs
+ * between an apply, an --update and update.mjs accept, which appends; sorted, a run that changes no
+ * hash changes no line. The default sort compares code units, the same on every machine and locale.
+ * @param {{ files: Record<string, string> }} manifest
+ */
+export function manifestText(manifest) {
+  const paths = Object.keys(manifest.files).toSorted();
+  const files = Object.fromEntries(paths.map((path) => [path, manifest.files[path]]));
+  return `${JSON.stringify({ ...manifest, files }, null, 2)}\n`;
+}
