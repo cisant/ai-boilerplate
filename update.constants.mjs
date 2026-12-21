@@ -33,6 +33,12 @@ class FixedDate extends Date {
 globalThis.Date = FixedDate;`;
 export const FIXED_DATE_IMPORT = `data:text/javascript,${encodeURIComponent(FIXED_DATE_SOURCE)}`;
 
+// A file of the boilerplate the installer writes: under core/ or a module's files/, and the path
+// it has in the project below that
+export const SOURCE_ROOT = /^(?:core|modules\/[^/]+\/files)\/(?<path>.+)$/;
+// The status git log --name-status gives a rename, with its similarity: R100, R091
+export const RENAME_STATUS = /^R\d*$/;
+
 export const COMMANDS = { plan: 'plan', accept: 'accept' };
 export const UPDATE_OPTIONS_WITH_VALUE = ['--target', '--out', '--owner', '--name', '--scope', '--date', '--modules'];
 
@@ -46,7 +52,8 @@ The merge half of updating a project already applied (the /update command calls 
           is now (template/), and merges three ways into merged/ each file both sides changed.
           A file .boilerplate.json has no hash for is merged on a presumed base: its version in
           base/, when there is one. A recorded file the template no longer renders is listed
-          under the module that brings it now, when the project does not have that module.
+          under the module that brings it now, when the project does not have that module,
+          and with its new path when git sees it renamed since the base.
           Run it before apply.mjs --update, which records the new commit. The options are the
           ones apply.mjs --update takes
   accept  copies the approved merge of each <path> into the project and records it as up to date
@@ -78,5 +85,6 @@ export const MESSAGES = {
   movedHeader: (module) =>
     `Now only in the module ${module}, which the project does not have (choosing it keeps them; without it, the dev decides whether to delete):`,
   removedHeader: 'No longer in the boilerplate (the dev decides whether to delete):',
+  renamedPath: (from, to) => `${from} → ${to}`,
   acceptedHeader: 'Accepted, and recorded in .boilerplate.json:',
 };

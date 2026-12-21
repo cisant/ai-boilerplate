@@ -205,6 +205,18 @@ version.
   template no longer renders, and that a module the project does not have writes, is listed under
   "Now only in the module <name>". Step 4 of `update.md` runs `plan` without new modules before
   offering them, and shows with each module the files of the project that now come only through it.
+- `update.mjs plan` also follows a file that moved to another path (#179). In #138,
+  `packages/eslint-config/selectors.mjs`, `value-selectors.mjs` and part of `lint-fixtures/` became
+  `packages/style-lint/...` of the `code-style` module, and a project without it still saw them
+  under "No longer in the boilerplate". Now `plan` reads the renames git finds in each commit since
+  the base (`git log -M`, as `--follow` does, not one diff of the base against `HEAD`, which also
+  pairs a removed file with an unrelated one that looks alike), follows them from commit to commit,
+  and keeps those whose new path is still in the boilerplate. A recorded file the template no longer
+  renders is listed under the module its new path is in, as `<old path> → <new path>`; one whose
+  new path the template renders stays under "No longer in the boilerplate", with the arrow. Nothing
+  to maintain: no list of renames, since the history already records them. Without a base there is
+  no rename to follow, and the list is as before. Step 4 of `update.md` shows these files with the
+  module, and step 5 says what the arrow means.
 - The `code.md` standard also applies to the file a demand changes (#159). `AGENTS.md` said "no
   unrequested refactoring" and the `code.md` checklist checked single responsibility only in new
   files, so a change of one line left a file that mixed types, rules and presentation as it was.

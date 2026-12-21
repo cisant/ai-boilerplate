@@ -3,13 +3,15 @@
 import { isAbsolute } from 'node:path';
 
 import { FILE_STATES } from './apply.constants.mjs';
-import { parseOptions } from './apply.rules.mjs';
+import { destinationPath, parseOptions } from './apply.rules.mjs';
 import {
   COMMANDS,
   DAY_MS,
   MERGE_ACTIONS,
   MESSAGES,
+  RENAME_STATUS,
   SEARCH_DAYS_AFTER,
+  SOURCE_ROOT,
   UPDATE_OPTIONS_WITH_VALUE,
 } from './update.constants.mjs';
 
@@ -55,21 +57,66 @@ export function mergeAction({ state, baseHash, appliedHash }) {
   return baseHash === appliedHash ? MERGE_ACTIONS.merge : MERGE_ACTIONS.byHand;
 }
 
+/** `git log --name-status -z --diff-filter=R` output → each rename, from the old path to the new, in its order. */
+export function parseRenames(output) {
+  const fields = output.split('\0').map((field) => field.replace(/^\n+/, ''));
+  return fields.flatMap((field, index) =>
+    RENAME_STATUS.test(field) ? [{ from: fields[index + 1] ?? '', to: fields[index + 2] ?? '' }] : [],
+  );
+}
+
+/**
+ * Joins the renames of one commit after another into one per file: A → B, then B → C, is A → C.
+ * @param {{ from: string, to: string }[]} renames oldest first
+ * @returns {{ from: string, to: string }[]}
+ */
+export function followRenames(renames) {
+  const followed = renames.reduce((current, { from, to }) => {
+    const origin = [...current].find(([, now]) => now === from)?.[0] ?? from;
+    return current.set(origin, to);
+  }, new Map());
+  return [...followed].map(([from, to]) => ({ from, to }));
+}
+
+/** Path in the project of a file of the boilerplate, or null for one the installer does not write. */
+export function projectPath({ sourcePath, values }) {
+  const relativePath = SOURCE_ROOT.exec(sourcePath)?.groups?.path;
+  return relativePath === undefined ? null : destinationPath({ relativePath, values });
+}
+
+/**
+ * Old project path → new, for each rename of a file the installer writes that changes its path in
+ * the project (one from the core to a module under the same path keeps it, and needs no entry).
+ * @param {{ renames: { from: string, to: string }[], values: Record<string, string> }} input
+ * @returns {Map<string, string>}
+ */
+export function renamedPaths({ renames, values }) {
+  const pairs = renames.map(({ from, to }) => [
+    projectPath({ sourcePath: from, values }),
+    projectPath({ sourcePath: to, values }),
+  ]);
+  return new Map(pairs.filter(([from, to]) => from !== null && to !== null && from !== to));
+}
+
 /**
  * Splits the recorded files the template no longer renders: one a module the project does not have
- * brings now goes under that module, so the dev sees it moved instead of left the boilerplate.
- * @param {{ removed: string[], moduleFiles: Record<string, string[]> }} input the paths each module
- *   left out of the render would write
+ * brings now, under the same path or a new one, goes under that module, so the dev sees it moved
+ * instead of left the boilerplate. A renamed file is shown with its new path, in either list.
+ * @param {{ removed: string[], moduleFiles: Record<string, string[]>, renamed: Map<string, string> }}
+ *   input the paths each module left out of the render would write, and the renames since the base
  * @returns {{ removed: string[], moved: Record<string, string[]> }}
  */
-export function splitRemoved({ removed, moduleFiles }) {
-  const moved = Object.fromEntries(
-    Object.entries(moduleFiles)
-      .map(([module, paths]) => [module, removed.filter((path) => paths.includes(path))])
-      .filter(([, paths]) => paths.length > 0),
-  );
-  const inSomeModule = new Set(Object.values(moved).flat());
-  return { removed: removed.filter((path) => !inSomeModule.has(path)), moved };
+export function splitRemoved({ removed, moduleFiles, renamed }) {
+  const nowAt = (path) => renamed.get(path) ?? path;
+  const shown = (path) => (renamed.has(path) ? MESSAGES.renamedPath(path, nowAt(path)) : path);
+  const moved = Object.entries(moduleFiles)
+    .map(([module, paths]) => [module, removed.filter((path) => paths.includes(nowAt(path)))])
+    .filter(([, paths]) => paths.length > 0);
+  const inSomeModule = new Set(moved.flatMap(([, paths]) => paths));
+  return {
+    removed: removed.filter((path) => !inSomeModule.has(path)).map(shown),
+    moved: Object.fromEntries(moved.map(([module, paths]) => [module, paths.map(shown)])),
+  };
 }
 
 /** Whether a path given to accept stays inside the project. */
