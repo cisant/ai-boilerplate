@@ -26,15 +26,16 @@ export const DATE = /^\d{4}-\d{2}-\d{2}$/;
 // The placeholder parameters an update must reuse: with other values every file would look changed
 export const PARAMETERS = ['owner', 'name', 'scope'];
 // Rows a module adds to a core table. Each placeholder sits at the end of the last row of the table
-// in the file named here, so it vanishes without leaving a blank line when no module adds a row.
+// in the file named here, under the heading named here, so it vanishes without leaving a blank line
+// when no module adds a row.
 export const MODULE_ROW_TARGETS = {
-  MODULE_CONTEXT_ROWS: '.sdd/knowledge/README.md',
-  MODULE_PACKAGE_ROWS: '.sdd/MAP.md',
-  MODULE_LOOKUP_ROWS: '.sdd/MAP.md',
-  MODULE_LIMIT_ROWS: '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md',
-  MODULE_COST_ROWS: '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md',
-  MODULE_RETENTION_ROWS: '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md',
-  MODULE_PLAYBOOK_ROWS: '.sdd/knowledge/playbooks/README.md',
+  MODULE_CONTEXT_ROWS: { file: '.sdd/knowledge/README.md', table: 'Pastas e gatilhos' },
+  MODULE_PACKAGE_ROWS: { file: '.sdd/MAP.md', table: 'Apps e pacotes' },
+  MODULE_LOOKUP_ROWS: { file: '.sdd/MAP.md', table: 'Onde procurar' },
+  MODULE_LIMIT_ROWS: { file: '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md', table: 'Limites' },
+  MODULE_COST_ROWS: { file: '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md', table: 'Custo' },
+  MODULE_RETENTION_ROWS: { file: '.sdd/NON-FUNCTIONAL-REQUIREMENTS.md', table: 'Retenção' },
+  MODULE_PLAYBOOK_ROWS: { file: '.sdd/knowledge/playbooks/README.md', table: 'Índice' },
 };
 // Lint a module adds to the root lint config (module.json "lint"): each field fills a placeholder
 // that sits at the end of a line, so it vanishes when no module brings lint.
@@ -51,6 +52,22 @@ export const MODULE_CI_PLACEHOLDERS = {
   jobs: 'MODULE_CI_JOBS',
   needs: 'MODULE_CI_NEEDS',
 };
+// Where each placeholder sits in the core workflow, said to the dev who adds the module CI by hand
+export const MODULE_CI_PLACES = {
+  [MODULE_CI_PLACEHOLDERS.outputs]: 'Under the outputs of the job detect:',
+  [MODULE_CI_PLACEHOLDERS.detect]: 'In the run of the step detect, with the other echo lines:',
+  [MODULE_CI_PLACEHOLDERS.jobs]: 'Under jobs, before the job ci-ok:',
+  [MODULE_CI_PLACEHOLDERS.needs]: 'In the needs of the job ci-ok:',
+};
+// Where each field of the module lint goes in a lint config that already existed. A block gives an
+// array of configs, spread wherever the project lists its own, whatever shape the file has.
+export const MODULE_LINT_PLACES = {
+  imports: 'With the other imports:',
+  blocks: 'In the list of configs the file exports, after the ones it has:',
+};
+
+// Each place and its lines, as the lists to add by hand print them
+const partLines = (parts) => parts.flatMap(({ place, lines }) => [place, ...lines]).join('\n');
 // Guard and job names go into YAML keys and a shell echo: plain names only
 export const CI_NAME = /^[a-z][a-z0-9_-]*$/;
 // A license exception is the project's, which installs the dependency (security.md §5): a module.json
@@ -110,8 +127,8 @@ export const MESSAGES = {
     'Changed in the project and in the template, or with no record of what was applied (compare by hand):',
   unknownRowTarget: (module, key) =>
     `Module "${module}" adds rows to "${key}", which is not one of: ${Object.keys(MODULE_ROW_TARGETS).join(', ')}.`,
-  rowsByHand: ({ file, rows }) =>
-    `${file} already existed: add these rows to its table by hand:\n${rows.map((row) => `  ${row}`).join('\n')}`,
+  rowsByHand: ({ file, table, rows }) =>
+    `${file} already existed: add these rows by hand at the end of its table "${table}":\n${rows.map((row) => `  ${row}`).join('\n')}`,
   unknownLintField: (module, field) =>
     `Module "${module}" has lint field "${field}", which is not one of: ${Object.keys(MODULE_LINT_FIELDS).join(', ')}.`,
   unknownCiField: (module, field) =>
@@ -119,16 +136,15 @@ export const MESSAGES = {
   invalidCiName: (module, name) =>
     `Module "${module}" names a CI guard or job "${name}": use lowercase letters, digits, dash or underscore.`,
   missingCiJob: (module, file) => `Module "${module}" points a CI job to "${file}", which does not exist.`,
-  ciByHand: ({ file, lines }) =>
-    `${file} already existed: add the module CI by hand, in order: each output under the outputs of detect, each echo inside its step, each job before ci-ok, and each job name to the needs of ci-ok:\n${lines.join('\n')}`,
+  ciByHand: ({ file, parts }) =>
+    `${file} already existed: add the module CI by hand, keeping the indentation:\n${partLines(parts)}`,
   licenseExceptionsRemoved: (module) =>
     `Module "${module}" has "${REMOVED_LICENSE_FIELD}", which the installer no longer takes: a license exception is the project's, which installs the dependency, recorded in its .github/license-policy.json (security.md §5). Remove the field from module.json.`,
-  lintByHand: ({ file, lines }) =>
-    `${file} already existed: add the module lint by hand, each import after the codeStandards import and each push after \`const config = codeStandards(...)\`:\n${lines.map((line) => `  ${line}`).join('\n')}`,
+  lintByHand: ({ file, parts }) => `${file} already existed: add the module lint by hand:\n${partLines(parts)}`,
   invalidGates: (module, gate) =>
     `Module "${module}" declares gate ${JSON.stringify(gate)}: "gates" is a list of paths inside the project, such as "packages/name/".`,
   gateOwnersByHand: ({ file, lines }) =>
-    `${file} already existed: add these lines by hand, so the module gates need the owner's review:\n${lines.map((line) => `  ${line}`).join('\n')}`,
+    `${file} already existed: add these lines by hand at its end, so the module gates need the owner's review:\n${lines.map((line) => `  ${line}`).join('\n')}`,
   nextSteps: (target) => `Next steps, in order. An agent relaying them gives the dev only the next one and waits for its result:
   cd ${target}
   git init -b main            # if it is not a repository yet
@@ -138,5 +154,5 @@ export const MESSAGES = {
   pnpm verify
   In Claude Code, run /bootstrap inicial, then /brainstorm (fills .sdd/PROJECT-BRIEF.md and drafts the first issues).`,
   updateNextSteps:
-    'Next: merge the files changed in both (update.mjs plan, then accept), add what is listed above by hand, then pnpm install and pnpm verify.',
+    'Next: merge the files changed in both (update.mjs plan, then accept), which brings the module lines too, then pnpm install and pnpm verify.',
 };

@@ -13,9 +13,11 @@ import {
   MANIFEST_FILE,
   MESSAGES,
   MODULE_CI_PLACEHOLDERS,
+  MODULE_CI_PLACES,
   MODULE_CI_TARGET,
   MODULE_GATE_OWNERS,
   MODULE_LINT_FIELDS,
+  MODULE_LINT_PLACES,
   MODULE_LINT_TARGET,
   MODULE_ROW_TARGETS,
   NO_MODULES,
@@ -130,34 +132,50 @@ export function collectModuleRows(modules) {
 /** The core tables that already existed in the target, with the module rows they did not get. */
 export function rowsToAddByHand({ moduleRows, existingPaths }) {
   return Object.entries(moduleRows)
-    .filter(([key, rows]) => rows.length > 0 && existingPaths.includes(MODULE_ROW_TARGETS[key]))
-    .map(([key, rows]) => ({ file: MODULE_ROW_TARGETS[key], rows }));
+    .filter(([key, rows]) => rows.length > 0 && existingPaths.includes(MODULE_ROW_TARGETS[key].file))
+    .map(([key, rows]) => ({ ...MODULE_ROW_TARGETS[key], rows }));
 }
 
 // Each block is an expression that gives an array of config objects, as codeStandards() does
 const pushBlock = (block) => `config.push(...${block});`;
+const spreadBlock = (block) => `  ...${block},`;
 
 /**
- * The lines the modules add to eslint.config.mjs, merged by placeholder, or { error }.
+ * The imports and blocks the modules add to eslint.config.mjs, in module order, or { error }.
  * @param {{ module: string, manifest: { lint?: { imports?: string[], blocks?: string[] } } }[]} modules
  */
 export function collectModuleLint(modules) {
-  const merged = { [MODULE_LINT_FIELDS.imports]: [], [MODULE_LINT_FIELDS.blocks]: [] };
+  const merged = { imports: [], blocks: [] };
   for (const { module, manifest } of modules) {
     const { imports = [], blocks = [], ...unknown } = manifest.lint ?? {};
     const [field] = Object.keys(unknown);
     if (field) return { error: MESSAGES.unknownLintField(module, field) };
-    merged[MODULE_LINT_FIELDS.imports].push(...imports);
-    merged[MODULE_LINT_FIELDS.blocks].push(...blocks.map(pushBlock));
+    merged.imports.push(...imports);
+    merged.blocks.push(...blocks);
   }
-  return { lines: merged };
+  return merged;
 }
 
-/** The module lint an eslint.config.mjs that already existed in the target did not get. */
-export function lintToAddByHand({ moduleLint, existingPaths }) {
-  const lines = Object.values(moduleLint).flat();
-  if (lines.length === 0 || !existingPaths.includes(MODULE_LINT_TARGET)) return [];
-  return [{ file: MODULE_LINT_TARGET, lines }];
+/** The module lint as the template's placeholders take it, each block pushed after codeStandards(). */
+export function moduleLintLines({ imports, blocks }) {
+  return { [MODULE_LINT_FIELDS.imports]: imports, [MODULE_LINT_FIELDS.blocks]: blocks.map(pushBlock) };
+}
+
+// Each place with the lines that go there, the empty ones left out
+const nonEmptyParts = (parts) => parts.filter(({ lines }) => lines.length > 0);
+
+/**
+ * The module lint an eslint.config.mjs that already existed in the target did not get, by where it
+ * goes. Each block spread into the list of configs, since the project's file may not be the
+ * template's `const config = codeStandards(...)`.
+ */
+export function lintToAddByHand({ imports, blocks, existingPaths }) {
+  const parts = nonEmptyParts([
+    { place: MODULE_LINT_PLACES.imports, lines: imports.map((line) => `  ${line}`) },
+    { place: MODULE_LINT_PLACES.blocks, lines: blocks.map(spreadBlock) },
+  ]);
+  if (parts.length === 0 || !existingPaths.includes(MODULE_LINT_TARGET)) return [];
+  return [{ file: MODULE_LINT_TARGET, parts }];
 }
 
 const ciOutputLine = (name) => `      ${name}: \${{ steps.detect.outputs.${name} }}`;
@@ -195,11 +213,13 @@ export function collectModuleCi(modules) {
   return { lines: merged };
 }
 
-/** The module CI a workflow that already existed in the target did not get. */
+/** The module CI a workflow that already existed in the target did not get, by where it goes. */
 export function ciToAddByHand({ moduleCi, existingPaths }) {
-  const lines = Object.values(moduleCi).flat();
-  if (lines.length === 0 || !existingPaths.includes(MODULE_CI_TARGET)) return [];
-  return [{ file: MODULE_CI_TARGET, lines }];
+  const parts = nonEmptyParts(
+    Object.entries(moduleCi).map(([placeholder, lines]) => ({ place: MODULE_CI_PLACES[placeholder], lines })),
+  );
+  if (parts.length === 0 || !existingPaths.includes(MODULE_CI_TARGET)) return [];
+  return [{ file: MODULE_CI_TARGET, parts }];
 }
 
 /**

@@ -61,8 +61,8 @@ escrevem, e você também não.
    ```
 
    Mostre ao dev o plano numa lista: os arquivos criados, os sobrescritos (só o boilerplate mudou),
-   os mesclados sem conflito e com conflito, os sem base (`Base: none` ou um arquivo sem registro),
-   os que só o projeto mudou (ficam como estão) e os que saíram do boilerplate (o dev decide se
+   os mesclados sem conflito e com conflito, os mesclados numa base presumida (passo 7), os sem
+   base (`Base: none`, ou um arquivo que a base não tem), os que só o projeto mudou (ficam como estão) e os que saíram do boilerplate (o dev decide se
    apaga). Destaque os **portões** (os caminhos de `.github/CODEOWNERS`): num arquivo de portão que
    só o projeto mudou, ou no lado do projeto de um merge, diga o que o projeto afrouxou em relação ao
    boilerplate, porque o update mantém a versão do projeto. **Espere a aprovação:** ela é a
@@ -78,6 +78,12 @@ escrevem, e você também não.
    - **Com conflito:** resolva os marcadores em `<saída>/merged/<arquivo>` (`project` é o projeto,
      `applied` o que foi aplicado, `boilerplate` o de agora), dizendo o que cada lado queria, e
      mostre o mesmo diff.
+   - **Base presumida:** o manifest não tem o hash do arquivo, porque o projeto já o tinha quando o
+     boilerplate foi aplicado, e o instalador não registra o que não escreveu. O `plan` mesclou com a
+     versão que a base oferecia (`<saída>/base/<arquivo>`), que o projeto talvez nunca tenha tido.
+     Diga isso ao dev ao mostrar o diff, e confira as linhas da base que o projeto não tem: o merge
+     as trata como removidas pelo projeto, e só traz o que o boilerplate mudou depois da base. Com
+     conflito, resolva como no item anterior.
    - **Sem base:** proponha a versão mesclada comparando o arquivo com
      `<saída>/template/<arquivo>`, escreva-a em `<saída>/merged/<arquivo>` e mostre o mesmo diff.
      Nunca chute: o que você não sabe de que lado veio, pergunte.
@@ -85,10 +91,10 @@ escrevem, e você também não.
    Aprovado: `node <clone>/update.mjs accept --target . --out <saída> <arquivo>...`. Ele copia o
    merge para o projeto e o registra no manifest como em dia. Recusado: o arquivo fica como está, e
    o PR diz por quê.
-8. **O que não chega como arquivo.** O que o `apply.mjs --update` listou para juntar à mão (linhas
-   de módulo em tabelas do core, lint, `CODEOWNERS`, CI) e não entrou por um merge: proponha, mostre
-   e espere a aprovação, como no passo 7. Se o `package.json` mudou, `pnpm install` atualiza o
-   lockfile.
+8. **As linhas dos módulos** (nas tabelas do core, no lint, no `CODEOWNERS` e no CI) chegam pelos
+   arquivos: o template já as tem, e o `apply.mjs --update` não lista nada para juntar à mão. Num
+   merge recusado no passo 7, o PR diz quais linhas de módulo ficaram de fora. Se o `package.json`
+   mudou, `pnpm install` atualiza o lockfile.
 9. **Conferir:** `pnpm install` e `pnpm verify` verdes. Falhou: resolva antes do PR, sem afrouxar
    portão (contrato §2).
 10. **Entregar.** Commits na branch e, fora da faixa trivial, o `RECORD.md` em commit próprio,
