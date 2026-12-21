@@ -114,5 +114,8 @@ const withoutNextPlugin = (block) => ({
 config.push(...nextVitals.map(withoutNextPlugin));
 ```
 
-Then `pnpm exec eslint apps/<app>` on a Next app loads the config with no `Cannot redefine plugin`
-error.
+Check it on one file of the Next app with `pnpm exec eslint --no-ignore apps/<app>/<file>`: it
+stops with `Cannot redefine plugin "@next/next"` before the change and loads the config after it.
+Without `--no-ignore`, ESLint does not load the config for an app in the `ignores`: on the folder
+it says all its files are ignored, and on a file it only warns `File ignored` and exits 0. If the
+app was in the `ignores` only to get around this error, take it out of them.

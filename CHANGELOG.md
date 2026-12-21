@@ -173,6 +173,11 @@ version.
 
 ### Changed
 
+- The `web` module README checks the `@next/next` fix with
+  `pnpm exec eslint --no-ignore apps/<app>/<file>` (#188). The command it gave,
+  `pnpm exec eslint apps/<app>`, does not load the config while the app sits in the `ignores`,
+  which is where a project that got around the error put it: it only says the files are ignored,
+  so nothing was checked. The README now also says to take the app out of the `ignores` once fixed.
 - `check:licenses` refuses a project without `node_modules` and says to run
   `pnpm install --frozen-lockfile` (#185). Without an install, `pnpm licenses list` still lists
   every package, each one as `Unknown`, and exits 0, so the check failed hundreds of packages that
