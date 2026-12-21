@@ -173,6 +173,14 @@ version.
 
 ### Changed
 
+- A local `pnpm verify` without the project's `.env` gets the fictitious value the CI declares
+  (#172). A worktree or a fresh clone has no `.env*`, which Git ignores, so a variable the build
+  reads (the Prisma `DATABASE_URL` in a Next build) was missing there, and step 9 of `/update`
+  failed for a reason that was not the update. `code.md` §6 now says to pass the `ci.yml` value in
+  the command, never copying or opening the `.env`, and step 9 of `update.md` points to it. The
+  `web` module README says how a Next app whose `typecheck` runs `next typegen` orders it before
+  `build` in the app's own `turbo.json`: `next build` deletes `.next/types/` when it starts, so the
+  two, which the core runs side by side, raced and `tsc` failed with `ENOENT` now and then.
 - `update.mjs plan` merges three ways a file `.boilerplate.json` has no hash for, when the base
   commit renders it (#165). The installer records no hash for a file the project already had when
   it was applied (`package.json`, `AGENTS.md`, `.gitignore`), so `plan` listed it as "No base to
