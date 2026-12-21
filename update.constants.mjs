@@ -45,7 +45,8 @@ The merge half of updating a project already applied (the /update command calls 
           .boilerplate.json records, or the one whose output has the hashes it records) and as it
           is now (template/), and merges three ways into merged/ each file both sides changed.
           A file .boilerplate.json has no hash for is merged on a presumed base: its version in
-          base/, when there is one.
+          base/, when there is one. A recorded file the template no longer renders is listed
+          under the module that brings it now, when the project does not have that module.
           Run it before apply.mjs --update, which records the new commit. The options are the
           ones apply.mjs --update takes
   accept  copies the approved merge of each <path> into the project and records it as up to date
@@ -74,6 +75,8 @@ export const MESSAGES = {
     `Merged with conflicts on a presumed base, marked in ${out}/merged (.boilerplate.json has no hash for them, so the base is the file in ${out}/base; resolve, show to the dev, then accept):`,
   byHandHeader: (out) => `No base to merge (compare by hand with ${out}/template):`,
   projectOnlyHeader: 'Changed only in the project, kept as they are:',
+  movedHeader: (module) =>
+    `Now only in the module ${module}, which the project does not have (choosing it keeps them; without it, the dev decides whether to delete):`,
   removedHeader: 'No longer in the boilerplate (the dev decides whether to delete):',
   acceptedHeader: 'Accepted, and recorded in .boilerplate.json:',
 };
