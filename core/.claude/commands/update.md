@@ -127,7 +127,9 @@ escrevem, e você também não.
    merge recusado no passo 7, o PR diz quais linhas de módulo ficaram de fora. Se o `package.json`
    mudou, `pnpm install` atualiza o lockfile.
 9. **Conferir:** `pnpm install` e `pnpm verify` verdes. Falhou: resolva antes do PR, sem afrouxar
-   portão (contrato §2).
+   portão (contrato §2). Numa worktree falta o `.env` do projeto, e o build que lê uma variável
+   dele falha por isso, não pelo update: rode com o valor fictício que o `ci.yml` declara
+   (`code.md` §6).
 10. **Entregar.** Commits na branch e, fora da faixa trivial, o `RECORD.md` em commit próprio,
     copiado do molde: o que mudou, a evidência de cada critério (os merges aprovados, o
     `pnpm verify` do passo 9) e, em "Decisões e desvios", cada arquivo deixado como estava e por

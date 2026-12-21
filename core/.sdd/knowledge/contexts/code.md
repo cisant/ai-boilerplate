@@ -123,7 +123,9 @@ passa o objeto de env por parâmetro (§9, "Isolamento"), sem ler `process.env`.
 - **Variável que o build ou um teste lê** (o `DATABASE_URL` do Prisma no build do Next, por
   exemplo) vai no `env` da tarefa em `turbo.json`: o turbo só repassa às tarefas o que está
   declarado, e o que passa local por causa de um `.env` quebra no CI. No `ci.yml`, o job declara um
-  valor fictício que o schema aceita, nunca um real.
+  valor fictício que o schema aceita, nunca um real. Numa worktree ou num clone novo, que não têm
+  os `.env*` (estão fora do Git), o `pnpm verify` local recebe esse mesmo valor no próprio comando
+  (`DATABASE_URL=<o do ci.yml> pnpm verify`), sem copiar nem abrir o `.env` (contrato §2).
 - O mesmo schema serve cliente e servidor quando os dois validam a mesma coisa.
 
 ## §7 Segurança no código
