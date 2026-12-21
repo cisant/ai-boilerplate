@@ -10,7 +10,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { FILE_STATES, HASH_ALGORITHM, MANIFEST_FILE } from './apply.constants.mjs';
-import { classifyFile, listSection, updateOptions } from './apply.rules.mjs';
+import { classifyFile, destinationPath, listSection, updateOptions } from './apply.rules.mjs';
 import {
   COMMANDS,
   CONFLICT_MARKER,
@@ -25,9 +25,17 @@ import {
   TREES,
   USAGE,
 } from './update.constants.mjs';
-import { isInsideProject, matchesRecord, mergeAction, parseUpdateArguments, searchUntil } from './update.rules.mjs';
+import {
+  isInsideProject,
+  matchesRecord,
+  mergeAction,
+  parseUpdateArguments,
+  searchUntil,
+  splitRemoved,
+} from './update.rules.mjs';
 
 const BOILERPLATE_ROOT = dirname(fileURLToPath(import.meta.url));
+const MODULES_DIR = join(BOILERPLATE_ROOT, 'modules');
 
 const fail = (message) => {
   process.stderr.write(`${message}\n\n${USAGE}`);
@@ -63,6 +71,19 @@ const hashTree = (root) =>
           .map((path) => [path, hashOf(readFileSync(join(root, path)))]),
       )
     : {};
+
+// Module → the project paths it writes, for each module of the boilerplate now that is not in `chosen`
+const unchosenModuleFiles = ({ chosen, date }) => {
+  if (!existsSync(MODULES_DIR)) return {};
+  const modules = readdirSync(MODULES_DIR, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !chosen.includes(entry.name))
+    .map((entry) => ({ module: entry.name, files: join(MODULES_DIR, entry.name, 'files') }))
+    .filter(({ files }) => existsSync(files));
+  const destination = (files, path) => destinationPath({ relativePath: relative(files, path), values: { DATE: date } });
+  return Object.fromEntries(
+    modules.map(({ module, files }) => [module, listFiles(files).map((path) => destination(files, path))]),
+  );
+};
 
 // Runs the installer at `root` into an empty `into`, with the project's parameters and its date
 const render = ({ root, into, settings }) => {
@@ -165,7 +186,10 @@ const plan = () => {
     }
     sections[MERGED_SECTIONS[action][clean ? 'clean' : 'conflicted']].push(path);
   }
-  const removed = Object.keys(recorded).filter((path) => !(path in template) && existsSync(join(target, path)));
+  const { removed, moved } = splitRemoved({
+    removed: Object.keys(recorded).filter((path) => !(path in template) && existsSync(join(target, path))),
+    moduleFiles: unchosenModuleFiles({ chosen: options.modules, date: options.date }),
+  });
 
   const report = [
     base.message,
@@ -175,6 +199,7 @@ const plan = () => {
     ...listSection(MESSAGES.presumedConflictedHeader(out), sections.presumedConflicted),
     ...listSection(MESSAGES.byHandHeader(out), sections.byHand),
     ...listSection(MESSAGES.projectOnlyHeader, sections.projectOnly),
+    ...Object.entries(moved).flatMap(([module, paths]) => listSection(MESSAGES.movedHeader(module), paths)),
     ...listSection(MESSAGES.removedHeader, removed),
   ];
   process.stdout.write(`${report.join('\n')}\n`);
