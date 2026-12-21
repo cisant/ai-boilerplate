@@ -17,9 +17,21 @@ escrevem, e você também não.
 
 ## Passos
 
-1. **Ponto de partida.** A árvore está limpa (`git status`) e você está numa branch nova a partir da
-   `main` atualizada (contrato §5, tipo `chore/`). O projeto tem `.boilerplate.json`; sem ele, o
-   projeto nunca foi aplicado, e o caminho é o instalador, não este comando.
+1. **Ponto de partida.** A árvore está limpa (`git status`) e o projeto tem `.boilerplate.json`; sem
+   ele, o projeto nunca foi aplicado, e o caminho é o instalador, não este comando. O `/update` é
+   uma demanda como as outras, no modo assistido (contrato §3.1 a §5):
+   - **Issue:** a que o dev indicar ou, sem ela, uma nova (`gh issue create`) que diz que o projeto
+     vai receber as mudanças do boilerplate. `<n>` é o número dela.
+   - **Branch:** `chore/<n>-update-boilerplate`, a partir da `main` atualizada (contrato §5).
+   - **Commits:** todos com o rodapé `Refs: #<n>` (contrato §5). Com o módulo `code-style`, o hook
+     `commit-msg` recusa o commit sem ele.
+   - **Artefatos:** a faixa sai do plano do passo 5 (contrato §4). Ele quase sempre toca um portão,
+     e a demanda deixa de ser trivial: leva `.sdd/features/<AAAA-MM-DD>-update-boilerplate/` com o
+     `PLAN.md` (passo 6) e o `RECORD.md` (passo 10), cada um em commit próprio, sem código
+     (contrato §5). Mudar `.github/workflows/`, `.claude/`, `.githooks/` ou o contrato põe a
+     demanda na faixa de alto risco, e a aprovação do passo 5 é a autorização expressa do §2.
+     `DESIGN.md`, só se o plano casar com um gatilho do molde. Sem portão e sem mudança de
+     comportamento (só texto), a demanda é trivial e dispensa a pasta.
 2. **O clone.** Use o caminho que o dev passou, ou clone `https://github.com/cisant/ai-boilerplate`
    numa pasta fora do projeto (a que `mktemp -d` cria). O clone fica na `main` atualizada e sem
    mudanças (`git -C <clone> status --porcelain` vazio): só assim o `apply.mjs` grava o commit, que
@@ -55,8 +67,12 @@ escrevem, e você também não.
    só o projeto mudou, ou no lado do projeto de um merge, diga o que o projeto afrouxou em relação ao
    boilerplate, porque o update mantém a versão do projeto. **Espere a aprovação:** ela é a
    autorização expressa do contrato §2 para os portões que o plano lista.
-6. **Aplicar:** `node <clone>/apply.mjs --target . --update <parâmetros> <módulos>`. Ele cria os
-   arquivos novos, sobrescreve os que só o boilerplate mudou e grava o manifest novo.
+6. **Aplicar.** Fora da faixa trivial, antes de tudo o `PLAN.md`, copiado do molde
+   (`.sdd/features/template/`): a issue em "Origem", o plano aprovado em "Execução" (cada arquivo e o
+   que acontece com ele), os portões em "Riscos" e, nos critérios de aceite, cada merge aprovado
+   pelo dev e o `pnpm verify` verde. Commite-o. Depois,
+   `node <clone>/apply.mjs --target . --update <parâmetros> <módulos>`. Ele cria os arquivos novos,
+   sobrescreve os que só o boilerplate mudou e grava o manifest novo.
 7. **Mesclar**, um arquivo por vez, cada um com a aprovação do dev:
    - **Sem conflito:** mostre `git diff --no-index <arquivo> <saída>/merged/<arquivo>`.
    - **Com conflito:** resolva os marcadores em `<saída>/merged/<arquivo>` (`project` é o projeto,
@@ -81,10 +97,14 @@ escrevem, e você também não.
    mudou, `pnpm install` atualiza o lockfile.
 9. **Conferir:** `pnpm install` e `pnpm verify` verdes. Falhou: resolva antes do PR, sem afrouxar
    portão (contrato §2).
-10. **Entregar.** Commits na branch, push e PR, que passa pelo CI e pelo `gate:human` como qualquer
-    mudança de portão. O corpo diz o commit do boilerplate de antes e de agora, os módulos
-    novos, cada arquivo mesclado ou deixado como estava e por quê, e o que saiu do boilerplate e o
-    dev decidiu. A pasta `<saída>` e o clone temporário podem ser apagados depois do merge.
+10. **Entregar.** Commits na branch e, fora da faixa trivial, o `RECORD.md` em commit próprio,
+    copiado do molde: o que mudou, a evidência de cada critério (os merges aprovados, o
+    `pnpm verify` do passo 9) e, em "Decisões e desvios", cada arquivo deixado como estava e por
+    quê. Sem hash de commit (contrato §4): os commits do boilerplate vão no PR. Depois, push e PR
+    com `Closes #<n>`, que passa pelo CI e pelo
+    `gate:human` como qualquer mudança de portão. O corpo diz o commit do boilerplate de antes e de
+    agora, os módulos novos, cada arquivo mesclado ou deixado como estava e por quê, e o que saiu do
+    boilerplate e o dev decidiu. A pasta `<saída>` e o clone temporário podem ser apagados depois do merge.
 
 ## Nunca
 

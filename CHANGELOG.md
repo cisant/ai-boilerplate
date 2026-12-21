@@ -192,6 +192,15 @@ version.
 - `market-check` sends a research front to a subagent only when it needs many searches (#159). Step
   3 opened one subagent per front, even for one settled in a few searches, and each subagent
   rebuilds the context and repeats searches. The interview still never runs in a subagent.
+- `/update` follows the contract like any other demand (#167). Step 1 of `update.md` asked only for
+  a new `chore/` branch, so the session had to find out alone that the contract also wants an
+  issue, its number in the branch, the `Refs: #<n>` footer the `code-style` `commit-msg` hook
+  requires, and the `.sdd/features/` artifacts of a demand that touches a gate. Now step 1 opens
+  the issue (or takes the one the dev names), creates `chore/<n>-update-boilerplate` and says which
+  artifacts the plan's band (contract §4) brings: `PLAN.md` and `RECORD.md` whenever it touches a
+  gate, `DESIGN.md` only on a trigger of its template, none for a text-only update. Step 6 writes
+  the `PLAN.md` from the approved plan before applying, step 10 the `RECORD.md` before the pull
+  request, each in a commit of its own, and the pull request closes the issue.
 - Fewer permission denials in `/next` (#154). The steps that needed a command outside the `allow`
   list now name one inside it: a multi-line PR, issue or comment body is written to `tmp/`, a new
   scratch folder ignored by Git, Prettier and `check:doc-refs`, and passed with `--body-file`;
