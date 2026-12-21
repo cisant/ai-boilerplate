@@ -26,10 +26,13 @@ import {
   USAGE,
 } from './update.constants.mjs';
 import {
+  followRenames,
   isInsideProject,
   matchesRecord,
   mergeAction,
+  parseRenames,
   parseUpdateArguments,
+  renamedPaths,
   searchUntil,
   splitRemoved,
 } from './update.rules.mjs';
@@ -123,18 +126,28 @@ const findBase = (settings) => {
   const into = join(out, TREES.base);
   if (manifest.commit !== undefined) {
     const hashes = renderCommit({ commit: manifest.commit, into, settings });
-    const found = Object.keys(hashes).length > 0;
-    const message = found ? MESSAGES.baseRecorded(manifest.commit) : MESSAGES.baseMissing(manifest.commit);
-    return { message, hashes };
+    if (Object.keys(hashes).length === 0) return { message: MESSAGES.baseMissing(manifest.commit), hashes };
+    return { commit: manifest.commit, message: MESSAGES.baseRecorded(manifest.commit), hashes };
   }
   const until = manifest.appliedAt === undefined ? [] : [`--before=${searchUntil(manifest.appliedAt)}`];
   const commits = git(['rev-list', ...until, 'HEAD']).stdout.split('\n').filter(Boolean);
   for (const commit of commits) {
     const hashes = renderCommit({ commit, into, settings });
-    if (matchesRecord({ recorded, rendered: hashes })) return { message: MESSAGES.baseFound(commit), hashes };
+    if (matchesRecord({ recorded, rendered: hashes })) return { commit, message: MESSAGES.baseFound(commit), hashes };
   }
   rmSync(into, { recursive: true, force: true });
   return { message: MESSAGES.baseNone, hashes: {} };
+};
+
+// Old project path → new, for each file git sees renamed in a commit since the base and still in the
+// boilerplate; none without a base. Commit by commit, as git log --follow does: one diff of the base
+// against HEAD would also pair a file removed with an unrelated one, added later, that looks alike
+const renamedSince = ({ commit, date }) => {
+  if (commit === undefined) return new Map();
+  const args = ['log', '-M', '--diff-filter=R', '--name-status', '-z', '--format=', '--reverse', `${commit}..HEAD`];
+  const log = git([...args, '--', 'core', 'modules']);
+  const renames = followRenames(parseRenames(log.stdout)).filter(({ to }) => existsSync(join(BOILERPLATE_ROOT, to)));
+  return renamedPaths({ renames, values: { DATE: date } });
 };
 
 // git merge-file of the project's file, the base and the template now, into merged/; true when clean
@@ -189,6 +202,7 @@ const plan = () => {
   const { removed, moved } = splitRemoved({
     removed: Object.keys(recorded).filter((path) => !(path in template) && existsSync(join(target, path))),
     moduleFiles: unchosenModuleFiles({ chosen: options.modules, date: options.date }),
+    renamed: renamedSince({ commit: base.commit, date: options.date }),
   });
 
   const report = [

@@ -9,10 +9,14 @@ import { after, before, describe, test } from 'node:test';
 import { FILE_STATES, MANIFEST_FILE } from './apply.constants.mjs';
 import { MERGE_ACTIONS } from './update.constants.mjs';
 import {
+  followRenames,
   isInsideProject,
   matchesRecord,
   mergeAction,
+  parseRenames,
   parseUpdateArguments,
+  projectPath,
+  renamedPaths,
   searchUntil,
   splitRemoved,
 } from './update.rules.mjs';
@@ -57,11 +61,78 @@ describe('update rules', () => {
 
   test('lists a file the template no longer renders under the unchosen module that brings it now', () => {
     const moduleFiles = { 'code-style': ['.githooks/commit-msg', 'scripts/check-coverage.mjs'], web: ['apps/web/x.ts'] };
-    assert.deepEqual(splitRemoved({ removed: ['.githooks/commit-msg', '.sdd/local/README.md'], moduleFiles }), {
+    const renamed = new Map();
+    assert.deepEqual(splitRemoved({ removed: ['.githooks/commit-msg', '.sdd/local/README.md'], moduleFiles, renamed }), {
       removed: ['.sdd/local/README.md'],
       moved: { 'code-style': ['.githooks/commit-msg'] },
     });
-    assert.deepEqual(splitRemoved({ removed: ['a'], moduleFiles: {} }), { removed: ['a'], moved: {} });
+    assert.deepEqual(splitRemoved({ removed: ['a'], moduleFiles: {}, renamed }), { removed: ['a'], moved: {} });
+  });
+
+  test('lists a renamed file under the module its new path is in, and shows the new path in either list', () => {
+    const moduleFiles = { 'code-style': ['packages/style-lint/selectors.mjs'] };
+    const renamed = new Map([
+      ['packages/eslint-config/selectors.mjs', 'packages/style-lint/selectors.mjs'],
+      ['docs/old.md', 'docs/new.md'],
+    ]);
+    assert.deepEqual(
+      splitRemoved({ removed: ['packages/eslint-config/selectors.mjs', 'docs/old.md', 'gone.md'], moduleFiles, renamed }),
+      {
+        removed: ['docs/old.md → docs/new.md', 'gone.md'],
+        moved: { 'code-style': ['packages/eslint-config/selectors.mjs → packages/style-lint/selectors.mjs'] },
+      },
+    );
+  });
+
+  test('reads the renames git lists, as paths in the project', () => {
+    // Two commits, the second starting after the empty --format= line
+    const output = [
+      'R100',
+      'core/packages/eslint-config/selectors.mjs',
+      'modules/code-style/files/packages/style-lint/selectors.mjs',
+      'R087',
+      'core/gitignore',
+      'core/.sdd/ADR-{{DATE}}.md',
+      '',
+      '\nR100',
+      'core/.githooks/commit-msg',
+      'modules/code-style/files/.githooks/commit-msg',
+      'R100',
+      'apply.mjs',
+      'core/scripts/apply.mjs',
+      '',
+    ].join('\0');
+    const renames = parseRenames(output);
+    assert.equal(renames.length, 4);
+    assert.deepEqual(renames[0], {
+      from: 'core/packages/eslint-config/selectors.mjs',
+      to: 'modules/code-style/files/packages/style-lint/selectors.mjs',
+    });
+    assert.deepEqual(renames[2], { from: 'core/.githooks/commit-msg', to: 'modules/code-style/files/.githooks/commit-msg' });
+    assert.equal(projectPath({ sourcePath: 'modules/web/files/packages/web-lint/index.mjs', values: {} }), 'packages/web-lint/index.mjs');
+    assert.equal(projectPath({ sourcePath: 'update.mjs', values: {} }), null);
+    assert.deepEqual(
+      renamedPaths({ renames, values: { DATE: '2026-12-13' } }),
+      new Map([
+        ['packages/eslint-config/selectors.mjs', 'packages/style-lint/selectors.mjs'],
+        ['.gitignore', '.sdd/ADR-2026-12-13.md'],
+      ]),
+      'the same path in the project, and a file the installer does not write, need no entry',
+    );
+    assert.deepEqual(parseRenames(''), []);
+  });
+
+  test('joins the renames of one commit after another into one per file', () => {
+    const renames = [
+      { from: 'core/a.mjs', to: 'core/b.mjs' },
+      { from: 'core/x.md', to: 'core/y.md' },
+      { from: 'core/b.mjs', to: 'modules/m/files/c.mjs' },
+    ];
+    assert.deepEqual(followRenames(renames), [
+      { from: 'core/a.mjs', to: 'modules/m/files/c.mjs' },
+      { from: 'core/x.md', to: 'core/y.md' },
+    ]);
+    assert.deepEqual(followRenames([]), []);
   });
 
   test('accepts only paths inside the project', () => {
@@ -105,6 +176,11 @@ describe('update.mjs', () => {
     rmSync(join(root, 'core', '.sdd', 'local', 'README.md'));
     // .githooks/pre-push: the boilerplate moves it to a module the project does not have
     renameSync(join(root, 'core', '.githooks', 'pre-push'), join(root, 'modules', 'code-style', 'files', '.githooks', 'pre-push'));
+    // restricted-apis.mjs: the boilerplate moves it to that module under another path
+    renameSync(
+      join(root, 'core', 'packages', 'eslint-config', 'restricted-apis.mjs'),
+      join(root, 'modules', 'code-style', 'files', 'packages', 'style-lint', 'restricted-apis.mjs'),
+    );
     // .sdd/README.md: both edit apart, and the manifest has no hash for it, as for a file the
     // project had before applying
     replaceIn(join(target, '.sdd', 'README.md'), /^# .*$/m, '# Como trabalhamos');
@@ -131,7 +207,11 @@ describe('update.mjs', () => {
     assert.match(result.stdout, /Merged without conflicts[^\n]*\n {2}AGENTS\.md\n/);
     assert.match(result.stdout, /Merged with conflicts[^\n]*\n {2}SECURITY\.md\n/);
     assert.match(result.stdout, /Changed only in the project[^\n]*\n(?: {2}[^\n]+\n)* {2}\.editorconfig\n/);
-    assert.match(result.stdout, /Now only in the module code-style[^\n]*\n {2}\.githooks\/pre-push\n(?! )/);
+    const movedSection = /Now only in the module code-style[^\n]*\n((?: {2}[^\n]+\n)+)/.exec(result.stdout)?.[1] ?? '';
+    assert.deepEqual(movedSection.trimEnd().split('\n').map((line) => line.trim()).sort(), [
+      '.githooks/pre-push',
+      'packages/eslint-config/restricted-apis.mjs → packages/style-lint/restricted-apis.mjs',
+    ]);
     assert.match(result.stdout, /No longer in the boilerplate[^\n]*\n {2}\.sdd\/local\/README\.md\n(?! )/);
     const merged = readFileSync(join(out, 'merged', 'AGENTS.md'), 'utf8');
     assert.match(merged, /^# AGENTS\.md do projeto\n/);
@@ -142,6 +222,11 @@ describe('update.mjs', () => {
     const withModule = plan(['--modules', 'code-style']);
     assert.equal(withModule.status, 0, withModule.stderr);
     assert.doesNotMatch(withModule.stdout, /Now only in the module|\.githooks\/pre-push/, 'the chosen module renders it');
+    assert.match(
+      withModule.stdout,
+      /No longer in the boilerplate[^\n]*\n(?: {2}[^\n]+\n)* {2}packages\/eslint-config\/restricted-apis\.mjs → packages\/style-lint\/restricted-apis\.mjs\n/,
+      'the chosen module renders the new path, and the old one is left to the dev',
+    );
   });
 
   test('accepts an approved merge, recording it as up to date, and refuses one with conflicts left', () => {
@@ -183,6 +268,11 @@ describe('update.mjs', () => {
     assert.match(none.stdout, /^Base: none\./);
     assert.match(none.stdout, /No base to merge[^\n]*\n(?: {2}[^\n]+\n)* {2}AGENTS\.md\n/);
     assert.match(none.stdout, /No base to merge[^\n]*\n(?: {2}[^\n]+\n)* {2}\.sdd\/README\.md\n/);
+    assert.match(
+      none.stdout,
+      /No longer in the boilerplate[^\n]*\n(?: {2}[^\n]+\n)* {2}packages\/eslint-config\/restricted-apis\.mjs\n/,
+      'without a base there is no rename to follow',
+    );
     writeManifest({ commit, parameters, ...legacy });
   });
 

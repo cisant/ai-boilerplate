@@ -62,9 +62,12 @@ escrevem, e você também não.
    ```
 
    Cada seção `Now only in the module <módulo>` lista os arquivos do projeto que hoje só vêm por
-   esse módulo. Ao oferecer o módulo, mostre-os ("o `code-style` traz o `commit-msg` que o projeto
-   já usa"): sem ele, o projeto fica com esses arquivos como estão, e o boilerplate deixa de
-   atualizá-los. Ofereça com a ferramenta interativa de perguntas (escolha múltipla). Nenhum entra
+   esse módulo. O que mudou de caminho vem como `<caminho no projeto> → <caminho no módulo>` (o
+   `selectors.mjs` do `eslint-config` foi para o `style-lint` do `code-style`). Ao oferecer o
+   módulo, mostre-os ("o `code-style` traz o `commit-msg` e, em `packages/style-lint/`, o
+   `selectors.mjs` que o projeto já usa"): sem ele, o projeto fica com esses arquivos como estão, e
+   o boilerplate deixa de atualizá-los. Com ele, o arquivo de caminho novo chega no caminho novo, e
+   o antigo passa para os que saíram do boilerplate (passo 5). Ofereça com a ferramenta interativa de perguntas (escolha múltipla). Nenhum entra
    sem o dev escolher. `<módulos>` é `--modules <escolhidos>`, ou nada; os que o manifest já tem
    entram sozinhos.
 5. **Planejar**, numa pasta `<saída>` fora do projeto, **antes** de aplicar (o apply grava o commit
@@ -87,7 +90,8 @@ escrevem, e você também não.
    Mostre ao dev o plano numa lista: os arquivos criados, os sobrescritos (só o boilerplate mudou),
    os mesclados sem conflito e com conflito, os mesclados numa base presumida (passo 7), os sem
    base (`Base: none`, ou um arquivo que a base não tem), os que só o projeto mudou (ficam como estão), os que passaram para um módulo que o dev não
-   escolheu no passo 4 e os que saíram do boilerplate (nesses dois, o dev decide se apaga). Destaque os **portões** (os caminhos de `.github/CODEOWNERS`): num arquivo de portão que
+   escolheu no passo 4 e os que saíram do boilerplate (nesses dois, o dev decide se apaga; com
+   `→`, o arquivo mudou de caminho, e o novo diz onde ele está agora). Destaque os **portões** (os caminhos de `.github/CODEOWNERS`): num arquivo de portão que
    só o projeto mudou, ou no lado do projeto de um merge, diga o que o projeto afrouxou em relação ao
    boilerplate, porque o update mantém a versão do projeto.
 
