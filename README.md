@@ -70,7 +70,8 @@ lint, commit message hook, coverage floor in every package) is the `code-style` 
 | `--scope <scope>` | the name | npm scope of the internal packages (`@scope/eslint-config`) |
 | `--date YYYY-MM-DD` | today | Date of the adoption ADRs (`{{DATE}}`) |
 | `--modules a,b` | none | Optional packs from `modules/` |
-| `--update` | | Update a project already applied: reuse the parameters and modules of `.boilerplate.json` and also overwrite what only the template changed ([Updating](#updating)) |
+| `--declined a,b` | none | Modules offered and not chosen, recorded in `.boilerplate.json` so `/update` offers them again marked as declined; `""` clears the list |
+| `--update` | | Update a project already applied: reuse the parameters, modules and declined modules of `.boilerplate.json` and also overwrite what only the template changed ([Updating](#updating)) |
 | `--dry-run` | | Show what would be copied, write nothing |
 
 **Existing repository?** Run the same command with `--target` pointing at it. The installer never
@@ -185,8 +186,8 @@ off on purpose:
 ## Updating
 
 `.boilerplate.json` records the version you applied, the boilerplate commit (when applied from a
-clean clone), the parameters (`--owner`, `--name`, `--scope`, `--date`), the modules and a hash of
-each file as it was applied. To update, run **`/update`** in Claude Code, inside the project, with a
+clean clone), the parameters (`--owner`, `--name`, `--scope`, `--date`), the modules, the modules
+you declined (`--declined`) and a hash of each file as it was applied. To update, run **`/update`** in Claude Code, inside the project, with a
 clone of the boilerplate ([`core/.claude/commands/update.md`](core/.claude/commands/update.md)). It
 groups each file:
 

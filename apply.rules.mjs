@@ -27,8 +27,10 @@ import {
   REMOVED_LICENSE_FIELD,
 } from './apply.constants.mjs';
 
-const APPLY_OPTIONS_WITH_VALUE = ['--target', '--owner', '--name', '--scope', '--date', '--modules'];
+const APPLY_OPTIONS_WITH_VALUE = ['--target', '--owner', '--name', '--scope', '--date', '--modules', '--declined'];
 const APPLY_FLAGS = ['--dry-run', '--update'];
+// Options whose value is a comma-separated list of modules
+const LIST_OPTIONS = ['--modules', '--declined'];
 
 // --dry-run → dryRun
 const optionKey = (option) => option.slice(2).replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
@@ -52,8 +54,8 @@ export function parseOptions({ argv, withValue, flags }) {
     if (!withValue.includes(option)) return { error: MESSAGES.unknownOption(option) };
     const value = argv[index + 1] ?? '';
     index += 1;
-    if (option === '--modules') {
-      options.modules = value
+    if (LIST_OPTIONS.includes(option)) {
+      options[optionKey(option)] = value
         .split(',')
         .map((name) => name.trim())
         .filter(Boolean);
@@ -77,8 +79,9 @@ export function parseArguments(argv) {
  * The options of an update: the parameters and modules the manifest recorded, each parameter given
  * on the command line winning, and the given modules added to the recorded ones. A manifest from
  * before the parameters were recorded needs them given; {{DATE}} then falls back to the day it was
- * applied. `manifest` is null when the target has none.
- * @param {{ options: Record<string, unknown> & { modules: string[] }, manifest: { parameters?: Record<string, unknown>, modules?: string[], appliedAt?: string } | null }} input
+ * applied. The declined modules given replace the recorded ones, which carry over otherwise.
+ * `manifest` is null when the target has none.
+ * @param {{ options: Record<string, unknown> & { modules: string[], declined?: string[] }, manifest: { parameters?: Record<string, unknown>, modules?: string[], declinedModules?: string[], appliedAt?: string } | null }} input
  */
 export function updateOptions({ options, manifest }) {
   if (manifest === null) return { error: MESSAGES.missingManifest(MANIFEST_FILE) };
@@ -86,11 +89,13 @@ export function updateOptions({ options, manifest }) {
   const parameters = Object.fromEntries(PARAMETERS.map((name) => [name, options[name] ?? recorded[name]]));
   const missing = PARAMETERS.filter((name) => parameters[name] === undefined);
   if (missing.length > 0) return { error: MESSAGES.missingParameters(missing) };
+  const declined = options.declined ?? manifest.declinedModules;
   return {
     ...options,
     ...parameters,
     date: options.date ?? recorded.date ?? manifest.appliedAt,
     modules: [...new Set([...(manifest.modules ?? []), ...options.modules])],
+    ...(declined !== undefined && { declined }),
   };
 }
 
@@ -109,9 +114,12 @@ export function resolveSettings({ options, targetName, availableModules, today }
   if (owner !== null && !GITHUB_OWNER.test(owner)) return { error: MESSAGES.invalidOwner(owner) };
   const date = String(options.date ?? today);
   if (!DATE.test(date)) return { error: MESSAGES.invalidDate(date) };
-  const unknown = options.modules.find((module) => !availableModules.includes(module));
+  const declinedGiven = options.declined ?? [];
+  const unknown = [...options.modules, ...declinedGiven].find((module) => !availableModules.includes(module));
   if (unknown) return { error: MESSAGES.unknownModule(unknown, availableModules) };
-  return { name, scope, owner, date, modules: options.modules, dryRun: options.dryRun };
+  // A module applied is no longer declined
+  const declined = [...new Set(declinedGiven)].filter((module) => !options.modules.includes(module)).sort();
+  return { name, scope, owner, date, modules: options.modules, declined, dryRun: options.dryRun };
 }
 
 /**

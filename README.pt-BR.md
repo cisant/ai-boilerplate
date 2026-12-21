@@ -74,7 +74,8 @@ módulo `code-style`, e o `/bootstrap inicial` pergunta "nosso padrão ou o seu"
 | `--scope <escopo>` | o nome | Escopo npm dos pacotes internos (`@escopo/eslint-config`) |
 | `--date AAAA-MM-DD` | hoje | Data dos ADRs de adoção (`{{DATE}}`) |
 | `--modules a,b` | nenhum | Pacotes opcionais de `modules/` |
-| `--update` | | Atualiza um projeto já aplicado: reusa os parâmetros e os módulos do `.boilerplate.json` e também sobrescreve o que só o template mudou ([Atualizando](#atualizando)) |
+| `--declined a,b` | nenhum | Módulos oferecidos e não escolhidos, gravados no `.boilerplate.json` para o `/update` oferecê-los de novo marcados como recusados; `""` limpa a lista |
+| `--update` | | Atualiza um projeto já aplicado: reusa os parâmetros, os módulos e os módulos recusados do `.boilerplate.json` e também sobrescreve o que só o template mudou ([Atualizando](#atualizando)) |
 | `--dry-run` | | Mostra o que seria copiado, sem escrever nada |
 
 **Repositório que já existe?** Rode o mesmo comando com `--target` apontando para ele. O instalador
@@ -187,8 +188,8 @@ peça de novo. Duas peças já vêm desligadas de propósito:
 ## Atualizando
 
 O `.boilerplate.json` registra a versão aplicada, o commit do boilerplate (quando aplicado de um
-clone sem mudanças), os parâmetros (`--owner`, `--name`, `--scope`, `--date`), os módulos e um hash
-de cada arquivo como foi aplicado. Para atualizar, rode **`/update`** no Claude Code, dentro do
+clone sem mudanças), os parâmetros (`--owner`, `--name`, `--scope`, `--date`), os módulos, os módulos
+recusados (`--declined`) e um hash de cada arquivo como foi aplicado. Para atualizar, rode **`/update`** no Claude Code, dentro do
 projeto, com um clone do boilerplate
 ([`core/.claude/commands/update.md`](core/.claude/commands/update.md)). Ele agrupa cada arquivo:
 
