@@ -173,6 +173,11 @@ version.
 
 ### Changed
 
+- The `web` module README checks the `@next/next` fix with
+  `pnpm exec eslint --no-ignore apps/<app>/<file>` (#188). The command it gave,
+  `pnpm exec eslint apps/<app>`, does not load the config while the app sits in the `ignores`,
+  which is where a project that got around the error put it: it only says the files are ignored,
+  so nothing was checked. The README now also says to take the app out of the `ignores` once fixed.
 - The `web` module README states the rule behind its `@next/next` helper, which holds in any
   format: no block that matches the files of a Next app registers `@next/next` (#187). The helper
   of #173 assumed `config.push(...nextVitals.map(...))`; a project that joins the plugins, rules and
