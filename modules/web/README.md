@@ -67,3 +67,20 @@ that use it.
 
 The `dev` command and the local environment are the project's: the `/bootstrap` fills them into
 `MAP.md` from the app's own `package.json`.
+
+So is the order of a Next app's `typecheck` and `build`. The core's `turbo.json` runs the two side
+by side, and `pnpm verify` runs both. A `typecheck` that starts with `next typegen` writes
+`.next/types/`, which `next build` deletes when it starts, so now and then `tsc` fails with
+`ENOENT` on `.next/types/routes.d.ts` while it passes alone. Order them in the app's own
+`turbo.json`, which leaves every other app and package as the core has them:
+
+```json
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": { "dependsOn": ["^build", "typecheck"] }
+  }
+}
+```
+
+The build then waits for the typecheck, in `pnpm verify` and in the CI `build` job alike.
