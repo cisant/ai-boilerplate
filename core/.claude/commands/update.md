@@ -38,7 +38,10 @@ escrevem, e você também não.
    é a base da próxima atualização. Com `commit` no manifest, mostre ao dev o que mudou desde a
    aplicação: `git -C <clone> log --oneline <commit>..HEAD`. Sem ele, diga só que o plano do passo 5
    acha a base pelos hashes do manifest, e mostre o log depois dele: uma busca pela data da
-   aplicação traz dezenas de commits antes de se saber qual é a base.
+   aplicação traz dezenas de commits antes de se saber qual é a base. Fora do projeto, o hook
+   `guard.mjs` barra `ls` e `rg`: o que o clone tem você vê com
+   `git -C <clone> ls-tree -r --name-only HEAD <pasta>` e busca com `git -C <clone> grep <padrão>`,
+   e um arquivo dele você abre com a ferramenta de leitura.
 3. **Os parâmetros.** Com `parameters` no manifest, os scripts os reusam e você não passa nenhum. Sem
    eles (projeto aplicado antes de o manifest gravá-los), deduza e **confirme com o dev** antes de
    seguir, porque valores errados fariam todo arquivo parecer mudado:
@@ -49,10 +52,10 @@ escrevem, e você também não.
 
    Daqui em diante, `<parâmetros>` são esses valores, ou nada quando o manifest os tem.
 4. **Os módulos novos.** Liste os módulos do clone (`git -C <clone> ls-tree --name-only HEAD
-   modules/`, já que o `ls` só lê dentro do projeto) que não estão em `modules` do manifest, cada um
-   com uma linha do `README.md` dele. Um arquivo que o projeto já usa pode ter saído do core para um
-   desses módulos (o `commit-msg` foi para o `code-style`): para ver quais, rode o plano sem
-   módulos novos, numa pasta `<saída>` fora do projeto (a que `mktemp -d` cria), a mesma do passo 5:
+   modules/`) que não estão em `modules` do manifest, cada um com uma linha do `README.md` dele. Um
+   arquivo que o projeto já usa pode ter saído do core para um desses módulos (o `commit-msg` foi
+   para o `code-style`): para ver quais, rode o plano sem módulos novos, numa pasta `<saída>` fora
+   do projeto (a que `mktemp -d` cria), a mesma do passo 5:
 
    ```
    node <clone>/update.mjs plan --target . --out <saída> <parâmetros>
@@ -75,6 +78,11 @@ escrevem, e você também não.
    `<base>` é o commit da linha `Base:` do plano. Sem `commit` no manifest, mostre agora o que mudou
    desde a aplicação, que o passo 2 deixou para cá: `git -C <clone> log --oneline <base>..HEAD` ou,
    com `Base: none`, o `CHANGELOG.md` do clone desde o `appliedAt`.
+
+   A `<saída>` também fica fora do projeto, onde o `ls` não lê, e não precisa ser listada: o
+   relatório do `plan` diz cada arquivo mesclado, e `merged/`, `base/` e `template/` repetem o
+   caminho que o arquivo tem no projeto (`<saída>/template/<arquivo>`). Abra-os com a ferramenta de
+   leitura, e compare com `git diff --no-index`.
 
    Mostre ao dev o plano numa lista: os arquivos criados, os sobrescritos (só o boilerplate mudou),
    os mesclados sem conflito e com conflito, os mesclados numa base presumida (passo 7), os sem

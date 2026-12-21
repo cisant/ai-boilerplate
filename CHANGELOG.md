@@ -232,6 +232,13 @@ version.
   `git -C <clone> log --oneline <base>..HEAD` with the commit of the plan's `Base:` line, or the
   `CHANGELOG.md` since `appliedAt` when there is none. With `commit` in the manifest, step 2 is as
   it was.
+- `/update` says how to see the clone and the output folder without `ls` (#171). Both sit outside
+  the project, where the `guard.mjs` hook refuses `ls` and `rg`, and in a real run the session had
+  to find another way. Step 2 now lists the clone with `git -C <clone> ls-tree -r --name-only HEAD`
+  and searches it with `git -C <clone> grep`; step 5 says the `plan` report names every merged
+  file and that `merged/`, `base/` and `template/` repeat the path the file has in the project. The
+  hook is unchanged: it cannot tell the random `mktemp -d` folder apart, and allowing the temporary
+  folder in general would widen what an unattended `/next` reads.
 - Fewer permission denials in `/next` (#154). The steps that needed a command outside the `allow`
   list now name one inside it: a multi-line PR, issue or comment body is written to `tmp/`, a new
   scratch folder ignored by Git, Prettier and `check:doc-refs`, and passed with `--body-file`;
