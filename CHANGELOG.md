@@ -469,6 +469,13 @@ version.
 
 ### Fixed
 
+- `.boilerplate.json` keeps its `files` sorted by path (#186). `apply.mjs` wrote them in the order
+  it listed the template, and `update.mjs accept` added a file it recorded for the first time at
+  the end, so the next `apply.mjs --update` moved that line back: on the second real `/update` of
+  an adopter, 12 lines of diff with no hash changed. Both now write the manifest through one
+  helper, `manifestText` in `apply.rules.mjs`, which sorts the paths by code unit, the same on
+  every machine. A project's first update after this sorts its manifest once; from then on, an
+  update that changes no file changes no line of it but `commit` and the dates.
 - `apply.mjs --update` no longer lists module lines to add by hand (#166). On the first real
   `/update` the list repeated what the merge brings (`MAP.md`, `eslint.config.mjs`, `ci.yml`) and
   asked for `llm` rows the project already had in `NON-FUNCTIONAL-REQUIREMENTS.md`. On an update a

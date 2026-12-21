@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 
 import { FILE_STATES, MANIFEST_FILE } from './apply.constants.mjs';
+import { manifestText } from './apply.rules.mjs';
 import { MERGE_ACTIONS } from './update.constants.mjs';
 import {
   followRenames,
@@ -293,5 +294,7 @@ describe('update.mjs', () => {
     assert.equal(accepted.status, 0, accepted.stderr);
     assert.equal(readFileSync(join(target, '.sdd', 'README.md'), 'utf8'), merged);
     assert.equal(readManifest().files['.sdd/README.md'], sha256(readFileSync(join(out, 'template', '.sdd', 'README.md'))));
+    const text = readFileSync(join(target, MANIFEST_FILE), 'utf8');
+    assert.equal(text, manifestText(JSON.parse(text)), 'the hash the manifest lacked goes in its place, as apply.mjs writes it');
   });
 });
