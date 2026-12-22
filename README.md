@@ -53,8 +53,11 @@ This installs what is on `main` today. Or clone the repository and run
 Then, in Claude Code, run `/bootstrap inicial`: it lists leftover placeholders, proposes the GitHub
 labels and turns on branch protection where your plan allows it. Next, `/brainstorm` takes your
 idea to a filled `.sdd/PROJECT-BRIEF.md` and the first milestone's issues as `status:draft`, so you
-don't fill the brief by hand. You review the issues and swap `status:draft` for `status:ready` on
-the ones you approve; `/next` takes it from there. Order: `/bootstrap` → `/brainstorm` → `/next`.
+don't fill the brief by hand. It also asks which stack you want (framework, database, ORM), records
+your answer in an ADR and says which modules the product calls for. With no app yet, the first issue
+is the base one (the app, the local database), which you run with the agent in an open session, not
+through `/next`. You review the other issues and swap `status:draft` for `status:ready` on the ones
+you approve; `/next` takes it from there. Order: `/bootstrap` → `/brainstorm` → base issue → `/next`.
 With the `market-check` module, run `/market-check` before approving the issues to check the idea
 against the market. The core lints only correctness and security; the kit's style standard (style
 lint, commit message hook, coverage floor in every package) is the `code-style` module, and

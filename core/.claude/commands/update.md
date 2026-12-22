@@ -163,6 +163,9 @@ escrevem, e você também não.
     `gate:human` como qualquer mudança de portão. O corpo diz o commit do boilerplate de antes e de
     agora, os módulos novos, cada arquivo mesclado ou deixado como estava e por quê, e o que saiu do
     boilerplate e o dev decidiu. A pasta `<saída>` e o clone temporário podem ser apagados depois do merge.
+    Se o projeto não tem app nem ADR de stack (`.sdd/DECISIONS/ADR-*-stack.md`), diga que o próximo
+    passo, depois do merge, é o [`/brainstorm`](brainstorm.md): com brief e issues prontos, ele
+    decide só a stack e a issue de base.
 
 ## Nunca
 

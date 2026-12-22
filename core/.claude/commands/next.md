@@ -54,6 +54,12 @@ escrita num arquivo de `tmp/`, a pasta de trabalho que o Git ignora, e passe com
    - Sem argumento: `gh issue list --label status:ready --state open --json number,title,assignees,labels,milestone`.
    - Escolha a disponível da **menor milestone aberta** (confira os bloqueios com
      `gh issue view <n>`). Nenhuma disponível: diga isso e termine com `NEXT: STOP`.
+   - **Confira a base**, no corpo que `gh issue view <n>` mostrou: a issue precisa de um app ou de
+     um banco que o repositório não tem (`apps/*`, ou onde o `MAP.md` diz)? Só siga se é ela que
+     pede para criá-lo e há ADR de stack (`.sdd/DECISIONS/ADR-*-stack.md`). Senão, pule a issue sem
+     mexer nela e escolha a próxima. No fim, diga o que falta: sem o ADR, a stack, que o dev decide
+     no [`/brainstorm`](brainstorm.md); com ele, a issue de base. Issue que não precisa de app nem
+     de banco (script, documentação, ferramental) não passa por aqui.
    - **Confira a aprovação** (contrato §3.2, "Limites"):
      `node .claude/scripts/next-check.mjs approval <n>`. Ele lê os aprovadores do brief sozinho e
      confere que o último `status:ready` veio de um deles e que o texto não mudou depois. Recusou:

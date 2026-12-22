@@ -38,7 +38,7 @@ segurança, não documentar tudo.
    confere a base, o que o instalador rodado de novo à mão não faz.
    Para o próprio, um ADR em `DECISIONS/` diz qual é e onde ele é conferido. O produto (o que é,
    para quem, fluxo principal) **não** é pergunta daqui: é do [`/brainstorm`](brainstorm.md), que
-   roda depois deste comando. Seções de
+   roda depois deste comando, e também pergunta a stack do app e do banco. Seções de
    produto vazias no brief vão ao relatório como "preencher com o `/brainstorm`", não como lacuna.
    - **Como perguntar:** com a ferramenta interativa de perguntas (no Claude Code, a de múltipla
      escolha, que sempre oferece "Outro"). Sem ela, uma mensagem com as perguntas numeradas.
