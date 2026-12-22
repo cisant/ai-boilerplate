@@ -152,7 +152,8 @@ Quando:
 - a execução precisar sair do que a issue pede;
 - a mesma falha do código ou dos testes da issue persistir depois de 3 tentativas;
 - o orçamento da issue estourar;
-- for preciso qualquer ação de alto risco do contrato §2.
+- for preciso uma ação de alto risco que o contrato §2 não autoriza no modo autônomo. As duas que
+  ele autoriza com `gate:human` seguem até o PR (passo 12).
 
 Então:
 

@@ -65,7 +65,8 @@ Valem nos dois modos (§3).
 - **Produção só com autorização expressa do dev naquele turno** (tabela abaixo). Sem ela, diga onde
   está o comando e deixe o dev rodar. Ler é permitido. No modo autônomo ninguém está no turno para
   autorizar: ali o agente não altera produção.
-- Ações de alto risco, sempre com autorização expressa do dev naquele turno:
+- Ações de alto risco, só com autorização expressa do dev naquele turno (no modo autônomo, a regra
+  está depois da tabela):
 
   | Ação | Por quê |
   |---|---|
@@ -77,6 +78,11 @@ Valem nos dois modos (§3).
   | Migração destrutiva ou operação de dados em ambiente compartilhado | Perda de dados |
   | Publicar comentário ou review em PR **de outra demanda** | Ação externa |
 
+  No modo autônomo não há dev no turno. Ali, numa issue com `gate:human`, o `status:ready` de um
+  aprovador autoriza duas ações da tabela, só para preparar o PR e só no que a issue pede:
+  dependência nova e mudança em `.github/workflows/`, `.claude/`, `.githooks/` ou neste contrato. O
+  merge é do dev. As outras ações, e essas duas sem o `gate:human` ou sem a issue pedir, bloqueiam a
+  issue (`next.md`, "Parar").
 - Preferência local (`.sdd/local/`) **vence onde este repositório deixa a escolha em aberto**:
   prefixo de branch, nível de explicação, ordem de um relatório. Não sobrescreve requisito deste
   arquivo. Num conflito, siga este arquivo e diga o porquê em uma linha.
