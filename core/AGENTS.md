@@ -80,7 +80,8 @@ Classifique primeiro:
   release, e os dos módulos) entram **por gatilho**, pela tabela de
   [`.sdd/knowledge/README.md`](.sdd/knowledge/README.md).
 - **Antes de dizer que terminou:** `pnpm verify` verde e o diff atendendo os dois arquivos acima e
-  os contextos acionados (os checklists deles são referência).
+  os contextos acionados (os checklists deles são referência). `verify` verde não é CI verde: o
+  que só o CI roda está no contrato §6.
 - **`eslint-disable` não funciona** (`noInlineConfig`): se uma regra atrapalha um caso legítimo,
   mude a regra e a seção do `code.md` juntas, no mesmo PR, ou pergunte.
 

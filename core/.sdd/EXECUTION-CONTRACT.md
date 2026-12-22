@@ -250,7 +250,7 @@ Dívida que sobrevive à entrega vai para `MAP.md` → "Dívidas conhecidas".
 
 | Comando | Quando | O que faz |
 |---|---|---|
-| `pnpm verify` | **toda** entrega | o que o CI roda, menos `pnpm audit`: lint, formatação, typecheck, testes com os `thresholds` de cobertura de cada pacote (`code.md` §9), os testes `test:e2e` que um módulo traga, testes do ferramental (com o módulo `code-style`, também o piso de cobertura declarado em cada pacote), links da documentação, Unicode oculto, licenças e build. Um teste do ferramental confere que nada do `ci.yml` fica de fora |
+| `pnpm verify` | **toda** entrega | os scripts do projeto que o CI roda: lint, formatação, typecheck, testes com os `thresholds` de cobertura de cada pacote (`code.md` §9), os testes `test:e2e` que um módulo traga, testes do ferramental (com o módulo `code-style`, também o piso de cobertura declarado em cada pacote), links da documentação, Unicode oculto, licenças e build. Um teste do ferramental confere que nenhum desses scripts do `ci.yml` fica de fora. Só o CI roda `pnpm audit`, `pnpm sbom`, Semgrep, gitleaks e, quando há imagens, trivy: `verify` verde não garante `ci-ok` verde |
 | Validação real (`VALIDATION.md`) | a demanda muda tela, rota ou fluxo | Sobe o sistema (`pnpm dev`) e segue o roteiro escrito antes do código, registrando o que foi visto de fato e o print de cada caso de interface. Sem navegador, ou sem como subir o sistema, o caso vai para "Fora da validação" com o motivo, e o PR espera o dev |
 
 Os módulos aplicados acrescentam linhas a esta tabela (e2e, Lighthouse). Rode com o Node do
