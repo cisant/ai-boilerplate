@@ -110,7 +110,9 @@ describe('pnpm verify and the CI', () => {
     assert.ok(ciScripts.includes('test:coverage'), `parsed: ${ciScripts.join(', ')}`);
   });
 
-  // A green verify must mean a green ci-ok: every check the CI runs is in verify too
+  // Every project script the CI runs with `run: pnpm <script>` is in verify too. The CI_ONLY
+  // commands and the jobs that are not project scripts (Semgrep, gitleaks, trivy) are outside what
+  // this checks, so a green verify does not mean a green ci-ok
   for (const script of new Set(ciScripts)) {
     test(`verify runs what the CI runs with pnpm ${script}`, () => {
       const command = scripts[script] ?? '';

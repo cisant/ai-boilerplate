@@ -41,7 +41,8 @@ muda estas regras.
    todo consumidor de cada símbolo alterado. Rotule cada achado: `blocking`, `major` ou `minor`.
 6. **Portão de qualidade:** `gh pr checks <n>`; check com falha → `gh run view <run-id> --log-failed`
    e nomeie o check e o erro real. Check rodando: diga isso e não aprove supondo que vai passar. Sem
-   PR ou sem CI: rode `pnpm verify` na worktree e diga isso.
+   PR ou sem CI: rode `pnpm verify` na worktree e diga isso, com o que ficou sem conferir (o que
+   só o CI roda, contrato §6).
 7. **Corrija de forma conservadora**, só se o dev pedir e só fora do CI: só nas linhas alteradas, com
    a menor mudança possível. Antes de commitar, rode lint, typecheck e o teste da linha mudada na
    worktree.
