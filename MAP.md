@@ -17,7 +17,7 @@ applied project. **Planned** is the roadmap.
 | `VALIDATION.md`, `eval/next/`, `scripts/next-eval.mjs` | Measures `/next` before and after a harness change: the fixed issue set, the run in a throwaway repository, the metrics table. Baseline not recorded yet | Implemented |
 | `.githooks/pre-commit` | Private terms, then `core/scripts/check-unicode.mjs` over the whole repository (also a step of the `test` job) | Implemented |
 | `.github/renovate.json` | Updates this repository and the pins `core/` and `modules/` ship, the actions of the modules' CI jobs in `modules/*/ci/` included (7-day release age, no automerge) | Implemented |
-| `.github/workflows/ci.yml` | `test` (the installer, the scripts and the hooks and scripts of `core/` and `code-style`), `smoke` (core alone, with each installable module and with `web,playwright`), `semgrep rules` (`semgrep --test` of `core/.semgrep/` against `scripts/fixtures/semgrep/code.ts`, which no project gets), `gitleaks`, aggregated in `ci-ok` | Implemented |
+| `.github/workflows/ci.yml` | `test` (the installer, the scripts and the hooks and scripts of `core/` and `code-style`), `smoke` (core alone, with each installable module, `seo` on top of `web`, which it needs, and with `web,playwright`), `semgrep rules` (`semgrep --test` of `core/.semgrep/` against `scripts/fixtures/semgrep/code.ts`, which no project gets), `gitleaks`, aggregated in `ci-ok` | Implemented |
 
 ## Repository settings
 
@@ -50,8 +50,9 @@ Dependabot alerts and security updates. Releases are tags (`v<version>`), never 
 ## Modules
 
 See [`modules/README.md`](modules/README.md). `llm`, `web`, `market-check`, `playwright`,
-`code-style` and `database` are installable and the smoke job applies each on top of the core (`playwright` also
-with `web`); `code-style` ships the kit's style standard the core no longer imposes:
+`code-style`, `database` and `seo` are installable and the smoke job applies each on top of the core
+(`playwright` also with `web`, `seo` only with it, since it needs `web`); `code-style` ships the
+kit's style standard the core no longer imposes:
 `packages/style-lint`, the `commit-msg` hook and the coverage floor check, run by `pnpm test:tooling`;
 `web` ships its accessibility, design system and web security contexts (any framework, with a
 Next.js section) and `packages/web-lint`, the lint of the apps under `apps/` (`jsx-a11y-x` and its
@@ -61,7 +62,10 @@ and the security headers for wherever the app builds its responses; `playwright`
 `contexts/playwright.md`, how an app turns Playwright on and how `/next` runs the `VALIDATION.md`
 script with it (screenshot in `prints/`, axe on the WCAG 2.2 AA tags in the same page), and a
 `playwright` CI job in `ci-ok`, on only when an app has `apps/*/playwright.config.*`; no package and
-no dependency of its own; `database` (any relational database, with a Prisma section) ships
+no dependency of its own; `seo` (a public site, any framework, with a Next.js section) ships
+`contexts/seo.md`, the `lancamento-de-site.md` playbook, the Core Web Vitals row of the NFR and
+`DECISIONS/robos-de-ia-template.md`, the template of the ADR on AI crawlers, with no package, check or
+CI job; `database` (any relational database, with a Prisma section) ships
 `contexts/database.md` and the `migracao.md` and `operacao-de-dados.md` playbooks, listed in the
 core's playbook index through `MODULE_PLAYBOOK_ROWS`, and `scripts/destructive-migrations.test.mjs`,
 a gate run by `pnpm test:tooling` that fails a destructive migration without an ADR (#123).

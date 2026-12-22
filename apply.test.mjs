@@ -895,6 +895,25 @@ describe('apply.mjs', () => {
     assert.ok(!existsSync(join(target, 'packages/browser-a11y')));
   });
 
+  test('the seo module adds its context, playbook, targets and ADR template through rows only', () => {
+    const target = join(sandbox, 'seo-app');
+    const result = apply(['--target', target, '--owner', 'octocat', '--modules', 'web,seo']);
+
+    assert.equal(result.status, 0, result.stderr);
+    const read = (file) => readFileSync(join(target, '.sdd', file), 'utf8');
+    for (const file of [
+      'knowledge/contexts/seo.md',
+      'knowledge/playbooks/lancamento-de-site.md',
+      'DECISIONS/robos-de-ia-template.md',
+    ]) {
+      assert.ok(existsSync(join(target, '.sdd', file)), file);
+    }
+    assert.match(read('knowledge/README.md'), /\n\| \[`contexts\/seo\.md`\]\(contexts\/seo\.md\) \|/);
+    assert.match(read('knowledge/playbooks/README.md'), /\n\| \[`lancamento-de-site\.md`\]\(lancamento-de-site\.md\) \|/);
+    assert.match(read('NON-FUNCTIONAL-REQUIREMENTS.md'), /\n\| Core Web Vitals [^\n]*LCP ≤ 2,5 s; INP ≤ 200 ms; CLS ≤ 0,1/);
+    assert.match(read('MAP.md'), /\]\(DECISIONS\/robos-de-ia-template\.md\)/);
+  });
+
   test('without a module that declares gates, CODEOWNERS stays as the core has it', () => {
     const target = join(sandbox, 'llm-gates-app');
     apply(['--target', target, '--owner', 'octocat', '--modules', 'llm']);

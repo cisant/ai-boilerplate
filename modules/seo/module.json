@@ -1,0 +1,16 @@
+{
+  "rows": {
+    "MODULE_CONTEXT_ROWS": [
+      "| [`contexts/seo.md`](contexts/seo.md) | cria ou muda página pública, rota, slug, redirecionamento, metadata, dado estruturado, sitemap, `robots.txt`, `llms.txt` ou imagem de conteúdo |"
+    ],
+    "MODULE_LOOKUP_ROWS": [
+      "| O molde do ADR sobre que robôs de IA leem o site | [`DECISIONS/robos-de-ia-template.md`](DECISIONS/robos-de-ia-template.md) (a decisão tomada é o `ADR-*-robos-de-ia.md` da mesma pasta) |"
+    ],
+    "MODULE_LIMIT_ROWS": [
+      "| Core Web Vitals das páginas públicas, no percentil 75 de campo, celular e desktop separados | LCP ≤ 2,5 s; INP ≤ 200 ms; CLS ≤ 0,1 | Dado de campo do Search Console ou do monitoramento do projeto (`seo.md` §4) |"
+    ],
+    "MODULE_PLAYBOOK_ROWS": [
+      "| [`lancamento-de-site.md`](lancamento-de-site.md) | Vai pôr um site público no ar, trocar o domínio ou a estrutura de URLs dele, ou uma página sumiu da busca |"
+    ]
+  }
+}
