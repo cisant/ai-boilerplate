@@ -150,7 +150,7 @@ EFFORT=<effort level>
 mkdir -p "$RUN"
 claude --version > "$RUN/claude-version.txt"
 for n in $(gh issue list --label status:ready --state open --json number --jq '.[].number' | sort -n); do
-  claude -p --permission-mode acceptEdits --setting-sources project \
+  NEXT_LOOP_UNATTENDED=1 claude -p --permission-mode acceptEdits --setting-sources project \
     --output-format json --model "$MODEL" --effort "$EFFORT" --max-budget-usd 10 \
     "/next $n" > "$RUN/$n.json"
 done
@@ -182,7 +182,7 @@ environment problem stops the loop instead of blocking issues (#44). In the thro
 at least one `status:ready` issue, run one session with a `gh` token that cannot authenticate:
 
 ```sh
-GH_TOKEN=invalid claude -p --permission-mode acceptEdits --setting-sources project "/next"
+GH_TOKEN=invalid NEXT_LOOP_UNATTENDED=1 claude -p --permission-mode acceptEdits --setting-sources project "/next"
 ```
 
 Expected: the last line is `NEXT: STOP`, the answer names the authentication error, and every

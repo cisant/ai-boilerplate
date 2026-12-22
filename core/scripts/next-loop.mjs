@@ -4,6 +4,7 @@
 // GNU timeout; the cost cap is --max-budget-usd.
 import { spawn } from 'node:child_process';
 
+import { UNATTENDED_VALUE, UNATTENDED_VARIABLE } from '../.claude/scripts/next-check.constants.mjs';
 import {
   CLAUDE_COMMAND,
   KILL_GRACE_MS,
@@ -39,6 +40,8 @@ const runSession = ({ hours, cost }) =>
   new Promise((resolve) => {
     const child = spawn(CLAUDE_COMMAND, claudeArguments({ start: nowUtc(), hours, cost }), {
       stdio: ['ignore', 'pipe', 'inherit'],
+      // Tells guard.mjs that nobody is watching: third-party text asks, and `-p` refuses what asks
+      env: { ...process.env, [UNATTENDED_VARIABLE]: UNATTENDED_VALUE },
       detached: true,
     });
     let output = '';

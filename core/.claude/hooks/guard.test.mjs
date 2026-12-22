@@ -18,6 +18,14 @@ import {
   pullRequestWith,
 } from '../scripts/next-check-test.constants.mjs';
 import {
+  FETCH_ALLOWED,
+  FETCH_ASKED,
+  GH_API_ALLOWED,
+  GH_API_ASKED,
+  ISSUE_COMMENTS,
+  NOT_GH_API,
+} from './guard-reads-test.constants.mjs';
+import {
   ALLOWED_ON_FEATURE_BRANCH,
   ASKED_ON_FEATURE_BRANCH,
   AUTONOMOUS_ALLOW,
@@ -26,15 +34,16 @@ import {
   BLOCKED_ON_MAIN,
   GIT_ENV,
   GUARD,
-  ISSUE_COMMENTS_ASKED,
   isolatedNodeEnv,
   NOT_ALLOWED,
   PROJECT_ROOT,
+  READ_ALLOW,
   READY_LABEL_ALLOWED,
   READY_LABEL_ASKED,
   READY_LABEL_BLOCKED,
   REVIEW_ASK,
   SETTINGS,
+  UNATTENDED_ENV,
 } from './guard-test.constants.mjs';
 
 const runHook = ({ hook, input, env = GIT_ENV }) =>
@@ -408,12 +417,45 @@ describe('status:ready (approval of /next, contract §3.2)', () => {
       assert.equal(decision(command), 'ask');
     });
   }
+});
 
-  for (const command of ISSUE_COMMENTS_ASKED) {
-    test(`asks before showing every comment: ${command}`, () => {
-      assert.equal(decision(command), 'ask');
+// A read never asks (settings.json allows it); the guard asks only for the form that writes, runs a
+// program or cannot be read here. In the autonomous mode, what could bring third-party text asks too.
+describe('reads without a prompt (contract §3.2, "Permissões")', () => {
+  const decisionIn = (env) => (command) =>
+    decisionOf(runHook({ hook: GUARD, input: bash({ command, cwd: PROJECT_ROOT }), env }));
+  const attended = decisionIn(GIT_ENV);
+  const unattended = decisionIn(UNATTENDED_ENV);
+
+  for (const command of [...FETCH_ALLOWED, ...GH_API_ALLOWED, ...NOT_GH_API, ...ISSUE_COMMENTS]) {
+    test(`lets through: ${command}`, () => {
+      assert.equal(attended(command), 'none');
     });
   }
+
+  for (const command of [...FETCH_ASKED, ...GH_API_ASKED]) {
+    test(`asks: ${command}`, () => {
+      assert.equal(attended(command), 'ask');
+    });
+  }
+
+  for (const command of [...FETCH_ALLOWED, ...NOT_GH_API]) {
+    test(`autonomous mode, lets through: ${command}`, () => {
+      assert.equal(unattended(command), 'none');
+    });
+  }
+
+  for (const command of [...FETCH_ASKED, ...ISSUE_COMMENTS, ...GH_API_ALLOWED, ...GH_API_ASKED]) {
+    test(`autonomous mode, asks: ${command}`, () => {
+      assert.equal(unattended(command), 'ask');
+    });
+  }
+
+  test('a block still wins over the question', () => {
+    assert.equal(attended('git fetch --upload-pack=/tmp/x && git push origin main'), 'deny');
+    assert.equal(attended('gh api -X POST repos/acme/app/x && gh pr merge 5 --admin'), 'deny');
+    assert.equal(attended('gh api repos/acme/app/contents/.env'), 'deny');
+  });
 });
 
 describe('MCP servers (security.md §7)', () => {
@@ -467,9 +509,17 @@ describe('autonomous mode permissions', () => {
     });
   }
 
-  test('a raw gh api call still asks', () => {
-    assert.ok(settings.permissions.ask.includes('Bash(gh api:*)'));
-    assert.ok(!settings.permissions.allow.some((rule) => rule.startsWith('Bash(gh api')));
+  for (const rule of READ_ALLOW) {
+    test(`allows the read ${rule}`, () => {
+      assert.ok(settings.permissions.allow.includes(rule), `${rule} missing from permissions.allow`);
+    });
+  }
+
+  // An ask rule wins over any allow, the dev's global one included: in both lists, it always asks
+  test('no rule is in allow and ask at the same time', () => {
+    const { allow, ask } = settings.permissions;
+    const inBoth = allow.filter((rule) => ask.includes(rule));
+    assert.deepEqual(inBoth, []);
   });
 });
 

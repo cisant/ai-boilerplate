@@ -1,6 +1,7 @@
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { UNATTENDED_VALUE, UNATTENDED_VARIABLE } from '../scripts/next-check.constants.mjs';
 import { NODE_MANAGERS } from './node-runtime.constants.mjs';
 
 export const HOOKS_DIR = dirname(fileURLToPath(import.meta.url));
@@ -19,6 +20,10 @@ export const GIT_ENV = {
   GIT_COMMITTER_NAME: 'Hook Test',
   GIT_COMMITTER_EMAIL: 'hook-test@example.invalid',
 };
+// /next also runs these tests (pnpm verify), in a session where the loop set the variable
+delete GIT_ENV[UNATTENDED_VARIABLE];
+
+export const UNATTENDED_ENV = { ...GIT_ENV, [UNATTENDED_VARIABLE]: UNATTENDED_VALUE };
 
 // A home folder of the test's own, with no manager variable leaking in from the developer's shell
 export const isolatedNodeEnv = (home) => {
@@ -152,16 +157,6 @@ export const READY_LABEL_ALLOWED = [
   'node .claude/scripts/next-check.mjs comments 5',
 ];
 
-// Other accounts' comments reach /next only through next-check.mjs comments (contract §3.2)
-export const ISSUE_COMMENTS_ASKED = [
-  'gh issue view 5 --comments',
-  'gh issue view 5 -c',
-  'gh issue view -R acme/app 5 --comments=true',
-  'gh issue view 5 --json body,comments',
-  'gh issue view 5 --json=comments --jq .comments',
-  'gh issue list && gh issue view 5 --comments',
-];
-
 export const READY_LABEL_ASKED = [
   'sh -c "gh issue edit 5 --add-label status:ready"',
   'L=status:ready; gh issue edit 5 --add-label $L',
@@ -196,12 +191,20 @@ export const AUTONOMOUS_ALLOW = [
   'Bash(pnpm dev:*)',
 ];
 
-// /review runs with the dev present, and these can run a program: `git fetch --upload-pack`, the
-// hooks of an untrusted branch checked out by `git worktree add`
-export const REVIEW_ASK = ['Bash(git fetch:*)', 'Bash(git worktree add:*)', 'Bash(git worktree remove:*)'];
+// Reads that never ask; the guard asks only for the form of each one that writes or runs a program
+export const READ_ALLOW = ['Bash(git fetch:*)', 'Bash(gh api:*)', 'Bash(gh issue view:*)'];
+
+// /review runs with the dev present, and these write, publish or run a program: `git worktree add`
+// runs the hooks of the untrusted branch it checks out
+export const REVIEW_ASK = [
+  'Bash(git worktree add:*)',
+  'Bash(git worktree remove:*)',
+  'Bash(gh pr review:*)',
+  'Bash(gh pr comment:*)',
+];
 
 // The Read tool reads files under the deny rules; `cat` through Bash would go around them
-export const NOT_ALLOWED = ['Bash(cat:*)', 'Bash(git fetch:*)', 'Bash(git worktree add:*)'];
+export const NOT_ALLOWED = ['Bash(cat:*)', 'Bash(git worktree add:*)'];
 
 export const AUTONOMOUS_DENY = [
   'Bash(git push --force:*)',

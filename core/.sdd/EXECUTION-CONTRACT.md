@@ -150,18 +150,33 @@ falta.
   com token *fine-grained*, e check ausente impede o merge.
 - **Onde roda.** Em ambiente isolado (container, devcontainer ou sessão remota), sem credencial de
   produção e com a saída de rede limitada ao GitHub, ao registro de pacotes e à API do modelo.
-- **Permissões.** O `.claude/settings.json` libera sem perguntar só a escrita git deste contrato
-  (§2): `git switch main`, `git pull --ff-only`, push, `gh pr create`, `gh pr merge`,
-  `gh issue edit`, `gh issue comment`, `gh issue create`, as leituras de
-  `.claude/scripts/next-check.mjs`, `ls`, `rg`, `git rev-parse` e `date -u`, e o `pnpm dev` com
-  que a validação real (§6) sobe o sistema. A trava continua nos `deny` e no hook `guard.mjs`:
+- **Permissões.** Leitura não pergunta; `ask` fica para o que escreve, publica ou roda código, porque
+  uma regra ali vence até o `allow` global do dev. Quando só uma forma do comando é perigosa, ele
+  fica em `allow` e o hook `guard.mjs` pergunta só por essa forma. De escrita, o
+  `.claude/settings.json` libera sem perguntar só a git deste contrato (§2): `git switch main`,
+  `git pull --ff-only`, push, `gh pr create`, `gh pr merge`, `gh issue edit`, `gh issue comment` e
+  `gh issue create`, mais o `pnpm dev` com que a validação real (§6) sobe o sistema. A trava
+  continua nos `deny` e no hook `guard.mjs`:
   push na `main`, push forçado e `--no-verify` seguem bloqueados;
   `gh pr merge --admin` é bloqueado; `gh pr merge` pede confirmação quando a `main` não exige
   `ci-ok` no GitHub, salvo o merge travado no SHA que `next-check.mjs merge` aprovou sob o opt-in
   do brief (item seguinte); e `ls` e `rg` só leem dentro do projeto (e da worktree do `/review`), sem
   `rg --pre`, porque o `/next` também comenta em issues. Arquivo se lê com a ferramenta de leitura,
-  não com `cat`. `git fetch` e `git worktree` pedem confirmação: só o `/review` os usa, com o dev
-  presente.
+  não com `cat`.
+  - **`git fetch`** passa. Pergunta o que pode rodar um programa ou esconder qual é:
+    `--upload-pack` (também abreviado), `-c` ou variável de ambiente antes do `fetch`, remoto com
+    `::` e variável do shell.
+  - **`gh api`** passa só no GET de um único caminho do GitHub, com as opções `--paginate`,
+    `--slurp`, `--jq`, `--template`, `--cache`, `-i`, `--silent`, `--verbose` e `-X GET`. O resto
+    pergunta: outro método, campo (`-f`, `-F`), `--input`, `graphql`, URL completa, variável no
+    caminho ou opção fora dessa lista.
+  - **`gh issue view --comments`** passa com o dev presente.
+  - **Sem ninguém olhando**, o `scripts/next-loop.mjs` abre cada sessão com
+    `NEXT_LOOP_UNATTENDED=1`, e o hook pergunta pelos comentários de issue e por qualquer `gh api`:
+    ali o texto de terceiros chegaria ao `/next`, e o `claude -p` recusa o que pergunta. O ciclo lê
+    pelo `next-check.mjs`. Quem roda o `/next` com `claude -p` fora do loop define a variável.
+  - **`git worktree add` e `remove`** perguntam: o primeiro roda os hooks da branch baixada. Só o
+    `/review` os usa, com o dev presente.
 - **Merge só atrás da proteção.** O `/next` faz merge quando a proteção da `main` (ou um
   ruleset) exige o check `ci-ok`, inclusive para admins: assim o GitHub recusa um merge vermelho
   mesmo que o agente erre. Sem isso, a issue para em `status:awaiting-approval` com o PR aberto.

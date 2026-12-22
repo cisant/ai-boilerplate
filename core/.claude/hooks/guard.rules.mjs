@@ -17,6 +17,7 @@ import {
   ENV_FILE_IN_COMMAND,
   ENV_FILE_PATTERN,
   ENV_GLOB_PATTERN,
+  ESCAPED_IN_DOUBLE_QUOTES,
   FILE_TOOLS,
   FORCE_PUSH_FLAGS,
   GATE_PATHS,
@@ -75,6 +76,19 @@ export function splitShell(command) {
 
   for (let index = 0; index < command.length; index += 1) {
     const char = command[index];
+    const next = command[index + 1];
+    const isEscape =
+      char === '\\' &&
+      next !== undefined &&
+      (quote === null || (quote === '"' && ESCAPED_IN_DOUBLE_QUOTES.includes(next)));
+    if (isEscape) {
+      index += 1;
+      // The shell drops a backslash before a line break: the command goes on in the next line
+      if (next === '\n') continue;
+      current += next;
+      hasToken = true;
+      continue;
+    }
     if (quote && char === quote) {
       quote = null;
       continue;
@@ -85,12 +99,6 @@ export function splitShell(command) {
     }
     if (char === "'" || char === '"') {
       quote = char;
-      hasToken = true;
-      continue;
-    }
-    if (char === '\\' && index + 1 < command.length) {
-      index += 1;
-      current += command[index];
       hasToken = true;
       continue;
     }
@@ -436,8 +444,8 @@ export function judgeBashCommand({ command, node }) {
   if (mentionsEnvFile(command)) return deny(MESSAGES.envFile);
   const bypass = judgeGitBypass(command) ?? judgePrismaCli(command);
   if (bypass) return bypass;
-  const issueVerdict = judgeReadyLabel(command) ?? judgeIssueComments(command);
-  if (issueVerdict) return issueVerdict;
+  const labelVerdict = judgeReadyLabel(command);
+  if (labelVerdict) return labelVerdict;
   const isWrongNode = node.status === 'missing' && runsNode(command);
   if (isWrongNode) return deny(MESSAGES.nodeMissing(node));
   return null;
