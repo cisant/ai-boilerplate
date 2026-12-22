@@ -184,9 +184,9 @@ falta.
   exemplos de cada tipo estão no `next.md`, "Parar".
 
 **`gate:human`.** Obrigatório quando a demanda toca: login, tokens ou sessão; pagamento; dado
-pessoal sensível; baseline visual; dependência nova; ou um dos portões, os arquivos que mudam o que
-o agente faz e o que o CI e o lint barram. A lista dos portões é uma só, a do
-[`.github/CODEOWNERS`](../.github/CODEOWNERS), que também pede a revisão do dono; os módulos
+pessoal sensível; baseline visual; migração destrutiva; dependência nova; ou um dos portões, os
+arquivos que mudam o que o agente faz e o que o CI e o lint barram. A lista dos portões é uma só, a
+do [`.github/CODEOWNERS`](../.github/CODEOWNERS), que também pede a revisão do dono; os módulos
 aplicados acrescentam os seus lá.
 
 **Rótulos.** `status:` draft, ready, in-progress, blocked, awaiting-approval · `gate:human` ·
@@ -261,8 +261,8 @@ Dívida que sobrevive à entrega vai para `MAP.md` → "Dívidas conhecidas".
 | `pnpm verify` | **toda** entrega | os scripts do projeto que o CI roda: lint, formatação, typecheck, testes com os `thresholds` de cobertura de cada pacote (`code.md` §9), os testes `test:e2e` que um módulo traga, testes do ferramental (com o módulo `code-style`, também o piso de cobertura declarado em cada pacote), links da documentação, Unicode oculto, licenças e build. Um teste do ferramental confere que nenhum desses scripts do `ci.yml` fica de fora. Só o CI roda `pnpm audit`, `pnpm sbom`, Semgrep, gitleaks e, quando há imagens, trivy: `verify` verde não garante `ci-ok` verde |
 | Validação real (`VALIDATION.md`) | a demanda muda tela, rota ou fluxo | Sobe o sistema (`pnpm dev`) e segue o roteiro escrito antes do código, registrando o que foi visto de fato e o print de cada caso de interface. Sem navegador, ou sem como subir o sistema, o caso vai para "Fora da validação" com o motivo, e o PR espera o dev |
 
-Os módulos aplicados acrescentam linhas a esta tabela (e2e, Lighthouse). Rode com o Node do
-`.nvmrc` e o pnpm do `packageManager` (`MAP.md` → "Como executar").
+Os testes que um módulo traz já rodam no `pnpm verify`. Rode com o Node do `.nvmrc` e o pnpm do
+`packageManager` (`MAP.md` → "Como executar").
 
 **Antes de dizer que terminou:** as linhas acima que a demanda aciona, verdes, que são o critério
 de máquina, e o diff atendendo `code.md`, `security.md` e os contextos acionados. Os checklists no

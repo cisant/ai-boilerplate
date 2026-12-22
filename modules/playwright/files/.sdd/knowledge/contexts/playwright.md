@@ -48,7 +48,7 @@ projeto não instala navegador, o `pnpm verify` não roda teste de tela e o CI n
   ```
 
   O `axe-core`, que ele traz, a política do projeto já excetua. A lista de licenças permitidas não
-  muda. `.github/` é portão (contrato §2): o dev aprova.
+  muda. `.github/` é portão (contrato §3.2): o dev aprova.
 - **Chromium, uma vez por máquina** (cerca de 300 MB):
   `pnpm --filter ./apps/<app> exec playwright install chromium`. Com um app com Playwright, o
   `pnpm verify` roda os testes de tela e precisa dele; sem ele, o Playwright falha dizendo o comando.

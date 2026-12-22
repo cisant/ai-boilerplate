@@ -26,7 +26,7 @@
 | [`contexts/release.md`](contexts/release.md) | muda esquema ou dados, um contrato consumido por outro, cria feature flag, ou é arriscada de expor de uma vez |
 | [`playbooks/README.md`](playbooks/README.md) | casa com um gatilho do índice |{{MODULE_CONTEXT_ROWS}}
 
-Os módulos aplicados acrescentam contextos (ex.: `contexts/web.md`, `contexts/llm.md`) e a linha
+Os módulos aplicados acrescentam contextos (ex.: `contexts/web-security.md`, `contexts/llm.md`) e a linha
 deles nesta tabela; quem aplica um módulo num projeto que já existia acrescenta a linha à mão (o
 instalador mostra qual). Contexto novo só quando a área tiver armadilhas próprias.
 

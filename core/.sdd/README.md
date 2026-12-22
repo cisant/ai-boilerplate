@@ -55,6 +55,3 @@ asdf e o põe à frente do `PATH` de toda a sessão (`CLAUDE_ENV_FILE`). Os coma
 `pnpm verify`, que casa com o `allow`. Sem Node compatível instalado, nada é instalado sozinho: a
 sessão para como problema do ambiente e diz a versão e o comando de instalação do gerenciador
 encontrado (`nvm install 22`, por exemplo). Numa imagem com a versão certa, nada disso entra.
-
-Sem terminal, o `/loop /next` do Claude Code também serve, mas reaproveita a sessão: prefira o
-loop de shell.

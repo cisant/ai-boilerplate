@@ -34,8 +34,10 @@ segurança, não documentar tudo.
    de padrão próprio, **"nosso padrão ou o seu"**: o padrão de estilo do kit (as regras marcadas
    "módulo `code-style`" no `code.md`: lint de estilo, hook `commit-msg` e piso de cobertura de 80%)
    ou o que o projeto já segue. Para o do kit, o comando é o mesmo instalador que aplicou o
-   boilerplate, com `--target .` e `--modules` listando os módulos que o `.boilerplate.json` já tem
-   mais `code-style` (o instalador não sobrescreve: o que ele listar para juntar à mão, junte).
+   boilerplate, com `--target .`, os valores de `parameters` do `.boilerplate.json` (`--owner`,
+   `--name`, `--scope` e `--date`: sem eles o instalador usa outros e recria os ADRs com a data de
+   hoje) e `--modules` listando os módulos que o `.boilerplate.json` já tem mais `code-style` (o
+   instalador não sobrescreve: o que ele listar para juntar à mão, junte).
    Para o próprio, um ADR em `DECISIONS/` diz qual é e onde ele é conferido. O produto (o que é,
    para quem, fluxo principal) **não** é pergunta daqui: é do [`/brainstorm`](brainstorm.md), que
    roda depois deste comando. Seções de

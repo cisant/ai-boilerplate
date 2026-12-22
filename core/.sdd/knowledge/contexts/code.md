@@ -1,6 +1,6 @@
 # Padrões de código
 
-Valem para todo app e pacote. Os módulos aplicados (web, api, banco) acrescentam um contexto próprio
+Valem para todo app e pacote. Os módulos aplicados (web, banco, LLM) acrescentam um contexto próprio
 em `knowledge/contexts/` com as regras da stack deles.
 
 Cada seção diz **o que o lint garante** (rodando `pnpm lint`; as regras próprias, os seletores e o
@@ -38,7 +38,7 @@ e explique o porquê em um comentário de uma linha. Regra que o lint garante n�
   | `*.http.ts` | O módulo de busca segura, único que faz chamada HTTP de saída (§7) |
   | `env.ts`, `*.env.ts` | O módulo de env, único que lê `process.env` (§6) |
 
-  Os módulos acrescentam sufixos da camada deles (`.queries.ts`, `.actions.ts`, `.controller.ts`).
+  O projeto pode acrescentar os da stack dele (`.queries.ts`, `.actions.ts`, `.controller.ts`).
 - **Helper é função burra:** recebe o dado pronto por parâmetro e faz uma tarefa. Quem chama busca,
   decide e valida o contexto.
 - **Responsabilidade única.** Se o nome da função precisa de "e", são duas.
