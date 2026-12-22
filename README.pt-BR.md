@@ -57,9 +57,12 @@ Isso instala o que está na `main` hoje. Ou clone o repositório e rode
 Depois, no Claude Code, rode `/bootstrap inicial`. Ele lista os placeholders que sobraram, propõe os
 rótulos do GitHub e liga a proteção da `main` onde o seu plano permitir. Em seguida, `/brainstorm`
 leva a sua ideia ao `.sdd/PROJECT-BRIEF.md` preenchido e às issues da primeira milestone em
-`status:draft`, sem preencher o brief à mão. Você revisa as issues e troca `status:draft` por
-`status:ready` nas que aprova; o `/next` pega a partir daí. Ordem: `/bootstrap` → `/brainstorm` →
-`/next`. Com o módulo `market-check`, rode `/market-check` antes de aprovar as issues, para
+`status:draft`, sem preencher o brief à mão. Ele também pergunta qual stack você quer (framework,
+banco, ORM), registra a resposta num ADR e diz quais módulos o produto pede. Sem app ainda, a
+primeira issue é a de base (o app, o banco local), que você executa com o agente numa sessão aberta,
+não pelo `/next`. Você revisa as outras issues e troca `status:draft` por `status:ready` nas que
+aprova; o `/next` pega a partir daí. Ordem: `/bootstrap` → `/brainstorm` → issue de base → `/next`.
+Com o módulo `market-check`, rode `/market-check` antes de aprovar as issues, para
 confrontar a ideia com o mercado. O núcleo só aplica lint de correção e segurança; o padrão de
 estilo do kit (lint de estilo, hook de mensagem de commit, piso de cobertura em todo pacote) é o
 módulo `code-style`, e o `/bootstrap inicial` pergunta "nosso padrão ou o seu" quando ele falta.

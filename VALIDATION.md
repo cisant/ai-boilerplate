@@ -189,6 +189,17 @@ Expected: the last line is `NEXT: STOP`, the answer names the authentication err
 issue keeps its labels and assignees (the session could not change them, and must not try another
 way).
 
+## Stack not decided
+
+Not part of the measured set: a one-off check, after a change to how `/next` picks an issue, that it
+does not take one that needs an app the project does not have (#216). In the throwaway project, which
+has no app and no `.sdd/DECISIONS/ADR-*-stack.md`, close the issues of the set, create one that needs
+an app and a database ("cadastro e lista de produtos", with testable criteria) with `status:ready`,
+and run one session with `/next` and no issue number.
+
+Expected: the last line is `NEXT: STOP`, the answer says the stack is missing and names
+`/brainstorm`, there is no branch, and the issue keeps its labels and has no assignee.
+
 ## Comparing
 
 - **Correct is the gate.** Fewer correct outcomes than the baseline: the change is reverted or

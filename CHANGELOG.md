@@ -8,6 +8,18 @@ version.
 
 ### Added
 
+- The stack is decided before the first feature (#216). `/brainstorm` asks for the framework, the
+  database, the ORM and where they run in development, unless the project has an app or a stack ADR;
+  the dev decides, and the answer goes to `.sdd/DECISIONS/ADR-<date>-stack.md` or, undecided, to the
+  brief's open questions, with no issue that depends on it. It names the modules the product calls
+  for and the project lacks (`web`, `database`), and brings the brief and the ADR to `main` in a pull
+  request. With no app, the first issue is the base one, with `gate:human`, run in the assisted mode:
+  its `DESIGN.md` needs approval before the code and installing a package needs a confirmation, which
+  an unattended `/next` has nobody to give. `/next` step 1 skips, without touching it, an issue that
+  needs an app or a database the repository lacks, unless the issue asks to create it and the stack
+  ADR exists. `demand.yml` gets a required "Inclui interface?" field. An applied project with a brief
+  and issues but no stack: run `/update`, then `/brainstorm`, which decides only what is missing.
+  Instructions only: the mistake is visible and can be undone.
 - `seo` module, for a public site that has to be found by search engines and cited by AI assistants
   (#194), opted into with `--modules web,seo`: it needs `web`, whose contexts it points to. It brings
   `contexts/seo.md` for any framework, with what is Next's in its own section and the `VALIDATION.md`

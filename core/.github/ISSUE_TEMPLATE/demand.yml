@@ -14,11 +14,23 @@ body:
       description: O que passa a ser possível, e para quem.
     validations:
       required: true
+  - type: dropdown
+    id: interface
+    attributes:
+      label: Inclui interface?
+      description: Com tela, pelo menos um critério de aceite é visual.
+      options:
+        - Só tela
+        - Só servidor
+        - Tela e servidor
+        - Nenhum dos dois (script, documentação, ferramental)
+    validations:
+      required: true
   - type: input
     id: design
     attributes:
       label: Design de referência
-      description: Link do design aprovado. Obrigatório se houver interface.
+      description: Link do design aprovado, obrigatório se houver interface, ou do `DESIGN.md` aprovado, se a demanda casa com um gatilho dele (contrato §4).
   - type: textarea
     id: acceptance
     attributes:
