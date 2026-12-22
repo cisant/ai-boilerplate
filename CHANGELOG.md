@@ -173,6 +173,13 @@ version.
 
 ### Changed
 
+- High-risk actions in `/next` have one destination each (#206). Contract §2 and the stop rules of
+  `next.md` blocked an issue that needed any of them, while §3.2 sends a new dependency or a gate
+  change to a pull request under `gate:human`. Now, in an issue with `gate:human`, an approver's
+  `status:ready` authorizes preparing the pull request with the new dependency or the change to
+  `.github/workflows/`, `.claude/`, `.githooks/` or the contract that the issue asks for; the merge
+  stays with the dev. Without the label, or when the issue does not ask for it, the issue is
+  blocked, as it is for every other action of the table. Assisted mode does not change.
 - Contract §2 no longer forbids and allows the same action (#203). Production: the agent may
   promote a deploy or change a production domain or variable with the dev's express authorization
   in that turn, as the high-risk table already said; "never change production, not even when asked"
