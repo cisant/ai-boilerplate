@@ -10,9 +10,10 @@ A ordem é **conter, comunicar, corrigir, registrar**. Conter vem antes de enten
 
 - **Responsável pelo incidente:** uma pessoa, nomeada no primeiro minuto. Decide e comunica; não
   precisa ser quem corrige.
-- **O agente** nunca altera produção (contrato §2), nem durante incidente: lê logs, métricas e
-  código, monta a linha do tempo, propõe a contenção e escreve a correção numa branch. Quem roda o
-  comando em produção é uma pessoa.
+- **O agente** só altera produção com autorização expressa do dev naquele turno (contrato §2), e a
+  pressa do incidente não a substitui: lê logs, métricas e código, monta a linha do tempo, propõe a
+  contenção e escreve a correção numa branch. Sem a autorização, quem roda o comando em produção é
+  uma pessoa.
 
 ## 1. Conter
 

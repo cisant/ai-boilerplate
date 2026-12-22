@@ -82,7 +82,7 @@ pnpm format:check            # confere a formatação sem mudar arquivo (também
 
 | Ambiente | Onde | Quem promove |
 |---|---|---|
-| Produção | PLANEJADO | **só humanos**, nunca o agente |
+| Produção | PLANEJADO | o dev; o agente só com autorização expressa do dev no turno, nunca no modo autônomo (contrato §2) |
 
 ## Integrações
 
