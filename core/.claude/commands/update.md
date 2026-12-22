@@ -55,10 +55,14 @@ escrevem, e você também não.
 4. **Os módulos que o projeto não tem.** Liste os módulos do clone (`git -C <clone> ls-tree
    --name-only HEAD modules/`) que não estão em `modules` do manifest, cada um com uma linha do
    `README.md` dele. Os que estão em `declinedModules` também: o dev os recusou num `/update`
-   anterior, e a resposta pode ter mudado. Ofereça-os de novo, marcados como recusados antes. Um
-   arquivo que o projeto já usa pode ter saído do core para um desses módulos (o `commit-msg` foi
-   para o `code-style`): para ver quais, rode o plano sem módulos novos, numa pasta `<saída>` fora
-   do projeto (a que `mktemp -d` cria), a mesma do passo 5:
+   anterior, e a resposta pode ter mudado. Ofereça-os de novo, marcados como recusados antes. Sem
+   `declinedModules` no manifest (projeto aplicado antes de o `/update` gravar essa chave),
+   procure no `RECORD.md` do `/update` anterior mais recente (`.sdd/features/*-update-boilerplate*/`)
+   os módulos que o dev recusou, e marque-os também como recusados antes. O `<recusas>` do passo 6
+   grava a lista, e daí em diante o manifest basta. Um arquivo que o projeto já usa pode ter saído
+   do core para um desses módulos (o `commit-msg` foi para o `code-style`): para ver quais, rode o
+   plano sem módulos novos, numa pasta `<saída>` fora do projeto (a que `mktemp -d` cria), a mesma
+   do passo 5:
 
    ```
    node <clone>/update.mjs plan --target . --out <saída> <parâmetros>
