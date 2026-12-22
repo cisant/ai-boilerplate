@@ -62,7 +62,7 @@ O núcleo dá a sequência (`release.md` §3). Aqui, o que ela vira numa migraç
 | ADR com o que se perde e por que não há caminho que preserve | contrato §4 |
 | Backup com restauração já testada | [`teste-de-restauracao.md`](../playbooks/teste-de-restauracao.md) |
 | `gate:human` na issue | contrato §3.2 |
-| Uma pessoa rodando em ambiente compartilhado | §1: nunca o agente, nem com a autorização do contrato §2 |
+| O pipeline de deploy ou uma pessoa aplicando em ambiente compartilhado, nunca o agente | §1 |
 
 **O teste que confere.** `scripts/destructive-migrations.test.mjs`, rodado pelo `pnpm test:tooling`
 (logo pelo `pnpm verify` e pelo CI), lê o SQL de toda migração em `prisma/migrations/*/migration.sql`,
@@ -124,7 +124,7 @@ Seed, backfill, carga e correção de dado são código: revisados no PR, com o 
 - **Em lotes, idempotente e que recomeça** de onde parou, fora do caminho da requisição
   (`release.md` §3, `scalability.md` §3).
 - Em ambiente compartilhado, quem roda é uma pessoa, nunca o agente, nem com a autorização do
-  contrato §2: é a mesma regra da migração (§1).
+  contrato §2.
 
 ## §6 Dado pessoal guardado
 
@@ -194,7 +194,7 @@ Só o que é do Prisma. O resto deste arquivo vale igual.
 
 - [ ] Mudança de esquema numa migração versionada, com o SQL lido no PR e o passo do expandir e contrair dito (§1).
 - [ ] Coluna nova anulável ou com padrão; `NOT NULL` só depois do backfill, em migração própria (§1).
-- [ ] Nenhum passo destrutivo nesta release, ou ADR, backup com restauração testada, `gate:human` e uma pessoa rodando, com a migração marcada `-- destrutiva: <caminho do ADR>` (§2).
+- [ ] Nenhum passo destrutivo nesta release, ou ADR, backup com restauração testada, `gate:human` e o pipeline ou uma pessoa aplicando, nunca o agente, com a migração marcada `-- destrutiva: <caminho do ADR>` (§2).
 - [ ] Rename pelo mapeamento do ORM ou por expandir e contrair, nunca `DROP` mais `ADD` (§2).
 - [ ] App com papel só de DML; credencial de migração fora do processo do app (§3).
 - [ ] Um client por processo, pool e timeouts limitados, transação curta (§4).

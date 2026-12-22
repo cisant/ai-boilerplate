@@ -69,13 +69,13 @@ segurança, não documentar tudo.
    **Lacunas para o dev** (no modo `inicial`, só as do passo 4, cada uma com a pergunta feita) e
    **Plano de preenchimento** (arquivos que serão alterados).
 8. **Pare e espere aprovação.**
-9. Aprovado: atualize `MAP.md` (`PLANEJADO` → `IMPLEMENTADO` com caminho, ou correção), o §6 do
-   contrato se os comandos mudaram, e `knowledge/` só onde o código provou que estava errado. No
-   modo `inicial`, também o `NON-FUNCTIONAL-REQUIREMENTS.md`, o inventário "Dados
-   pessoais" e o cabeçalho do `.sdd/lgpd/REGISTRO.md` com as respostas da entrevista, e só com
-   elas, e o ADR de padrão próprio, se o dev escolheu o dele.
-10. Se mudou mais que o `MAP.md`, registre como demanda em `.sdd/features/`.
-11. No modo `inicial`, termine dizendo o próximo passo. Se o dev escolheu o padrão do kit, é o
+9. Aprovado: siga a faixa da demanda (contrato §4), com a pasta em `.sdd/features/` criada antes de
+   editar quando a faixa a pede. Depois, atualize `MAP.md` (`PLANEJADO` → `IMPLEMENTADO` com
+   caminho, ou correção), o §6 do contrato se os comandos mudaram, e `knowledge/` só onde o código
+   provou que estava errado. No modo `inicial`, também o `NON-FUNCTIONAL-REQUIREMENTS.md`, o
+   inventário "Dados pessoais" e o cabeçalho do `.sdd/lgpd/REGISTRO.md` com as respostas da
+   entrevista, e só com elas, e o ADR de padrão próprio, se o dev escolheu o dele.
+10. No modo `inicial`, termine dizendo o próximo passo. Se o dev escolheu o padrão do kit, é o
     [`/update`](update.md) com o `code-style`, depois que estas mudanças estiverem na `main` (ele
     parte de uma árvore limpa e tem issue e PR próprios), e só então o
     [`/brainstorm`](brainstorm.md). Senão, é direto o `/brainstorm`, que preenche o produto no brief

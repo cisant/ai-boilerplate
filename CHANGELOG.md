@@ -190,8 +190,13 @@ version.
   brings, and the token and session lifetimes to `NON-FUNCTIONAL-REQUIREMENTS.md`. `AGENTS.md` says
   where the skills of a module are.
 - `/bootstrap inicial` ends with `/update` before `/brainstorm` when the dev picks the kit's style
-  (#213). In the `database` module, a data operation in a shared environment is run by a person,
-  never by the agent, even with the authorization of contract §2, as a migration already was.
+  (#213), and creates the demand folder before editing, when the contract §4 asks for one (#215). In
+  the `database` module, a data operation in a shared environment is run by a person, never by the
+  agent, even with the authorization of contract §2 (#213). A destructive migration there is applied
+  by the deploy pipeline or a person, never by the agent, as any other migration: the table and the
+  checklist of `database.md` asked for a person, while its §1 and `migracao.md` accepted the
+  pipeline, which applies whatever is pending (#215). The ADR, the tested backup, `gate:human` and
+  the dev's merge still come before.
 - Instructions that named what does not exist or led to a silent mistake (#209). `llm.md` asks for
   the fixed model id the provider publishes, dated or not, and for `max_tokens` to leave room for
   reasoning. A destructive migration takes `gate:human` in contract
