@@ -186,8 +186,12 @@ version.
   could record a newer commit over older files (#211). Contract §2 says the high-risk action is
   running a destructive migration in a shared environment; writing one takes `gate:human` (§3.2).
   `llm.md` puts the evals in a workflow of their own, since `ci.yml` may only run what `pnpm verify`
-  runs. `authentication.md` leaves the identity provider and the token lifetimes to an ADR of the
-  project, which no module brings, and `AGENTS.md` says where the skills of a module are.
+  runs. `authentication.md` leaves the identity provider to an ADR of the project, which no module
+  brings, and the token and session lifetimes to `NON-FUNCTIONAL-REQUIREMENTS.md`. `AGENTS.md` says
+  where the skills of a module are.
+- `/bootstrap inicial` ends with `/update` before `/brainstorm` when the dev picks the kit's style
+  (#213). In the `database` module, a data operation in a shared environment is run by a person,
+  never by the agent, even with the authorization of contract §2, as a migration already was.
 - Instructions that named what does not exist or led to a silent mistake (#209). `llm.md` asks for
   the fixed model id the provider publishes, dated or not, and for `max_tokens` to leave room for
   reasoning. A destructive migration takes `gate:human` in contract

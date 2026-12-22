@@ -73,9 +73,10 @@ segurança, não documentar tudo.
    contrato se os comandos mudaram, e `knowledge/` só onde o código provou que estava errado. No
    modo `inicial`, também o `NON-FUNCTIONAL-REQUIREMENTS.md`, o inventário "Dados
    pessoais" e o cabeçalho do `.sdd/lgpd/REGISTRO.md` com as respostas da entrevista, e só com
-   elas, e o ADR de padrão próprio, se o dev escolheu o dele. Se escolheu o do kit, diga
-   que o `/update` com o `code-style` vem depois que estas mudanças estiverem na `main`: ele parte de
-   uma árvore limpa e tem issue e PR próprios.
+   elas, e o ADR de padrão próprio, se o dev escolheu o dele.
 10. Se mudou mais que o `MAP.md`, registre como demanda em `.sdd/features/`.
-11. No modo `inicial`, termine dizendo que o próximo passo é o [`/brainstorm`](brainstorm.md): ele
-    preenche o produto no brief e cria as primeiras issues.
+11. No modo `inicial`, termine dizendo o próximo passo. Se o dev escolheu o padrão do kit, é o
+    [`/update`](update.md) com o `code-style`, depois que estas mudanças estiverem na `main` (ele
+    parte de uma árvore limpa e tem issue e PR próprios), e só então o
+    [`/brainstorm`](brainstorm.md). Senão, é direto o `/brainstorm`, que preenche o produto no brief
+    e cria as primeiras issues.
