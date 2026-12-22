@@ -5,8 +5,7 @@ estresse (timeout, retry, degradação) está em [`resilience.md`](resilience.md
 [`observability.md`](observability.md). Os números do projeto estão em
 [`../../NON-FUNCTIONAL-REQUIREMENTS.md`](../../NON-FUNCTIONAL-REQUIREMENTS.md).
 
-Os módulos aplicados acrescentam a parte da stack deles (plano de consulta do banco, orçamento de
-bundle).
+Os módulos aplicados acrescentam a parte da stack deles (ex.: o plano de consulta do banco).
 
 ## §1 Dimensione antes de construir
 

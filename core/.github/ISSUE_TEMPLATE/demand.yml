@@ -65,5 +65,7 @@ body:
         - label: Login, tokens ou sessão
         - label: Pagamento
         - label: Dado pessoal sensível
-        - label: Workflows, `.claude/`, `.githooks/` ou contratos do `.sdd/`
+        - label: Baseline visual
+        - label: Migração destrutiva
         - label: Dependência nova
+        - label: Portão (qualquer caminho do `.github/CODEOWNERS`, como workflows, `.claude/`, `.githooks/`, contratos do `.sdd/` ou configuração de lint)

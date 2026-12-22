@@ -181,6 +181,14 @@ version.
 
 ### Changed
 
+- Instructions that named what does not exist or led to a silent mistake (#209). `/bootstrap inicial`
+  re-applies the installer with the recorded parameters, so it no longer creates the ADRs again with
+  today's date. `llm.md` asks for the fixed model id the provider publishes, dated or not, and for
+  `max_tokens` to leave room for reasoning. A destructive migration takes `gate:human` in contract
+  §3.2, as `database.md` already said, and the issue form lists it with the visual baseline and every
+  gate of `CODEOWNERS`. `core/.sdd/README.md` no longer suggests `/loop /next`, which reuses the
+  session. `AGENTS.md` points agents without slash commands to all five command files. The rest are
+  references to rows, contexts and modules that no module brings.
 - High-risk actions in `/next` have one destination each (#206). Contract §2 and the stop rules of
   `next.md` blocked an issue that needed any of them, while §3.2 sends a new dependency or a gate
   change to a pull request under `gate:human`. Now, in an issue with `gate:human`, an approver's

@@ -42,7 +42,7 @@ Preencha na primeira execução e mantenha atualizado; sem isto, cada teste é i
 
 ## Registro
 
-- Atualize a linha "Frequência de backup e última restauração testada" do
+- Atualize as linhas "Última restauração testada" e "Próxima restauração testada" do
   [`NON-FUNCTIONAL-REQUIREMENTS.md`](../../NON-FUNCTIONAL-REQUIREMENTS.md) com a data, o RTO e o
   RPO medidos, e a data da próxima.
 - Abra a issue do próximo teste com a data no título, para ele não depender de memória.
