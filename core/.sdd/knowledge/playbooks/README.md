@@ -13,8 +13,8 @@ real. Se o código divergir do playbook, **atualize o playbook no mesmo PR**.
 | [`teste-de-restauracao.md`](teste-de-restauracao.md) | Chegou a data da próxima restauração testada, vai rodar migração irreversível ou mudou a forma de backup |{{MODULE_PLAYBOOK_ROWS}}
 
 Os módulos aplicados acrescentam playbooks (ex.: os de migração e de operação de dados do módulo
-`database`) e a linha deles neste índice; quem aplica um módulo num projeto que já existia
-acrescenta a linha à mão (o instalador mostra qual).
+`database`) e a linha deles neste índice. Num projeto já aplicado, o módulo e a linha chegam pelo
+[`/update`](../../../.claude/commands/update.md).
 
 ## Como manter
 

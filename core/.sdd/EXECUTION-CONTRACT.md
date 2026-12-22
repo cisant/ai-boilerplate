@@ -75,7 +75,7 @@ Valem nos dois modos (§3).
   | Mudar `.github/workflows/`, `.claude/`, `.githooks/` ou este contrato | São os próprios portões |
   | Adicionar ou mudar servidor MCP (`.mcp.json`, `claude mcp add`) | Código que roda com o acesso do agente (`security.md` §7) |
   | Adicionar dependência nova | Superfície de ataque (justificativa no PR, `code.md` §11) |
-  | Migração destrutiva ou operação de dados em ambiente compartilhado | Perda de dados |
+  | Rodar, em ambiente compartilhado, migração destrutiva ou operação de dados | Perda de dados (escrever a migração leva `gate:human`, §3.2) |
   | Publicar comentário ou review em PR **de outra demanda** | Ação externa |
 
   No modo autônomo não há dev no turno. Ali, numa issue com `gate:human`, o `status:ready` de um

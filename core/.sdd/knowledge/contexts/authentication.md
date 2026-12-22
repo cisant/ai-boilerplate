@@ -1,7 +1,8 @@
 # Autenticação, sessão e abuso
 
-Acrescenta ao núcleo, [`security.md`](security.md), quem entra e o abuso de rota pública. Os
-detalhes da stack (cookie, provedor de identidade, TTLs) vêm no contexto do módulo.
+Acrescenta ao núcleo, [`security.md`](security.md), quem entra e o abuso de rota pública. O cookie de
+sessão no navegador é do módulo `web` (`web-security.md` §3). O provedor de identidade e a duração
+de token e sessão são decisão do projeto, num ADR em `DECISIONS/`; sem ela, pergunte ao dev.
 
 ## §1 Autenticação e sessão
 

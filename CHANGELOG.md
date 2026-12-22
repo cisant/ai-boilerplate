@@ -181,10 +181,16 @@ version.
 
 ### Changed
 
-- Instructions that named what does not exist or led to a silent mistake (#209). `/bootstrap inicial`
-  re-applies the installer with the recorded parameters, so it no longer creates the ADRs again with
-  today's date. `llm.md` asks for the fixed model id the provider publishes, dated or not, and for
-  `max_tokens` to leave room for reasoning. A destructive migration takes `gate:human` in contract
+- `/bootstrap inicial` adds `code-style` through `/update` instead of running the installer again by
+  hand, which dropped `declinedModules` and the recorded parameters from `.boilerplate.json` and
+  could record a newer commit over older files (#211). Contract §2 says the high-risk action is
+  running a destructive migration in a shared environment; writing one takes `gate:human` (§3.2).
+  `llm.md` puts the evals in a workflow of their own, since `ci.yml` may only run what `pnpm verify`
+  runs. `authentication.md` leaves the identity provider and the token lifetimes to an ADR of the
+  project, which no module brings, and `AGENTS.md` says where the skills of a module are.
+- Instructions that named what does not exist or led to a silent mistake (#209). `llm.md` asks for
+  the fixed model id the provider publishes, dated or not, and for `max_tokens` to leave room for
+  reasoning. A destructive migration takes `gate:human` in contract
   §3.2, as `database.md` already said, and the issue form lists it with the visual baseline and every
   gate of `CODEOWNERS`. `core/.sdd/README.md` no longer suggests `/loop /next`, which reuses the
   session. `AGENTS.md` points agents without slash commands to all five command files. The rest are
