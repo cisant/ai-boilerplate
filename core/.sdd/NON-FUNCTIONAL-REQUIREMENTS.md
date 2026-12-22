@@ -91,7 +91,7 @@ Por classe de dado (`security.md` §4). O mecanismo que aplica cada linha precis
 | Requisito | Valor |
 |---|---|
 | Regulação aplicável (LGPD e outras) |  |
-| Autenticação (MFA, duração da sessão) |  |
+| Autenticação (MFA, duração de token e sessão) |  |
 | Auditoria |  |
 | Prazo para corrigir vulnerabilidade, por severidade |  |
 

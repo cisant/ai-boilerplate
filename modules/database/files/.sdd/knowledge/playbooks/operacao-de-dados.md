@@ -9,7 +9,7 @@ As regras estão em [`database.md`](../contexts/database.md) §5 e §6 e em
 ## Quem roda
 
 O agente escreve o script, o teste e roda no banco local. Em ambiente compartilhado, quem roda é
-uma pessoa (contrato §2): o agente diz o comando, com o dry-run primeiro, e espera a saída.
+uma pessoa (`database.md` §5): o agente diz o comando, com o dry-run primeiro, e espera a saída.
 
 ## Comandos deste projeto
 

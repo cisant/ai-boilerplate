@@ -62,7 +62,7 @@ O núcleo dá a sequência (`release.md` §3). Aqui, o que ela vira numa migraç
 | ADR com o que se perde e por que não há caminho que preserve | contrato §4 |
 | Backup com restauração já testada | [`teste-de-restauracao.md`](../playbooks/teste-de-restauracao.md) |
 | `gate:human` na issue | contrato §3.2 |
-| Uma pessoa rodando em ambiente compartilhado | contrato §2 |
+| Uma pessoa rodando em ambiente compartilhado | §1: nunca o agente, nem com a autorização do contrato §2 |
 
 **O teste que confere.** `scripts/destructive-migrations.test.mjs`, rodado pelo `pnpm test:tooling`
 (logo pelo `pnpm verify` e pelo CI), lê o SQL de toda migração em `prisma/migrations/*/migration.sql`,
@@ -123,7 +123,8 @@ Seed, backfill, carga e correção de dado são código: revisados no PR, com o 
 - **Contagem antes e depois**, registrada no `RECORD.md` da demanda.
 - **Em lotes, idempotente e que recomeça** de onde parou, fora do caminho da requisição
   (`release.md` §3, `scalability.md` §3).
-- Em ambiente compartilhado, quem roda é uma pessoa (contrato §2).
+- Em ambiente compartilhado, quem roda é uma pessoa, nunca o agente, nem com a autorização do
+  contrato §2: é a mesma regra da migração (§1).
 
 ## §6 Dado pessoal guardado
 

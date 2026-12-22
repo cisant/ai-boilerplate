@@ -10,7 +10,7 @@ As regras estão em [`database.md`](../contexts/database.md) §1 e §2 e em
 
 O agente muda o esquema, gera a migração e a aplica **só no banco local** de desenvolvimento. Em
 ambiente compartilhado (staging, produção), quem aplica é o pipeline de deploy ou uma pessoa
-(contrato §2): o agente diz o comando e espera.
+(`database.md` §1): o agente diz o comando e espera.
 
 ## Comandos deste projeto
 
