@@ -8,6 +8,14 @@ version.
 
 ### Added
 
+- `seo` module, for a public site that has to be found by search engines and cited by AI assistants
+  (#194), opted into with `--modules web,seo`: it needs `web`, whose contexts it points to. It brings
+  `contexts/seo.md` for any framework, with what is Next's in its own section and the `VALIDATION.md`
+  rows of a public page; the `lancamento-de-site.md` playbook, with the checks only production shows;
+  the Core Web Vitals targets in `NON-FUNCTIONAL-REQUIREMENTS.md`; and
+  `DECISIONS/robos-de-ia-template.md`, the template of the ADR on which AI crawlers read the site.
+  Instructions only: the module README says why a `noindex` check and a broken link check did not
+  become mechanisms. The smoke job runs with `web,seo`.
 - `/update`, the path for a project already applied to get what the boilerplate gained since (#94).
   The command (`core/.claude/commands/update.md`) runs in the project with a clone of the
   boilerplate, and keeps what needs judgment: confirming the parameters of a project applied

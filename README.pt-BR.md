@@ -168,6 +168,7 @@ e uma exceção de licença, com o motivo, para cada dependência dele fora da p
 |---|---|
 | `web` (apps web, qualquer framework, com uma seção de Next.js: contextos de acessibilidade, design system e segurança da web, e o lint de `apps/**` com regras de acessibilidade e de segurança da web, mais as do Next nos apps que usam Next, e a CSP com nonce e os headers de segurança para as respostas do app) | Disponível |
 | `playwright` (o Playwright como navegador do projeto na validação real do `/next`: o print de cada caso de interface e o axe nas regras de WCAG 2.2 AA na mesma página; sem pacote, e com um job de CI no `ci-ok` só quando um app tem configuração do Playwright; escolhido com `--modules web,playwright`) | Disponível |
+| `seo` (site público achado por buscador e citado por assistente de IA, qualquer framework, com uma seção de Next.js: contexto, playbook de lançamento, metas de Core Web Vitals e o molde do ADR sobre robôs de IA; só instruções; pede o `web`, escolhido com `--modules web,seo`) | Disponível |
 | `database` (qualquer banco relacional, com uma seção do Prisma: contexto e playbooks de migração e de operação de dados, e um teste que barra migração destrutiva sem ADR) | Disponível |
 | `llm` (OWASP Top 10 para aplicações com LLM, roteiro de injeção de prompt para o eval da feature) | Disponível |
 | `market-check` (`/market-check`: a ideia do brief diante do mercado, relatório com fonte e tabela de notas fixa) | Disponível |
