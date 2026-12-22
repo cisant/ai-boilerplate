@@ -178,7 +178,9 @@ version.
   though the answer may have changed. Step 4 of `update.md` now offers every module the project does
   not have, the declined ones marked as such, and `apply.mjs --declined a,b` records the ones offered
   and not chosen in `declinedModules`. `--update` carries the list over, `--declined` replaces it
-  (`""` clears it) and a module applied leaves it.
+  (`""` clears it) and a module applied leaves it. A project that declined a module before the list
+  existed has the refusal only in the `RECORD.md` of that `/update`: with no `declinedModules` in
+  the manifest, step 4 looks for it in the most recent `update-boilerplate` folder (#198).
 - A second `/update` on the same day names its folder `<date>-update-boilerplate-2`, a third `-3`.
   Step 1 of `update.md` gave one folder per day, and the second run of a day found it taken.
 - No file the installer copies cites an issue of this repository. A comment such as `(#185)` in a
