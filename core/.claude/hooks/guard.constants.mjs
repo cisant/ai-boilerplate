@@ -47,6 +47,8 @@ export const PUSH_FLAGS_WITH_VALUE = [
 ];
 
 // A push hidden where the parser cannot see it (subshell, `sh -c`, eval, xargs) is not judged: it asks.
+// Inside double quotes, a backslash escapes only these
+export const ESCAPED_IN_DOUBLE_QUOTES = ['"', '\\', '$', '`', '\n'];
 export const HIDDEN_CONTEXT_PATTERN = /\$\(|`|\b(?:ba|z|da)?sh\s+-c\b|\beval\b|\bxargs\b/;
 export const HIDDEN_PUSH_PATTERN = /\bgit\b[\s\S]*\bpush\b/;
 
@@ -62,7 +64,7 @@ export const SHELL_EXPANSION = /[$`]/;
 export const LABEL_FLAG_MENTION = /(^|[\s'"])(--add-label|--label|-l)/;
 
 // Issue comments reach /next only through `next-check.mjs comments`, which keeps the approvers'
-// (contract §3.2). `gh issue view` is allowed for the body; with the comments it asks.
+// (contract §3.2). In a session of next-loop.mjs, `gh issue view` with the comments asks.
 export const COMMENTS_FLAG = '--comments';
 export const COMMENTS_SHORT = /^-[A-Za-z]*c[A-Za-z]*$/;
 export const JSON_FLAG = '--json';
@@ -121,6 +123,12 @@ export const MESSAGES = {
   readyLabel: `Bloqueado: ${READY_LABEL} é a aprovação de um humano (contrato §3.2, "Quem aprova"). O agente não põe esse rótulo; um aprovador põe no GitHub.`,
   issueComments:
     'Comentários de issue chegam ao /next só por node .claude/scripts/next-check.mjs comments <n>, que mostra os dos aprovadores do brief (contrato §3.2). Confirme para ler os de todos.',
+  riskyFetch:
+    'git fetch comum passa sem perguntar. Este pode rodar um programa (--upload-pack, -c, variável de ambiente ou remoto com ::) ou tem uma variável do shell, que o hook não consegue ler. Confirme.',
+  ghApiNotRead:
+    'gh api passa sem perguntar só no GET de um caminho do GitHub, com as opções --paginate, --slurp, --jq, --template, --cache, -i, --silent, --verbose e -X GET. Este usa outra forma (método, campo, corpo, graphql, URL completa, variável, outra opção ou arquivo de saída), que pode escrever. Confirme.',
+  ghApiUnattended:
+    'No modo autônomo, gh api pergunta sempre: a resposta pode trazer texto de terceiros ao /next (contrato §3.2). As leituras do ciclo estão em node .claude/scripts/next-check.mjs.',
   hiddenLabel: `Rótulo dentro de subshell, script ou variável: o hook não consegue conferir se é ${READY_LABEL}, que o agente nunca põe. Confirme.`,
   mergeUnprotected: (detail) =>
     `Merge sem a main exigir o check ci-ok no GitHub: nada impede um merge vermelho além do agente (contrato §3.2). Sem a proteção, só passa direto gh pr merge <pr> --squash --match-head-commit <sha>, com o opt-in no brief e a conferência de next-check.mjs merge. ${detail}`,

@@ -4,6 +4,10 @@ export const PROTECTED_BRANCH = 'main';
 export const READY_LABEL = 'status:ready';
 // Classic protection enforces the required checks on admins too only at this level
 export const ENFORCEMENT_EVERYONE = 'everyone';
+// next-loop.mjs sets it in each session it opens; the guard then keeps third-party text (issue
+// comments, `gh api`) out of /next (contract §3.2, "Permissões")
+export const UNATTENDED_VARIABLE = 'NEXT_LOOP_UNATTENDED';
+export const UNATTENDED_VALUE = '1';
 export const GH_TIMEOUT_MS = 15000;
 export const ISSUE_NUMBER = /^[1-9]\d*$/;
 // The approvers come from the brief on the protected branch, never from the command line or from a

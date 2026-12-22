@@ -6,6 +6,7 @@ import { delimiter, dirname, join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { UNATTENDED_VALUE, UNATTENDED_VARIABLE } from '../.claude/scripts/next-check.constants.mjs';
 import { CONTINUE_LINE, LOOP_ACTIONS, MESSAGES, STOP_LINE } from './next-loop.constants.mjs';
 import { claudeArguments, decideAfterSession, parseLoopArguments } from './next-loop.rules.mjs';
 
@@ -69,17 +70,17 @@ describe('next-loop.mjs', () => {
   // seconds, exiting with FAKE_EXIT, so the loop runs without the real CLI or coreutils
   const run = ({ args, output, exit = 0, sleep = 0 }) => {
     writeFileSync(calls, '');
-    return spawnSync(process.execPath, [NEXT_LOOP, ...args], {
-      encoding: 'utf8',
-      env: {
-        ...process.env,
-        PATH: `${join(sandbox, 'bin')}${delimiter}${process.env.PATH}`,
-        FAKE_OUTPUT: output,
-        FAKE_EXIT: String(exit),
-        FAKE_SLEEP: String(sleep),
-        FAKE_CALLS: calls,
-      },
-    });
+    const env = {
+      ...process.env,
+      PATH: `${join(sandbox, 'bin')}${delimiter}${process.env.PATH}`,
+      FAKE_OUTPUT: output,
+      FAKE_EXIT: String(exit),
+      FAKE_SLEEP: String(sleep),
+      FAKE_CALLS: calls,
+    };
+    // Already set when /next runs these tests: the loop itself has to set it
+    delete env[UNATTENDED_VARIABLE];
+    return spawnSync(process.execPath, [NEXT_LOOP, ...args], { encoding: 'utf8', env });
   };
   const callCount = () => readFileSync(calls, 'utf8').split('\n').filter(Boolean).length;
 
@@ -93,6 +94,7 @@ describe('next-loop.mjs', () => {
       [
         '#!/bin/sh',
         'printf "%s|" "$@" >> "$FAKE_CALLS"',
+        `printf "unattended=%s|" "$${UNATTENDED_VARIABLE}" >> "$FAKE_CALLS"`,
         'printf "\\n" >> "$FAKE_CALLS"',
         'sleep "$FAKE_SLEEP"',
         'printf "%s\\n" "$FAKE_OUTPUT"',
@@ -122,6 +124,11 @@ describe('next-loop.mjs', () => {
       recorded,
       /Início desta sessão: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\. Limites desta issue: 1h/,
     );
+  });
+
+  test('tells the guard, by the environment, that the session is unattended', () => {
+    run({ args: ['--hours', '1', '--cost', '5', '--runs', '1'], output: STOP_LINE });
+    assert.ok(readFileSync(calls, 'utf8').includes(`unattended=${UNATTENDED_VALUE}|`));
   });
 
   test('stops after NEXT: STOP', () => {

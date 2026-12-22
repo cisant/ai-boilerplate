@@ -45,15 +45,15 @@
       "Bash(gh pr diff:*)",
       "Bash(gh run view:*)",
       "Bash(gh run list:*)",
-      "Bash(git remote get-url:*)"
+      "Bash(git remote get-url:*)",
+      "Bash(git fetch:*)",
+      "Bash(gh api:*)"
     ],
     "ask": [
-      "Bash(git fetch:*)",
       "Bash(git worktree add:*)",
       "Bash(git worktree remove:*)",
       "Bash(gh pr review:*)",
       "Bash(gh pr comment:*)",
-      "Bash(gh api:*)",
       "Bash(claude mcp add:*)",
       "Bash(claude mcp add-json:*)",
       "Bash(claude mcp remove:*)",

@@ -193,6 +193,18 @@ version.
 
 ### Changed
 
+- `core`: a read no longer asks for confirmation. A rule in `permissions.ask` wins over any `allow`,
+  the developer's global one included, so nobody could turn the prompt off. `git fetch` and `gh api`
+  move from `ask` to `allow` in `.claude/settings.json`, and `guard.mjs` asks only for the form that
+  writes or runs a program: a fetch with `--upload-pack` (abbreviated too), `-c` or an environment
+  variable before it, a `<helper>::` remote or a shell variable; and any `gh api` that is not the GET
+  of a single GitHub path with a closed list of read options. `gh issue view --comments` passes with
+  the developer present. This loosens a control on purpose: with nobody watching, `next-loop.mjs`
+  sets `NEXT_LOOP_UNATTENDED=1` in each session, and there the guard still asks for issue comments
+  and for every `gh api`, so third-party text does not reach `/next`. Whoever runs `/next` with
+  `claude -p` outside the loop sets the variable. The guard's parser now reads a backslash before a
+  line break and inside double quotes as the shell does. A test refuses a rule that is in `allow`
+  and `ask` at the same time.
 - `/bootstrap inicial` adds `code-style` through `/update` instead of running the installer again by
   hand, which dropped `declinedModules` and the recorded parameters from `.boilerplate.json` and
   could record a newer commit over older files (#211). Contract §2 says the high-risk action is

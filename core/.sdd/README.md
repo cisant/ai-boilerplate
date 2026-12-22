@@ -49,6 +49,12 @@ sem isso, o `claude -p` ignora o `allow` do `.claude/settings.json` e o `/next` 
 `--permission-mode acceptEdits` libera a escrita de arquivos, que o `-p` recusa sem perguntar; os
 comandos continuam presos ao `allow`, e o `guard.mjs` confere cada escrita.
 
+O loop define `NEXT_LOOP_UNATTENDED=1` em cada sessão. Com ela, o `guard.mjs` pergunta pelos
+comentários de issue e por qualquer `gh api`, que com o dev presente passam direto, e no `-p` a
+pergunta vira recusa: texto de terceiros não chega ao `/next` (contrato §3.2, "Permissões"). Para
+rodar uma sessão à mão sem ninguém olhando, defina a variável:
+`NEXT_LOOP_UNATTENDED=1 claude -p --permission-mode acceptEdits "/next"`.
+
 O Node certo não depende do shell. Se o ativo está fora do `.nvmrc` e do `engines`, o hook
 `node-env.mjs` (SessionStart) procura um Node compatível já instalado por nvm, fnm, volta, mise ou
 asdf e o põe à frente do `PATH` de toda a sessão (`CLAUDE_ENV_FILE`). Os comandos continuam
