@@ -59,7 +59,7 @@ Toda flag declara, ao nascer:
   volume de produção, não com a tabela de desenvolvimento.
 - Migração irreversível exige backup com restauração já testada
   ([`../playbooks/teste-de-restauracao.md`](../playbooks/teste-de-restauracao.md)) e ADR antes de
-  rodar. Migração destrutiva em ambiente compartilhado é ação de alto risco (contrato §2).
+  rodar. Rodar uma destrutiva em ambiente compartilhado é ação de alto risco (contrato §2).
 - Correção de dados segue o playbook do projeto ([`../playbooks/README.md`](../playbooks/README.md)),
   revisada como código, nunca improvisada por incidente.
 

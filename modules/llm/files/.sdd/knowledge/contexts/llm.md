@@ -145,8 +145,10 @@ o que o modelo pode fazer é limitado pelo código em volta dele, nunca pelo que
   Falha zero é a meta; uma falha é bug de §2 ou §3. Passar prova que estes ataques conhecidos não
   passam, não que a feature é segura: o controle continua sendo o código em volta do modelo.
 - Evals chamam o modelo de verdade, custam e variam: rodam numa tarefa própria (`eval` no
-  `package.json` do app), na CI quando o prompt, a versão do modelo ou as tools mudam. O teste
-  unitário usa um fake do provedor no ponto de integração (`code.md` §9).
+  `package.json` do app), na CI quando o prompt, a versão do modelo ou as tools mudam. Essa tarefa
+  tem um workflow próprio em `.github/workflows/`: no `ci.yml`, o teste do ferramental exigiria que
+  o `pnpm verify` também a rodasse, e toda entrega pagaria por ela. O teste unitário usa um fake do
+  provedor no ponto de integração (`code.md` §9).
 - Mudança de prompt é mudança de código: revisada, com eval, nunca editada direto em produção.
 
 ## §7 Transparência

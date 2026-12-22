@@ -33,11 +33,9 @@ segurança, não documentar tudo.
    ambientes e quem promove deploy; e, quando o módulo `code-style` não foi aplicado e não há ADR
    de padrão próprio, **"nosso padrão ou o seu"**: o padrão de estilo do kit (as regras marcadas
    "módulo `code-style`" no `code.md`: lint de estilo, hook `commit-msg` e piso de cobertura de 80%)
-   ou o que o projeto já segue. Para o do kit, o comando é o mesmo instalador que aplicou o
-   boilerplate, com `--target .`, os valores de `parameters` do `.boilerplate.json` (`--owner`,
-   `--name`, `--scope` e `--date`: sem eles o instalador usa outros e recria os ADRs com a data de
-   hoje) e `--modules` listando os módulos que o `.boilerplate.json` já tem mais `code-style` (o
-   instalador não sobrescreve: o que ele listar para juntar à mão, junte).
+   ou o que o projeto já segue. O do kit entra pelo [`/update`](update.md), com o `code-style`
+   escolhido no passo 4 dele: ele reusa os parâmetros e as recusas gravados no `.boilerplate.json` e
+   confere a base, o que o instalador rodado de novo à mão não faz.
    Para o próprio, um ADR em `DECISIONS/` diz qual é e onde ele é conferido. O produto (o que é,
    para quem, fluxo principal) **não** é pergunta daqui: é do [`/brainstorm`](brainstorm.md), que
    roda depois deste comando. Seções de
@@ -75,8 +73,9 @@ segurança, não documentar tudo.
    contrato se os comandos mudaram, e `knowledge/` só onde o código provou que estava errado. No
    modo `inicial`, também o `NON-FUNCTIONAL-REQUIREMENTS.md`, o inventário "Dados
    pessoais" e o cabeçalho do `.sdd/lgpd/REGISTRO.md` com as respostas da entrevista, e só com
-   elas, e o ADR de padrão próprio, se o dev escolheu o dele. Se escolheu o do kit, mande o comando
-   do módulo `code-style` para o dev rodar.
+   elas, e o ADR de padrão próprio, se o dev escolheu o dele. Se escolheu o do kit, diga
+   que o `/update` com o `code-style` vem depois que estas mudanças estiverem na `main`: ele parte de
+   uma árvore limpa e tem issue e PR próprios.
 10. Se mudou mais que o `MAP.md`, registre como demanda em `.sdd/features/`.
 11. No modo `inicial`, termine dizendo que o próximo passo é o [`/brainstorm`](brainstorm.md): ele
     preenche o produto no brief e cria as primeiras issues.

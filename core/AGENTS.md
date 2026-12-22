@@ -87,9 +87,10 @@ Classifique primeiro:
 
 ## Notas para agentes sem o ferramental do Claude Code
 
-- **Slash commands não existem para você.** Cada um é um arquivo de `.claude/commands/`: leia e siga
-  à mão o `review.md` (revisar), `next.md` (próxima issue), `bootstrap.md` (mapa), `brainstorm.md`
-  (ideia sem plano) ou `update.md` (mudanças do boilerplate).
+- **Slash commands não existem para você.** Leia o arquivo de `.claude/commands/` e siga à mão:
+  `review.md` (revisar), `next.md` (próxima issue), `bootstrap.md` (mapa), `brainstorm.md` (ideia sem
+  plano) ou `update.md` (mudanças do boilerplate). O que um módulo traz como skill está em
+  `.claude/skills/<nome>/SKILL.md`.
 - **Os hooks de `.claude/hooks/` não protegem você.** Respeite por conta própria o que eles
   barram: push na `main`, force push, `--no-verify`, leitura de `.env*` (exceto `.env.example`).
   O Node também é por sua conta: rode com o do `.nvmrc` e do `engines`; se não estiver instalado,
