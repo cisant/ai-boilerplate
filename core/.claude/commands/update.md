@@ -29,10 +29,10 @@ escrevem, e você também não.
      e a demanda deixa de ser trivial: leva `.sdd/features/<AAAA-MM-DD>-update-boilerplate/` com o
      `PLAN.md` (passo 6) e o `RECORD.md` (passo 10), cada um em commit próprio, sem código
      (contrato §5). Se a pasta do dia já existe, é outro `/update` do mesmo dia: o sufixo diz qual
-     é, `-update-boilerplate-2` no segundo, `-3` no terceiro. Mudar `.github/workflows/`, `.claude/`, `.githooks/` ou o contrato põe a
-     demanda na faixa de alto risco, e a aprovação do passo 5 é a autorização expressa do §2.
-     `DESIGN.md`, só se o plano casar com um gatilho do molde. Sem portão e sem mudança de
-     comportamento (só texto), a demanda é trivial e dispensa a pasta.
+     é, `-update-boilerplate-2` no segundo, `-3` no terceiro. Mudar `.github/workflows/`, `.claude/`,
+     `.githooks/` ou o contrato põe a demanda na faixa de alto risco, e a aprovação do passo 5 é a
+     autorização expressa do §2. `DESIGN.md`, só se o plano casar com um gatilho do molde. Sem portão
+     e sem mudança de comportamento (só texto), a demanda é trivial e dispensa a pasta.
 2. **O clone.** Use o caminho que o dev passou, ou clone `https://github.com/cisant/ai-boilerplate`
    numa pasta fora do projeto (a que `mktemp -d` cria). O clone fica na `main` atualizada e sem
    mudanças (`git -C <clone> status --porcelain` vazio): só assim o `apply.mjs` grava o commit, que
@@ -95,11 +95,12 @@ escrevem, e você também não.
 
    Mostre ao dev o plano numa lista: os arquivos criados, os sobrescritos (só o boilerplate mudou),
    os mesclados sem conflito e com conflito, os mesclados numa base presumida (passo 7), os sem
-   base (`Base: none`, ou um arquivo que a base não tem), os que só o projeto mudou (ficam como estão), os que passaram para um módulo que o dev não
-   escolheu no passo 4 e os que saíram do boilerplate (nesses dois, o dev decide se apaga; com
-   `→`, o arquivo mudou de caminho, e o novo diz onde ele está agora). Destaque os **portões** (os caminhos de `.github/CODEOWNERS`): num arquivo de portão que
-   só o projeto mudou, ou no lado do projeto de um merge, diga o que o projeto afrouxou em relação ao
-   boilerplate, porque o update mantém a versão do projeto.
+   base (`Base: none`, ou um arquivo que a base não tem), os que só o projeto mudou (ficam como
+   estão), os que passaram para um módulo que o dev não escolheu no passo 4 e os que saíram do
+   boilerplate (nesses dois, o dev decide se apaga; com `→`, o arquivo mudou de caminho, e o novo
+   diz onde ele está agora). Destaque os **portões** (os caminhos de `.github/CODEOWNERS`): num
+   arquivo de portão que só o projeto mudou, ou no lado do projeto de um merge, diga o que o
+   projeto afrouxou em relação ao boilerplate, porque o update mantém a versão do projeto.
 
    Diga também o que os checks passam a recusar. O plano por arquivo não mostra isso, e o
    `pnpm verify` do passo 9 só o acharia com tudo já aplicado e mesclado:
@@ -120,8 +121,8 @@ escrevem, e você também não.
    decisões de licença que o plano lista.
 6. **Aplicar.** Fora da faixa trivial, antes de tudo o `PLAN.md`, copiado do molde
    (`.sdd/features/template/`): a issue em "Origem", o plano aprovado em "Execução" (cada arquivo e o
-   que acontece com ele), os portões e as decisões de licença em "Riscos" e, nos critérios de aceite, cada merge aprovado
-   pelo dev e o `pnpm verify` verde. Commite-o. Depois,
+   que acontece com ele), os portões e as decisões de licença em "Riscos" e, nos critérios de
+   aceite, cada merge aprovado pelo dev e o `pnpm verify` verde. Commite-o. Depois,
    `node <clone>/apply.mjs --target . --update <parâmetros> <módulos> <recusas>`. Ele cria os
    arquivos novos, sobrescreve os que só o boilerplate mudou e grava o manifest novo.
 7. **Mesclar**, um arquivo por vez, cada um com a aprovação do dev:
