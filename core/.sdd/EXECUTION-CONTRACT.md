@@ -54,15 +54,17 @@ Valem nos dois modos (§3).
   - **Merge:** só pelo passo "Merge" do `/next`, nos limites do §3.2. No modo assistido o merge é
     do dev.
   - **Nunca:** push direto na `main`, push forçado, `--no-verify`, reescrever histórico publicado,
-    apagar branch de outra pessoa, mexer em issue ou PR que não é da demanda.
+    apagar branch de outra pessoa, mexer em issue ou PR que não é da demanda, salvo o passo 0 do
+    `/next` e o que a tabela abaixo autoriza.
   - O hook [`.githooks/pre-push`](../.githooks/pre-push) e o hook do Claude Code
     ([`.claude/hooks/guard.mjs`](../.claude/hooks/guard.mjs)) recusam push na `main`, mas só onde
     estão ativos. Eles não substituem esta regra.
 - **Nunca afrouxe um portão para passar:** nada de `.skip`, `.only`, regra de lint desligada,
   limite de cobertura reduzido, severidade de scanner baixada, isenção de CVE sem motivo, guarda
   de bootstrap recolocada na CI.
-- **Nunca altere produção**, nem quando pedido: diga onde está o comando e deixe o dev rodar. Ler
-  é permitido.
+- **Produção só com autorização expressa do dev naquele turno** (tabela abaixo). Sem ela, diga onde
+  está o comando e deixe o dev rodar. Ler é permitido. No modo autônomo ninguém está no turno para
+  autorizar: ali o agente não altera produção.
 - Ações de alto risco, sempre com autorização expressa do dev naquele turno:
 
   | Ação | Por quê |

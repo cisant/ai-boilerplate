@@ -173,6 +173,15 @@ version.
 
 ### Changed
 
+- Contract §2 no longer forbids and allows the same action (#203). Production: the agent may
+  promote a deploy or change a production domain or variable with the dev's express authorization
+  in that turn, as the high-risk table already said; "never change production, not even when asked"
+  is gone. In autonomous mode nobody is there to authorize, so the agent still never changes
+  production. `MAP.md`, `release.md` and `incidente.md` say the same. Applying a migration to a
+  shared database stays out of the agent's hands even with authorization: `guard.mjs` blocks
+  `migrate deploy` and the `deny` keeps `pnpm db:deploy`. The ban on touching another demand's
+  issue or pull request now names its exceptions, step 0 of `/next` and what the high-risk table
+  authorizes.
 - `/update` offers the modules the dev declined before, and `.boilerplate.json` records them. On
   the third real `/update` of an adopter, a module declined on the second one was not offered again,
   though the answer may have changed. Step 4 of `update.md` now offers every module the project does

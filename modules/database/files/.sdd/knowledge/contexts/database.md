@@ -29,8 +29,9 @@ O núcleo dá a sequência (`release.md` §3). Aqui, o que ela vira numa migraç
   volume de produção. No PostgreSQL: índice com `CONCURRENTLY` (fora de transação) e `lock_timeout`
   curto na sessão da migração, para ela falhar em vez de enfileirar todo o tráfego atrás de si.
 - **Quem aplica.** O agente gera a migração e aplica só no banco local de desenvolvimento. Em
-  ambiente compartilhado, quem aplica é o pipeline de deploy ou uma pessoa (contrato §2), nunca o
-  agente.
+  ambiente compartilhado, quem aplica é o pipeline de deploy ou uma pessoa, nunca o agente, nem com
+  a autorização do contrato §2: o hook `guard.mjs` barra `migrate deploy` por qualquer caminho,
+  porque ele aplica onde a URL apontar.
 
 ## §2 O que é destrutivo e o que exige
 

@@ -10,8 +10,9 @@ inteiro, e volta dentro do RTO com perda dentro do RPO.
 
 ## Quem roda
 
-Uma pessoa com acesso ao backup. O agente nunca toca produção nem credencial de produção
-(contrato §2): ele pode preparar o roteiro, conferir o resultado e escrever o registro.
+Uma pessoa com acesso ao backup. O agente não roda a restauração nem recebe credencial de produção,
+porque o dado restaurado é de produção (`security.md` §4): ele prepara o roteiro, confere o
+resultado e escreve o registro.
 
 ## Comandos deste projeto
 

@@ -1,8 +1,8 @@
 # Release e rollback
 
 Como uma mudança chega ao usuário com segurança: feature flags, exposição gradual, migração de
-esquema e dados, evolução de contrato e como desfazer. Promover deploy em produção é sempre do dev
-(contrato §2).
+esquema e dados, evolução de contrato e como desfazer. Promover deploy em produção é do dev, ou do
+agente com autorização expressa do dev naquele turno; no modo autônomo, nunca (contrato §2).
 
 Princípios: **deploy não é release**, o código sobe antes de o comportamento aparecer quando a
 mudança é arriscada ou parcial. **Toda mudança é reversível**; a que não é exige ADR e aprovação
