@@ -1,11 +1,12 @@
 name: Demanda
-description: Uma spec para a fila. Com o rótulo `status:ready`, vira aprovação para o modo autônomo.
+description: Uma spec para a fila. Com o rótulo `status:ready`, está pronta para ser feita; sem `gate:assisted`, também aprova o modo autônomo.
 labels: ['status:draft']
 body:
   - type: markdown
     attributes:
       value: |
-        Só troque `status:draft` por `status:ready` quando todos os critérios forem verificáveis por máquina (o visual, conferível rodando o sistema), as quatro perguntas de "O que não pode acontecer" estiverem respondidas e, se houver interface, o design estiver aprovado.
+        Só troque `status:draft` por `status:ready` quando todos os critérios forem verificáveis por máquina (o visual, conferível rodando o sistema), as quatro perguntas de "O que não pode acontecer" estiverem respondidas e, se houver interface, o design estiver aprovado (ou a issue tiver `gate:assisted`, e o design se aprova na execução).
+        Precisa do dev durante a execução (design a aprovar, segredo ou conta só dele, passo em produção, conferência no meio do trabalho)? Ponha também `gate:assisted`: a issue pode ter `status:ready`, e o `/next` não a pega.
         Dependências: escreva "Blocked by #N" no corpo para cada issue que bloqueia esta.
   - type: textarea
     id: goal

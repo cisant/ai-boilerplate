@@ -121,6 +121,13 @@ escrevem, e você também não.
      exceção dele: ela chega com o update quando o plano sobrescreve ou mescla a política. O resto é
      decisão de licença do dev (`security.md` §5), tomada nesta aprovação.
 
+   E os **rótulos** do contrato §3.2 do clone que o repositório não tem (`gh label list`): criá-los é
+   ação externa e entra nesta aprovação. Quando falta o `gate:assisted`, avise que o `/next` passa a
+   pular as issues com ele e que as assistidas (contrato §3.2: design a aprovar durante a execução,
+   segredo ou conta só do dev, passo em produção, conferência humana no meio) precisam recebê-lo:
+   sem o rótulo, a issue assistida com `status:ready` entra na fila do `/next`. Liste as abertas que
+   parecem ser o caso (`gh issue list --state open`), cada uma com o motivo, e pergunte em quais pôr.
+
    **Espere a aprovação:** ela é a autorização expressa do contrato §2 para os portões e as
    decisões de licença que o plano lista.
 6. **Aplicar.** Fora da faixa trivial, antes de tudo o `PLAN.md`, copiado do molde
@@ -150,7 +157,10 @@ escrevem, e você também não.
 8. **As linhas dos módulos** (nas tabelas do core, no lint, no `CODEOWNERS` e no CI) chegam pelos
    arquivos: o template já as tem, e o `apply.mjs --update` não lista nada para juntar à mão. Num
    merge recusado no passo 7, o PR diz quais linhas de módulo ficaram de fora. Se o `package.json`
-   mudou, `pnpm install` atualiza o lockfile.
+   mudou, `pnpm install` atualiza o lockfile. Os rótulos aprovados no passo 5 se criam agora, com
+   `gh label create <nome> --color <cor> --description <texto>` (o `gate:assisted`, com o comando do
+   passo 6 do [`/bootstrap`](bootstrap.md)), e o `gate:assisted` vai só nas issues que o dev aprovou:
+   `gh issue edit <n> --add-label gate:assisted`.
 9. **Conferir:** `pnpm install` e `pnpm verify` verdes. Falhou: resolva antes do PR, sem afrouxar
    portão (contrato §2). Numa worktree falta o `.env` do projeto, e o build que lê uma variável
    dele falha por isso, não pelo update: rode com o valor fictício que o `ci.yml` declara
@@ -173,3 +183,4 @@ escrevem, e você também não.
 - Instalar um módulo que o dev não escolheu.
 - Rodar o `apply.mjs --update` antes do `update.mjs plan`: o manifest perderia o commit da base.
 - Apagar um arquivo que saiu do boilerplate sem o dev decidir.
+- Pôr `gate:assisted` numa issue que o dev não aprovou.

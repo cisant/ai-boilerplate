@@ -12,6 +12,7 @@ export const LABELS = [
   { name: 'status:blocked', color: 'b60205' },
   { name: 'status:awaiting-approval', color: '5319e7' },
   { name: 'gate:human', color: 'd93f0b' },
+  { name: 'gate:assisted', color: 'f9a03f' },
   { name: 'type:feature', color: 'a2eeef' },
   { name: 'type:chore', color: 'c5def5' },
   { name: 'type:security', color: 'e11d21' },

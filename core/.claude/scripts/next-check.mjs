@@ -4,12 +4,14 @@
 //   protection    main requires ci-ok (classic protection or ruleset); the guard runs it before `gh pr merge`
 //   approvers     the brief on main names the approvers in its "- Aprovadores:" line
 //   identity      the account gh uses; a warning, not a refusal, when it is one of those approvers
-//   approval <n>  the last status:ready of issue <n> came from one of those approvers, text unedited since
+//   approval <n>  issue <n> has no gate:assisted, its last status:ready came from one of those
+//                 approvers and its text is unedited since
 //   comments <n>  the comments of issue <n> by those approvers; the others are only counted
 //   merge-opt-in  the brief on main lets /next merge without branch protection
 //   merge <pr> [<sha>]
-//                 main requires ci-ok, or else: the opt-in, and PR <pr> at head <sha> with ci-ok
-//                 green, no check failing or pending, no gate:human, closing one approved issue.
+//                 no gate:assisted on PR <pr> or on an issue it closes, and main requires ci-ok, or
+//                 else: the opt-in, and the PR at head <sha> with ci-ok green, no check failing or
+//                 pending, no gate:human, closing one approved issue.
 //                 The guard runs it with the SHA of `gh pr merge --match-head-commit`
 import { spawnSync } from 'node:child_process';
 
@@ -19,6 +21,8 @@ import {
   GH_TIMEOUT_MS,
   ISSUE_NUMBER,
   MESSAGES,
+  PR_FIELDS,
+  PROTECTED_PR_FIELDS,
   REQUIRED_CHECK,
   USAGE,
 } from './next-check.constants.mjs';
@@ -26,8 +30,10 @@ import {
   classicRequiresCheck,
   formatApproverComments,
   judgeApproval,
+  judgeAssistedIssue,
   judgeIdentity,
   judgeIssueLabels,
+  judgeProtectedPullRequest,
   judgePullRequest,
   parseApprovers,
   parseComments,
@@ -105,6 +111,14 @@ const checkComments = ({ issue }) => {
   return { ok: true, reason: formatApproverComments(selection) };
 };
 
+const readIssueLabels = (issue) => gh({ what: 'os rótulos da issue', args: GH_ARGS.issueLabels(issue) });
+
+const readPullRequest = ({ pr, fields }) =>
+  parse({
+    what: 'o PR',
+    read: () => JSON.parse(gh({ what: 'o PR', args: GH_ARGS.pullRequest({ pr, fields }) })),
+  });
+
 const judgeIssueApproval = ({ issue, approvers }) => {
   const readyEvents = readReadyEvents(issue);
   const lastEditedAt = parseLastEditedAt(
@@ -116,6 +130,8 @@ const judgeIssueApproval = ({ issue, approvers }) => {
 const checkApproval = ({ issue }) => {
   const brief = readApprovers();
   if (!brief.ok) return brief;
+  const assisted = judgeAssistedIssue({ issue, output: readIssueLabels(issue) });
+  if (!assisted.ok) return assisted;
   return judgeIssueApproval({ issue, approvers: brief.approvers });
 };
 
@@ -132,27 +148,34 @@ const isMainProtected = () => {
   }
 };
 
+// GitHub refuses a red merge but knows nothing of gate:assisted.
+const checkProtectedMerge = ({ pr, sha }) => {
+  const verdict = judgeProtectedPullRequest({
+    pullRequest: readPullRequest({ pr, fields: PROTECTED_PR_FIELDS }),
+    sha,
+  });
+  if (!verdict.ok) return verdict;
+  for (const issue of verdict.issues) {
+    const assisted = judgeAssistedIssue({ issue, output: readIssueLabels(issue) });
+    if (!assisted.ok) return assisted;
+  }
+  return { ok: true, reason: MESSAGES.mergeProtected({ pr, sha: verdict.head }) };
+};
+
 // Without protection, GitHub accepts any merge: every condition of /next is checked here instead.
 const checkMerge = ({ pr, sha }) => {
-  if (isMainProtected()) return { ok: true, reason: MESSAGES.mergeProtected };
+  if (isMainProtected()) return checkProtectedMerge({ pr, sha });
   const brief = readBrief();
   const optIn = parseMergeOptIn(brief);
   if (!optIn.ok) return optIn;
   const approvers = parseApprovers(brief);
   if (!approvers.ok) return approvers;
 
-  const pullRequest = parse({
-    what: 'o PR',
-    read: () => JSON.parse(gh({ what: 'o PR', args: GH_ARGS.pullRequest(pr) })),
-  });
-  const verdict = judgePullRequest({ pullRequest, sha });
+  const verdict = judgePullRequest({ pullRequest: readPullRequest({ pr, fields: PR_FIELDS }), sha });
   if (!verdict.ok) return verdict;
   const { issue, head } = verdict;
 
-  const labels = judgeIssueLabels({
-    issue,
-    output: gh({ what: 'os rótulos da issue', args: GH_ARGS.issueLabels(issue) }),
-  });
+  const labels = judgeIssueLabels({ issue, output: readIssueLabels(issue) });
   if (!labels.ok) return labels;
   const approval = judgeIssueApproval({ issue, approvers: approvers.approvers });
   if (!approval.ok) return approval;

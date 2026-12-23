@@ -66,9 +66,11 @@ que o `/brainstorm` precisa do dev e pare, sem editar nada.
      dados desta milestone. Se não couber num PR, são duas: o app, depois o banco.
    - **A base se executa no modo assistido** (contrato §3.1), e o corpo dela diz isso: o design
      espera a aprovação do dev antes do código, e instalar pacote pede confirmação, que o `/next`
-     sem ninguém olhando não tem. O dev não põe `status:ready` nela. Vale o mesmo para outra issue
-     que case com um gatilho do [`DESIGN.md`](../../.sdd/features/template/DESIGN.md) sem design já
-     aprovado.
+     sem ninguém olhando não tem. Por isso ela leva `gate:assisted`, que o `/next` nunca pega. O
+     mesmo rótulo vai em outra issue que case com um gatilho do
+     [`DESIGN.md`](../../.sdd/features/template/DESIGN.md) sem design já aprovado, ou com outro caso
+     do `gate:assisted` no contrato §3.2. Definida, a issue assistida pode receber `status:ready` do
+     dev como as outras: ele diz que está pronta, não que o `/next` a pega.
    - Toda issue que precisa do app ou do banco leva "Blocked by" da base e, em "Design de
      referência", aponta o `DESIGN.md` dela quando usa o modelo de dados. Issue aberta antes da
      base recebe as duas coisas, e o que mais lhe faltar desta lista, por edição do corpo. A edição
@@ -88,13 +90,16 @@ que o `/brainstorm` precisa do dev e pare, sem editar nada.
      resposta é um critério com teste, ou "não se aplica" com o motivo.
    - Cada issue cabe num PR do contrato §5 (até umas 400 linhas de código e 8 arquivos). Maior:
      divida.
-   - Issue que casa com o `gate:human` do contrato §3.2 leva esse rótulo.
+   - Issue que casa com o `gate:human` do contrato §3.2 leva esse rótulo, e a que casa com o
+     `gate:assisted`, também. Os dois são independentes. A lista que você mostra ao dev diz os gates
+     de cada issue: a aprovação dela é a que autoriza pôr o `gate:assisted`.
    - Criar milestone e issue, ou editar uma que existe, é ação externa: mostre a lista e
      **espere a aprovação**.
 7. **Criar**, aprovado, um comando por vez, a issue de base antes das que ela bloqueia: a milestone
    (`gh api repos/{owner}/{repo}/milestones -f title=<título>`) e cada issue com
    `gh issue create --title <título> --body-file <arquivo> --milestone <título> --label status:draft`
-   (mais `type:` e `gate:human` quando couber). A que já existe muda com
+   (mais `type:`, `gate:human` e `gate:assisted` quando couber; falta o rótulo `gate:assisted` no
+   repositório: crie-o como no passo 6 do [`/bootstrap`](bootstrap.md)). A que já existe muda com
    `gh issue edit <n> --body-file <arquivo>`, a partir do corpo atual. **Nenhuma** sai como
    `status:ready`: esse rótulo é a aprovação do dev, e o hook `guard.mjs` o recusa.
 8. **Entregar o brief e o ADR.** O `/next` parte da `main`, e o que ficar só na sua árvore não existe
@@ -105,8 +110,9 @@ que o `/brainstorm` precisa do dev e pare, sem editar nada.
    1. fazer o merge do PR do brief e do ADR;
    2. rodar o [`/update`](update.md) com os módulos que faltam e ele escolheu;
    3. pedir a issue de base numa sessão aberta ("faça a #N") e fazer o merge dela;
-   4. revisar as outras issues e trocar `status:draft` (ou `status:blocked`, na que travou por falta
-      de stack) por `status:ready` nas que aprova. Só então o `/next` as pega.
+   4. revisar as issues e trocar `status:draft` (ou `status:blocked`, na que travou por falta
+      de stack) por `status:ready` nas que aprova. Só então o `/next` pega as que não têm
+      `gate:assisted`; as que têm, o dev pede numa sessão aberta, como a de base.
 
 ## Nunca
 
