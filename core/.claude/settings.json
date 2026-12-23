@@ -39,6 +39,7 @@
       "Bash(gh pr create:*)",
       "Bash(gh pr merge:*)",
       "Bash(node .claude/scripts/next-check.mjs:*)",
+      "Bash(node .claude/scripts/collapse-prints.mjs:*)",
       "Bash(gh pr view:*)",
       "Bash(gh pr list:*)",
       "Bash(gh pr checks:*)",

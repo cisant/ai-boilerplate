@@ -176,6 +176,7 @@ export const AUTONOMOUS_ALLOW = [
   'Bash(gh pr create:*)',
   'Bash(gh pr merge:*)',
   'Bash(node .claude/scripts/next-check.mjs:*)',
+  'Bash(node .claude/scripts/collapse-prints.mjs:*)',
   // `pnpm test:*` does not match a script whose name has a colon (`test:tooling`): each one by name
   'Bash(pnpm test:tooling:*)',
   'Bash(pnpm test:coverage:*)',

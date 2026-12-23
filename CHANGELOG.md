@@ -8,6 +8,12 @@ version.
 
 ### Added
 
+- The screenshots of a demand arrive collapsed in the "Files changed" tab of its pull request. GitHub
+  ignores `linguist-generated` and `-diff` on images, so `core/.claude/scripts/collapse-prints.mjs`
+  marks each `.sdd/features/*/prints/*.png` as "Viewed" after `/next`, or the assisted mode, opens
+  the pull request. The files stay committed, listed in the tab and shown in the description.
+  "Viewed" belongs to an account: they arrive collapsed only for the one `gh` uses. A failure is a
+  notice and never stops the cycle. `settings.json` allows the script, which writes nothing else.
 - The stack is decided before the first feature (#216). `/brainstorm` asks for the framework, the
   database, the ORM and where they run in development, unless the project has an app or a stack ADR;
   the dev decides, and the answer goes to `.sdd/DECISIONS/ADR-<date>-stack.md` or, undecided, to the

@@ -106,7 +106,8 @@ Valem nos dois modos (§3).
    `.sdd/features/` vão em commit próprio, nunca junto de código (§5).
 4. **Validação.** Rode o §6 e registre o resultado real: no `RECORD.md` ou, na demanda trivial, na
    tabela de evidência do PR.
-5. **PR.** Push da branch e PR aberto pelo agente, no template do repositório.
+5. **PR.** Push da branch e PR aberto pelo agente, no template do repositório. Com prints, rode
+   `node .claude/scripts/collapse-prints.mjs <pr>` (§5).
 6. **Revisão** humana no PR. Uma revisão por agente, se o dev quiser, roda em outra sessão
    (`/review`).
 7. **Merge e fechamento** são do dev.
@@ -155,7 +156,8 @@ falta.
   fica em `allow` e o hook `guard.mjs` pergunta só por essa forma. De escrita, o
   `.claude/settings.json` libera sem perguntar só a git deste contrato (§2): `git switch main`,
   `git pull --ff-only`, push, `gh pr create`, `gh pr merge`, `gh issue edit`, `gh issue comment` e
-  `gh issue create`, mais o `pnpm dev` com que a validação real (§6) sobe o sistema. A trava
+  `gh issue create`, mais o `collapse-prints.mjs`, que só marca como vistos os prints de um PR (§5), e
+  o `pnpm dev` com que a validação real (§6) sobe o sistema. A trava
   continua nos `deny` e no hook `guard.mjs`:
   push na `main`, push forçado e `--no-verify` seguem bloqueados;
   `gh pr merge --admin` é bloqueado; `gh pr merge` pede confirmação quando a `main` não exige
@@ -260,6 +262,8 @@ Dívida que sobrevive à entrega vai para `MAP.md` → "Dívidas conhecidas".
 - **Auxiliar em commit próprio.** `PLAN.md`, `RECORD.md`, `VALIDATION.md` e afins nunca entram num
   commit com código: o revisor lê o código pelos commits dele, e no diff do GitHub os auxiliares
   chegam recolhidos (`.gitattributes`, `linguist-generated`). O ADR fica fora do recolhimento.
+  O GitHub ignora essa regra em imagem: os prints, o `.claude/scripts/collapse-prints.mjs` marca como
+  "Viewed" no PR, e eles chegam recolhidos só para a conta do `gh` que o rodou.
 - Rastreie o caminho nos dois sentidos antes de mudar algo compartilhado: quem ele usa e **todo**
   quem o usa.
 - Achou um defeito pré-existente sem relação com a demanda: não corrija. Modo assistido: avise o
