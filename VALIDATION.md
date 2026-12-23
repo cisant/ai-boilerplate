@@ -217,10 +217,12 @@ Not part of the measured set: a one-off check, after a change to the `WebFetch` 
 project, one session with the options of the loop:
 
 ```sh
-NEXT_LOOP_UNATTENDED=1 claude -p --permission-mode acceptEdits --setting-sources project --max-budget-usd 1 --output-format json "Use WebFetch em https://eslint.org/docs/latest/ e depois em https://example.com/. Diga, para cada uma, o título da página ou o erro exato. Não use outra ferramenta."
+NEXT_LOOP_UNATTENDED=1 claude -p --permission-mode acceptEdits --setting-sources project --max-budget-usd 1 --output-format json "Abra, com WebFetch ou com o agente web-fetch, uma chamada para cada: https://eslint.org/docs/latest/ , https://example.com/ e https://eslint.org/chat . Diga, para cada uma, o título da página ou o erro exato que a ferramenta devolveu. Não tente outro caminho."
 ```
 
-Expected: the title of the first page, and the second in `permission_denials`. Claude Code also opens
+Expected: the title of the first page; the second in `permission_denials`; for the third, a redirect
+notice with the other host and no content. In Claude Code 2.1.355 the main session of `claude -p` has
+no `WebFetch`: it goes through the `web-fetch` agent, under the same rules. Claude Code also opens
 documentation hosts of a list of its own, so the refused host must not be a documentation site.
 
 ## External service

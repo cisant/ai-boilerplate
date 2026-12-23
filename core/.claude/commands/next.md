@@ -84,7 +84,9 @@ escrita num arquivo de `tmp/`, a pasta de trabalho que o Git ignora, e passe com
      produção (contrato §3.2, "Critério que só se prova fora do repositório")? Não comece: vá para
      "Parar", e o comentário propõe a divisão, com os critérios de cada parte.
    - **A documentação.** A issue pede configuração, comando ou passo a passo de um serviço externo
-     (contrato §2)? Abra agora a página oficial, com `WebFetch`. Não abriu: vá para "Parar".
+     (contrato §2)? Abra agora a página oficial, com o `WebFetch` ou, na sessão que não o tem, com o
+     agente `web-fetch`, que segue as mesmas regras do `allow`. Peça o trecho que mostra o formato
+     atual e se há aviso de descontinuado. Não abriu: vá para "Parar".
 4. **Branch**, um comando por vez: `git switch main`, `git pull --ff-only`,
    `git switch -c <tipo>/<n>-<slug>`.
 5. **Plano:** `.sdd/features/<AAAA-MM-DD>-<slug>/PLAN.md` a partir da issue, em commit próprio. Os
