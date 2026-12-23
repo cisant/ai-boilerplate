@@ -64,6 +64,8 @@ segurança, não documentar tudo.
    - Rótulos do contrato §3.2: `gh label create <nome> --color <cor> --description <texto>` para os
      que faltam (`gh label list`). O `gate:assisted`:
      `gh label create gate:assisted --color f9a03f --description "Só no modo assistido, com o dev na sessão: o /next não pega"`.
+     Só com o módulo `audit` aplicado (`modules` do `.boilerplate.json`), também o `audit:required`:
+     `gh label create audit:required --color 1d76db --description "Passa pelo /auditar antes do PR (módulo audit)"`.
    - Proteção da `main`: `gh api repos/{owner}/{repo}/branches/main/protection` para ver o que
      existe. Se o plano permitir (repositório público ou plano pago), exija o check `ci-ok`, PR
      antes do merge e histórico linear. Se a API responder 403, registre em `MAP.md` → "Dívidas

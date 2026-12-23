@@ -914,6 +914,42 @@ describe('apply.mjs', () => {
     assert.match(read('MAP.md'), /\]\(DECISIONS\/robos-de-ia-template\.md\)/);
   });
 
+  describe('the audit module', () => {
+    const AUDIT_FILES = [
+      '.claude/skills/auditar/SKILL.md',
+      '.claude/agents/auditor-padroes.md',
+      '.claude/hooks/readonly-bash.mjs',
+      '.claude/hooks/readonly-bash.rules.mjs',
+      '.claude/hooks/readonly-bash.constants.mjs',
+    ];
+    const LOOKUP_ROW = /\]\(\.\.\/\.claude\/skills\/auditar\/SKILL\.md\)/;
+
+    test('adds the skill, the agent and the hook, found from the map, with no gate of its own', () => {
+      const target = join(sandbox, 'audit-app');
+      const result = apply(['--target', target, '--owner', 'octocat', '--modules', 'audit']);
+
+      assert.equal(result.status, 0, result.stderr);
+      for (const file of AUDIT_FILES) assert.ok(existsSync(join(target, file)), file);
+      assert.match(readFileSync(join(target, '.sdd/MAP.md'), 'utf8'), LOOKUP_ROW);
+      // The core's /.claude/ line already covers the three pieces
+      assert.match(readFileSync(join(target, GATE_FILE), 'utf8'), /\n\/\.claude\/ +@octocat\n/);
+    });
+
+    test('leaves none of its files, nor a link to them, in a project without it', () => {
+      const target = join(sandbox, 'no-audit-app');
+      apply(['--target', target, '--owner', 'octocat']);
+
+      for (const file of AUDIT_FILES) assert.ok(!existsSync(join(target, file)), file);
+      assert.doesNotMatch(readFileSync(join(target, '.sdd/MAP.md'), 'utf8'), LOOKUP_ROW);
+    });
+
+    // /next may only call a skill the model is free to invoke
+    test('the skill can be called by /next', () => {
+      const skill = readFileSync(join(dirname(APPLY), 'modules/audit/files/.claude/skills/auditar/SKILL.md'), 'utf8');
+      assert.doesNotMatch(skill, /disable-model-invocation/);
+    });
+  });
+
   test('without a module that declares gates, CODEOWNERS stays as the core has it', () => {
     const target = join(sandbox, 'llm-gates-app');
     apply(['--target', target, '--owner', 'octocat', '--modules', 'llm']);

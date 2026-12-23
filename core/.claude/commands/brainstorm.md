@@ -97,14 +97,17 @@ que o `/brainstorm` precisa do dev e pare, sem editar nada.
    - Issue que casa com o `gate:human` do contrato §3.2 leva esse rótulo, e a que casa com o
      `gate:assisted`, também. Os dois são independentes. A lista que você mostra ao dev diz os gates
      de cada issue: a aprovação dela é a que autoriza pôr o `gate:assisted`.
+   - Com o módulo `audit` aplicado (`modules` do `.boilerplate.json`), a lista diz quais issues devem
+     levar `audit:required` (contrato §3.2) e o motivo de cada uma. A aprovação dela autoriza pôr o
+     rótulo.
    - Criar milestone e issue, ou editar uma que existe, é ação externa: mostre a lista e
      **espere a aprovação**.
 7. **Criar**, aprovado, um comando por vez, a issue de base antes das que ela bloqueia: a milestone
    (`gh api repos/{owner}/{repo}/milestones -f title=<título>`) e cada issue com
    `gh issue create --title <título> --body-file <arquivo> --milestone <título> --label status:draft`
-   (mais `type:`, `gate:human` e `gate:assisted` quando couber; falta o rótulo `gate:assisted` no
-   repositório: crie-o como no passo 6 do [`/bootstrap`](bootstrap.md)). A que já existe muda com
-   `gh issue edit <n> --body-file <arquivo>`, a partir do corpo atual. **Nenhuma** sai como
+   (mais `type:`, `gate:human`, `gate:assisted` e `audit:required` quando couber; falta um dos dois
+   últimos no repositório: crie-o como no passo 6 do [`/bootstrap`](bootstrap.md)). A que já existe
+   muda com `gh issue edit <n> --body-file <arquivo>`, a partir do corpo atual. **Nenhuma** sai como
    `status:ready`: esse rótulo é a aprovação do dev, e o hook `guard.mjs` o recusa.
 8. **Entregar o brief e o ADR.** O `/next` parte da `main`, e o que ficar só na sua árvore não existe
    para ele. Abra um PR com os dois (contrato §4 e §5), com `Refs:` da issue de base ou, sem ela, da

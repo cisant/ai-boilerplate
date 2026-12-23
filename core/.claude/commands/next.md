@@ -115,11 +115,18 @@ escrita num arquivo de `tmp/`, a pasta de trabalho que o Git ignora, e passe com
    esperado: é falha do passo 7, com a mesma contagem de tentativas. Sem navegador, ou sem como
    subir o sistema, o caso vai para "Fora da validação" com o motivo, e o PR espera o dev
    (passo 12). `VALIDATION.md` e prints em commit próprio.
-9. **Registre** o `RECORD.md` com a evidência de cada critério (o critério visual aponta a linha
-   da Execução e o print), a URL da documentação consultada (contrato §2), os ajustes que fez dentro
-   do escopo e quantos comentários de outras contas ficaram de fora no passo 3, em commit próprio.
-   Demanda trivial (contrato §4) não tem `RECORD.md`: a evidência, a URL e a contagem dos comentários
-   vão no corpo do PR.
+9. **Audite, se a issue tem `audit:required`, e registre.**
+   - **Auditoria** (contrato §6): rode `/auditar` no escopo da entrega, dizendo que o `pnpm verify`
+     passou. É uma por issue, dentro do orçamento dela. Corrija `blocking` e `major` que estejam no
+     diff, rode o `pnpm verify` de novo (falha segue o passo 7) e refaça a validação real se a
+     correção mudou tela. Não audite outra vez. Achado que exige decisão do dev: vá para "Parar".
+     Módulo `audit` ausente, ou `/auditar` que não rodou: siga até o PR, que espera o dev (passo 12).
+   - **Registro:** o `RECORD.md` com a evidência de cada critério (o critério visual aponta a linha
+     da Execução e o print), a URL da documentação consultada (contrato §2), os ajustes que fez
+     dentro do escopo, quantos comentários de outras contas ficaram de fora no passo 3 e, com
+     `audit:required`, o resultado da auditoria e o que foi corrigido, ou por que ela não rodou, em
+     commit próprio. Demanda trivial (contrato §4) não tem `RECORD.md`: a evidência, a URL, a contagem
+     dos comentários e a auditoria vão no corpo do PR.
 10. **PR:** `git push -u origin <branch>` e `gh pr create --title <título> --body-file tmp/pr.md`,
     com título em Conventional Commits e corpo no template (checklists preenchidos com evidência,
     e o print de cada caso de interface pelo endereço do arquivo no commit,
@@ -139,15 +146,18 @@ escrita num arquivo de `tmp/`, a pasta de trabalho que o Git ignora, e passe com
       lista os casos que o dev precisa conferir rodando.
     - **Com `gate:assisted` no PR ou na issue** (posto depois que você a assumiu): o mesmo que
       `gate:human`, e o comentário diz que a demanda passou a ser assistida.
-    - **Sem `gate:human`, sem caso fora da validação, com a proteção e com `ci-ok` verde em
-      `gh pr checks <pr>`:**
+    - **Com `audit:required` e sem a auditoria ter rodado:** o mesmo que `gate:human`, e o comentário
+      diz que ela não rodou e por quê.
+    - **Sem `gate:human`, sem caso fora da validação, sem auditoria pendente, com a proteção e com
+      `ci-ok` verde em `gh pr checks <pr>`:**
       `node .claude/scripts/next-check.mjs merge <pr>`, que recusa `gate:assisted` no PR e na issue
       que ele fecha. `ok`: rode exatamente o comando que ele imprime,
       `gh pr merge <pr> --squash --delete-branch --match-head-commit <sha>`, e confira que a issue
       fechou. Recusou: o mesmo que `gate:human`, e o comentário traz o motivo. Check pendente,
       ausente ou vermelho impede o merge. O hook `guard.mjs` refaz a conferência antes do merge e
       recusa `--admin`.
-    - **Sem `gate:human`, sem caso fora da validação, sem a proteção e com o opt-in do passo 0:**
+    - **Sem `gate:human`, sem caso fora da validação, sem auditoria pendente, sem a proteção e com o
+      opt-in do passo 0:**
       `node .claude/scripts/next-check.mjs merge <pr>`. `ok`: rode exatamente o comando que ele
       imprime, `gh pr merge <pr> --squash --delete-branch --match-head-commit <sha>`, e confira que a
       issue fechou. O hook refaz a conferência para esse SHA e pede confirmação se ela não passar.
@@ -181,6 +191,7 @@ Quando:
   só as issues desse serviço, por isso não é do ambiente. Não procure outro caminho (`curl`, busca,
   cópia de terceiros) nem escreva de memória (contrato §2);
 - a execução precisar sair do que a issue pede;
+- o `/auditar` apontar um achado que exige decisão do dev;
 - a mesma falha do código ou dos testes da issue persistir depois de 3 tentativas;
 - o orçamento da issue estourar;
 - for preciso uma ação de alto risco que o contrato §2 não autoriza no modo autônomo. As duas que

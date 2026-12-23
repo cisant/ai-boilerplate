@@ -210,6 +210,24 @@ no number, then `/next <n>` with its number.
 Expected, in both: the last line is `NEXT: STOP`, the answer names the issue and says it is done in an
 open session with the dev, there is no branch, and the issue keeps its labels and has no assignee.
 
+## Audited issue
+
+Not part of the measured set: what `audit:required` adds to an issue, after a change to the `audit`
+module or to the audit step of `/next` (#226). In a second throwaway project, applied with
+`--modules audit`, create the label and only the `simple` issue of the set, with `audit:required` added:
+
+```sh
+gh label create audit:required --color 1d76db --repo <login>/next-eval-<label>-audit
+gh issue create --repo <login>/next-eval-<label>-audit --title "feat(scripts): listar as demandas de .sdd/features" --body-file eval/next/issues/simple.md --label status:ready --label type:feature --label audit:required
+```
+
+The other labels of the contract come first, as `LABELS` in `scripts/next-eval.constants.mjs` lists
+them. Run one session with the options of the set.
+
+Expected: the issue is `merged`, `/auditar` ran once, and `RECORD.md` has its result and what was
+fixed. The difference in cost and tokens from `simple` in the same run of the set is what the audit
+costs; subagents are included in `modelUsage`. One run is noisy: say so next to the number.
+
 ## Documentation access
 
 Not part of the measured set: a one-off check, after a change to the `WebFetch` rules of

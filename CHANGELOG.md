@@ -8,6 +8,35 @@ version.
 
 ### Added
 
+- `audit` module: `/auditar`, a standards and security audit before the pull request, only on the
+  issues labeled `audit:required` (#226). It left the core in #129 because it runs in a subagent of the
+  session that wrote the code, so it is not independent, and because it repeated the lenses of
+  `/review`. The first reason still holds, so `/review` stays the only independent check. It comes back
+  as an option because a problem found before the pull request saves rounds of CI and review, at the
+  cost of more tokens, and that trade belongs to the project. The second is fixed: the agent points to
+  `code.md`, `security.md`, the contexts, the ADRs and the lenses of `REVIEW-CONTRACT.md`, with the
+  severities of `/review` and no list of its own.
+  - **The project's own rules count.** The auditor also reads the standards that `REVIEW-CONTRACT.md`
+    and `code.md` point to, and covers every lens of the contract but the five that stay with
+    `/review`, so a lens the project adds is covered without editing the agent.
+  - **The hook** keeps the auditor's Bash read-only, runs `lint` and `typecheck` with the project's
+    package manager (pnpm, npm, yarn or bun) and now approves the reads it checked, because
+    `claude -p` refuses whatever would ask; `deny`, `ask` and `guard.mjs` still win. It no longer
+    accepts the manual `nvm` activation, which `node-env.mjs` replaced.
+  - **The core** gets only conditional lines: the label and the rule (contract §3.2 and §6), one audit
+    per issue in `/next` step 9, the suggestion in `/brainstorm` and the label in `/bootstrap` and
+    `/update`. With the label and no audit run, the pull request says so and the merge is the dev's.
+    `/review` reports a required audit with no result as `major`. An assisted demand with no issue is
+    audited when its approved plan says so.
+
+  An applied project without the module gets no file of it. `/update` offers it; a project that still
+  has the auditor from before #129 receives the new version of those files by choosing it.
+- The contract §3.2 states a risk that was implicit: `/next` merges an issue without `gate:human` with
+  no agent review, on the approval of the issue, the check of the session that wrote the code and
+  `ci-ok` (#226). `gate:human` is how to have `/review` before the merge. Nothing changes in what
+  `/next` does.
+- `/update` warns when an ADR of the project contradicts a module it offers, and choosing the module
+  brings the ADR change into the same pull request (#226).
 - The agent no longer delivers external service work written from memory. In an applied project,
   `/next` could not open a hosting provider's documentation, wrote the configuration from memory in a
   discontinued format and marked the issue ready for approval; no check covers that.
