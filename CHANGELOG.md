@@ -14,6 +14,18 @@ version.
   the pull request. The files stay committed, listed in the tab and shown in the description.
   "Viewed" belongs to an account: they arrive collapsed only for the one `gh` uses. A failure is a
   notice and never stops the cycle. `settings.json` allows the script, which writes nothing else.
+- `gate:assisted` label: the issue is ready but is done only in a session with the dev, and `/next`
+  never takes it (#220). `status:ready` now means only that the issue is ready, by any path; it still
+  approves the autonomous mode, unless `gate:assisted` is there. `next-check.mjs approval <n>` refuses
+  the label with its own message, whatever the approval says, and `next-check.mjs merge <pr>` refuses
+  it on the PR and on the issues it closes, with or without branch protection; labels that cannot be
+  read refuse. With protection, `/next` now runs `merge <pr>` too and merges with the locked command it
+  prints. A mechanism, not an instruction, because the mistake is silent: an unattended session would
+  do work that needed the dev. `gate:human` does not change. **An applied project has to act** on
+  `/update`: create the label
+  (`gh label create gate:assisted --color f9a03f --description "Só no modo assistido, com o dev na sessão: o /next não pega"`)
+  and, with the dev's approval of each one, add it to the open issues that need the dev present. Until
+  then, one of those with `status:ready` is taken by `/next`.
 - The stack is decided before the first feature (#216). `/brainstorm` asks for the framework, the
   database, the ORM and where they run in development, unless the project has an app or a stack ADR;
   the dev decides, and the answer goes to `.sdd/DECISIONS/ADR-<date>-stack.md` or, undecided, to the

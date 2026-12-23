@@ -57,7 +57,8 @@ segurança, não documentar tudo.
 5. Rode só o que é barato e seguro (`pnpm verify`).
 6. **No modo `inicial`, o GitHub** (cada item é ação externa: liste e peça aprovação antes):
    - Rótulos do contrato §3.2: `gh label create <nome> --color <cor> --description <texto>` para os
-     que faltam (`gh label list`).
+     que faltam (`gh label list`). O `gate:assisted`:
+     `gh label create gate:assisted --color f9a03f --description "Só no modo assistido, com o dev na sessão: o /next não pega"`.
    - Proteção da `main`: `gh api repos/{owner}/{repo}/branches/main/protection` para ver o que
      existe. Se o plano permitir (repositório público ou plano pago), exija o check `ci-ok`, PR
      antes do merge e histórico linear. Se a API responder 403, registre em `MAP.md` → "Dívidas

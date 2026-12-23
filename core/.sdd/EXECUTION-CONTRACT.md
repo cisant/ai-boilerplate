@@ -45,8 +45,9 @@ Valem nos dois modos (§3).
   O que se desfaz e cabe no escopo aprovado, decida (`AGENTS.md`, "Comportamento").
 - Aprovação antes de qualquer artefato e de qualquer código, na medida da faixa da demanda (§4).
   No modo assistido, a demanda trivial tem por aprovação o próprio pedido do dev, e as outras, o
-  plano aprovado na conversa. No modo autônomo, **a issue com `status:ready` é a aprovação**, e o
-  `PLAN.md` não pode sair do que a issue pede.
+  plano aprovado na conversa. No modo autônomo, **a issue com `status:ready` e sem `gate:assisted`
+  é a aprovação**, e o `PLAN.md` não pode sair do que a issue pede. Com `gate:assisted` (§3.2), o
+  `status:ready` diz só que a issue está pronta para ser feita: o plano se aprova na conversa.
 - Dependência externa ausente: ofereça mock, contorno ou espera. O dev escolhe.
 - **Escrita git.** Lista fechada, que não cresce:
   - **Sem pedir, nos dois modos:** criar a branch da demanda a partir da `main` atualizada,
@@ -78,8 +79,8 @@ Valem nos dois modos (§3).
   | Rodar, em ambiente compartilhado, migração destrutiva ou operação de dados | Perda de dados (escrever a migração leva `gate:human`, §3.2) |
   | Publicar comentário ou review em PR **de outra demanda** | Ação externa |
 
-  No modo autônomo não há dev no turno. Ali, numa issue com `gate:human`, o `status:ready` de um
-  aprovador autoriza duas ações da tabela, só para preparar o PR e só no que a issue pede:
+  No modo autônomo não há dev no turno. Ali, numa issue com `gate:human` e sem `gate:assisted`, o
+  `status:ready` de um aprovador autoriza duas ações da tabela, só para preparar o PR e só no que a issue pede:
   dependência nova e mudança em `.github/workflows/`, `.claude/`, `.githooks/` ou neste contrato. O
   merge é do dev. As outras ações, e essas duas sem o `gate:human` ou sem a issue pedir, bloqueiam a
   issue (`next.md`, "Parar").
@@ -90,6 +91,9 @@ Valem nos dois modos (§3).
 ## 3. Ciclo de uma demanda
 
 ### 3.1 Modo assistido
+
+O dev está na sessão. Vale para o pedido feito na conversa e para a issue da fila que o dev manda
+fazer. A issue com `gate:assisted` (§3.2) só se faz aqui.
 
 1. **Faixa e plano.** Classifique a demanda pelas faixas do §4. Trivial: diga em uma linha o que
    vai mudar e siga, sem plano formal. Nas outras, leia o que os gatilhos do §1 indicam, apresente
@@ -127,9 +131,10 @@ falta.
 
 **Limites.** O modo autônomo roda sem ninguém olhando e lê issues que terceiros escrevem:
 
-- **Quem aprova.** Só entra na fila a issue cujo último `status:ready` foi posto por um aprovador
-  do brief, e cujo texto não mudou depois disso. Um terceiro não aprova a própria issue. O `/next`
-  confere as duas coisas antes de pegar a issue e pula a que falhar, sem mexer nela. Os
+- **Quem aprova.** O `/next` só pega a issue sem `gate:assisted`, cujo último `status:ready` foi
+  posto por um aprovador do brief e cujo texto não mudou depois disso. Um terceiro não aprova a
+  própria issue. O `next-check.mjs approval` confere as três coisas antes de o `/next` pegar a
+  issue, também com o número passado à mão, e a que falhar fica como está. Os
   aprovadores vêm da linha "- Aprovadores:" do brief na `main` do GitHub, lida pelo
   `next-check.mjs`, nunca de um login que o agente passe nem de uma cópia local que ele possa
   editar. Dos comentários da issue, o `/next` lê só os dos aprovadores
@@ -181,19 +186,22 @@ falta.
     `/review` os usa, com o dev presente.
 - **Merge só atrás da proteção.** O `/next` faz merge quando a proteção da `main` (ou um
   ruleset) exige o check `ci-ok`, inclusive para admins: assim o GitHub recusa um merge vermelho
-  mesmo que o agente erre. Sem isso, a issue para em `status:awaiting-approval` com o PR aberto.
+  mesmo que o agente erre. O GitHub não conhece o `gate:assisted`: quem o recusa, no PR e na issue
+  que ele fecha, é o `next-check.mjs merge <pr>`, que o `/next` roda antes de todo merge. Sem a
+  proteção, a issue para em `status:awaiting-approval` com o PR aberto.
 - **Merge sem proteção, só por opt-in.** Onde o plano do GitHub não oferece proteção nem ruleset
   (repositório privado no GitHub Free), uma pessoa pode autorizar o merge com a linha
   `- Merge sem proteção de branch: sim` no brief, lida da `main` do GitHub por
   `next-check.mjs merge-opt-in`. Então, antes do merge, `next-check.mjs merge <pr>` confere: o check
   `ci-ok` com conclusão `success` no SHA exato do head do PR, nenhum check falhando ou pendente,
-  nenhum `gate:human` no PR nem na issue, e a issue que o PR fecha aprovada por um aprovador do brief
-  e sem edição desde o `status:ready`. O merge é
+  nenhum `gate:human` nem `gate:assisted` no PR nem na issue, e a issue que o PR fecha aprovada por
+  um aprovador do brief e sem edição desde o `status:ready`. O merge é
   `gh pr merge <pr> --squash --delete-branch --match-head-commit <sha>`, travado no SHA conferido, e
   o hook `guard.mjs` refaz a conferência para esse SHA antes de deixá-lo passar. Sem o GitHub
   barrar, a garantia é o script mais o hook (`DECISIONS/`, ADR "merge sem proteção de branch").
 - **Uma issue por sessão.** O `/next` trata uma issue e termina, para o contexto não crescer de
-  uma issue para a outra. Issue com `gate:human` nunca é mergeada por ele.
+  uma issue para a outra. Issue com `gate:human` nunca é mergeada por ele, e a com `gate:assisted`
+  ele nem pega.
 - **Dois tipos de parada.** Problema da issue (ambiguidade, critério que máquina não verifica,
   orçamento) a deixa em `status:blocked`, e o loop segue. Problema do ambiente (credencial,
   permissão, Node, rede, CI) não é da issue: ela sai de `status:in-progress` sem ir para
@@ -206,8 +214,18 @@ arquivos que mudam o que o agente faz e o que o CI e o lint barram. A lista dos 
 do [`.github/CODEOWNERS`](../.github/CODEOWNERS), que também pede a revisão do dono; os módulos
 aplicados acrescentam os seus lá.
 
+**`gate:assisted`.** A issue só se faz no modo assistido (§3.1), e o `/next` nunca a pega. Use quando
+a execução precisa do dev presente: design a aprovar durante a execução; segredo ou conta que só ele
+tem; passo em produção; conferência humana no meio do trabalho. Não quer dizer que falta definição: a
+issue pronta recebe `status:ready` como as outras. É independente do `gate:human`, que é sobre o
+merge: a issue pode ter um, o outro ou os dois. O agente o põe só com a aprovação do dev, e nunca o
+tira.
+
 **Rótulos.** `status:` draft, ready, in-progress, blocked, awaiting-approval · `gate:human` ·
-`type:` feature, chore, security, docs, infra. Rótulos `area:` são do projeto (`MAP.md`).
+`gate:assisted` · `type:` feature, chore, security, docs, infra. Rótulos `area:` são do projeto
+(`MAP.md`).
+`status:ready` quer dizer que a issue está pronta para ser feita, por qualquer caminho, e só um
+aprovador o põe, nunca o agente.
 
 ## 4. Artefatos
 

@@ -1,6 +1,7 @@
 // Pure decisions for next-check.mjs. No I/O here: the script calls gh and passes the parsed answers in.
 import {
   APPROVERS_LINE,
+  ASSISTED_LABEL,
   COMMIT_SHA,
   ENFORCEMENT_EVERYONE,
   GATE_LABEL,
@@ -193,10 +194,23 @@ export function judgeChecks({ rollup, check }) {
 const labelNames = (labels) =>
   listOf(labels).map((label) => String(isObject(label) ? label.name : label).toLowerCase());
 
+/** gate:assisted on the PR itself. Labels that did not come refuse: absence is not proof. */
+const judgeAssistedPullRequest = (pr) => {
+  if (!Array.isArray(pr.labels)) return refuse(MESSAGES.prLabelsUnread);
+  return labelNames(pr.labels).includes(ASSISTED_LABEL) ? refuse(MESSAGES.prAssisted) : { ok: true };
+};
+
+const headMatches = ({ head, sha }) => COMMIT_SHA.test(head) && (sha === null || head === sha);
+
+const isIssueOfRepository = ({ issue, pullRequestUrl }) => {
+  const repositoryUrl = String(pullRequestUrl ?? '').replace(/\/pull\/\d+$/, '');
+  return Number.isInteger(issue.number) && issue.url === `${repositoryUrl}/issues/${issue.number}`;
+};
+
 /**
  * The PR as `gh pr view --json` gives it, before a merge without branch protection: open, not a
- * draft, into main, at the head SHA that was checked (when one is given), without gate:human,
- * closing exactly one issue of this repository, and with green checks on that head.
+ * draft, into main, at the head SHA that was checked (when one is given), without gate:human or
+ * gate:assisted, closing exactly one issue of this repository, and with green checks on that head.
  * @param {{ pullRequest: unknown, sha: string | null }} input
  * @returns {{ ok: true, issue: string, head: string } | { ok: false, reason: string }}
  */
@@ -206,25 +220,50 @@ export function judgePullRequest({ pullRequest, sha }) {
   if (pr.isDraft === true) return refuse(MESSAGES.prDraft);
   if (pr.baseRefName !== PROTECTED_BRANCH) return refuse(MESSAGES.prBase(pr.baseRefName));
   const head = String(pr.headRefOid ?? '');
-  if (!COMMIT_SHA.test(head) || (sha !== null && head !== sha))
-    return refuse(MESSAGES.shaMismatch(head, sha));
+  if (!headMatches({ head, sha })) return refuse(MESSAGES.shaMismatch(head, sha));
   if (labelNames(pr.labels).includes(GATE_LABEL)) return refuse(MESSAGES.prGate);
+  const assisted = judgeAssistedPullRequest(pr);
+  if (!assisted.ok) return assisted;
 
   const closing = listOf(pr.closingIssuesReferences);
   if (closing.length !== 1) return refuse(MESSAGES.closingCount(closing.length));
   const issue = isObject(closing[0]) ? closing[0] : {};
-  const repositoryUrl = String(pr.url ?? '').replace(/\/pull\/\d+$/, '');
-  const isSameRepository =
-    Number.isInteger(issue.number) && issue.url === `${repositoryUrl}/issues/${issue.number}`;
-  if (!isSameRepository) return refuse(MESSAGES.closingOtherRepo(issue.url));
+  if (!isIssueOfRepository({ issue, pullRequestUrl: pr.url }))
+    return refuse(MESSAGES.closingOtherRepo(issue.url));
 
   const checks = judgeChecks({ rollup: pr.statusCheckRollup, check: REQUIRED_CHECK });
   if (!checks.ok) return checks;
   return { ok: true, issue: String(issue.number), head };
 }
 
-/** The labels of the issue the PR closes, one per line as the --jq filter prints them. */
+/**
+ * The PR before a merge that GitHub itself guards: only gate:assisted is judged here, on the PR; the
+ * caller reads the labels of each issue it closes.
+ * @param {{ pullRequest: unknown, sha: string | null }} input
+ * @returns {{ ok: true, issues: string[], head: string } | { ok: false, reason: string }}
+ */
+export function judgeProtectedPullRequest({ pullRequest, sha }) {
+  const pr = isObject(pullRequest) ? pullRequest : {};
+  const assisted = judgeAssistedPullRequest(pr);
+  if (!assisted.ok) return assisted;
+  const head = String(pr.headRefOid ?? '');
+  if (!headMatches({ head, sha })) return refuse(MESSAGES.shaMismatch(head, sha));
+  if (!Array.isArray(pr.closingIssuesReferences)) return refuse(MESSAGES.prClosingUnread);
+  const closing = pr.closingIssuesReferences.map((issue) => (isObject(issue) ? issue : {}));
+  const foreign = closing.find((issue) => !isIssueOfRepository({ issue, pullRequestUrl: pr.url }));
+  if (foreign) return refuse(MESSAGES.closingOtherRepo(foreign.url));
+  return { ok: true, issues: closing.map(({ number }) => String(number)), head };
+}
+
+// The labels of an issue, one per line as the --jq filter prints them
+const parseLabels = (output) => output.split('\n').map((line) => line.trim().toLowerCase());
+
+/** Contract §3.2, `gate:assisted`: refused whatever the approval says. */
+export const judgeAssistedIssue = ({ issue, output }) =>
+  parseLabels(output).includes(ASSISTED_LABEL) ? refuse(MESSAGES.issueAssisted(issue)) : { ok: true };
+
+/** The labels of the issue the PR closes, before a merge without branch protection. */
 export function judgeIssueLabels({ issue, output }) {
-  const labels = output.split('\n').map((line) => line.trim().toLowerCase());
-  return labels.includes(GATE_LABEL) ? refuse(MESSAGES.issueGate(issue)) : { ok: true };
+  if (parseLabels(output).includes(GATE_LABEL)) return refuse(MESSAGES.issueGate(issue));
+  return judgeAssistedIssue({ issue, output });
 }

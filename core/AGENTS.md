@@ -16,8 +16,8 @@ fora do Git. O teto do que uma preferência pode mudar está no §2 do contrato.
 Classifique primeiro:
 
 - **Mudança (feature, correção, documentação)** → ciclo do §3 do contrato, no modo **assistido**
-  (plano aprovado na conversa) ou **autônomo** (a issue com `status:ready` é a aprovação), com a
-  cerimônia da faixa da demanda (contrato §4):
+  (plano aprovado na conversa) ou **autônomo** (a issue com `status:ready` e sem `gate:assisted` é a
+  aprovação), com a cerimônia da faixa da demanda (contrato §4):
   - **trivial** (nada muda de comportamento: documentação, texto, poucas linhas, fora dos portões):
     branch e PR, sem plano formal nem pasta em `.sdd/features/`, porque o diff já é a evidência;
   - **mudança de comportamento:** `PLAN.md` com os critérios de aceite e `RECORD.md` com a
@@ -28,7 +28,8 @@ Classifique primeiro:
   No modo autônomo, toda demanda tem `PLAN.md`: é o contrato de escopo que o `/review` confere.
 - **Ideia ainda sem plano** (produto novo ou feature que é só ideia) →
   [`/brainstorm`](.claude/commands/brainstorm.md): brief e issues da milestone em `status:draft`.
-- **Próxima issue da fila** → [`/next`](.claude/commands/next.md).
+- **Próxima issue da fila** → [`/next`](.claude/commands/next.md). A issue com `gate:assisted` ele não
+  pega: faça-a no modo assistido, quando o dev pedir.
 - **Análise ou pergunta** → o `MAP.md` e o arquivo de `.sdd/knowledge/` que o assunto aciona dizem
   onde olhar e por quê. Abra o código que eles apontam e confirme nele antes de responder: se os
   dois divergem, vale o código, e a resposta diz a divergência.
@@ -49,9 +50,9 @@ Classifique primeiro:
   do contrato §2; um conflito entre documentos que muda o que se entrega; um pedido ambíguo ou com
   premissa ausente, quando as leituras possíveis levam a entregas diferentes. Uma pergunta
   objetiva, com o que você faria sem a resposta.
-- **Paradas que não ajudam:** pedir confirmação do que já está aprovado (o plano, a issue com
-  `status:ready`), perguntar o que a documentação ou o código responde, ou parar numa escolha reversível que
-  a lista de cima deixa com você. Cada uma custa uma volta ao dev sem mudar o resultado.
+- **Paradas que não ajudam:** pedir confirmação do que já está aprovado (o plano; no modo
+  autônomo, a issue com `status:ready`), perguntar o que a documentação ou o código
+  responde, ou parar numa escolha reversível que a lista de cima deixa com você. Cada uma custa uma volta ao dev sem mudar o resultado.
 - **Faça o que foi pedido**, e nada fora do código que a demanda toca: sem arquivo extra, sem
   refatoração em arquivo que ela não altera. No arquivo que você altera, aplique o
   [`code.md`](.sdd/knowledge/contexts/code.md), inclusive separar o que ele mistura, no limite de

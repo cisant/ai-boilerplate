@@ -59,9 +59,9 @@ rótulos do GitHub e liga a proteção da `main` onde o seu plano permitir. Em s
 leva a sua ideia ao `.sdd/PROJECT-BRIEF.md` preenchido e às issues da primeira milestone em
 `status:draft`, sem preencher o brief à mão. Ele também pergunta qual stack você quer (framework,
 banco, ORM), registra a resposta num ADR e diz quais módulos o produto pede. Sem app ainda, a
-primeira issue é a de base (o app, o banco local), que você executa com o agente numa sessão aberta,
-não pelo `/next`. Você revisa as outras issues e troca `status:draft` por `status:ready` nas que
-aprova; o `/next` pega a partir daí. Ordem: `/bootstrap` → `/brainstorm` → issue de base → `/next`.
+primeira issue é a de base (o app, o banco local), com o rótulo `gate:assisted`: você a executa com o
+agente numa sessão aberta, e o `/next` nunca a pega. Você revisa as issues e troca `status:draft` por
+`status:ready` nas que aprova; o `/next` pega a partir daí as que não têm `gate:assisted`. Ordem: `/bootstrap` → `/brainstorm` → issue de base → `/next`.
 Com o módulo `market-check`, rode `/market-check` antes de aprovar as issues, para
 confrontar a ideia com o mercado. O núcleo só aplica lint de correção e segurança; o padrão de
 estilo do kit (lint de estilo, hook de mensagem de commit, piso de cobertura em todo pacote) é o
@@ -98,7 +98,7 @@ com o próprio.
 | Unicode oculto | Nenhum caractere de largura zero, de tag ou bidirecional esconde instrução do revisor ou faz o código ler diferente do que roda | `scripts/check-unicode.mjs` no `pnpm verify` | Ferramenta |
 | Docs | Doc nunca aponta para arquivo que não existe | `scripts/check-doc-refs.mjs` no `pnpm verify` | Ferramenta |
 | Tipos | `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax` | `tsc` no `pnpm verify` e no CI | Ferramenta |
-| Processo | Cerimônia proporcional ao tamanho e ao risco da demanda: pasta com plano, registro e validação quando muda comportamento, só branch e PR numa correção de texto; ADRs; threat model por milestone; fila de issues com rótulos `status:*` e `gate:human`; revisão independente que nunca roda na sessão que escreveu o código | `.sdd/`, `/next`, `/review` | Pergunta no momento certo |
+| Processo | Cerimônia proporcional ao tamanho e ao risco da demanda: pasta com plano, registro e validação quando muda comportamento, só branch e PR numa correção de texto; ADRs; threat model por milestone; fila de issues com rótulos `status:*`, `gate:human` e `gate:assisted`; revisão independente que nunca roda na sessão que escreveu o código | `.sdd/`, `/next`, `/review` | Pergunta no momento certo |
 | Git | Nenhum push na `main` por qualquer refspec | `.githooks/` (testados), proteção de branch onde houver | Trava |
 | CI | Todos os jobs agregados num check obrigatório, o `ci-ok`. Job de peça que ainda não existe é pulado pelas guardas de bootstrap, nunca à mão | `.github/workflows/ci.yml` | Trava |
 | Agentes de código | O agente não lê `.env*`, não dá push na `main`, não força push, não pula hook | `.claude/settings.json` e hooks PreToolUse (testados) | Trava |
@@ -123,15 +123,17 @@ coreutils. Quando o loop para, e o preparo antes do primeiro giro (confiança na
 `.nvmrc`), estão em [`core/.sdd/README.md`](core/.sdd/README.md), "Rodar o modo autônomo".
 
 Nos dois casos a aprovação não some, ela muda de lugar: o rótulo `status:ready` que você põe na
-issue é o plano aprovado.
+issue é o plano aprovado. A issue que está pronta mas precisa de você presente (design a aprovar, uma
+chave só sua, passo em produção) leva também `gate:assisted`: o `/next` a pula, e você a faz numa
+sessão aberta.
 
 Ele roda sem ninguém olhando e lê issues que outras pessoas escrevem, então tem limites duros
 ([`EXECUTION-CONTRACT.md`](core/.sdd/EXECUTION-CONTRACT.md) §3.2):
 
 - **Recusa começar** enquanto não houver `pnpm verify`, o check `ci-ok` rodando em todo PR e o brief
   com os aprovadores e o orçamento por issue.
-- **Só issue aprovada.** Pega a issue só se o último `status:ready` foi posto por um aprovador e o
-  texto não mudou depois disso. As outras ele pula, sem mexer nelas. Os aprovadores são lidos por
+- **Só issue aprovada.** Pega a issue só se ela não tem `gate:assisted`, o último `status:ready` foi
+  posto por um aprovador e o texto não mudou depois disso. As outras ele pula, sem mexer nelas. Os aprovadores são lidos por
   um script da linha `- Aprovadores:` do brief na `main` do GitHub, nunca digitados pelo agente. O
   hook recusa um `status:ready` posto pelo agente, que pode rodar na sua própria conta; quando
   outras pessoas escrevem issues, dê a ele uma conta separada. Dos comentários, lê só os dos
@@ -143,14 +145,14 @@ Ele roda sem ninguém olhando e lê issues que outras pessoas escrevem, então t
   `gh` que o contrato autoriza (push, PR, merge, rótulos e comentários de issue), mais leituras (`ls`, `rg`,
   `git fetch`, o GET simples de `gh api`) e `pnpm dev`, com que a validação real sobe o app. Push na `main`, push forçado, `--no-verify` e `gh pr merge --admin` continuam
   bloqueados, e o hook mantém `ls` e `rg` dentro do projeto, porque o loop também comenta em issues.
-- **Merge só quando é seguro.** Squash merge só com `ci-ok` verde, sem o rótulo `gate:human` e com a
+- **Merge só quando é seguro.** Squash merge só com `ci-ok` verde, sem os rótulos `gate:human` e `gate:assisted` e com a
   `main` exigindo `ci-ok` no GitHub (o hook confere antes de cada merge), para o GitHub recusar um
   merge vermelho mesmo que o agente erre. Mudança em login, pagamento, dado sensível, dependência
   nova ou nos próprios portões sempre espera um humano.
   Sem proteção de branch (repositório privado no GitHub Free), o padrão é não fazer merge: o PR
   espera você. Se você puser `- Merge sem proteção de branch: sim` no brief, o `/next` faz o merge
   mesmo assim, depois de um script conferir `ci-ok` verde no SHA exato do PR, nenhum check falhando
-  ou pendente, nenhum `gate:human` e a issue aprovada sem edição; o merge trava nesse SHA
+  ou pendente, nenhum `gate:human` nem `gate:assisted` e a issue aprovada sem edição; o merge trava nesse SHA
   (`--match-head-commit`) e o hook refaz a conferência. Aí a garantia é o script mais o hook, não o
   GitHub: o risco aceito está no ADR "merge sem proteção de branch".
 - **Para e chama um humano** diante de ambiguidade, critério que máquina não verifica, a mesma

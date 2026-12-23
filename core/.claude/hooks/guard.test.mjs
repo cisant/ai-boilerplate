@@ -323,6 +323,14 @@ describe('gh pr merge (merge step of /next, contract §3.2)', () => {
     assert.equal(merge({ command: 'gh pr checks 5 && gh pr merge 5 --squash', answers: UNPROTECTED }), 'ask');
   });
 
+  // The locked form is the one /next uses: next-check.mjs merge then refuses gate:assisted here too
+  test('with protection, asks for a locked merge of a gate:assisted issue', () => {
+    const command = `gh pr merge 5 --squash --delete-branch --match-head-commit ${HEAD_SHA}`;
+    const answers = { ...MERGE_READY, ...PROTECTED };
+    assert.equal(merge({ command, answers }), 'none');
+    assert.equal(merge({ command, answers: { ...answers, FAKE_GH_LABELS: 'gate:assisted\n' } }), 'ask');
+  });
+
   // Without protection, the brief's opt-in and next-check.mjs merge are the lock (ADR "merge sem
   // proteção de branch"); the merge must be locked to the SHA that was checked.
   describe('without protection, on the opt-in of the brief', () => {
@@ -366,6 +374,7 @@ describe('gh pr merge (merge step of /next, contract §3.2)', () => {
         'with gate:human on the PR',
         { FAKE_GH_PR: JSON.stringify(pullRequestWith({ labels: [{ name: 'gate:human' }] })) },
       ],
+      ['with gate:assisted on the issue', { FAKE_GH_LABELS: 'gate:assisted\n' }],
       ['when the issue was edited after the approval', { FAKE_GH_EDITED: '2026-01-10T13:00:00Z' }],
       ['when gh fails', { FAKE_GH_FAIL: 'HTTP 403' }],
     ]) {

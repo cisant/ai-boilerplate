@@ -20,6 +20,8 @@ export const GITHUB_LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 export const MERGE_OPT_IN_LINE = /^\s*-\s*Merge sem proteção de branch:/;
 export const MERGE_OPT_IN_VALUE = 'sim';
 export const GATE_LABEL = 'gate:human';
+// Done only with the dev in the session: /next never takes the issue nor merges its PR (contract §3.2)
+export const ASSISTED_LABEL = 'gate:assisted';
 // The merge is locked to the head commit that was checked: a full SHA, as GitHub compares it
 export const COMMIT_SHA = /^[0-9a-f]{40}$/;
 // Conclusions of a finished check run that do not block (a job skipped by a bootstrap guard)
@@ -27,6 +29,8 @@ export const PASSING_CONCLUSIONS = ['SUCCESS', 'NEUTRAL', 'SKIPPED'];
 export const PENDING_STATES = ['PENDING', 'EXPECTED'];
 export const PR_FIELDS =
   'number,state,isDraft,baseRefName,headRefOid,url,labels,closingIssuesReferences,statusCheckRollup';
+// Behind protection GitHub judges the checks, which a fine-grained token may not read: not asked here
+export const PROTECTED_PR_FIELDS = 'headRefOid,url,labels,closingIssuesReferences';
 
 // Fixed reads: the endpoints and queries never come from the command line.
 export const GH_ARGS = {
@@ -53,8 +57,14 @@ export const GH_ARGS = {
     '--jq',
     '.[] | {author: .user.login, at: .created_at, body: .body}',
   ],
-  pullRequest: (pr) => ['pr', 'view', pr, '--json', PR_FIELDS],
-  issueLabels: (issue) => ['api', `repos/{owner}/{repo}/issues/${issue}/labels`, '--jq', '.[].name'],
+  pullRequest: ({ pr, fields }) => ['pr', 'view', pr, '--json', fields],
+  issueLabels: (issue) => [
+    'api',
+    '--paginate',
+    `repos/{owner}/{repo}/issues/${issue}/labels`,
+    '--jq',
+    '.[].name',
+  ],
   lastEditedAt: (issue) => [
     'api',
     'graphql',
@@ -85,6 +95,9 @@ export const USAGE = [
 
 const APPROVERS_FORMAT = `uma linha "- Aprovadores: login1, login2" em "Forma de trabalho" do ${BRIEF_PATH}, na ${PROTECTED_BRANCH} do GitHub`;
 
+const lockedMerge = ({ pr, sha }) =>
+  `Merge, travado nesse SHA: gh pr merge ${pr} --squash --delete-branch --match-head-commit ${sha}`;
+
 export const MESSAGES = {
   protected: `ok: a ${PROTECTED_BRANCH} exige o check ${REQUIRED_CHECK} para o merge.`,
   unprotected: `recusado: a ${PROTECTED_BRANCH} não exige o check ${REQUIRED_CHECK} na proteção (inclusive para admins) nem num ruleset. Sem isso o GitHub aceita merge vermelho; o /next só faz merge pelo caminho conferido, se o brief autorizar (next-check.mjs merge-opt-in, contrato §3.2).`,
@@ -94,7 +107,8 @@ export const MESSAGES = {
   optInMissing: `falta a linha "- Merge sem proteção de branch: ${MERGE_OPT_IN_VALUE}" em "Forma de trabalho"`,
   optInLineCount: (count) => `${count} linhas "- Merge sem proteção de branch:", precisa ser uma`,
   optInValue: (value) => `valor "${value}"; só "${MERGE_OPT_IN_VALUE}" autoriza`,
-  mergeProtected: `ok: a ${PROTECTED_BRANCH} exige o check ${REQUIRED_CHECK}; o GitHub recusa o merge vermelho.`,
+  mergeProtected: ({ pr, sha }) =>
+    `ok: a ${PROTECTED_BRANCH} exige o check ${REQUIRED_CHECK}; o GitHub recusa o merge vermelho. PR #${pr} sem ${ASSISTED_LABEL} no SHA ${sha}.\n${lockedMerge({ pr, sha })}`,
   prNotOpen: (state) => `recusado: o PR está ${state}, não aberto.`,
   prDraft: 'recusado: o PR é rascunho.',
   prBase: (base) => `recusado: o PR vai para ${base}, não para a ${PROTECTED_BRANCH}.`,
@@ -102,6 +116,11 @@ export const MESSAGES = {
     `recusado: o head do PR é ${head}, não o ${sha} conferido; o PR mudou depois da conferência. Rode next-check.mjs merge <pr> de novo.`,
   prGate: `recusado: o PR tem ${GATE_LABEL}; o merge é de um humano.`,
   issueGate: (issue) => `recusado: a issue #${issue} tem ${GATE_LABEL}; o merge é de um humano.`,
+  prAssisted: `recusado: o PR tem ${ASSISTED_LABEL}: a demanda só se faz no modo assistido, e o merge é do dev (contrato §3.2).`,
+  issueAssisted: (issue) =>
+    `recusado: a issue #${issue} tem ${ASSISTED_LABEL}: só se faz no modo assistido, numa sessão com o dev (contrato §3.2). O /next não a pega nem faz o merge dela, mesmo com ${READY_LABEL}.`,
+  prLabelsUnread: 'recusado: não foi possível ler os rótulos do PR.',
+  prClosingUnread: 'recusado: não foi possível ler as issues que o PR fecha.',
   closingCount: (count) =>
     `recusado: o PR fecha ${count} issue(s); o merge sem proteção exige exatamente uma, a da demanda ("Closes #<n>").`,
   closingOtherRepo: (url) => `recusado: o PR fecha ${url}, de outro repositório.`,
@@ -112,7 +131,7 @@ export const MESSAGES = {
   requiredNotSuccess: (conclusion) =>
     `recusado: o check ${REQUIRED_CHECK} terminou em ${conclusion}, não em SUCCESS.`,
   mergeReady: ({ pr, issue, sha }) =>
-    `ok: PR #${pr} conferido no SHA ${sha}: ${REQUIRED_CHECK} verde, nenhum check falhando ou pendente, sem ${GATE_LABEL}, issue #${issue} aprovada e sem edição depois.\nMerge, travado nesse SHA: gh pr merge ${pr} --squash --delete-branch --match-head-commit ${sha}`,
+    `ok: PR #${pr} conferido no SHA ${sha}: ${REQUIRED_CHECK} verde, nenhum check falhando ou pendente, sem ${GATE_LABEL} nem ${ASSISTED_LABEL}, issue #${issue} aprovada e sem edição depois.\n${lockedMerge({ pr, sha })}`,
   ghFailed: (what, detail) => `recusado: não foi possível ler ${what} com o gh (${detail}).`,
   notReady: `recusado: a issue nunca recebeu ${READY_LABEL}.`,
   notApprover: (actor) =>

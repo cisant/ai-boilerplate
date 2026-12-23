@@ -19,7 +19,7 @@ sendo o padrão; este abre uma exceção que só uma pessoa liga.
   - o check `ci-ok` como check run com conclusão `success` no SHA exato do head;
   - nenhum check falhando ou pendente nesse SHA (check pulado por guarda de bootstrap conta como
     passado);
-  - nenhum `gate:human` no PR nem na issue;
+  - nenhum `gate:human` nem `gate:assisted` no PR nem na issue;
   - o PR aberto, fora de rascunho, para a `main`, fechando exatamente uma issue deste repositório;
   - essa issue com o último `status:ready` posto por um aprovador do brief e sem edição depois.
 - **Merge travado no SHA conferido:** `gh pr merge <pr> --squash --delete-branch

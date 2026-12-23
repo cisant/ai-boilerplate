@@ -24,9 +24,11 @@ import {
   classicRequiresCheck,
   formatApproverComments,
   judgeApproval,
+  judgeAssistedIssue,
   judgeChecks,
   judgeIdentity,
   judgeIssueLabels,
+  judgeProtectedPullRequest,
   judgePullRequest,
   parseApprovers,
   parseComments,
@@ -319,6 +321,13 @@ describe('judgePullRequest', () => {
     ['a head pushed after the check', {}, OTHER_SHA, /head do PR é a+, não o b+/],
     ['a head that is not a full SHA', { headRefOid: 'abc' }, null, /head do PR é abc/],
     ['gate:human on the PR', { labels: [{ name: 'gate:human' }] }, HEAD_SHA, /gate:human/],
+    [
+      'gate:assisted on the PR, case-insensitive',
+      { labels: [{ name: 'Gate:Assisted' }] },
+      HEAD_SHA,
+      /PR tem gate:assisted/,
+    ],
+    ['labels that did not come', { labels: undefined }, HEAD_SHA, /rótulos do PR/],
     ['a closed PR', { state: 'MERGED' }, HEAD_SHA, /MERGED/],
     ['a draft', { isDraft: true }, HEAD_SHA, /rascunho/],
     ['another base', { baseRefName: 'release' }, HEAD_SHA, /release/],
@@ -362,9 +371,75 @@ describe('judgeIssueLabels', () => {
     assert.equal(judgeIssueLabels({ issue: '7', output: 'type:infra\nGate:Human\n' }).ok, false);
   });
 
+  test('refuses an issue with gate:assisted', () => {
+    const verdict = judgeIssueLabels({ issue: '7', output: 'type:infra\ngate:assisted\n' });
+    assert.equal(verdict.ok, false);
+    assert.match(verdict.reason, /#7 tem gate:assisted/);
+  });
+
   test('passes an issue without it', () => {
     assert.equal(judgeIssueLabels({ issue: '7', output: 'type:infra\nstatus:in-progress\n' }).ok, true);
   });
+});
+
+describe('judgeAssistedIssue', () => {
+  test('refuses gate:assisted, case-insensitive', () => {
+    const verdict = judgeAssistedIssue({ issue: '7', output: 'status:ready\nGate:Assisted\n' });
+    assert.equal(verdict.ok, false);
+    assert.match(verdict.reason, /#7 tem gate:assisted/);
+  });
+
+  for (const output of ['', 'status:ready\ngate:human\n', 'gate:assisted-later\n']) {
+    test(`passes ${JSON.stringify(output)}`, () => {
+      assert.equal(judgeAssistedIssue({ issue: '7', output }).ok, true);
+    });
+  }
+});
+
+describe('judgeProtectedPullRequest', () => {
+  test('passes a PR without gate:assisted and names every issue it closes', () => {
+    const closingIssuesReferences = [7, 8].map((number) => ({
+      number,
+      url: `https://github.com/acme/app/issues/${number}`,
+    }));
+    const pullRequest = pullRequestWith({ closingIssuesReferences });
+    assert.deepEqual(judgeProtectedPullRequest({ pullRequest, sha: HEAD_SHA }), {
+      ok: true,
+      issues: ['7', '8'],
+      head: HEAD_SHA,
+    });
+  });
+
+  // GitHub enforces the rest there: gate:human stays a rule of /next, as before
+  test('passes gate:human and a PR that closes no issue', () => {
+    const pullRequest = pullRequestWith({ labels: [{ name: 'gate:human' }], closingIssuesReferences: [] });
+    assert.equal(judgeProtectedPullRequest({ pullRequest, sha: null }).ok, true);
+  });
+
+  for (const [name, pullRequest, reason] of [
+    ['gate:assisted', pullRequestWith({ labels: [{ name: 'GATE:ASSISTED' }] }), /PR tem gate:assisted/],
+    ['no labels field', pullRequestWith({ labels: undefined }), /rótulos do PR/],
+    [
+      'no closing issues field',
+      pullRequestWith({ closingIssuesReferences: undefined }),
+      /issues que o PR fecha/,
+    ],
+    ['not an object', null, /rótulos do PR/],
+    ['a head pushed after the check', pullRequestWith({ headRefOid: OTHER_SHA }), /mudou depois/],
+    [
+      'an issue of another repository',
+      pullRequestWith({
+        closingIssuesReferences: [{ number: 7, url: 'https://github.com/other/app/issues/7' }],
+      }),
+      /other\/app/,
+    ],
+  ]) {
+    test(`refuses ${name}`, () => {
+      const verdict = judgeProtectedPullRequest({ pullRequest, sha: HEAD_SHA });
+      assert.equal(verdict.ok, false);
+      assert.match(verdict.reason, reason);
+    });
+  }
 });
 
 describe('next-check.mjs', () => {
@@ -424,6 +499,29 @@ describe('next-check.mjs', () => {
     const result = run({ args: ['approval', '7'], answers });
     assert.equal(result.status, 1, result.stdout);
     assert.match(result.stdout, /Aprovadores: login1, login2/);
+  });
+
+  // The brief's approver set status:ready and nobody edited the text: only the label refuses
+  for (const label of ['gate:assisted', 'Gate:Assisted']) {
+    test(`approval refuses an approved issue with ${label}`, () => {
+      const answers = { ...approvedBy('owner'), FAKE_GH_LABELS: `status:ready\n${label}\n` };
+      const result = run({ args: ['approval', '7'], answers });
+      assert.equal(result.status, 1, result.stdout);
+      assert.match(result.stdout, /#7 tem gate:assisted/);
+    });
+  }
+
+  test('approval refuses when the labels cannot be read', () => {
+    const answers = { ...approvedBy('owner'), FAKE_GH_LABELS_FAIL: 'HTTP 403' };
+    const result = run({ args: ['approval', '7'], answers });
+    assert.equal(result.status, 1, result.stdout);
+    assert.match(result.stdout, /não foi possível ler os rótulos da issue/);
+  });
+
+  test('approval passes an approved issue with other labels, gate:human included', () => {
+    const answers = { ...approvedBy('owner'), FAKE_GH_LABELS: 'status:ready\ngate:human\n' };
+    const result = run({ args: ['approval', '7'], answers });
+    assert.equal(result.status, 0, result.stdout);
   });
 
   test('approvers lists the approvers of the brief', () => {
@@ -495,6 +593,33 @@ describe('next-check.mjs', () => {
     assert.match(result.stdout, /recusa o merge vermelho/);
   });
 
+  test('merge with protection prints the command locked to the head it checked', () => {
+    const result = run({ args: ['merge', '5'], answers: { ...MERGE_READY, ...PROTECTED } });
+    assert.equal(result.status, 0, result.stdout);
+    assert.match(
+      result.stdout,
+      new RegExp(`gh pr merge 5 --squash --delete-branch --match-head-commit ${HEAD_SHA}`),
+    );
+  });
+
+  for (const [name, overrides, pattern] of [
+    [
+      'gate:assisted on the PR',
+      { FAKE_GH_PR: JSON.stringify(pullRequestWith({ labels: [{ name: 'gate:assisted' }] })) },
+      /PR tem gate:assisted/,
+    ],
+    ['gate:assisted on the issue', { FAKE_GH_LABELS: 'Gate:Assisted\n' }, /#7 tem gate:assisted/],
+    ['labels that cannot be read', { FAKE_GH_LABELS_FAIL: 'HTTP 403' }, /não foi possível ler os rótulos/],
+    ['a PR that cannot be read', { FAKE_GH_PR: 'not json' }, /resposta inesperada/],
+  ]) {
+    test(`merge refuses ${name} even when main requires ci-ok`, () => {
+      const answers = { ...MERGE_READY, ...PROTECTED, ...overrides };
+      const result = run({ args: ['merge', '5'], answers });
+      assert.equal(result.status, 1, result.stdout);
+      assert.match(result.stdout, pattern);
+    });
+  }
+
   test('merge passes a ready PR without protection when the brief opts in, and prints the locked command', () => {
     const result = run({ args: ['merge', '5'], answers: MERGE_READY });
     assert.equal(result.status, 0, result.stdout);
@@ -555,6 +680,17 @@ describe('next-check.mjs', () => {
       /gate:human/,
     ],
     ['with gate:human on the issue', { FAKE_GH_LABELS: 'gate:human\n' }, /#7 tem gate:human/],
+    [
+      'with gate:assisted on the PR',
+      { FAKE_GH_PR: JSON.stringify(pullRequestWith({ labels: [{ name: 'gate:assisted' }] })) },
+      /PR tem gate:assisted/,
+    ],
+    ['with gate:assisted on the issue', { FAKE_GH_LABELS: 'Gate:Assisted\n' }, /#7 tem gate:assisted/],
+    [
+      'when the labels cannot be read',
+      { FAKE_GH_LABELS_FAIL: 'HTTP 403' },
+      /não foi possível ler os rótulos/,
+    ],
     [
       'when the issue was not approved by an approver',
       { FAKE_GH_EVENTS: '{"actor":"outsider","at":"2026-01-10T12:00:00Z"}\n' },
