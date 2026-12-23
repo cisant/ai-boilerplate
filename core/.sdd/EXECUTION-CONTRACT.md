@@ -161,9 +161,9 @@ falta.
   fica em `allow` e o hook `guard.mjs` pergunta só por essa forma. De escrita, o
   `.claude/settings.json` libera sem perguntar só a git deste contrato (§2): `git switch main`,
   `git pull --ff-only`, push, `gh pr create`, `gh pr merge`, `gh issue edit`, `gh issue comment` e
-  `gh issue create`, mais o `collapse-prints.mjs`, que só marca como vistos os prints de um PR (§5), e
-  o `pnpm dev` com que a validação real (§6) sobe o sistema. A trava
-  continua nos `deny` e no hook `guard.mjs`:
+  `gh issue create`, mais o `collapse-prints.mjs`, que só marca como vistos os prints de um PR (§5), o
+  `pnpm install --frozen-lockfile` (abaixo) e o `pnpm dev` com que a validação real (§6) sobe o
+  sistema. A trava continua nos `deny` e no hook `guard.mjs`:
   push na `main`, push forçado e `--no-verify` seguem bloqueados;
   `gh pr merge --admin` é bloqueado; `gh pr merge` pede confirmação quando a `main` não exige
   `ci-ok` no GitHub, salvo o merge travado no SHA que `next-check.mjs merge` aprovou sob o opt-in
@@ -177,6 +177,14 @@ falta.
     `--slurp`, `--jq`, `--template`, `--cache`, `-i`, `--silent`, `--verbose` e `-X GET`. O resto
     pergunta: outro método, campo (`-f`, `-F`), `--input`, `graphql`, URL completa, variável no
     caminho ou opção fora dessa lista.
+  - **`pnpm install`** passa só como `pnpm install --frozen-lockfile`, sem mais nenhum argumento, com
+    ou sem o dev presente. O `allow` tem a forma exata, e não `pnpm install:*`, para nada mais ficar
+    liberado se o hook não rodar. O resto pergunta: `pnpm install` puro, `pnpm i`, nome de pacote,
+    outra opção, opção antes do subcomando, variável de ambiente ou do shell e `cd` na mesma linha.
+    `pnpm add` e `pnpm update` seguem em `ask`. **Risco aceito:** a forma liberada instala só o que
+    está no lockfile, mas roda os scripts de `allowBuilds` e os do projeto (`prepare`,
+    `postinstall`). Numa branch não revisada, o lockfile, o `pnpm-workspace.yaml` ou esses scripts
+    podem ter mudado: leia o diff deles antes de instalar.
   - **`gh issue view --comments`** passa com o dev presente.
   - **Sem ninguém olhando**, o `scripts/next-loop.mjs` abre cada sessão com
     `NEXT_LOOP_UNATTENDED=1`, e o hook pergunta pelos comentários de issue e por qualquer `gh api`:

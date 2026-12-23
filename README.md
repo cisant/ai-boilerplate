@@ -140,7 +140,8 @@ It runs unattended and reads issues other people write, so it has hard limits
   `status:blocked` by the next `/next`.
 - **No prompts, same locks.** `.claude/settings.json` allows only the git and `gh` writes the
   contract authorizes (push, pull request, merge, issue labels and comments), plus reads (`ls`, `rg`,
-  `git fetch`, a plain GET of `gh api`) and `pnpm dev`, which the real validation uses to start the app. Push to `main`, force push, `--no-verify` and `gh pr merge --admin` stay
+  `git fetch`, a plain GET of `gh api`), `pnpm install --frozen-lockfile` and `pnpm dev`, which the
+  real validation uses to start the app. Push to `main`, force push, `--no-verify` and `gh pr merge --admin` stay
   blocked, and the guard keeps `ls` and `rg` inside the project, since the loop can also comment on
   issues.
 - **Merge only when safe.** Squash merge only with `ci-ok` green, no `gate:human` or `gate:assisted` label, and `main`

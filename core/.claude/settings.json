@@ -48,7 +48,8 @@
       "Bash(gh run list:*)",
       "Bash(git remote get-url:*)",
       "Bash(git fetch:*)",
-      "Bash(gh api:*)"
+      "Bash(gh api:*)",
+      "Bash(pnpm install --frozen-lockfile)"
     ],
     "ask": [
       "Bash(git worktree add:*)",
@@ -59,7 +60,6 @@
       "Bash(claude mcp add-json:*)",
       "Bash(claude mcp remove:*)",
       "Bash(pnpm add:*)",
-      "Bash(pnpm install:*)",
       "Bash(pnpm update:*)",
       "Bash(pnpm db:*)",
       "Bash(docker compose down:*)"

@@ -17,6 +17,7 @@ import {
   fakeGhEnv,
   pullRequestWith,
 } from '../scripts/next-check-test.constants.mjs';
+import { INSTALL_ALLOWED, INSTALL_ASKED } from './guard-install-test.constants.mjs';
 import {
   FETCH_ALLOWED,
   FETCH_ASKED,
@@ -32,8 +33,10 @@ import {
   AUTONOMOUS_DENY,
   BLOCKED_ON_FEATURE_BRANCH,
   BLOCKED_ON_MAIN,
+  DEPENDENCY_ASK,
   GIT_ENV,
   GUARD,
+  INSTALL_ALLOW,
   isolatedNodeEnv,
   NOT_ALLOWED,
   PROJECT_ROOT,
@@ -465,6 +468,47 @@ describe('reads without a prompt (contract §3.2, "Permissões")', () => {
     assert.equal(attended('gh api -X POST repos/acme/app/x && gh pr merge 5 --admin'), 'deny');
     assert.equal(attended('gh api repos/acme/app/contents/.env'), 'deny');
   });
+});
+
+// The same in both modes: an unattended /next may install what the lockfile has, and nothing else
+describe('pnpm install (contract §3.2, "Permissões")', () => {
+  const { allow, ask } = JSON.parse(readFileSync(SETTINGS, 'utf8')).permissions;
+
+  for (const [mode, env] of [
+    ['dev present', GIT_ENV],
+    ['autonomous mode', UNATTENDED_ENV],
+  ]) {
+    const decision = (command) =>
+      decisionOf(runHook({ hook: GUARD, input: bash({ command, cwd: PROJECT_ROOT }), env }));
+
+    for (const command of INSTALL_ALLOWED) {
+      test(`${mode}, lets through: ${command}`, () => {
+        assert.equal(decision(command), 'none');
+      });
+    }
+
+    for (const command of INSTALL_ASKED) {
+      test(`${mode}, asks: ${command}`, () => {
+        assert.equal(decision(command), 'ask');
+      });
+    }
+  }
+
+  test('settings.json allows only the exact form, so a hook that does not run frees nothing else', () => {
+    const installRules = allow.filter((rule) => /^Bash\(pnpm( install| i\b|:|\s*\*)/.test(rule));
+    assert.deepEqual(installRules, [INSTALL_ALLOW]);
+  });
+
+  test('no ask rule matches the exact form, since it would win over the allow', () => {
+    const installRules = ask.filter((rule) => rule.startsWith('Bash(pnpm install'));
+    assert.deepEqual(installRules, []);
+  });
+
+  for (const rule of DEPENDENCY_ASK) {
+    test(`still asks for ${rule}`, () => {
+      assert.ok(ask.includes(rule), `${rule} missing from permissions.ask`);
+    });
+  }
 });
 
 describe('MCP servers (security.md §7)', () => {
