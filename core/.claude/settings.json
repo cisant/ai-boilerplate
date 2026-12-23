@@ -49,7 +49,20 @@
       "Bash(git remote get-url:*)",
       "Bash(git fetch:*)",
       "Bash(gh api:*)",
-      "Bash(pnpm install --frozen-lockfile)"
+      "Bash(pnpm install --frozen-lockfile)",
+      "WebFetch(domain:nodejs.org)",
+      "WebFetch(domain:pnpm.io)",
+      "WebFetch(domain:turborepo.dev)",
+      "WebFetch(domain:www.typescriptlang.org)",
+      "WebFetch(domain:typescript-eslint.io)",
+      "WebFetch(domain:eslint.org)",
+      "WebFetch(domain:prettier.io)",
+      "WebFetch(domain:vitest.dev)",
+      "WebFetch(domain:docs.github.com)",
+      "WebFetch(domain:cli.github.com)",
+      "WebFetch(domain:code.claude.com)",
+      "WebFetch(domain:docs.renovatebot.com)",
+      "WebFetch(domain:docs.semgrep.dev)"
     ],
     "ask": [
       "Bash(git worktree add:*)",

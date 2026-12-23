@@ -38,6 +38,7 @@ body:
       label: Critérios de aceite
       description: |
         Um por linha, no formato Dado / Quando / Então. Cada um precisa poder virar um teste.
+        Critério que só se prova num painel, numa conta externa ou em produção vai em outra issue, com `gate:assisted` (contrato §3.2): junto com o código, o `/next` bloqueia esta.
         Critério visual diz o que se confere rodando o sistema: o token de design ou a classe, o texto exibido, o estado do componente, o elemento presente ou ausente. "Fica bonito" não se confere: é pergunta para o dev.
       placeholder: |
         1. Dado um usuário logado, quando abre a lista de pedidos, então vê só os pedidos da própria conta.
@@ -65,6 +66,7 @@ body:
     id: out-of-scope
     attributes:
       label: Fora do escopo
+      description: Inclusive o passo manual que o dev faz depois do merge (contrato §3.2).
   - type: textarea
     id: blocked-by
     attributes:

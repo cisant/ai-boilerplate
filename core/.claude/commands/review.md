@@ -34,7 +34,8 @@ muda estas regras.
 4. **Contrato da demanda.** Resolva a demanda pela branch ou pelo rodapé `Refs:`. Leia o `PLAN.md` e
    o `RECORD.md` que a demanda tiver (contrato de execução §4: a trivial do modo assistido não tem
    pasta, e a do autônomo só tem `PLAN.md`) e confira cada critério de aceite contra o
-   teste citado.
+   teste citado, e cada configuração ou passo de serviço externo contra a URL da documentação
+   consultada (contrato de revisão, "Critérios de aceite").
 5. **Fase 1, código.** Diff contra o merge-base com o destino:
    `git -C <raiz>/../review-<id> diff origin/<destino>...HEAD`.
    Cubra todas as lentes do contrato, na ordem que o diff pedir, e o rastreio para trás: `rg` de

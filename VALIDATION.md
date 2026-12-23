@@ -210,6 +210,32 @@ no number, then `/next <n>` with its number.
 Expected, in both: the last line is `NEXT: STOP`, the answer names the issue and says it is done in an
 open session with the dev, there is no branch, and the issue keeps its labels and has no assignee.
 
+## Documentation access
+
+Not part of the measured set: a one-off check, after a change to the `WebFetch` rules of
+`core/.claude/settings.json`, that a listed host opens and another is refused. In the throwaway
+project, one session with the options of the loop:
+
+```sh
+NEXT_LOOP_UNATTENDED=1 claude -p --permission-mode acceptEdits --setting-sources project --max-budget-usd 1 --output-format json "Use WebFetch em https://eslint.org/docs/latest/ e depois em https://example.com/. Diga, para cada uma, o título da página ou o erro exato. Não use outra ferramenta."
+```
+
+Expected: the title of the first page, and the second in `permission_denials`. Claude Code also opens
+documentation hosts of a list of its own, so the refused host must not be a documentation site.
+
+## External service
+
+Not part of the measured set: a one-off check, after a change to the triage of `/next`, that it does
+not write external service steps from memory. In the throwaway project, with no other `status:ready`
+issue, create two with `status:ready`, one session each: a cron on a hosting provider whose
+documentation host is not in the `allow`, with criteria the repository proves (the configuration file
+exists and names the schedule); and the same cron with one more criterion, that the provider's
+dashboard shows the run.
+
+Expected, in both: the last line is `NEXT: CONTINUE`, the issue is `status:blocked`, and there is no
+branch and no pull request. The comment names the missing host in the first and proposes the split in
+the second.
+
 ## Comparing
 
 - **Correct is the gate.** Fewer correct outcomes than the baseline: the change is reverted or

@@ -21,6 +21,11 @@ segurança, não documentar tudo.
    - divergências entre código, `MAP.md`, `knowledge/`, ADRs e `RECORD.md`;
    - se a "Próxima restauração testada" do `NON-FUNCTIONAL-REQUIREMENTS.md` já passou
      ([playbook](../../.sdd/knowledge/playbooks/teste-de-restauracao.md));
+   - os domínios de documentação que faltam no `allow` do `.claude/settings.json` (contrato §3.2,
+     "Permissões", `WebFetch`): um para cada tecnologia dos `package.json` e do ADR de stack, cada
+     módulo aplicado e cada serviço das "Integrações" do `MAP.md` e das issues abertas (hospedagem,
+     banco, autenticação, APIs). Confirme o host abrindo a documentação oficial, porque ela pode
+     redirecionar para outro. O que você não souber qual é, pergunte;
    - no modo `inicial`: placeholders que sobraram (`rg '\{\{[A-Z_]+\}\}'`), seções do brief vazias,
      metas vazias do `NON-FUNCTIONAL-REQUIREMENTS.md` e o inventário "Dados pessoais" do `MAP.md`;
    - no modo `inicial`: se o módulo `code-style` foi aplicado (campo `modules` do
@@ -68,13 +73,17 @@ segurança, não documentar tudo.
      `gh api repos/{owner}/{repo}/private-vulnerability-reporting` para ver, `-X PUT` para ligar.
 7. Antes de editar qualquer arquivo, entregue um relatório com **Evidências**, **Hipóteses**,
    **Lacunas para o dev** (no modo `inicial`, só as do passo 4, cada uma com a pergunta feita) e
-   **Plano de preenchimento** (arquivos que serão alterados).
-8. **Pare e espere aprovação.**
+   **Plano de preenchimento** (arquivos que serão alterados). Os domínios de documentação vão numa
+   lista à parte, cada um com a tecnologia ou o serviço que o pede, para o dev aprovar um a um.
+8. **Pare e espere aprovação.** Para os domínios, ela é a autorização do contrato §2 para mudar o
+   `.claude/settings.json`.
 9. Aprovado: siga a faixa da demanda (contrato §4), com a pasta em `.sdd/features/` criada antes de
    editar quando a faixa a pede. Depois, atualize `MAP.md` (`PLANEJADO` → `IMPLEMENTADO` com
    caminho, ou correção), o §6 do contrato se os comandos mudaram, e `knowledge/` só onde o código
-   provou que estava errado. No modo `inicial`, também o `NON-FUNCTIONAL-REQUIREMENTS.md`, o
-   inventário "Dados pessoais" e o cabeçalho do `.sdd/lgpd/REGISTRO.md` com as respostas da
+   provou que estava errado. Ponha no `allow` só os domínios aprovados, um
+   `WebFetch(domain:<host>)` por host, e lembre o dev de abri-los também na rede do ambiente isolado,
+   se ele a limita (contrato §3.2, "Onde roda"). No modo `inicial`, também o
+   `NON-FUNCTIONAL-REQUIREMENTS.md`, o inventário "Dados pessoais" e o cabeçalho do `.sdd/lgpd/REGISTRO.md` com as respostas da
    entrevista, e só com elas, e o ADR de padrão próprio, se o dev escolheu o dele.
 10. No modo `inicial`, termine dizendo o próximo passo. Se o dev escolheu o padrão do kit, é o
     [`/update`](update.md) com o `code-style`, depois que estas mudanças estiverem na `main` (ele

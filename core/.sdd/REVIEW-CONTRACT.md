@@ -46,6 +46,9 @@ e a evidência é o diff.
   (grava duas coisas juntas e "falha no meio" não se aplica) → **`blocking`**.
 - Teste que só confirma o que o código já faz, sem relação com o comportamento pedido, é evidência
   falsa: trate como critério sem evidência.
+- Configuração, comando ou passo a passo de serviço externo, no diff ou no PR, sem a URL da
+  documentação oficial consultada (contrato de execução §2) → **`blocking`**. Ressalva no PR ("não
+  consegui conferir") não substitui a URL.
 - Diff que muda tela, rota ou fluxo: o `VALIDATION.md` da demanda tem o roteiro cobrindo cada
   critério visual e de interface, a Execução preenchida e o print de cada caso de interface. Abra
   cada print e confira contra o critério: o texto, o token ou a classe, o estado, o elemento.

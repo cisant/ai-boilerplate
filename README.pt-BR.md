@@ -144,8 +144,10 @@ Ele roda sem ninguém olhando e lê issues que outras pessoas escrevem, então t
 - **Sem confirmação, com as mesmas travas.** O `.claude/settings.json` libera só a escrita git e
   `gh` que o contrato autoriza (push, PR, merge, rótulos e comentários de issue), mais leituras (`ls`, `rg`,
   `git fetch`, o GET simples de `gh api`), `pnpm install --frozen-lockfile` e `pnpm dev`, com que a
-  validação real sobe o app. Push na `main`, push forçado, `--no-verify` e `gh pr merge --admin` continuam
-  bloqueados, e o hook mantém `ls` e `rg` dentro do projeto, porque o loop também comenta em issues.
+  validação real sobe o app. Da web, ele abre só domínios de documentação listados um a um: os da stack
+  vêm com o boilerplate, e os do seu projeto o `/bootstrap` propõe. Push na `main`, push forçado,
+  `--no-verify` e `gh pr merge --admin` continuam bloqueados, e o hook mantém `ls` e `rg` dentro do
+  projeto, porque o loop também comenta em issues.
 - **Merge só quando é seguro.** Squash merge só com `ci-ok` verde, sem os rótulos `gate:human` e `gate:assisted` e com a
   `main` exigindo `ci-ok` no GitHub (o hook confere antes de cada merge), para o GitHub recusar um
   merge vermelho mesmo que o agente erre. Mudança em login, pagamento, dado sensível, dependência
@@ -156,9 +158,10 @@ Ele roda sem ninguém olhando e lê issues que outras pessoas escrevem, então t
   ou pendente, nenhum `gate:human` nem `gate:assisted` e a issue aprovada sem edição; o merge trava nesse SHA
   (`--match-head-commit`) e o hook refaz a conferência. Aí a garantia é o script mais o hook, não o
   GitHub: o risco aceito está no ADR "merge sem proteção de branch".
-- **Para e chama um humano** diante de ambiguidade, critério que máquina não verifica, a mesma
-  falha três vezes ou qualquer ação de alto risco: comenta a pergunta na issue, põe
-  `status:blocked` e encerra a sessão.
+- **Para e chama um humano** diante de ambiguidade, critério que máquina não verifica ou que só um
+  painel, uma conta externa ou a produção prova, serviço externo cuja documentação não abre (ele nunca
+  escreve esses passos de memória), a mesma falha três vezes ou qualquer ação de alto risco: comenta a
+  pergunta na issue, põe `status:blocked` e encerra a sessão.
 - **Credencial estreita e ambiente isolado**: token *fine-grained* só deste repositório e com
   validade, nunca Administration, sem credencial de produção.
 
