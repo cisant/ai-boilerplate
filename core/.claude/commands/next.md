@@ -116,7 +116,9 @@ escrita num arquivo de `tmp/`, a pasta de trabalho que o Git ignora, e passe com
     com título em Conventional Commits e corpo no template (checklists preenchidos com evidência,
     e o print de cada caso de interface pelo endereço do arquivo no commit,
     `https://github.com/<dono>/<repo>/blob/<sha>/<caminho>?raw=true`, com `<dono>/<repo>` de
-    `git remote get-url origin`) e `Closes #<n>`.
+    `git remote get-url origin`) e `Closes #<n>`. PR com prints: rode
+    `node .claude/scripts/collapse-prints.mjs <pr>`, que os recolhe em "Files changed". Respondeu
+    `aviso`: siga, os prints só ficam abertos no diff.
 11. **Espere a CI:** `gh pr checks <pr> --watch`. Check falhou: o `run-id` vem de
     `gh run list --branch <branch>`; rode `gh run view <run-id> --log-failed`, corrija na mesma
     branch e volte ao passo 7.
