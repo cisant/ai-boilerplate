@@ -8,6 +8,10 @@ version.
 
 ### Added
 
+- `/update check` says whether the boilerplate has changes the project does not have, and changes
+  nothing. It compares the `commit` of `.boilerplate.json` with `main` in one `gh api` read and sums
+  up what changed in the core and the project's modules. `AGENTS.md` points to it, so asking "is there
+  an update?" works too. An instruction, not a script: a single read, which the agent interprets.
 - The screenshots of a demand arrive collapsed in the "Files changed" tab of its pull request. GitHub
   ignores `linguist-generated` and `-diff` on images, so `core/.claude/scripts/collapse-prints.mjs`
   marks each `.sdd/features/*/prints/*.png` as "Viewed" after `/next`, or the assisted mode, opens

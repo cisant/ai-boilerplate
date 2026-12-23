@@ -1,6 +1,6 @@
 ---
-description: Leva a este projeto as mudanças do boilerplate desde que ele foi aplicado. Cria os arquivos novos e atualiza os que só o boilerplate mudou; mescla com aprovação do dev os que os dois mudaram; oferece os módulos novos e abre um PR
-argument-hint: "[caminho de um clone do boilerplate, opcional]"
+description: Leva a este projeto as mudanças do boilerplate desde que ele foi aplicado. Cria os arquivos novos e atualiza os que só o boilerplate mudou; mescla com aprovação do dev os que os dois mudaram; oferece os módulos novos e abre um PR. Com `check`, só diz se há mudança a trazer
+argument-hint: "[check | caminho de um clone do boilerplate, opcional]"
 ---
 
 Use quando o boilerplate ganhou algo que este projeto ainda não tem (uma regra, um comando, um
@@ -14,6 +14,30 @@ que o `/update` precisa do dev e pare, sem editar nada.
 
 **Nunca toque um arquivo que só o projeto mudou.** Ele é uma decisão do projeto. Os scripts não o
 escrevem, e você também não.
+
+## Só verificar (`/update check`)
+
+Quando o dev só quer saber se há atualização, com `check` ou perguntando. É leitura: sem issue,
+branch, clone nem edição, e os passos abaixo não rodam.
+
+1. Leia `commit` e `modules` do `.boilerplate.json`. Sem o arquivo, o boilerplate não foi aplicado
+   aqui. Sem `commit`, não há com o que comparar: diga isso, e que o `/update` acha a base pelos
+   hashes e passa a gravá-lo. Nos dois casos, pare.
+2. Compare com a `main` do boilerplate, trocando só o `<commit>`:
+
+   ```
+   gh api repos/cisant/ai-boilerplate/compare/<commit>...main --jq '.status, (.files[] | select(.filename == "CHANGELOG.md") | .patch), (.files[].filename | select(test("^(core|modules)/")))'
+   ```
+
+   Saem o estado, o que entrou no `CHANGELOG.md` e os arquivos do template que mudaram (o GitHub
+   lista no máximo 300 arquivos por comparação).
+3. Responda em poucas linhas. Contam os arquivos de `core/` e os de `modules/<módulo>/` que estão em
+   `modules`; módulo que o projeto não tem é opcional, e vai à parte:
+   - `identical`, ou nenhum arquivo que conta: está em dia.
+   - `ahead` com arquivos que contam: há atualização. Resuma as mudanças principais, destaque as que
+     pedem ação do projeto e diga que o `/update` as traz.
+   - Outro estado, ou erro (sem rede, sem acesso, commit que o GitHub não acha): diga que não deu
+     para verificar e por quê. Nunca responda "em dia" sem a comparação.
 
 ## Passos
 
