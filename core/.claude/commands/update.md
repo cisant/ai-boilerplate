@@ -74,8 +74,12 @@ escrevem, e você também não.
    módulo, mostre-os ("o `code-style` traz o `commit-msg` e, em `packages/style-lint/`, o
    `selectors.mjs` que o projeto já usa"): sem ele, o projeto fica com esses arquivos como estão, e
    o boilerplate deixa de atualizá-los. Com ele, o arquivo de caminho novo chega no caminho novo, e
-   o antigo passa para os que saíram do boilerplate (passo 5). Ofereça com a ferramenta interativa
-   de perguntas (escolha múltipla). Nenhum entra sem o dev escolher. `<módulos>` é
+   o antigo passa para os que saíram do boilerplate (passo 5). Antes de oferecer, procure em
+   `.sdd/DECISIONS/` uma decisão que contradiga cada módulo, pelo nome dele e pelo que ele traz (um ADR
+   que diz "sem auditor próprio" contradiz o `audit`). Achou: a oferta mostra o arquivo, a linha e o
+   motivo registrado. O dev escolheu o módulo assim mesmo: o plano do passo 5 inclui a mudança do ADR,
+   e as duas coisas entram no mesmo PR. Ofereça com a ferramenta interativa de perguntas
+   (escolha múltipla). Nenhum entra sem o dev escolher. `<módulos>` é
    `--modules <escolhidos>`, ou nada; os que o manifest já tem entram sozinhos. `<recusas>` é
    `--declined <os oferecidos e não escolhidos>`, ou `--declined ""` quando o dev escolheu todos: o
    `apply.mjs` grava a lista em `declinedModules`, para o próximo `/update` dizer quais já foram

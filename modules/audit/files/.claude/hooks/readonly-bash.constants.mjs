@@ -25,7 +25,13 @@ export const ENV_FILE_PATTERN = /(^|[/:=]|^-[A-Za-z])\.env(?!\.example$)(\.|$)/i
 // see apart (`--out\<newline>put`).
 export const LINE_BREAK_PATTERN = /[\n\r]/;
 
-export const PNPM_READ_SCRIPTS = ['lint', 'typecheck'];
+// The only package scripts the auditor runs, exactly as written here: one more word (a flag, a filter,
+// a second script) is refused, whatever the manager.
+export const READ_SCRIPTS = ['lint', 'typecheck'];
+// How each package manager runs a script. The form without `run` stays out where the manager has none
+// (npm) or may take the name for a command of its own (bun).
+export const SCRIPT_RUNNERS = ['pnpm', 'pnpm run', 'npm run', 'yarn', 'yarn run', 'bun run'];
+export const PACKAGE_MANAGERS = [...new Set(SCRIPT_RUNNERS.map((runner) => runner.split(' ')[0]))];
 
 // Outside quotes, each of these chains, redirects or substitutes a command, or is expanded by the
 // shell after this check (braces and globs: `--{output=x,stat}` becomes `--output=x`).
@@ -56,7 +62,7 @@ export const MESSAGES = {
   gitOption: (option) => `A opção ${option} não é permitida ao auditor.`,
   outsidePath: (path) => `Caminho fora do repositório não é permitido: ${path}.`,
   envFile: (path) => `Arquivo .env não é lido pelo auditor: ${path}.`,
-  pnpm: `Do pnpm, só ${PNPM_READ_SCRIPTS.map((script) => `\`pnpm ${script}\``).join(' e ')}, sem argumentos.`,
+  script: `Do gerenciador de pacotes, só os scripts ${READ_SCRIPTS.join(' e ')}, sem argumentos (\`pnpm lint\`, \`npm run lint\`).`,
   program: (program) =>
     `${program} fora da lista. Para ler arquivo, use Read; para buscar texto, \`git grep\`; para listar arquivos, \`git ls-files\`.`,
 };

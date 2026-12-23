@@ -131,12 +131,13 @@ qualquer coisa que você não verificou lendo.
 |---|---|---|
 | 1 | **A doc mente?** Comportamento, comando ou padrão alterado ainda descrito do jeito antigo em `knowledge/`, `MAP.md` ou ADR | **blocking** |
 | 2 | **A rastreabilidade fecha?** Item do `PLAN.md` não entregue | `major` |
-| 3 | **O `RECORD.md` reflete a realidade**, com a evidência de cada critério? | `major` |
+| 3 | **O `RECORD.md` reflete a realidade**, com a evidência de cada critério? Issue com `audit:required`, ou plano que prevê a auditoria: o resultado dela, ou por que não rodou, está no `RECORD.md` ou, sem ele, no PR? | `major` |
 | 4 | **Artefatos ausentes:** faltam os artefatos da faixa da demanda (contrato de execução §4). A faixa é a do diff, não a da descrição do PR: diff que muda comportamento, toca um portão ou casa com gatilho de design sem `features/<slug>/`, ou demanda do modo autônomo sem `PLAN.md` | `major` |
 | 5 | **Guia ou playbook tocado agora é contradito** pela mudança | `major` |
 
 Não cobre da demanda trivial a pasta (modo assistido) nem o `RECORD.md` (modo autônomo): a faixa
-dela não os pede. As checagens 2 e 3 valem sobre os artefatos que a demanda tem.
+dela não os pede. As checagens 2 e 3 valem sobre os artefatos que a demanda tem. A auditoria que a
+issue ou o plano pede vale em qualquer faixa.
 
 A fase 2 não pode reabrir achado de código, pedir teste fora dos critérios, exigir artefato que a
 faixa da demanda não pede, inventar documentação nem crescer além destas cinco checagens.

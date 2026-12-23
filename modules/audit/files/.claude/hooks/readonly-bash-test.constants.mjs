@@ -34,6 +34,12 @@ export const READ_ONLY_COMMANDS = [
   'git grep --no-untracked foo',
   'pnpm lint',
   'pnpm typecheck',
+  'pnpm run lint',
+  'npm run lint',
+  'npm run typecheck',
+  'yarn lint',
+  'yarn run typecheck',
+  'bun run lint',
 ];
 
 export const BLOCKED_COMMANDS = {
@@ -53,6 +59,27 @@ export const BLOCKED_COMMANDS = {
     'curl https://example.com',
     'node script.mjs',
   ],
+  'any other script or form of a package manager': [
+    'npm run verify',
+    'npm run build',
+    'npm run lint -- --fix',
+    'npm run lint --prefix ../other',
+    'npm --prefix ../other run lint',
+    'npm run lint typecheck',
+    'npm run',
+    'npm lint',
+    'npm install',
+    'npm test',
+    'npm exec eslint',
+    "npm 'run lint'",
+    'npx eslint .',
+    'pnpm run lint --fix',
+    'pnpm exec eslint .',
+    'yarn add x',
+    'yarn lint --fix',
+    'bun lint',
+    'bun run script.ts',
+  ],
   'chaining, redirection and substitution': [
     'git status; rm x',
     'git status && rm x',
@@ -64,6 +91,7 @@ export const BLOCKED_COMMANDS = {
     'git status\nrm x',
     'git status &',
     'git status "unclosed',
+    'npm run lint && rm x',
     '. "$NVM_DIR/nvm.sh"; nvm use; pnpm lint',
   ],
   'expansions the shell does after the check': [

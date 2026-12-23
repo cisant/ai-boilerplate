@@ -224,6 +224,10 @@ falta.
   `gh pr merge <pr> --squash --delete-branch --match-head-commit <sha>`, travado no SHA conferido, e
   o hook `guard.mjs` refaz a conferência para esse SHA antes de deixá-lo passar. Sem o GitHub
   barrar, a garantia é o script mais o hook (`DECISIONS/`, ADR "merge sem proteção de branch").
+- **Merge sem revisão por agente: risco aceito.** O `/next` não roda o `/review`. A issue sem
+  `gate:human` chega à `main` com a aprovação dela por uma pessoa, a conferência da sessão que
+  escreveu o código e o `ci-ok`. O `/auditar` não muda isso, porque não é independente. Para ter a
+  revisão antes do merge, ponha `gate:human` na issue e rode o `/review` no PR.
 - **Uma issue por sessão.** O `/next` trata uma issue e termina, para o contexto não crescer de
   uma issue para a outra. Issue com `gate:human` nunca é mergeada por ele, e a com `gate:assisted`
   ele nem pega.
@@ -250,7 +254,8 @@ tira.
 rótulo, não passa. Use quando a issue toca login, tokens ou sessão; pagamento; dado pessoal; entrada
 externa nova; dependência nova; ou um portão. É independente do `gate:human` e do `gate:assisted`:
 não segura o merge nem muda quem pega a issue. O agente o põe só com a aprovação do dev, e nunca o
-tira.
+tira. Demanda assistida sem issue não tem rótulo: com o módulo aplicado, o plano que casa com um
+desses casos propõe a auditoria e diz por quê, e a aprovação do plano decide.
 
 **Critério que só se prova fora do repositório.** Se um critério de aceite só se prova num painel, numa
 conta externa ou em produção, a issue vira duas: a parte de código, com os critérios que o repositório
@@ -343,11 +348,12 @@ de máquina, e o diff atendendo `code.md`, `security.md` e os contextos acionado
 fim de cada contexto são referência do que conferir, não roteiro. A checagem independente é o `/review` (§9), numa
 sessão que não escreveu o código.
 
-**Auditoria, só na issue com `audit:required`** (§3.2), nos dois modos: com as linhas acima verdes e
-antes do `RECORD.md`, rode o `/auditar` uma vez e corrija `blocking` e `major` do diff. Depois, rode
-o `pnpm verify` de novo e refaça a validação real se a tela mudou. Achado que exige decisão é do dev.
-Ela roda a partir da sessão que escreveu o código: não é independente e não substitui o `/review`.
-Sem o módulo `audit`, o registro diz que ela não rodou, e o merge fica para o dev.
+**Auditoria, só na issue com `audit:required` ou no plano aprovado que a prevê** (§3.2), nos dois
+modos: com as linhas acima verdes e antes do `RECORD.md`, rode o `/auditar` uma vez e corrija
+`blocking` e `major` do diff. Depois, rode o `pnpm verify` de novo e refaça a validação real se a
+tela mudou. Achado que exige decisão é do dev. Ela roda a partir da sessão que escreveu o código: não
+é independente e não substitui o `/review`. Sem o módulo `audit`, o registro diz que ela não rodou, e
+o merge fica para o dev.
 
 - Testes unitários ficam ao lado do código (`*.test.ts`).
 - Não apague nem enfraqueça teste para a validação passar.

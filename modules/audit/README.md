@@ -13,8 +13,17 @@ still the only independent check, and the audit never replaces it.
 | Path in the project | What it is |
 |---|---|
 | `.claude/skills/auditar/SKILL.md` | The `/auditar` skill: runs the auditor on the scope it is given, or on the current changes, and waits for the report |
-| `.claude/agents/auditor-padroes.md` | The auditor: reads `code.md`, `security.md`, the contexts the change triggers and the ADRs, covers the security and standards lenses of `REVIEW-CONTRACT.md` and reports with its severities. It points to those files and keeps no list of its own |
-| `.claude/hooks/readonly-bash.mjs`, its rules, constants and tests | Makes the auditor's Bash read-only: a few `git` reads, `pnpm lint` and `pnpm typecheck`, one literal command at a time. Everything else is blocked, `.env` files and paths outside the repository included |
+| `.claude/agents/auditor-padroes.md` | The auditor: reads `code.md`, `security.md`, the contexts the change triggers, the ADRs and the project's own standards, covers the lenses of `REVIEW-CONTRACT.md` that judge standards and reports with its severities. It points to those files and keeps no list of its own |
+| `.claude/hooks/readonly-bash.mjs`, its rules, constants and tests | Makes the auditor's Bash read-only: a few `git` reads and the project's `lint` and `typecheck` scripts (pnpm, npm, yarn or bun), one literal command at a time. Everything else is blocked, `.env` files and paths outside the repository included |
+
+## Your project's own rules
+
+Nothing to edit in the agent, so an `/update` never has to merge it:
+
+- **Standards of your own:** link the document from `REVIEW-CONTRACT.md` or `code.md`. The auditor
+  reads it, and what it lists as a rule, and accepts it as the source of a finding.
+- **A lens of your own:** add a row to the lens table of `REVIEW-CONTRACT.md`. The auditor covers every
+  row but the five that stay with `/review`: Escopo, Corretude, Arquitetura, Testes and Desempenho.
 
 ## Marking an issue
 
@@ -25,6 +34,8 @@ The label is `audit:required`. With it, `/next` and the assisted mode run `/audi
   list.
 - **Existing issues:** add it by hand, `gh issue edit <n> --add-label audit:required`. The agent adds
   it only with your approval and never removes it.
+- **Work without an issue**, asked for in the conversation: when it matches one of the cases of the
+  label, the plan proposes the audit and says why, and your approval of the plan decides.
 - **The label itself:** `/bootstrap inicial` creates it in a new project and `/update` in one already
   applied.
 

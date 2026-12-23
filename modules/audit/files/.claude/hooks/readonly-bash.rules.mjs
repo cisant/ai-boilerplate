@@ -11,7 +11,9 @@ import {
   LINE_BREAK_PATTERN,
   MESSAGES,
   OUTSIDE_REPOSITORY_PATTERN,
-  PNPM_READ_SCRIPTS,
+  PACKAGE_MANAGERS,
+  READ_SCRIPTS,
+  SCRIPT_RUNNERS,
   SHELL_SPECIAL_CHARS,
 } from './readonly-bash.constants.mjs';
 
@@ -124,9 +126,10 @@ const checkGit = (args) => {
   return allow();
 };
 
-const checkPnpm = (args) => {
-  const isReadScript = args.length === 1 && PNPM_READ_SCRIPTS.includes(args[0] ?? '');
-  return isReadScript ? allow() : deny(MESSAGES.pnpm);
+const checkScript = (tokens) => {
+  const runner = tokens.slice(0, -1).join(' ');
+  const isReadScript = SCRIPT_RUNNERS.includes(runner) && READ_SCRIPTS.includes(tokens.at(-1) ?? '');
+  return isReadScript ? allow() : deny(MESSAGES.script);
 };
 
 /** @returns {{ allowed: true } | { allowed: false, reason: string }} */
@@ -138,7 +141,7 @@ export function checkAuditorCommand(command) {
 
   const [program, ...args] = tokens;
   if (program === undefined) return deny(MESSAGES.empty);
-  if (program === 'pnpm') return checkPnpm(args);
+  if (PACKAGE_MANAGERS.includes(program)) return checkScript(tokens);
   if (program === 'git') return checkGit(args);
   return deny(MESSAGES.program(program));
 }
