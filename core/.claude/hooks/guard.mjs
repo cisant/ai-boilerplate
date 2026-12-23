@@ -5,7 +5,8 @@
 // status:ready set by the agent, the Prisma CLI's destructive commands by any runner and the variable
 // that turns off the CLI's own agent guard. Asks before the form of an allowed read that writes or runs
 // a program (`git fetch --upload-pack`, `gh api -X POST`) and, in a session of next-loop.mjs, before
-// issue comments and any `gh api`. Asks before an edit to the repository's own gates, and before
+// issue comments and any `gh api`. Asks before every `pnpm install` but the exact
+// `pnpm install --frozen-lockfile`, before an edit to the repository's own gates, and before
 // `gh pr merge` unless GitHub itself requires ci-ok on main (the lock behind the allow rule) or,
 // when the brief opts in, next-check.mjs merge passed for the SHA the merge is locked to.
 // Contract: exit 2 + stderr blocks; JSON with permissionDecision "ask" on stdout asks; exit 0 defers.
@@ -16,6 +17,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { UNATTENDED_VALUE, UNATTENDED_VARIABLE } from '../scripts/next-check.constants.mjs';
+import { judgeInstall } from './guard-install.rules.mjs';
 import { judgeReads, judgeUnattendedReads } from './guard-reads.rules.mjs';
 import {
   findCheckedMerge,
@@ -134,7 +136,7 @@ const judgeBash = ({ command, cwd }) => {
 
   if (looksLikeHiddenPush(command)) return { decision: 'ask', reason: MESSAGES.hiddenPush };
   const merges = findPrMerges(command);
-  const verdict = judgePrMergeFlags(merges) ?? judgeSessionReads(command);
+  const verdict = judgePrMergeFlags(merges) ?? judgeSessionReads(command) ?? judgeInstall(command);
   if (verdict || merges.length === 0) return verdict;
   return judgeMerge({ cwd, merges });
 };

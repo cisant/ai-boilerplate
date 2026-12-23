@@ -52,7 +52,8 @@ comandos continuam presos ao `allow`, e o `guard.mjs` confere cada escrita.
 
 O loop define `NEXT_LOOP_UNATTENDED=1` em cada sessão. Com ela, o `guard.mjs` pergunta pelos
 comentários de issue e por qualquer `gh api`, que com o dev presente passam direto, e no `-p` a
-pergunta vira recusa: texto de terceiros não chega ao `/next` (contrato §3.2, "Permissões"). Para
+pergunta vira recusa: texto de terceiros não chega ao `/next` (contrato §3.2, "Permissões"). De
+`pnpm install`, só `pnpm install --frozen-lockfile` passa, com ou sem a variável. Para
 rodar uma sessão à mão sem ninguém olhando, defina a variável:
 `NEXT_LOOP_UNATTENDED=1 claude -p --permission-mode acceptEdits "/next"`.
 

@@ -195,6 +195,10 @@ export const AUTONOMOUS_ALLOW = [
 // Reads that never ask; the guard asks only for the form of each one that writes or runs a program
 export const READ_ALLOW = ['Bash(git fetch:*)', 'Bash(gh api:*)', 'Bash(gh issue view:*)'];
 
+// Only the exact form: with `:*`, a hook that did not run would let every install through
+export const INSTALL_ALLOW = 'Bash(pnpm install --frozen-lockfile)';
+export const DEPENDENCY_ASK = ['Bash(pnpm add:*)', 'Bash(pnpm update:*)'];
+
 // /review runs with the dev present, and these write, publish or run a program: `git worktree add`
 // runs the hooks of the untrusted branch it checks out
 export const REVIEW_ASK = [
