@@ -143,7 +143,8 @@ Ele roda sem ninguém olhando e lê issues que outras pessoas escrevem, então t
   para `status:blocked` no `/next` seguinte.
 - **Sem confirmação, com as mesmas travas.** O `.claude/settings.json` libera só a escrita git e
   `gh` que o contrato autoriza (push, PR, merge, rótulos e comentários de issue), mais leituras (`ls`, `rg`,
-  `git fetch`, o GET simples de `gh api`) e `pnpm dev`, com que a validação real sobe o app. Push na `main`, push forçado, `--no-verify` e `gh pr merge --admin` continuam
+  `git fetch`, o GET simples de `gh api`), `pnpm install --frozen-lockfile` e `pnpm dev`, com que a
+  validação real sobe o app. Push na `main`, push forçado, `--no-verify` e `gh pr merge --admin` continuam
   bloqueados, e o hook mantém `ls` e `rg` dentro do projeto, porque o loop também comenta em issues.
 - **Merge só quando é seguro.** Squash merge só com `ci-ok` verde, sem os rótulos `gate:human` e `gate:assisted` e com a
   `main` exigindo `ci-ok` no GitHub (o hook confere antes de cada merge), para o GitHub recusar um
@@ -209,8 +210,8 @@ projeto, com um clone do boilerplate
   dá esses hashes, ou a base não tem o arquivo), a comparação é à mão;
 - **mudados só no projeto**: ficam como estão, nunca são tocados.
 
-Para só saber se há algo a trazer, rode **`/update check`** ou pergunte ao Claude: ele compara o
-commit gravado com a `main` do boilerplate e não muda nada.
+Você não precisa lembrar de olhar: o `AGENTS.md` manda o agente comparar o commit gravado com a
+`main` do boilerplate no primeiro pedido da sessão e avisar quando há atualização.
 
 O `/update` também oferece os módulos que você ainda não tem e abre um PR. As linhas que um módulo põe nas
 tabelas do core, no lint, no `CODEOWNERS` e no CI chegam com esses arquivos, sem nada para juntar à

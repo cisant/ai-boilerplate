@@ -140,7 +140,8 @@ It runs unattended and reads issues other people write, so it has hard limits
   `status:blocked` by the next `/next`.
 - **No prompts, same locks.** `.claude/settings.json` allows only the git and `gh` writes the
   contract authorizes (push, pull request, merge, issue labels and comments), plus reads (`ls`, `rg`,
-  `git fetch`, a plain GET of `gh api`) and `pnpm dev`, which the real validation uses to start the app. Push to `main`, force push, `--no-verify` and `gh pr merge --admin` stay
+  `git fetch`, a plain GET of `gh api`), `pnpm install --frozen-lockfile` and `pnpm dev`, which the
+  real validation uses to start the app. Push to `main`, force push, `--no-verify` and `gh pr merge --admin` stay
   blocked, and the guard keeps `ls` and `rg` inside the project, since the loop can also comment on
   issues.
 - **Merge only when safe.** Squash merge only with `ci-ok` green, no `gate:human` or `gate:assisted` label, and `main`
@@ -207,8 +208,8 @@ groups each file:
   hashes, or the base has no such file), you compare by hand;
 - **changed only in the project**: left as they are, never touched.
 
-To only know whether there is something to bring, run **`/update check`** or ask Claude: it compares
-the recorded commit with the boilerplate's `main` and changes nothing.
+You do not have to remember to look: `AGENTS.md` tells the agent to compare the recorded commit with
+the boilerplate's `main` on the first request of a session, and to tell you when there is an update.
 
 `/update` also offers the modules you do not have yet and opens a pull request. The lines a module adds to
 the core's tables, lint, `CODEOWNERS` and CI arrive with those files, with nothing to add by hand.

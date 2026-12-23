@@ -36,8 +36,22 @@ Classifique primeiro:
 - **Revisão** → [`/review`](.claude/commands/review.md), sob
   [`.sdd/REVIEW-CONTRACT.md`](.sdd/REVIEW-CONTRACT.md), **numa sessão que não escreveu o código**.
 - **Mapa desatualizado** → [`/bootstrap`](.claude/commands/bootstrap.md).
-- **Trazer as mudanças do boilerplate** → [`/update`](.claude/commands/update.md). Só saber se há
-  atualização → a seção "Só verificar" dele, que não muda nada.
+- **Trazer as mudanças do boilerplate** → [`/update`](.claude/commands/update.md).
+
+## Aviso de atualização do boilerplate
+
+No primeiro pedido de cada sessão com o dev, seja qual for, veja se o boilerplate mudou desde que foi
+aplicado aqui. Leia `commit` e `modules` nas primeiras linhas do `.boilerplate.json` (o resto são
+hashes) e rode, trocando só o `<commit>`:
+
+```
+gh api repos/cisant/ai-boilerplate/compare/<commit>...main --jq '.status, ([.files[].filename | select(test("^(core|modules/[^/]+)/")) | split("/") | if .[0] == "core" then "core" else .[1] end] | unique | join(" "))'
+```
+
+A segunda linha da saída diz o que mudou: `core` e os nomes dos módulos. Com `ahead` e, nela, `core`
+ou um módulo de `modules`, faça o que o dev pediu e termine a resposta com uma linha: "Há atualização
+do boilerplate; o `/update` a traz." Em qualquer outro caso, inclusive sem `commit` ou com o comando
+falhando, siga sem comentar. É só um aviso, uma vez por sessão: não atualize nada por conta própria.
 
 ## Comportamento
 
