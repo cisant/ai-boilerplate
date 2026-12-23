@@ -78,6 +78,9 @@ que o `/brainstorm` precisa do dev e pare, sem editar nada.
      invalida um `status:ready` anterior: o dev aprova de novo.
    - Cada issue com título, o que entrega, critérios de aceite que uma máquina verifica (um teste,
      um comando, uma saída) e "Blocked by #N" quando depender de outra.
+   - Issue com critério que só se prova num painel, numa conta externa ou em produção sai já dividida
+     em duas, como diz o contrato §3.2 ("Critério que só se prova fora do repositório"). Junta, o
+     `/next` a bloqueia.
    - Cada issue diz se inclui interface: tela, só servidor, os dois ou nenhum. Com tela, pelo menos
      um critério é visual.
    - Critério visual se escreve como algo que se confere rodando o sistema: o token de design ou a
@@ -110,8 +113,11 @@ que o `/brainstorm` precisa do dev e pare, sem editar nada.
    só os que se aplicam:
    1. fazer o merge do PR do brief e do ADR;
    2. rodar o [`/update`](update.md) com os módulos que faltam e ele escolheu;
-   3. pedir a issue de base numa sessão aberta ("faça a #N") e fazer o merge dela;
-   4. revisar as issues e trocar `status:draft` (ou `status:blocked`, na que travou por falta
+   3. rodar o [`/bootstrap revisao`](bootstrap.md), que propõe os domínios de documentação da stack
+      decidida e dos serviços que as issues usam: sem eles, o `/next` bloqueia a issue que precisa
+      dessa documentação;
+   4. pedir a issue de base numa sessão aberta ("faça a #N") e fazer o merge dela;
+   5. revisar as issues e trocar `status:draft` (ou `status:blocked`, na que travou por falta
       de stack) por `status:ready` nas que aprova. Só então o `/next` pega as que não têm
       `gate:assisted`; as que têm, o dev pede numa sessão aberta, como a de base.
 

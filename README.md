@@ -141,9 +141,10 @@ It runs unattended and reads issues other people write, so it has hard limits
 - **No prompts, same locks.** `.claude/settings.json` allows only the git and `gh` writes the
   contract authorizes (push, pull request, merge, issue labels and comments), plus reads (`ls`, `rg`,
   `git fetch`, a plain GET of `gh api`), `pnpm install --frozen-lockfile` and `pnpm dev`, which the
-  real validation uses to start the app. Push to `main`, force push, `--no-verify` and `gh pr merge --admin` stay
-  blocked, and the guard keeps `ls` and `rg` inside the project, since the loop can also comment on
-  issues.
+  real validation uses to start the app. Of the web, it opens only documentation hosts listed one by
+  one: the stack's come with the boilerplate, and `/bootstrap` proposes your project's. Push to
+  `main`, force push, `--no-verify` and `gh pr merge --admin` stay blocked, and the guard keeps `ls`
+  and `rg` inside the project, since the loop can also comment on issues.
 - **Merge only when safe.** Squash merge only with `ci-ok` green, no `gate:human` or `gate:assisted` label, and `main`
   requiring `ci-ok` on GitHub (the guard hook checks it before every merge), so GitHub refuses a red
   merge even if the agent errs. Changes to login, payments, sensitive data, new dependencies or the
@@ -154,9 +155,10 @@ It runs unattended and reads issues other people write, so it has hard limits
   `gate:human` or `gate:assisted` and the issue approved and unedited; the merge is locked to that SHA
   (`--match-head-commit`) and the hook runs the check again. The guarantee is then the script plus
   the hook, not GitHub: the accepted risk is in the ADR "merge sem proteção de branch".
-- **Stop and call a human** on ambiguity, a criterion a machine cannot verify, the same failure
-  three times or anything high risk: it comments the question on the issue, labels it
-  `status:blocked` and ends the session.
+- **Stop and call a human** on ambiguity, a criterion a machine cannot verify or only a dashboard, an
+  external account or production can prove, an external service whose documentation does not open (it
+  never writes those steps from memory), the same failure three times or anything high risk: it
+  comments the question on the issue, labels it `status:blocked` and ends the session.
 - **Narrow credentials and an isolated environment**: a fine-grained, expiring token for this
   repository only, never Administration, with no production credentials.
 

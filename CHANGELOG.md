@@ -8,6 +8,25 @@ version.
 
 ### Added
 
+- The agent no longer delivers external service work written from memory. In an applied project,
+  `/next` could not open a hosting provider's documentation, wrote the configuration from memory in a
+  discontinued format and marked the issue ready for approval; no check covers that.
+  - **Documentation read in the session** (contract §2, both modes): configuration, a command or steps
+    of an external service need the official page, with its URL in the new "Documentação consultada" of
+    `RECORD.md` or in the pull request. `/review` blocks without it.
+  - **`WebFetch` by listed host** (contract §3.2): `settings.json` allows the documentation hosts of the
+    boilerplate's own stack. A tooling test refuses `WebSearch`, `WebFetch` without a domain, wildcards
+    and `github.com` outside its manuals, whose third-party comments the guard keeps from the loop. A
+    test, because a wider rule would go unnoticed in an unattended session.
+  - **`/next` blocks the issue** when the page does not open, naming the host, and, before the branch,
+    when a criterion is proved only in a dashboard, an external account or production, proposing the
+    split between the code and a `gate:assisted` issue. `/brainstorm` splits when it writes the issues.
+
+  **An applied project has to act** on `/update`: run `/bootstrap revisao` and approve the hosts of its
+  own services, without which `/next` blocks the issues that need them; open the same hosts in the
+  network of the isolated environment, if it is limited; and split the open issues that mix code and a
+  dashboard. A project that already allows `WebSearch`, or `WebFetch` beyond listed hosts, fails
+  `pnpm verify` until it narrows the rule.
 - The agent tells the dev when the boilerplate has an update, whatever the request. A SessionStart
   hook, `core/.claude/hooks/boilerplate-update.mjs`, compares the `commit` of `.boilerplate.json` with
   `main` through `gh` and, when the core or a module of the project changed, has the agent end its

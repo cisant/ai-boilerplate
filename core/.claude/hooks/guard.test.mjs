@@ -48,6 +48,7 @@ import {
   SETTINGS,
   UNATTENDED_ENV,
 } from './guard-test.constants.mjs';
+import { WEB_RULES_ACCEPTED, WEB_RULES_REFUSED, refusedWebRules } from './guard-web-test.constants.mjs';
 
 const runHook = ({ hook, input, env = GIT_ENV }) =>
   spawnSync(process.execPath, [hook], { input: JSON.stringify(input), env, encoding: 'utf8' });
@@ -574,6 +575,26 @@ describe('autonomous mode permissions', () => {
     const inBoth = allow.filter((rule) => ask.includes(rule));
     assert.deepEqual(inBoth, []);
   });
+});
+
+describe('web access (contract §3.2, "Permissões")', () => {
+  const { allow } = JSON.parse(readFileSync(SETTINGS, 'utf8')).permissions;
+
+  test('settings.json opens only documentation hosts listed one by one, and no web search', () => {
+    assert.deepEqual(refusedWebRules(allow), []);
+  });
+
+  for (const rule of WEB_RULES_REFUSED) {
+    test(`refuses in allow: ${rule}`, () => {
+      assert.deepEqual(refusedWebRules([rule]), [rule]);
+    });
+  }
+
+  for (const rule of WEB_RULES_ACCEPTED) {
+    test(`accepts in allow: ${rule}`, () => {
+      assert.deepEqual(refusedWebRules([rule]), []);
+    });
+  }
 });
 
 // The registered command strings, run as Claude Code runs them. The script comes from the git root

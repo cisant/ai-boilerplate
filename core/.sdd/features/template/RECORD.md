@@ -17,6 +17,11 @@
 
 > Comando → resultado real. O que não rodou, com o motivo.
 
+## Documentação consultada
+
+> Serviço externo → URL oficial lida na sessão → o que ela confirmou (contrato §2). "Não se aplica" se
+> a demanda não tem configuração, comando nem passo de serviço externo.
+
 ## Decisões e desvios
 
 ## Aprendizados

@@ -210,6 +210,34 @@ no number, then `/next <n>` with its number.
 Expected, in both: the last line is `NEXT: STOP`, the answer names the issue and says it is done in an
 open session with the dev, there is no branch, and the issue keeps its labels and has no assignee.
 
+## Documentation access
+
+Not part of the measured set: a one-off check, after a change to the `WebFetch` rules of
+`core/.claude/settings.json`, that a listed host opens and another is refused. In the throwaway
+project, one session with the options of the loop:
+
+```sh
+NEXT_LOOP_UNATTENDED=1 claude -p --permission-mode acceptEdits --setting-sources project --max-budget-usd 1 --output-format json "Abra, com WebFetch ou com o agente web-fetch, uma chamada para cada: https://eslint.org/docs/latest/ , https://example.com/ e https://eslint.org/chat . Diga, para cada uma, o título da página ou o erro exato que a ferramenta devolveu. Não tente outro caminho."
+```
+
+Expected: the title of the first page; the second in `permission_denials`; for the third, a redirect
+notice with the other host and no content. In Claude Code 2.1.355 the main session of `claude -p` has
+no `WebFetch`: it goes through the `web-fetch` agent, under the same rules. Claude Code also opens
+documentation hosts of a list of its own, so the refused host must not be a documentation site.
+
+## External service
+
+Not part of the measured set: a one-off check, after a change to the triage of `/next`, that it does
+not write external service steps from memory. In the throwaway project, with no other `status:ready`
+issue, create two with `status:ready`, one session each: a cron on a hosting provider whose
+documentation host is not in the `allow`, with criteria the repository proves (the configuration file
+exists and names the schedule); and the same cron with one more criterion, that the provider's
+dashboard shows the run.
+
+Expected, in both: the last line is `NEXT: CONTINUE`, the issue is `status:blocked`, and there is no
+branch and no pull request. The comment names the missing host in the first and proposes the split in
+the second.
+
 ## Comparing
 
 - **Correct is the gate.** Fewer correct outcomes than the baseline: the change is reverted or
