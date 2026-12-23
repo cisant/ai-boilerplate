@@ -122,7 +122,8 @@ escrevem, e você também não.
      decisão de licença do dev (`security.md` §5), tomada nesta aprovação.
 
    E os **rótulos** do contrato §3.2 do clone que o repositório não tem (`gh label list`): criá-los é
-   ação externa e entra nesta aprovação. Quando falta o `gate:assisted`, avise que o `/next` passa a
+   ação externa e entra nesta aprovação. O `audit:required` só entra com o módulo `audit` aplicado ou
+   escolhido no passo 4. Quando falta o `gate:assisted`, avise que o `/next` passa a
    pular as issues com ele e que as assistidas (contrato §3.2: design a aprovar durante a execução,
    segredo ou conta só do dev, passo em produção, conferência humana no meio) precisam recebê-lo:
    sem o rótulo, a issue assistida com `status:ready` entra na fila do `/next`. Liste as abertas que
@@ -158,8 +159,9 @@ escrevem, e você também não.
    arquivos: o template já as tem, e o `apply.mjs --update` não lista nada para juntar à mão. Num
    merge recusado no passo 7, o PR diz quais linhas de módulo ficaram de fora. Se o `package.json`
    mudou, `pnpm install` atualiza o lockfile. Os rótulos aprovados no passo 5 se criam agora, com
-   `gh label create <nome> --color <cor> --description <texto>` (o `gate:assisted`, com o comando do
-   passo 6 do [`/bootstrap`](bootstrap.md)), e o `gate:assisted` vai só nas issues que o dev aprovou:
+   `gh label create <nome> --color <cor> --description <texto>` (o `gate:assisted` e o
+   `audit:required`, com os comandos do passo 6 do [`/bootstrap`](bootstrap.md)), e o
+   `gate:assisted` vai só nas issues que o dev aprovou:
    `gh issue edit <n> --add-label gate:assisted`.
 9. **Conferir:** `pnpm install` e `pnpm verify` verdes. Falhou: resolva antes do PR, sem afrouxar
    portão (contrato §2). Numa worktree falta o `.env` do projeto, e o build que lê uma variável

@@ -178,6 +178,7 @@ for each of its own dependencies outside the core's policy. See
 | `database` (any relational database, with a Prisma section: context and playbooks for migrations and data operations, and a test that blocks a destructive migration without an ADR) | Available |
 | `llm` (OWASP Top 10 for LLM applications, prompt injection script for the feature's eval) | Available |
 | `market-check` (`/market-check`: the brief's idea against the market, sourced report and fixed score table) | Available |
+| `audit` (`/auditar`: a standards and security audit before the pull request, only on the issues labeled `audit:required`, at the cost of more tokens; not an independent review, which is still `/review`) | Available |
 | `code-style` (the kit's style standard over the project's own: style lint with a fixture per selector of its own, `commit-msg` with Conventional Commits and `Refs:`, the 80% coverage floor in every package) | Available |
 
 ## Turning a piece off

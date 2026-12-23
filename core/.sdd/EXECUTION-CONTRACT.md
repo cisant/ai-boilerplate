@@ -246,6 +246,12 @@ issue pronta recebe `status:ready` como as outras. É independente do `gate:huma
 merge: a issue pode ter um, o outro ou os dois. O agente o põe só com a aprovação do dev, e nunca o
 tira.
 
+**`audit:required`.** A entrega passa pelo `/auditar`, do módulo `audit`, antes do PR (§6). Sem o
+rótulo, não passa. Use quando a issue toca login, tokens ou sessão; pagamento; dado pessoal; entrada
+externa nova; dependência nova; ou um portão. É independente do `gate:human` e do `gate:assisted`:
+não segura o merge nem muda quem pega a issue. O agente o põe só com a aprovação do dev, e nunca o
+tira.
+
 **Critério que só se prova fora do repositório.** Se um critério de aceite só se prova num painel, numa
 conta externa ou em produção, a issue vira duas: a parte de código, com os critérios que o repositório
 prova, e a parte com `gate:assisted`, "Blocked by" da primeira. Um passo manual depois do merge só cabe
@@ -253,8 +259,8 @@ numa issue sem `gate:assisted` quando ela mesma o declara em "Fora do escopo", c
 texto desse passo também segue a regra da documentação (§2).
 
 **Rótulos.** `status:` draft, ready, in-progress, blocked, awaiting-approval · `gate:human` ·
-`gate:assisted` · `type:` feature, chore, security, docs, infra. Rótulos `area:` são do projeto
-(`MAP.md`).
+`gate:assisted` · `audit:required` (só com o módulo `audit`) · `type:` feature, chore, security,
+docs, infra. Rótulos `area:` são do projeto (`MAP.md`).
 `status:ready` quer dizer que a issue está pronta para ser feita, por qualquer caminho, e só um
 aprovador o põe, nunca o agente.
 
@@ -336,6 +342,12 @@ Os testes que um módulo traz já rodam no `pnpm verify`. Rode com o Node do `.n
 de máquina, e o diff atendendo `code.md`, `security.md` e os contextos acionados. Os checklists no
 fim de cada contexto são referência do que conferir, não roteiro. A checagem independente é o `/review` (§9), numa
 sessão que não escreveu o código.
+
+**Auditoria, só na issue com `audit:required`** (§3.2), nos dois modos: com as linhas acima verdes e
+antes do `RECORD.md`, rode o `/auditar` uma vez e corrija `blocking` e `major` do diff. Depois, rode
+o `pnpm verify` de novo e refaça a validação real se a tela mudou. Achado que exige decisão é do dev.
+Ela roda a partir da sessão que escreveu o código: não é independente e não substitui o `/review`.
+Sem o módulo `audit`, o registro diz que ela não rodou, e o merge fica para o dev.
 
 - Testes unitários ficam ao lado do código (`*.test.ts`).
 - Não apague nem enfraqueça teste para a validação passar.

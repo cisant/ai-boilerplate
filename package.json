@@ -23,7 +23,7 @@
   ],
   "scripts": {
     "prepare": "if git rev-parse --git-dir >/dev/null 2>&1; then git config core.hooksPath .githooks; fi",
-    "test": "node --test apply.test.mjs update.test.mjs scripts/*.test.mjs core/.githooks/*.test.mjs core/.claude/hooks/*.test.mjs core/.claude/scripts/*.test.mjs core/.github/scripts/*.test.mjs core/scripts/*.test.mjs modules/code-style/files/.githooks/*.test.mjs modules/code-style/files/scripts/*.test.mjs modules/database/files/scripts/*.test.mjs",
+    "test": "node --test apply.test.mjs update.test.mjs scripts/*.test.mjs core/.githooks/*.test.mjs core/.claude/hooks/*.test.mjs core/.claude/scripts/*.test.mjs core/.github/scripts/*.test.mjs core/scripts/*.test.mjs modules/audit/files/.claude/hooks/*.test.mjs modules/code-style/files/.githooks/*.test.mjs modules/code-style/files/scripts/*.test.mjs modules/database/files/scripts/*.test.mjs",
     "test:smoke": "node scripts/smoke.mjs",
     "check:private-terms": "node scripts/check-private-terms.mjs"
   }

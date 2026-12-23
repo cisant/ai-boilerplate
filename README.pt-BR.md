@@ -181,6 +181,7 @@ e uma exceção de licença, com o motivo, para cada dependência dele fora da p
 | `database` (qualquer banco relacional, com uma seção do Prisma: contexto e playbooks de migração e de operação de dados, e um teste que barra migração destrutiva sem ADR) | Disponível |
 | `llm` (OWASP Top 10 para aplicações com LLM, roteiro de injeção de prompt para o eval da feature) | Disponível |
 | `market-check` (`/market-check`: a ideia do brief diante do mercado, relatório com fonte e tabela de notas fixa) | Disponível |
+| `audit` (`/auditar`: auditoria de padrões e segurança antes do PR, só nas issues com `audit:required`, ao custo de mais tokens; não é uma revisão independente, que continua sendo o `/review`) | Disponível |
 | `code-style` (o padrão de estilo do kit no lugar do próprio: lint de estilo com uma fixture por seletor próprio, `commit-msg` com Conventional Commits e `Refs:`, piso de cobertura de 80% em todo pacote) | Disponível |
 
 ## Desligando uma peça

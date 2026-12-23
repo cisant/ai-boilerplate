@@ -17,7 +17,7 @@ applied project. **Planned** is the roadmap.
 | `VALIDATION.md`, `eval/next/`, `scripts/next-eval.mjs` | Measures `/next` before and after a harness change: the fixed issue set, the run in a throwaway repository, the metrics table. Baseline recorded in `VALIDATION.md` | Implemented |
 | `.githooks/pre-commit` | Private terms, then `core/scripts/check-unicode.mjs` over the whole repository (also a step of the `test` job) | Implemented |
 | `.github/renovate.json` | Updates this repository and the pins `core/` and `modules/` ship, the actions of the modules' CI jobs in `modules/*/ci/` included (7-day release age, no automerge) | Implemented |
-| `.github/workflows/ci.yml` | `test` (the installer, the scripts and the hooks and scripts of `core/` and `code-style`), `smoke` (core alone, with each installable module, `seo` on top of `web`, which it needs, and with `web,playwright`), `semgrep rules` (`semgrep --test` of `core/.semgrep/` against `scripts/fixtures/semgrep/code.ts`, which no project gets), `gitleaks`, aggregated in `ci-ok` | Implemented |
+| `.github/workflows/ci.yml` | `test` (the installer, the scripts and the hooks and scripts of `core/`, `audit`, `code-style` and `database`), `smoke` (core alone, with each installable module, `seo` on top of `web`, which it needs, and with `web,playwright`), `semgrep rules` (`semgrep --test` of `core/.semgrep/` against `scripts/fixtures/semgrep/code.ts`, which no project gets), `gitleaks`, aggregated in `ci-ok` | Implemented |
 
 ## Repository settings
 
@@ -50,7 +50,7 @@ Dependabot alerts and security updates. Releases are tags (`v<version>`), never 
 ## Modules
 
 See [`modules/README.md`](modules/README.md). `llm`, `web`, `market-check`, `playwright`,
-`code-style`, `database` and `seo` are installable and the smoke job applies each on top of the core
+`code-style`, `database`, `seo` and `audit` are installable and the smoke job applies each on top of the core
 (`playwright` also with `web`, `seo` only with it, since it needs `web`); `code-style` ships the
 kit's style standard the core no longer imposes:
 `packages/style-lint`, the `commit-msg` hook and the coverage floor check, run by `pnpm test:tooling`;
@@ -68,7 +68,11 @@ no dependency of its own; `seo` (a public site, any framework, with a Next.js se
 CI job; `database` (any relational database, with a Prisma section) ships
 `contexts/database.md` and the `migracao.md` and `operacao-de-dados.md` playbooks, listed in the
 core's playbook index through `MODULE_PLAYBOOK_ROWS`, and `scripts/destructive-migrations.test.mjs`,
-a gate run by `pnpm test:tooling` that fails a destructive migration without an ADR (#123).
+a gate run by `pnpm test:tooling` that fails a destructive migration without an ADR (#123); `audit`
+ships the `/auditar` skill, the `auditor-padroes` agent and its read-only Bash hook
+(`hooks/readonly-bash.mjs`, with its tests), which `/next` and the assisted mode run once before the
+pull request on an issue labeled `audit:required` (contract §3.2 and §6). The core carries only the
+conditional lines (#226).
 
 ## Known gaps
 
