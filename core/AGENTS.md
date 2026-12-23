@@ -96,6 +96,9 @@ Classifique primeiro:
   barram: push na `main`, force push, `--no-verify`, leitura de `.env*` (exceto `.env.example`).
   O Node também é por sua conta: rode com o do `.nvmrc` e do `engines`; se não estiver instalado,
   pare e peça ao dev, sem instalar.
+- **Atualização do boilerplate:** no Claude Code, o hook `boilerplate-update.mjs` avisa no início da
+  sessão. Sem ele, rode `node .claude/hooks/boilerplate-update.mjs` uma vez por sessão e siga o que
+  ele imprimir; sem saída, não há o que avisar.
 - **Plano**, quando a faixa da demanda pede (contrato §4): apresente em mensagem e espere o dev
   aprovar antes de criar artefato ou código.
 - **Perguntar ao dev:** use a ferramenta interativa que tiver. Sem nenhuma, pergunte em mensagem

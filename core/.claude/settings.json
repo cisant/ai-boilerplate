@@ -103,6 +103,16 @@
             "command": "root=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [ -f \"$root/.claude/hooks/node-env.mjs\" ] || root=\"$CLAUDE_PROJECT_DIR\"; node \"$root/.claude/hooks/node-env.mjs\" || exit 2"
           }
         ]
+      },
+      {
+        "matcher": "startup|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "root=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [ -f \"$root/.claude/hooks/boilerplate-update.mjs\" ] || root=\"$CLAUDE_PROJECT_DIR\"; [ ! -f \"$root/.claude/hooks/boilerplate-update.mjs\" ] || node \"$root/.claude/hooks/boilerplate-update.mjs\" || exit 0",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "PreToolUse": [
