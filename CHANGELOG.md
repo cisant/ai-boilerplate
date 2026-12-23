@@ -211,6 +211,17 @@ version.
 
 ### Changed
 
+- `core`: `pnpm install --frozen-lockfile` no longer asks for confirmation, with the developer present
+  or not. `Bash(pnpm install:*)` leaves `ask` in `.claude/settings.json`, where it won over any `allow`,
+  and only the exact `Bash(pnpm install --frozen-lockfile)` enters `allow`, so nothing else is let
+  through if the hook does not run. `guard.mjs` (`guard-install.rules.mjs`) asks for every other form:
+  plain `pnpm install`, `pnpm i`, a package name, any other flag, a flag before the subcommand, an
+  environment or shell variable, and `cd` in the same line. `pnpm add` and `pnpm update` stay in `ask`.
+  This loosens a control on purpose: the prompt interrupted every install, the one of `/update`
+  included. Accepted risk: it still runs the scripts of `allowBuilds` and the project's own (`prepare`,
+  `postinstall`), which an unreviewed branch may have changed. **An applied project has to act** on
+  `/update`: take the hook files and `.claude/settings.json` together, and remove
+  `Bash(pnpm install:*)` from `ask` if the merge kept it, since with that rule the prompt goes on.
 - `core`: a read no longer asks for confirmation. A rule in `permissions.ask` wins over any `allow`,
   the developer's global one included, so nobody could turn the prompt off. `git fetch` and `gh api`
   move from `ask` to `allow` in `.claude/settings.json`, and `guard.mjs` asks only for the form that

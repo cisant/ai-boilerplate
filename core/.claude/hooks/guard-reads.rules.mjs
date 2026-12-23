@@ -28,13 +28,13 @@ import { judgeIssueComments, splitShell } from './guard.rules.mjs';
 
 const ask = (reason) => ({ decision: 'ask', reason });
 
-const programName = (token) => token.replace(SHELL_GROUPING, '').split('/').at(-1);
+export const programName = (token) => token.replace(SHELL_GROUPING, '').split('/').at(-1);
 
 /**
  * Each run of a program in a command line, wherever it sits in the segment (`(gh`, `timeout 5 gh`,
  * `if gh`): its arguments, and whether a variable set before it could change what it does.
  */
-const findRuns = ({ command, program }) =>
+export const findRuns = ({ command, program }) =>
   splitShell(command).flatMap((tokens) =>
     tokens.flatMap((token, at) => {
       if (programName(token) !== program) return [];
@@ -89,7 +89,7 @@ const isGitHubPath = (path) =>
   GH_API_PATH.test(path) && !GRAPHQL_PATH.test(path) && !RELATIVE_PATH_STEP.test(path);
 
 /** `2>/dev/null` and `2>&1` are the shell's, not arguments; a redirect to a file stays, and asks. */
-const withoutDiscardedOutput = (args) =>
+export const withoutDiscardedOutput = (args) =>
   args.filter((arg, at) => {
     const isCut = at === args.length - 1 && REDIRECT_CUT_AT_AMPERSAND.test(arg);
     return !isCut && !DISCARDED_OUTPUT.test(arg);
