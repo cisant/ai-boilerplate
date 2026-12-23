@@ -55,9 +55,9 @@ labels and turns on branch protection where your plan allows it. Next, `/brainst
 idea to a filled `.sdd/PROJECT-BRIEF.md` and the first milestone's issues as `status:draft`, so you
 don't fill the brief by hand. It also asks which stack you want (framework, database, ORM), records
 your answer in an ADR and says which modules the product calls for. With no app yet, the first issue
-is the base one (the app, the local database), which you run with the agent in an open session, not
-through `/next`. You review the other issues and swap `status:draft` for `status:ready` on the ones
-you approve; `/next` takes it from there. Order: `/bootstrap` → `/brainstorm` → base issue → `/next`.
+is the base one (the app, the local database), labeled `gate:assisted`: you run it with the agent in
+an open session, and `/next` never takes it. You review the issues and swap `status:draft` for
+`status:ready` on the ones you approve; `/next` takes the ones without `gate:assisted` from there. Order: `/bootstrap` → `/brainstorm` → base issue → `/next`.
 With the `market-check` module, run `/market-check` before approving the issues to check the idea
 against the market. The core lints only correctness and security; the kit's style standard (style
 lint, commit message hook, coverage floor in every package) is the `code-style` module, and
@@ -94,7 +94,7 @@ the kit's or their own.
 | Hidden Unicode | No zero-width, tag or bidirectional character hides an instruction from the reviewer or makes code read differently from how it runs | `scripts/check-unicode.mjs` in `pnpm verify` | Tool |
 | Docs | Docs never link to files that do not exist | `scripts/check-doc-refs.mjs` in `pnpm verify` | Tool |
 | Types | `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax` | `tsc` in `pnpm verify` and CI | Tool |
-| Process | Ceremony scaled to the size and risk of a demand: a folder with plan, record and validation when behavior changes, only a branch and a pull request for a text fix; ADRs; a threat model per milestone; an issue queue with `status:*` and `gate:human` labels; an independent review that never runs in the session that wrote the code | `.sdd/`, `/next`, `/review` | Question at the right moment |
+| Process | Ceremony scaled to the size and risk of a demand: a folder with plan, record and validation when behavior changes, only a branch and a pull request for a text fix; ADRs; a threat model per milestone; an issue queue with `status:*`, `gate:human` and `gate:assisted` labels; an independent review that never runs in the session that wrote the code | `.sdd/`, `/next`, `/review` | Question at the right moment |
 | Git | No push to `main` by any refspec | `.githooks/` (tested), branch protection where available | Lock |
 | CI | Every job aggregated in one required check, `ci-ok`; jobs for pieces that do not exist yet are skipped by bootstrap guards, never by hand | `.github/workflows/ci.yml` | Lock |
 | Coding agents | Agents cannot read `.env*`, push to `main`, force push or skip hooks | `.claude/settings.json` plus PreToolUse hooks (tested) | Lock |
@@ -120,15 +120,17 @@ How the loop stops, and the one-time setup before the first run (workspace trust
 `.nvmrc`), are in [`core/.sdd/README.md`](core/.sdd/README.md), "Rodar o modo autônomo".
 
 Either way approval does not disappear, it moves: the `status:ready` label you put on the issue is
-the approved plan.
+the approved plan. An issue that is ready but needs you present (a design to approve, a key only you
+have, a step in production) also gets `gate:assisted`: `/next` skips it, and you run it in an open
+session.
 
 It runs unattended and reads issues other people write, so it has hard limits
 ([`EXECUTION-CONTRACT.md`](core/.sdd/EXECUTION-CONTRACT.md) §3.2):
 
 - **It refuses to start** until `pnpm verify` exists, CI runs the `ci-ok` check on every PR and the
   brief names the approvers and a per-issue budget.
-- **Only approved issues.** It takes an issue only if the last `status:ready` was set by an approver
-  and the text has not been edited since. Anything else is skipped untouched. The approvers are
+- **Only approved issues.** It takes an issue only if it has no `gate:assisted`, the last
+  `status:ready` was set by an approver and the text has not been edited since. Anything else is skipped untouched. The approvers are
   read by a script from the brief's `- Aprovadores:` line on `main` on GitHub, never typed by the
   agent. The guard hook refuses a `status:ready` set by the agent, which can run on your own
   account; when other people write issues, give it a separate account. Of the comments, it reads
@@ -141,14 +143,14 @@ It runs unattended and reads issues other people write, so it has hard limits
   `git fetch`, a plain GET of `gh api`) and `pnpm dev`, which the real validation uses to start the app. Push to `main`, force push, `--no-verify` and `gh pr merge --admin` stay
   blocked, and the guard keeps `ls` and `rg` inside the project, since the loop can also comment on
   issues.
-- **Merge only when safe.** Squash merge only with `ci-ok` green, no `gate:human` label, and `main`
+- **Merge only when safe.** Squash merge only with `ci-ok` green, no `gate:human` or `gate:assisted` label, and `main`
   requiring `ci-ok` on GitHub (the guard hook checks it before every merge), so GitHub refuses a red
   merge even if the agent errs. Changes to login, payments, sensitive data, new dependencies or the
   gates themselves always wait for a human.
   Without branch protection (a private repository on GitHub Free), the default is no merge: the PR
   waits for you. If you put `- Merge sem proteção de branch: sim` in the brief, `/next` merges anyway,
   after a script checks `ci-ok` green on the PR's exact head SHA, no check failing or pending, no
-  `gate:human` and the issue approved and unedited; the merge is locked to that SHA
+  `gate:human` or `gate:assisted` and the issue approved and unedited; the merge is locked to that SHA
   (`--match-head-commit`) and the hook runs the check again. The guarantee is then the script plus
   the hook, not GitHub: the accepted risk is in the ADR "merge sem proteção de branch".
 - **Stop and call a human** on ambiguity, a criterion a machine cannot verify, the same failure

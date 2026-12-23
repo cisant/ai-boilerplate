@@ -34,7 +34,8 @@ pnpm next:loop --hours 2 --cost 5
 O [`scripts/next-loop.mjs`](../scripts/next-loop.mjs) abre uma sessão nova do `claude -p` por
 issue e segue enquanto a última linha for `NEXT: CONTINUE`. Ele para em `NEXT: STOP` (código 0), e
 também numa sessão que termina com código diferente de zero, que estoura o tempo ou que termina sem
-veredito (código 1). Para ainda depois de `--runs` giros (padrão 20).
+veredito (código 1). Para ainda depois de `--runs` giros (padrão 20). A issue com `gate:assisted`
+fica fora do loop: peça-a numa sessão aberta.
 
 O tempo e o `--max-budget-usd` são o teto rígido, fora do modelo. O tempo é um timer do próprio
 script, que encerra a sessão e o que ela abriu, sem depender do `timeout` do GNU coreutils. O

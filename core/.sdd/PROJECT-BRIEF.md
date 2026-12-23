@@ -22,7 +22,7 @@ O que é, para quem, e o problema que resolve. Duas a cinco frases. O
 ## Forma de trabalho
 
 - Aprovadores: {{OWNER}}
-  Quem aprova o `gate:human` e o `status:ready` do modo autônomo: logins do GitHub separados por
+  Quem aprova o `gate:human` e põe o `status:ready` nas issues: logins do GitHub separados por
   vírgula, nesta linha e neste formato (time não serve). O `/next` lê a lista daqui, na `main` do
   GitHub (`next-check.mjs approvers`).
 - Merge sem proteção de branch: não

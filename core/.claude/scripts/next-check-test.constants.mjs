@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 
 export const NEXT_CHECK = join(dirname(fileURLToPath(import.meta.url)), 'next-check.mjs');
 
-// Stands in for gh: answers each fixed read from an environment variable, or fails on FAKE_GH_FAIL.
+// Stands in for gh: answers each fixed read from an environment variable, or fails on FAKE_GH_FAIL
+// (every read) and FAKE_GH_LABELS_FAIL (only the labels of an issue).
 const FAKE_GH = `#!/bin/sh
 [ -n "$FAKE_GH_FAIL" ] && { echo "$FAKE_GH_FAIL" >&2; exit 1; }
 case "$*" in
@@ -13,7 +14,9 @@ case "$*" in
   *contents/.sdd/PROJECT-BRIEF.md*) printf '%s' "$FAKE_GH_BRIEF" ;;
   *issues/*/events*) printf '%s' "$FAKE_GH_EVENTS" ;;
   *issues/*/comments*) printf '%s' "$FAKE_GH_COMMENTS" ;;
-  *issues/*/labels*) printf '%s' "$FAKE_GH_LABELS" ;;
+  *issues/*/labels*)
+    [ -n "$FAKE_GH_LABELS_FAIL" ] && { echo "$FAKE_GH_LABELS_FAIL" >&2; exit 1; }
+    printf '%s' "$FAKE_GH_LABELS" ;;
   "api user "*) printf '%s' "$FAKE_GH_USER" ;;
   *graphql*) printf '%s' "$FAKE_GH_EDITED" ;;
   "pr view "*) printf '%s' "$FAKE_GH_PR" ;;
