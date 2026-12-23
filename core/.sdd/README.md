@@ -63,3 +63,7 @@ asdf e o põe à frente do `PATH` de toda a sessão (`CLAUDE_ENV_FILE`). Os coma
 `pnpm verify`, que casa com o `allow`. Sem Node compatível instalado, nada é instalado sozinho: a
 sessão para como problema do ambiente e diz a versão e o comando de instalação do gerenciador
 encontrado (`nvm install 22`, por exemplo). Numa imagem com a versão certa, nada disso entra.
+
+O hook `boilerplate-update.mjs` (SessionStart) avisa, no fim da primeira resposta da sessão, quando o
+boilerplate mudou no core ou num módulo deste projeto. Só avisa: quem atualiza é o `/update`, quando
+você o rodar. Usa o `gh`, e sem rede, sem acesso ou em dia fica em silêncio. No loop, não roda.

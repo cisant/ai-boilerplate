@@ -60,10 +60,11 @@ que o `/brainstorm` precisa do dev e pare, sem editar nada.
    - Mostre o diff do brief e **espere a aprovação**: o brief é mantido por pessoas.
 6. **Decompor.** Proponha as milestones e, só para a primeira, as issues, numa lista:
    - **A issue de base vem primeiro**, quando a stack está decidida e falta o app ou o banco de que
-     as outras precisam. Ela entrega o app em `apps/<nome>`, o banco local e a primeira migração, se
-     houver banco, `pnpm dev` e `pnpm verify` funcionando e as linhas do `MAP.md`, e nenhuma
-     feature. Leva `gate:human` (dependência nova) e um `DESIGN.md` que cobre também o modelo de
-     dados desta milestone. Se não couber num PR, são duas: o app, depois o banco.
+     as outras precisam. Ela entrega o app em `apps/<nome>`, o banco local (numa porta livre, vinda de
+     variável: outros projetos do dev podem estar no ar) e a primeira migração, se houver banco,
+     `pnpm dev` e `pnpm verify` funcionando e as linhas do `MAP.md`, e nenhuma feature. Leva
+     `gate:human` (dependência nova) e um `DESIGN.md` que cobre também o modelo de dados desta
+     milestone. Se não couber num PR, são duas: o app, depois o banco.
    - **A base se executa no modo assistido** (contrato §3.1), e o corpo dela diz isso: o design
      espera a aprovação do dev antes do código, e instalar pacote pede confirmação, que o `/next`
      sem ninguém olhando não tem. Por isso ela leva `gate:assisted`, que o `/next` nunca pega. O

@@ -210,7 +210,10 @@ projeto, com um clone do boilerplate
   dá esses hashes, ou a base não tem o arquivo), a comparação é à mão;
 - **mudados só no projeto**: ficam como estão, nunca são tocados.
 
-Ele também oferece os módulos que você ainda não tem e abre um PR. As linhas que um módulo põe nas
+Você não precisa lembrar de olhar: ao abrir uma sessão do Claude Code, um hook compara o commit
+gravado com a `main` do boilerplate, e o Claude avisa na primeira resposta quando há atualização.
+
+O `/update` também oferece os módulos que você ainda não tem e abre um PR. As linhas que um módulo põe nas
 tabelas do core, no lint, no `CODEOWNERS` e no CI chegam com esses arquivos, sem nada para juntar à
 mão.
 

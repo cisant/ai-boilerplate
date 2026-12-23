@@ -8,6 +8,18 @@ version.
 
 ### Added
 
+- The agent tells the dev when the boilerplate has an update, whatever the request. A SessionStart
+  hook, `core/.claude/hooks/boilerplate-update.mjs`, compares the `commit` of `.boilerplate.json` with
+  `main` through `gh` and, when the core or a module of the project changed, has the agent end its
+  first answer with one line that points to `/update`. Up to date, offline or without access, it says
+  nothing; in a session of `next-loop.mjs` it does not run. A hook and not an instruction: in real
+  sessions the agent skipped the same check written in `AGENTS.md` every time.
+- A new local development database goes up on a free port (`database` module, `database.md` §8).
+  The agent used to stop and ask the dev to free 5432 when another project held it. Now the port comes
+  from a variable, a taken one means trying the next, the compose file has a project name of its own,
+  and nothing of another project is stopped. A port the project already defines is kept: when it is
+  taken, the agent only tells the dev. The context's trigger covers creating and starting the
+  local database, and the base issue of `/brainstorm` asks for it.
 - The screenshots of a demand arrive collapsed in the "Files changed" tab of its pull request. GitHub
   ignores `linguist-generated` and `-diff` on images, so `core/.claude/scripts/collapse-prints.mjs`
   marks each `.sdd/features/*/prints/*.png` as "Viewed" after `/next`, or the assisted mode, opens

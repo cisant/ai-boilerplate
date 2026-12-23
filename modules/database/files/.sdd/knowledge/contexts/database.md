@@ -5,7 +5,8 @@ migração. O que vale para qualquer código continua no núcleo e não se repet
 contrair e rollback em [`release.md`](release.md) §3 e §5, padrão de consulta e limites de recurso
 em [`scalability.md`](scalability.md) §3 e §6, timeout e transação em
 [`resilience.md`](resilience.md) §1 e §6, SQL parametrizado, autorização, segredos e LGPD em
-[`security.md`](security.md) §1 a §4. O que é de um ORM fica na seção dele, no fim (§7, Prisma).
+[`security.md`](security.md) §1 a §4. O que é de um ORM fica na seção dele (§7, Prisma). O
+banco local de desenvolvimento é o §8.
 
 O passo a passo está nos playbooks [`migracao.md`](../playbooks/migracao.md) e
 [`operacao-de-dados.md`](../playbooks/operacao-de-dados.md).
@@ -190,6 +191,32 @@ Só o que é do Prisma. O resto deste arquivo vale igual.
   | Aplicar em ambiente compartilhado (pipeline ou dev, nunca o agente) | `prisma migrate deploy` |
   | Marcar uma migração falhada depois de corrigir à mão (só o dev) | `prisma migrate resolve` |
 
+## §8 Banco local de desenvolvimento
+
+O dev trabalha em vários projetos ao mesmo tempo, cada um com o seu banco no ar. Nunca pare nem remova
+um container ou processo que não é deste projeto.
+
+**Projeto sem porta definida (banco novo).** Porta ocupada não é motivo para parar nem para pedir que o
+dev a libere: use outra.
+
+- **Ache uma livre antes de subir.** `docker ps --format "{{.Names}} {{.Ports}}"` mostra as dos outros
+  projetos: comece por uma fora da lista. Se o `up` ainda falhar com `port is already allocated` ou
+  `address already in use` (um banco instalado fora do Docker), tente a seguinte, até subir.
+- **A porta vem de uma variável**, só em `127.0.0.1`, com a que você achou como padrão no
+  `compose.yaml`: `"127.0.0.1:${DB_PORT:-5433}:5432"`. A mesma vai em `DB_PORT` e na `DATABASE_URL` do
+  `.env.example`. A porta de dentro do container não muda.
+- **Nada com nome fixo que outro projeto possa ter:** `name:` do `compose.yaml` com o nome deste
+  projeto, sem `container_name`. Containers e volumes levam esse nome, e dois projetos numa pasta de
+  mesmo nome não dividem o banco.
+
+**Projeto com porta já definida.** Ela é decisão do projeto: não a troque, nem no arquivo nem no
+comando. Se está ocupada por outro, só avise o dev, dizendo a porta e quem a usa (`docker ps`); ele
+decide.
+
+**Antes da primeira migração**, confira que a porta da `DATABASE_URL` é a que
+`docker compose port <serviço> 5432` mostra. A porta errada pode ser o banco de outro projeto, e a
+migração rodaria nele.
+
 ## Checklist
 
 - [ ] Mudança de esquema numa migração versionada, com o SQL lido no PR e o passo do expandir e contrair dito (§1).
@@ -201,4 +228,5 @@ Só o que é do Prisma. O resto deste arquivo vale igual.
 - [ ] Toda lista nova com limite; projeção mínima; plano de execução conferido em caminho quente (§4).
 - [ ] Operação de dados pelo playbook, com dry-run e contagem antes e depois (§5).
 - [ ] Coluna pessoal nova no inventário do `MAP.md`; exclusão alcança as tabelas filhas; seed sem dado real (§6).
+- [ ] Banco local novo em porta livre, vinda de variável, e o `name:` do compose próprio do projeto; porta já definida não se troca, só se avisa; nada de outro projeto parado (§8).
 - [ ] Com Prisma: versão estável exata, audit e licenças conferidos, rename sem `DROP` (§7).

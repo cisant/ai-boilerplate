@@ -208,7 +208,10 @@ groups each file:
   hashes, or the base has no such file), you compare by hand;
 - **changed only in the project**: left as they are, never touched.
 
-It also offers the modules you do not have yet and opens a pull request. The lines a module adds to
+You do not have to remember to look: when a Claude Code session starts, a hook compares the recorded
+commit with the boilerplate's `main`, and Claude tells you in its first answer when there is an update.
+
+`/update` also offers the modules you do not have yet and opens a pull request. The lines a module adds to
 the core's tables, lint, `CODEOWNERS` and CI arrive with those files, with nothing to add by hand.
 
 A major version means re-applying would make an existing project fail its checks.
