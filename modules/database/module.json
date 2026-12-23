@@ -1,7 +1,7 @@
 {
   "rows": {
     "MODULE_CONTEXT_ROWS": [
-      "| [`contexts/database.md`](contexts/database.md) | muda o esquema do banco, cria ou edita migração ou seed, escreve consulta nova ou faz operação em massa nos dados |"
+      "| [`contexts/database.md`](contexts/database.md) | cria, configura ou sobe o banco local de desenvolvimento, muda o esquema do banco, cria ou edita migração ou seed, escreve consulta nova ou faz operação em massa nos dados |"
     ],
     "MODULE_PLAYBOOK_ROWS": [
       "| [`migracao.md`](migracao.md) | Vai criar, revisar ou aplicar uma migração de esquema, ou uma migração falhou |",
