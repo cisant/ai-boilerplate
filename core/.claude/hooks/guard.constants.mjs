@@ -129,6 +129,8 @@ export const MESSAGES = {
     'gh api passa sem perguntar só no GET de um caminho do GitHub, com as opções --paginate, --slurp, --jq, --template, --cache, -i, --silent, --verbose e -X GET. Este usa outra forma (método, campo, corpo, graphql, URL completa, variável, outra opção ou arquivo de saída), que pode escrever. Confirme.',
   ghApiUnattended:
     'No modo autônomo, gh api pergunta sempre: a resposta pode trazer texto de terceiros ao /next (contrato §3.2). As leituras do ciclo estão em node .claude/scripts/next-check.mjs.',
+  riskyInstall:
+    'pnpm install passa sem perguntar só como pnpm install --frozen-lockfile, sem mais nenhum argumento, variável ou cd na mesma linha: ele instala o que já está no lockfile. Este pode trazer pacote novo, trocar o registro ou liberar scripts (contrato §3.2). Confirme.',
   hiddenLabel: `Rótulo dentro de subshell, script ou variável: o hook não consegue conferir se é ${READY_LABEL}, que o agente nunca põe. Confirme.`,
   mergeUnprotected: (detail) =>
     `Merge sem a main exigir o check ci-ok no GitHub: nada impede um merge vermelho além do agente (contrato §3.2). Sem a proteção, só passa direto gh pr merge <pr> --squash --match-head-commit <sha>, com o opt-in no brief e a conferência de next-check.mjs merge. ${detail}`,
