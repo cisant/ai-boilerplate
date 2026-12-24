@@ -159,9 +159,9 @@ Ele roda sem ninguém olhando e lê issues que outras pessoas escrevem, então t
   (`--match-head-commit`) e o hook refaz a conferência. Aí a garantia é o script mais o hook, não o
   GitHub: o risco aceito está no ADR "merge sem proteção de branch".
 - **Para e chama um humano** diante de ambiguidade, critério que máquina não verifica ou que só um
-  painel, uma conta externa ou a produção prova, serviço externo cuja documentação não abre (ele nunca
-  escreve esses passos de memória), a mesma falha três vezes ou qualquer ação de alto risco: comenta a
-  pergunta na issue, põe `status:blocked` e encerra a sessão.
+  painel, uma conta externa ou a produção prova, design citado que não abre, serviço externo cuja
+  documentação não abre (ele nunca escreve esses passos de memória), a mesma falha três vezes ou
+  qualquer ação de alto risco: comenta a pergunta na issue, põe `status:blocked` e encerra a sessão.
 - **Credencial estreita e ambiente isolado**: token *fine-grained* só deste repositório e com
   validade, nunca Administration, sem credencial de produção.
 

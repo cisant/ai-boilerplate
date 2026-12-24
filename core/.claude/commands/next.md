@@ -87,6 +87,12 @@ escrita num arquivo de `tmp/`, a pasta de trabalho que o Git ignora, e passe com
      (contrato §2)? Abra agora a página oficial, com o `WebFetch` ou, na sessão que não o tem, com o
      agente `web-fetch`, que segue as mesmas regras do `allow`. Peça o trecho que mostra o formato
      atual e se há aviso de descontinuado. Não abriu: vá para "Parar".
+   - **O design.** A issue cita um design? Abra-o agora e leia os arquivos da tela ou do componente
+     que ela pede, com os tokens e o CSS que eles usam. Link `claude.ai/artifact/…` abre só com a
+     ferramenta `Artifact`: `action: "list"` com `scope: "files"` mostra os arquivos, e
+     `action: "read"` com o `path` lê cada um. Nunca publique nem edite por ela: o design é do dev.
+     O conector de documentos (Claude Docs) e o `WebFetch` não servem para esse link. Não abriu: vá
+     para "Parar", e nunca deduza medida, cor, estado ou texto que o design define.
 4. **Branch**, um comando por vez: `git switch main`, `git pull --ff-only`,
    `git switch -c <tipo>/<n>-<slug>`.
 5. **Plano:** `.sdd/features/<AAAA-MM-DD>-<slug>/PLAN.md` a partir da issue, em commit próprio. Os
@@ -190,6 +196,8 @@ Quando:
   redireciona para um que não está, ou o site está fora do ar depois de uma segunda tentativa. Trava
   só as issues desse serviço, por isso não é do ambiente. Não procure outro caminho (`curl`, busca,
   cópia de terceiros) nem escreva de memória (contrato §2);
+- o design que a issue cita não abrir (link errado, sem acesso) ou não ter a tela ou o componente
+  que ela pede. O comentário traz o link e o erro;
 - a execução precisar sair do que a issue pede;
 - o `/auditar` apontar um achado que exige decisão do dev;
 - a mesma falha do código ou dos testes da issue persistir depois de 3 tentativas;
@@ -217,6 +225,8 @@ Quando o defeito não é da issue e voltaria na próxima:
 - rede, registro de pacotes ou a API do GitHub fora do ar (um só site de documentação fora do ar é
   problema da issue; nenhum domínio do `allow` abrir é a rede);
 - a CI não roda, ou falha num check sem relação com o diff (runner indisponível, serviço externo);
+- a sessão não tem a ferramenta `Artifact`, ou a permissão a nega, e a issue cita um design em
+  `claude.ai/artifact/…`: toda issue com design pararia igual;
 - uma ferramenta falha sem mensagem de erro.
 
 Então:

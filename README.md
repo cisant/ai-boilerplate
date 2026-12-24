@@ -155,10 +155,11 @@ It runs unattended and reads issues other people write, so it has hard limits
   `gate:human` or `gate:assisted` and the issue approved and unedited; the merge is locked to that SHA
   (`--match-head-commit`) and the hook runs the check again. The guarantee is then the script plus
   the hook, not GitHub: the accepted risk is in the ADR "merge sem proteção de branch".
-- **Stop and call a human** on ambiguity, a criterion a machine cannot verify or only a dashboard, an
-  external account or production can prove, an external service whose documentation does not open (it
-  never writes those steps from memory), the same failure three times or anything high risk: it
-  comments the question on the issue, labels it `status:blocked` and ends the session.
+- **Stop and call a human** on ambiguity, a criterion a machine cannot verify or only a dashboard,
+  an external account or production can prove, a cited design that does not open, an external
+  service whose documentation does not open (it never writes those steps from memory), the same
+  failure three times or anything high risk: it comments the question on the issue, labels it
+  `status:blocked` and ends the session.
 - **Narrow credentials and an isolated environment**: a fine-grained, expiring token for this
   repository only, never Administration, with no production credentials.
 
