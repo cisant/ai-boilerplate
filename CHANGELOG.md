@@ -8,6 +8,12 @@ version.
 
 ### Added
 
+- `/next` opens the design an issue cites before the branch, and says with which tool. In an applied
+  project, an unattended session tried a `claude.ai/artifact/…` link with the documents connector,
+  was refused and stopped the loop, although the `Artifact` tool it already had reads that link with
+  no new permission. A design that does not open blocks the issue; a session without the tool stops
+  the loop, because every issue with a design would stop the same way. Nothing is guessed from a
+  design that was not read. No permission changes.
 - `audit` module: `/auditar`, a standards and security audit before the pull request, only on the
   issues labeled `audit:required` (#226). It left the core in #129 because it runs in a subagent of the
   session that wrote the code, so it is not independent, and because it repeated the lenses of
