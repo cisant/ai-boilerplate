@@ -81,7 +81,8 @@ segurança, não documentar tudo.
    `.claude/settings.json`.
 9. Aprovado: siga a faixa da demanda (contrato §4), com a pasta em `.sdd/features/` criada antes de
    editar quando a faixa a pede. Depois, atualize `MAP.md` (`PLANEJADO` → `IMPLEMENTADO` com
-   caminho, ou correção), o §6 do contrato se os comandos mudaram, e `knowledge/` só onde o código
+   caminho, ou correção; linha que descreve um app inteiro vira uma por módulo, como diz "Apps e
+   pacotes"), o §6 do contrato se os comandos mudaram, e `knowledge/` só onde o código
    provou que estava errado. Ponha no `allow` só os domínios aprovados, um
    `WebFetch(domain:<host>)` por host, e lembre o dev de abri-los também na rede do ambiente isolado,
    se ele a limita (contrato §3.2, "Onde roda"). No modo `inicial`, também o

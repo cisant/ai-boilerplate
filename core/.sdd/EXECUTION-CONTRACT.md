@@ -331,7 +331,9 @@ Dívida que sobrevive à entrega vai para `MAP.md` → "Dívidas conhecidas".
 - **O arquivo que a demanda altera segue o `code.md`**, inclusive separar o que ele mistura
   (`code.md` §1), se o PR continuar no tamanho de cima. O que não couber segue o caminho do
   defeito pré-existente (item anterior). Arquivo que a demanda não altera fica como está.
-- Mudou comportamento, comando ou padrão: corrija `knowledge/` e `MAP.md` no mesmo PR.
+- Mudou comportamento, comando ou padrão: corrija `knowledge/` e `MAP.md` no mesmo PR, só onde o que
+  está escrito deixou de ser verdade. Feature nova num módulo que o mapa já lista não o muda; módulo
+  novo ganha linha própria (`MAP.md` → "Apps e pacotes").
 
 ## 6. Validação
 

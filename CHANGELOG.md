@@ -277,6 +277,13 @@ version.
 
 ### Changed
 
+- `core`: `.sdd/MAP.md` lists an app as one short line per module, not one line for the whole app. In
+  the applied projects every demand rewrote the single `apps/web` line, so pull requests open at the
+  same time conflicted there. "Apps e pacotes" says what a line holds (path and purpose; functions,
+  business rules and tests stay in the code), and the contract §5 asks for a map change only when what
+  it says is no longer true. Instructions only: a conflict is visible and can be undone. **An applied
+  project has to act** on `/update`: run `/bootstrap revisao` to split its app line, with no other
+  pull request that touches the map open.
 - `core`: `pnpm install --frozen-lockfile` no longer asks for confirmation, with the developer present
   or not. `Bash(pnpm install:*)` leaves `ask` in `.claude/settings.json`, where it won over any `allow`,
   and only the exact `Bash(pnpm install --frozen-lockfile)` enters `allow`, so nothing else is let
