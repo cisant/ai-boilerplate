@@ -34,6 +34,11 @@ Onde as coisas estão. As regras estão em [`EXECUTION-CONTRACT.md`](EXECUTION-C
 
 ## Apps e pacotes
 
+Uma linha curta por módulo do app (`apps/<app>/<módulo>`), em ordem de caminho: onde fica e para que
+serve. A linha do app só diz o que vale para ele inteiro. Função, regra de negócio e teste ficam no
+código, não aqui: linha que descreve tudo muda em toda demanda e faz conflitar os PRs abertos ao mesmo
+tempo. A linha só muda quando o caminho ou a responsabilidade muda.
+
 | Caminho | Responsabilidade | Estado |
 |---|---|---|
 | `packages/tsconfig` | TypeScript estrito compartilhado (`base.json`) | IMPLEMENTADO |
