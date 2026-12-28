@@ -26,11 +26,13 @@ import {
   judgeApproval,
   judgeAssistedIssue,
   judgeChecks,
+  judgeClaim,
   judgeIdentity,
   judgeIssueLabels,
   judgeProtectedPullRequest,
   judgePullRequest,
   parseApprovers,
+  parseAssignmentEvents,
   parseComments,
   parseLastEditedAt,
   parseMergeOptIn,
@@ -142,6 +144,40 @@ describe('judgeIdentity', () => {
 
   test('refuses an empty login', () => {
     assert.equal(judgeIdentity({ login: '', approvers: ['owner'] }).ok, false);
+  });
+});
+
+describe('judgeClaim', () => {
+  const assigned = (id, login) => ({ id, event: 'assigned', login });
+  const unassigned = (id, login) => ({ id, event: 'unassigned', login });
+  const claim = (login, events) => judgeClaim({ issue: '7', login, events });
+
+  test('two sessions at once: only the first assigned keeps the issue', () => {
+    const events = [assigned(1, 'ana'), assigned(2, 'bia')];
+    assert.equal(claim('Ana', events).ok, true);
+    const lost = claim('bia', events);
+    assert.equal(lost.ok, false);
+    assert.match(lost.reason, /já é de ana.*gh issue edit 7 --remove-assignee @me/);
+  });
+
+  test('ignores who has left the issue', () => {
+    assert.equal(claim('bia', [assigned(1, 'ana'), unassigned(2, 'ana'), assigned(3, 'bia')]).ok, true);
+  });
+
+  test('who leaves and comes back goes to the end', () => {
+    const events = [assigned(1, 'ana'), unassigned(2, 'ana'), assigned(3, 'bia'), assigned(4, 'ana')];
+    assert.equal(claim('bia', events).ok, true);
+    assert.equal(claim('ana', events).ok, false);
+  });
+
+  test('refuses an assignment that does not show, and an empty login', () => {
+    assert.match(claim('ana', []).reason, /não aparece/);
+    assert.equal(claim('', [assigned(1, 'ana')]).ok, false);
+  });
+
+  test('reads the events --jq output in id order', () => {
+    const output = `${JSON.stringify(assigned(2, 'bia'))}\n${JSON.stringify(assigned(1, 'ana'))}\n`;
+    assert.deepEqual(parseAssignmentEvents(output), [assigned(1, 'ana'), assigned(2, 'bia')]);
   });
 });
 
@@ -552,6 +588,22 @@ describe('next-check.mjs', () => {
     const answers = { FAKE_GH_BRIEF: briefWith('- Aprovadores: owner'), FAKE_GH_USER: '' };
     assert.equal(run({ args: ['identity'], answers }).status, 1);
   });
+
+  for (const [login, status] of [
+    ['ana', 0],
+    ['bia', 1],
+  ]) {
+    test(`claim exits ${status} for ${login} when ana was assigned first`, () => {
+      const answers = {
+        FAKE_GH_USER: `${login}\n`,
+        FAKE_GH_EVENTS:
+          '{"id":1,"event":"assigned","login":"ana"}\n{"id":2,"event":"assigned","login":"bia"}\n',
+      };
+      const result = run({ args: ['claim', '7'], answers });
+      assert.equal(result.status, status, result.stdout + result.stderr);
+      assert.match(result.stdout, /é de ana/);
+    });
+  }
 
   test('comments prints the approvers only and counts the rest', () => {
     const answers = {

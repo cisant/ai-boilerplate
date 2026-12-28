@@ -53,6 +53,35 @@ export function parseReadyEvents(output) {
     .sort((first, second) => Date.parse(first.at) - Date.parse(second.at));
 }
 
+/** One `{"id": ..., "event": ..., "login": ...}` per line, as the assignment events --jq filter prints them. */
+export function parseAssignmentEvents(output) {
+  return output
+    .split('\n')
+    .filter((line) => line.trim() !== '')
+    .map((line) => JSON.parse(line))
+    .filter((event) => isObject(event) && Number.isInteger(event.id) && typeof event.login === 'string')
+    .map(({ id, event, login }) => ({ id, event, login }))
+    .sort((first, second) => first.id - second.id);
+}
+
+/**
+ * Two sessions may take the same issue at once, and GitHub accepts both assignees. The issue belongs
+ * to the account assigned first among those still assigned: every session reads the same order. The
+ * order is the event id, because `created_at` only has seconds.
+ * @param {{ issue: string, login: string, events: { id: number, event: string, login: string }[] }} input
+ */
+export function judgeClaim({ issue, login, events }) {
+  if (login === '') return refuse(MESSAGES.noLogin);
+  const assigned = events.reduce((logins, { event, login: assignee }) => {
+    const others = logins.filter((other) => !isSameLogin(assignee)(other));
+    return event === 'assigned' ? [...others, assignee] : others;
+  }, []);
+  if (!assigned.some(isSameLogin(login))) return refuse(MESSAGES.claimMissing({ issue, login }));
+  const [holder] = assigned;
+  if (!isSameLogin(login)(holder)) return refuse(MESSAGES.claimLost({ issue, holder }));
+  return { ok: true, reason: MESSAGES.claimHeld({ issue, login }) };
+}
+
 /** One `{"author": ..., "at": ..., "body": ...}` per line, as the comments --jq filter prints them. */
 export function parseComments(output) {
   return output

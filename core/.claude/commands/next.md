@@ -39,8 +39,9 @@ escrita num arquivo de `tmp/`, a pasta de trabalho que o Git ignora, e passe com
      (sessão aberta à mão), rode `date -u +%FT%TZ` agora e use os limites do brief. A hora atual,
      sempre com `date -u +%FT%TZ`.
    - **Issue deixada por sessão encerrada:**
-     `gh issue list --label status:in-progress --assignee @me --state open`. Cada uma ficou de uma
-     sessão que o loop encerrou por tempo ou custo (as outras saídas tiram o `status:in-progress`).
+     `gh issue list --label status:in-progress --assignee @me --state open --json number,title,labels`.
+     Não mexa na que tem `gate:assisted`: o dev a está fazendo numa sessão aberta. Cada uma das outras
+     ficou de uma sessão que o loop encerrou por tempo ou custo (as outras saídas tiram o `status:in-progress`).
      Comente na issue que o orçamento estourou e onde a branch parou, e rode
      `gh issue edit <n> --remove-label status:in-progress --add-label status:blocked --remove-assignee @me`.
    - **Proteção da `main`:** `node .claude/scripts/next-check.mjs protection`. Recusou: rode
@@ -70,6 +71,14 @@ escrita num arquivo de `tmp/`, a pasta de trabalho que o Git ignora, e passe com
      o texto não mudou depois. Recusou: pule a issue sem mexer nela, diga qual e por quê no fim, e
      escolha a próxima (com `$ARGUMENTS` e `gate:assisted`, pare como dito acima).
 2. **Assuma:** `gh issue edit <n> --add-assignee @me --remove-label status:ready --add-label status:in-progress`.
+   Em seguida, confirme que ela é sua: `node .claude/scripts/next-check.mjs claim <n>`. Outra pessoa
+   pode ter assumido a mesma issue no mesmo instante, e vale quem foi atribuído primeiro.
+   - `ok`: siga.
+   - Recusou porque a issue já é de outra conta: rode só `gh issue edit <n> --remove-assignee @me`,
+     sem mexer nos rótulos nem comentar, e volte ao passo 1 para escolher a próxima. Com
+     `$ARGUMENTS`, não pegue outra: diga de quem ela é e termine com `NEXT: STOP`.
+   - Recusou por outro motivo: rode mais uma vez. Recusou de novo: problema do ambiente ("Parar").
+
    Se a sessão oferece uma ferramenta para renomear a própria sessão (no app desktop do Claude
    Code, `set_session_title`), dê a ela o título `#<n> <título da issue>`, para a lista de
    sessões mostrar a issue em vez do nome do comando. Sem essa ferramenta (`claude -p`, CLI), siga.
