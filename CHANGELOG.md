@@ -293,6 +293,15 @@ version.
 
 ### Changed
 
+- `core`: `code.md` §10 says what a comment is for, not only what it must not be. In the applied
+  projects comments still narrated the change ("now validates", "changed to"), while a workaround or
+  an invisible constraint went without one. The section now opens with a test (does someone reading
+  the file a year later, without the diff, understand the comment and err without it?), lists what
+  asks for a comment (hidden rule or invariant, trade-off, workaround, invisible constraint, trap,
+  contract of an exported function), names the words that mark a narrated change and shows rewrites
+  side by side. The delivery checklist and the "Padrões" lens of `/review` follow, and a missing
+  comment where the diff brings one of those cases is now a finding. Instruction only: no lint rule
+  can tell a reason from a narration.
 - `core`: `.sdd/MAP.md` lists an app as one short line per module, not one line for the whole app. In
   the applied projects every demand rewrote the single `apps/web` line, so pull requests open at the
   same time conflicted there. "Apps e pacotes" says what a line holds (path and purpose; functions,

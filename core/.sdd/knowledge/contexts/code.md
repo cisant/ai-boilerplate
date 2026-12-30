@@ -196,14 +196,47 @@ alertas estão em [`observability.md`](observability.md).
 
 ## §10 Comentários
 
-Em todo arquivo que aceita comentário (código, teste, workflow, Dockerfile, shell, config), o
-comentário explica **o porquê** que o código não diz: regra não óbvia, decisão e trade-off,
-contorno de limitação externa com a condição de removê-lo, restrição invisível, armadilha.
+Vale em todo arquivo que aceita comentário (código, teste, workflow, Dockerfile, shell, config). O
+comentário é escrito para quem abre o arquivo depois, sem o diff, o PR nem a conversa que gerou a
+mudança, e diz **o que o código não consegue dizer**.
 
-- **Nunca narra a mudança** nem repete o que o nome diz: histórico vai no commit e no `RECORD.md`.
-- Sem número de issue ou PR, fase, data ou autor (exceto o `MOCK:` do §9; decisão de ADR é citada
-  pelo nome dele), sem `TODO` (pendência vira issue ou `MAP.md` → "Dívidas conhecidas") e sem
-  código morto.
+**O teste, antes de escrever:** quem lê o arquivo daqui a um ano, sem saber que esta mudança
+existiu, entende o comentário e erraria sem ele? Se ele só faz sentido ao lado do diff, é mensagem
+de commit. Se o leitor não erraria sem ele, não é comentário.
+
+**O que pede comentário.** Onde um destes existe e o código não o mostra, a falta do comentário é
+o defeito:
+
+- **Regra ou invariante que não se vê:** unidade, faixa válida, ordem que o código pressupõe, o
+  que `null` ou vazio significa ali.
+- **Decisão e trade-off:** por que este caminho e não o óbvio, e o que se perde com ele.
+- **Contorno de limitação externa** (bug de biblioteca, limite de API), com a condição de
+  removê-lo.
+- **Restrição invisível:** ordem de chamadas, concorrência, idempotência, o que quebra longe dali
+  se o trecho mudar.
+- **Armadilha:** o que parece erro, sobra ou simplificável e não é.
+- **Contrato de função ou tipo exportado**, quando nome e tipos não bastam: efeito colateral,
+  quando falha, o que o chamador garante. Nunca como ela é implementada.
+
+**O que não é comentário:**
+
+- **Narrar a mudança.** "Added", "now", "changed to", "fixed", "previously", "no longer", "new",
+  "refactored", "as requested": o histórico vai no commit e no `RECORD.md`. Se a narração esconde
+  um porquê que continua valendo, reescreva só o porquê, no presente; senão, apague.
+- **Repetir o código ou o nome**, ou rotular o bloco seguinte.
+- **Explicar código confuso.** Primeiro o nome melhor ou a função extraída; o comentário fica para
+  o que sobra.
+- Número de issue ou PR, fase, data ou autor (exceto o `MOCK:` do §9; decisão de ADR é citada pelo
+  nome dele), `TODO` (pendência vira issue ou `MAP.md` → "Dívidas conhecidas") e código morto.
+
+| Em vez de | Escreva |
+|---|---|
+| `// Now validates the email before saving` | nada: o código já diz |
+| `// Changed to a Map for better performance` | nada, ou o porquê que fica: `// Looked up once per row of a 50k-row import.` |
+| `// Fixed: handle null user` | `// user is null on anonymous checkout.` |
+| `// Loop through the events` | `// The provider redelivers events: handling one twice must change nothing.` |
+| `// Sort the pages` | `// The API returns pages in no stable order.` |
+
 - No presente, uma ou duas linhas, no estilo e na densidade do arquivo; passou disso, é um ADR.
 - Comentário que a mudança tornou falso, ou que narra histórico no trecho alterado, sai ou é
   reescrito no mesmo commit; fora do trecho, é defeito pré-existente (contrato §5).
@@ -266,8 +299,9 @@ O que o diff precisa atender. É referência do que conferir, não roteiro:
 - [ ] Toda entrada externa nova validada com Zod; nenhum `process.env` fora do módulo de env (§6).
 - [ ] Nenhum `console`, nenhum dado pessoal ou segredo em log (§8).
 - [ ] Caminho negado e caminho de falha testados; mock novo marcado e registrado no plano (§9).
-- [ ] Comentário só com o porquê: nada que narre a mudança, cite issue, PR, fase ou data fora do
-      `MOCK:`, nenhum `TODO`, código morto nem comentário que ficou falso (§10).
+- [ ] Cada comentário do diff se entende sem o diff: nada que narre a mudança, repita o código, cite
+      issue, PR, fase ou data fora do `MOCK:`, nenhum `TODO`, código morto nem comentário que ficou
+      falso. Regra, contorno, restrição ou armadilha que o código não mostra tem o seu (§10).
 - [ ] Dependência nova justificada no PR, versão exata (§11).
 - [ ] Data em UTC até a borda, dinheiro em unidade mínima ou decimal, texto normalizado antes de comparar (§12).
 - [ ] Checklist de [`security.md`](security.md) percorrido, e o dos contextos que a tarefa acionou
