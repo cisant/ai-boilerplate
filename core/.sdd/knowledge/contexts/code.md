@@ -62,6 +62,27 @@ e explique o porquê em um comentário de uma linha. Regra que o lint garante n�
 - Mais de dois ou três níveis de indentação: inverta a condição, retorne cedo ou extraia função.
 - Nada de condicional redundante (`x ? true : false` é `x`).
 - Ternário aninhado no markup vira variável, guarda ou lookup antes do `return`.
+- **Mapa no lugar de ifs em sequência.** Três ou mais `if` que comparam a mesma variável com valores
+  fixos viram um mapa:
+
+  ```ts
+  // antes
+  if (kind === 'site') return KIND_TEXT.site;
+  if (kind === 'social') return KIND_TEXT.social;
+  if (kind === 'profile') return KIND_TEXT.profile;
+
+  // depois: KIND_TEXT é Record<Kind, string>
+  return KIND_TEXT[kind];
+  ```
+
+  - **Tipo fechado:** o mapa é `Record<Tipo, ...>`, para o TypeScript acusar o caso que faltar.
+  - **Chave que vem de fora** (texto livre, argumento de linha de comando): confira com
+    `Object.hasOwn` antes de ler, ou use um `Map`, e trate a chave desconhecida. `mapa[chave]` direto
+    aceita chave herdada do objeto, como `constructor`.
+  - **Cada caso executa algo:** o mapa guarda funções e fica dentro da função que o usa (§4). `switch`
+    só quando os casos precisam de lógica própria que ficaria pior em funções separadas.
+  - **Não vale para** guardas de early return com condições diferentes entre si, checagem de
+    `null` ou `undefined`, nem narrowing de união discriminada que o mapa perderia.
 
 ## §3 Tipos
 
