@@ -14,6 +14,12 @@ version.
   no new permission. A design that does not open blocks the issue; a session without the tool stops
   the loop, because every issue with a design would stop the same way. Nothing is guessed from a
   design that was not read. No permission changes.
+- `code.md` §2 prefers a map to three or more `if`s that compare the same variable with fixed values,
+  and the "Padrões" lens of `/review` looks for it. In an applied project such a chain passed review,
+  because §2 did not mention it. `Record<Type, ...>` makes TypeScript report a missing case, a key from
+  outside is checked before the lookup, and the section lists what the rule does not cover. It is
+  judgment, not lint: over the applied projects, a rule wide enough to catch the calls mostly reported
+  legitimate narrowing of discriminated unions, and a narrow one found a single case.
 - `audit` module: `/auditar`, a standards and security audit before the pull request, only on the
   issues labeled `audit:required` (#226). It left the core in #129 because it runs in a subagent of the
   session that wrote the code, so it is not independent, and because it repeated the lenses of
