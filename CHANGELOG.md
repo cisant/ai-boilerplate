@@ -8,6 +8,16 @@ version.
 
 ### Added
 
+- `/next` confirms that an issue is its own right after taking it. It already swapped `status:ready`
+  for `status:in-progress` and assigned itself, but two people starting at the same moment could both
+  do so, because GitHub accepts both. `next-check.mjs claim <n>` keeps the issue with the account
+  assigned first; the other one removes only its own assignment and picks the next issue. It is a
+  script because the mistake is silent: both sessions would work to the end. It tells accounts apart,
+  not sessions, so the contract §3.2 asks for one `/next` session per account at a time.
+- The assisted mode takes the issue too, before the plan (contract §3.1): `status:in-progress`, the
+  assignment and the same `claim`. Before, an issue the dev asked for in a conversation stayed
+  `status:ready`, and someone else's `/next` could take it. It also gets `gate:assisted`, and step 0
+  of `/next` skips that label, so a `/next` on the same account does not block it as abandoned.
 - `/next` opens the design an issue cites before the branch, and says with which tool. In an applied
   project, an unattended session tried a `claude.ai/artifact/…` link with the documents connector,
   was refused and stopped the loop, although the `Artifact` tool it already had reads that link with

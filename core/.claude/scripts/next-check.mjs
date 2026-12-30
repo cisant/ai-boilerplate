@@ -6,6 +6,8 @@
 //   identity      the account gh uses; a warning, not a refusal, when it is one of those approvers
 //   approval <n>  issue <n> has no gate:assisted, its last status:ready came from one of those
 //                 approvers and its text is unedited since
+//   claim <n>     of the accounts assigned to issue <n>, the one gh uses came first; /next runs it
+//                 right after assigning itself
 //   comments <n>  the comments of issue <n> by those approvers; the others are only counted
 //   merge-opt-in  the brief on main lets /next merge without branch protection
 //   merge <pr> [<sha>]
@@ -31,11 +33,13 @@ import {
   formatApproverComments,
   judgeApproval,
   judgeAssistedIssue,
+  judgeClaim,
   judgeIdentity,
   judgeIssueLabels,
   judgeProtectedPullRequest,
   judgePullRequest,
   parseApprovers,
+  parseAssignmentEvents,
   parseComments,
   parseLastEditedAt,
   parseMergeOptIn,
@@ -86,11 +90,22 @@ const checkApprovers = () => {
   return { ok: true, reason: MESSAGES.approversFound(brief.approvers) };
 };
 
+const readLogin = () => gh({ what: 'o login da conta do gh', args: GH_ARGS.user }).trim();
+
 const checkIdentity = () => {
   const brief = readApprovers();
   if (!brief.ok) return brief;
-  const login = gh({ what: 'o login da conta do gh', args: GH_ARGS.user }).trim();
-  return judgeIdentity({ login, approvers: brief.approvers });
+  return judgeIdentity({ login: readLogin(), approvers: brief.approvers });
+};
+
+const checkClaim = ({ issue }) => {
+  const login = readLogin();
+  const what = 'as atribuições da issue';
+  const events = parse({
+    what,
+    read: () => parseAssignmentEvents(gh({ what, args: GH_ARGS.assignmentEvents(issue) })),
+  });
+  return judgeClaim({ issue, login, events });
 };
 
 const readReadyEvents = (issue) =>
@@ -191,6 +206,7 @@ const run = (args) => {
   // An approver login on the command line is refused, not ignored: it would be model-controlled.
   const hasNumber = ISSUE_NUMBER.test(target ?? '');
   if (command === 'approval' && args.length === 2 && hasNumber) return checkApproval({ issue: target });
+  if (command === 'claim' && args.length === 2 && hasNumber) return checkClaim({ issue: target });
   if (command === 'comments' && args.length === 2 && hasNumber) return checkComments({ issue: target });
   if (command === 'merge' && args.length === 2 && hasNumber) return checkMerge({ pr: target, sha: null });
   const hasSha = COMMIT_SHA.test(sha ?? '');

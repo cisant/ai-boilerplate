@@ -50,6 +50,13 @@ export const GH_ARGS = {
     '--jq',
     `.[] | select(.event == "labeled" and .label.name == "${READY_LABEL}") | {actor: .actor.login, at: .created_at}`,
   ],
+  assignmentEvents: (issue) => [
+    'api',
+    '--paginate',
+    `repos/{owner}/{repo}/issues/${issue}/events`,
+    '--jq',
+    '.[] | select(.event == "assigned" or .event == "unassigned") | {id: .id, event: .event, login: .assignee.login}',
+  ],
   comments: (issue) => [
     'api',
     '--paginate',
@@ -87,6 +94,7 @@ export const USAGE = [
   '  node .claude/scripts/next-check.mjs approvers',
   '  node .claude/scripts/next-check.mjs identity',
   '  node .claude/scripts/next-check.mjs approval <issue>',
+  '  node .claude/scripts/next-check.mjs claim <issue>',
   '  node .claude/scripts/next-check.mjs comments <issue>',
   '  node .claude/scripts/next-check.mjs merge-opt-in',
   '  node .claude/scripts/next-check.mjs merge <pr> [<sha completo do head>]',
@@ -146,6 +154,11 @@ export const MESSAGES = {
   approverInvalid: (entry) =>
     `recusado: "${entry}" na linha "- Aprovadores:" do brief não é um login do GitHub (time e placeholder não servem); o modo autônomo precisa de ${APPROVERS_FORMAT}.`,
   approversFound: (approvers) => `ok: aprovadores do brief na ${PROTECTED_BRANCH}: ${approvers.join(', ')}.`,
+  claimHeld: ({ issue, login }) => `ok: a issue #${issue} é de ${login}, a primeira conta atribuída.`,
+  claimLost: ({ issue, holder }) =>
+    `recusado: a issue #${issue} já é de ${holder}, que a assumiu antes. Desfaça só a sua atribuição: gh issue edit ${issue} --remove-assignee @me`,
+  claimMissing: ({ issue, login }) =>
+    `recusado: a atribuição da issue #${issue} a ${login} não aparece no GitHub.`,
   noLogin: 'recusado: o gh não informou o login da conta em uso.',
   agentIsApprover: (login) =>
     `aviso: o gh está na conta ${login}, que é aprovadora no brief. Um ${READY_LABEL} posto pelo agente sairia como aprovação, e só o hook guard.mjs o impede. Se outras pessoas escrevem issues neste repositório, rode o modo autônomo numa conta separada (contrato §3.2, "Credenciais").`,

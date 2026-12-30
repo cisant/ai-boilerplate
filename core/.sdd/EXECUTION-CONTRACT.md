@@ -101,6 +101,24 @@ Valem nos dois modos (§3).
 O dev está na sessão. Vale para o pedido feito na conversa e para a issue da fila que o dev manda
 fazer. A issue com `gate:assisted` (§3.2) só se faz aqui.
 
+**A demanda vem de uma issue? Assuma-a antes do plano**, para ninguém pegar a mesma enquanto vocês
+conversam:
+
+- `gh issue view <n>` mostra `status:in-progress` ou outra pessoa atribuída: diga ao dev com quem ela
+  está e espere a resposta. Se é o próprio dev retomando o trabalho, siga sem mexer nela.
+- Livre: rode
+  `gh issue edit <n> --add-assignee @me --remove-label status:ready --add-label status:in-progress`
+  (com `status:draft` ou `status:blocked`, tire esse no lugar do `status:ready`) e depois
+  `node .claude/scripts/next-check.mjs claim <n>`.
+  - `ok`: rode `gh issue edit <n> --add-label gate:assisted`, que impede um `/next` na conta do dev de
+    a tomar por abandonada. Só depois do `ok`: na issue de outra pessoa, o rótulo travaria o merge dela.
+  - Recusou porque ela já é de outra conta: rode só `gh issue edit <n> --remove-assignee @me` e diga ao
+    dev de quem ela é.
+  - Recusou por outro motivo: mostre o erro ao dev.
+- O dev desistiu dela: rode `gh issue edit <n> --remove-label status:in-progress --remove-assignee @me`
+  e diga que ela volta à fila quando um aprovador puser `status:ready`, e ao `/next` só se o dev
+  também tirar o `gate:assisted`.
+
 1. **Faixa e plano.** Classifique a demanda pelas faixas do §4. Trivial: diga em uma linha o que
    vai mudar e siga, sem plano formal. Nas outras, leia o que os gatilhos do §1 indicam, apresente
    o plano no formato do molde `PLAN.md` e espere a aprovação: o plano é o escopo que a execução e
@@ -231,6 +249,12 @@ falta.
 - **Uma issue por sessão.** O `/next` trata uma issue e termina, para o contexto não crescer de
   uma issue para a outra. Issue com `gate:human` nunca é mergeada por ele, e a com `gate:assisted`
   ele nem pega.
+- **Duas pessoas na mesma fila.** Ao pegar a issue, o `/next`, à mão ou no loop, troca `status:ready`
+  por `status:in-progress` e se atribui a ela, e ela sai da fila das outras sessões. O modo assistido
+  faz o mesmo (§3.1). Se duas a pegam no mesmo instante, `next-check.mjs claim` a deixa com quem foi
+  atribuído primeiro. Isso distingue contas, não sessões: cada pessoa usa a sua conta do GitHub, com
+  uma sessão do `/next` por vez. Na mesma conta, o passo 0 tomaria por abandonada a issue que o outro
+  `/next` está fazendo.
 - **Dois tipos de parada.** Problema da issue (ambiguidade, critério que máquina não verifica,
   documentação que ela exige e não abre, orçamento) a deixa em `status:blocked`, e o loop segue.
   Problema do ambiente (credencial, permissão que todo ciclo usa, Node, rede, CI) não é da issue: ela
@@ -248,7 +272,7 @@ a execução precisa do dev presente: design a aprovar durante a execução; seg
 tem; passo em produção; conferência humana no meio do trabalho. Não quer dizer que falta definição: a
 issue pronta recebe `status:ready` como as outras. É independente do `gate:human`, que é sobre o
 merge: a issue pode ter um, o outro ou os dois. O agente o põe só com a aprovação do dev, e nunca o
-tira.
+tira. O pedido do dev para fazer a issue na conversa conta como essa aprovação (§3.1).
 
 **`audit:required`.** A entrega passa pelo `/auditar`, do módulo `audit`, antes do PR (§6). Sem o
 rótulo, não passa. Use quando a issue toca login, tokens ou sessão; pagamento; dado pessoal; entrada
