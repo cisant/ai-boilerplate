@@ -8,6 +8,10 @@
 #
 # To turn it on: add the secret CLAUDE_CODE_OAUTH_TOKEN and set the repository variable
 # AI_REVIEW_ENABLED to "true". To make it required, add `review` to the branch protection.
+#
+# A red `review` is not a CI failure for /next: it fixes nothing, does not merge and leaves the pull
+# request to the dev (contract §3.2). next-check.mjs finds this check by the names of the workflow and
+# of the job: change them together with REVIEW_CHECK in .claude/scripts/next-check.constants.mjs.
 
 name: ai-review
 

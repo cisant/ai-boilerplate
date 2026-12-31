@@ -7,8 +7,7 @@
 // a program (`git fetch --upload-pack`, `gh api -X POST`) and, in a session of next-loop.mjs, before
 // issue comments and any `gh api`. Asks before every `pnpm install` but the exact
 // `pnpm install --frozen-lockfile`, before an edit to the repository's own gates, and before
-// `gh pr merge` unless GitHub itself requires ci-ok on main (the lock behind the allow rule) or,
-// when the brief opts in, next-check.mjs merge passed for the SHA the merge is locked to.
+// `gh pr merge` unless it is locked to a SHA and next-check.mjs merge passed for that SHA.
 // Contract: exit 2 + stderr blocks; JSON with permissionDecision "ask" on stdout asks; exit 0 defers.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
@@ -73,19 +72,19 @@ const respond = (verdict) => {
   process.exit(0);
 };
 
-// Any failure (no gh, no network, no protection) asks: the merge is never let through on a guess.
-// A merge locked to a SHA gets the full check, which passes without protection only on the opt-in.
+// Any failure (no gh, no network) asks: the merge is never let through on a guess. A merge not locked
+// to a SHA asks even with protection, which does not cover gate:assisted nor a red AI review.
 const judgeMerge = ({ cwd, merges }) => {
   const checked = findCheckedMerge(merges);
-  const args = checked ? ['merge', checked.pr, checked.sha] : ['protection'];
-  const result = spawnSync(process.execPath, [NEXT_CHECK, ...args], {
+  if (!checked) return { decision: 'ask', reason: MESSAGES.mergeUnlocked };
+  const result = spawnSync(process.execPath, [NEXT_CHECK, 'merge', checked.pr, checked.sha], {
     cwd,
     encoding: 'utf8',
     timeout: NEXT_CHECK_TIMEOUT_MS,
   });
   if (result.status === 0) return null;
   const detail = result.stdout.trim() || result.stderr.trim() || 'Verificação não rodou.';
-  return { decision: 'ask', reason: MESSAGES.mergeUnprotected(detail) };
+  return { decision: 'ask', reason: MESSAGES.mergeRefused(detail) };
 };
 
 // The real path, so a symlink inside the project cannot point a read elsewhere; null if missing

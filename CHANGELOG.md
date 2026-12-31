@@ -293,6 +293,23 @@ version.
 
 ### Changed
 
+- `/next` no longer tries to fix a red AI review (#233). With `AI_REVIEW_ENABLED=true`, it took the
+  `review` check for a CI failure, although the log has only the verdict, the findings are in a pull
+  request comment it does not read, and some are decisions only a person takes. Now a red `review`,
+  with or without a report, costs no attempt and does not block the issue: with `ci-ok` green, the
+  issue goes to `status:awaiting-approval`, also without `gate:human`, and the comment points to the
+  report. Every other check is fixed as before. With the review off, the default, nothing changes.
+  - **The merge refuses it by code.** Where `main` requires only `ci-ok`, GitHub accepts a merge with
+    `review` red, and so did `next-check.mjs merge`. It now refuses a red or running `review` with
+    protection too; without protection it already did. A mechanism, because the mistake is silent.
+  - **`guard.mjs` asks for every `gh pr merge` not locked to a SHA**, also behind protection. That form
+    passed on the protection alone, which covers neither `review` nor `gate:assisted`. `/next` already
+    merges with the locked command; an agent asked to merge in a conversation now gets the prompt
+    unless it uses the command `next-check.mjs merge <pr>` prints.
+
+  On `/update`, take `next.md`, the contract, the hook and `next-check*` files together. A project
+  that renamed the `ai-review` workflow or its `review` job changes `REVIEW_CHECK` in
+  `next-check.constants.mjs`.
 - `core`: `code.md` §10 says what a comment is for, not only what it must not be. In the applied
   projects comments still narrated the change ("now validates", "changed to"), while a workaround or
   an invisible constraint went without one. The section now opens with a test (does someone reading

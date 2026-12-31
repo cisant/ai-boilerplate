@@ -1,5 +1,8 @@
 // The check that branch protection must require before `/next` merges (contract §3.2).
 export const REQUIRED_CHECK = 'ci-ok';
+// The AI review of .github/workflows/ai-review.yml. Branch protection does not require it, so GitHub
+// accepts a merge with it red: the checks here are what refuse it
+export const REVIEW_CHECK = { name: 'review', workflow: 'ai-review' };
 export const PROTECTED_BRANCH = 'main';
 export const READY_LABEL = 'status:ready';
 // Classic protection enforces the required checks on admins too only at this level
@@ -29,8 +32,8 @@ export const PASSING_CONCLUSIONS = ['SUCCESS', 'NEUTRAL', 'SKIPPED'];
 export const PENDING_STATES = ['PENDING', 'EXPECTED'];
 export const PR_FIELDS =
   'number,state,isDraft,baseRefName,headRefOid,url,labels,closingIssuesReferences,statusCheckRollup';
-// Behind protection GitHub judges the checks, which a fine-grained token may not read: not asked here
-export const PROTECTED_PR_FIELDS = 'headRefOid,url,labels,closingIssuesReferences';
+// Behind protection GitHub judges the required checks; the rollup is read only for REVIEW_CHECK
+export const PROTECTED_PR_FIELDS = 'headRefOid,url,labels,closingIssuesReferences,statusCheckRollup';
 
 // Fixed reads: the endpoints and queries never come from the command line.
 export const GH_ARGS = {
@@ -116,7 +119,7 @@ export const MESSAGES = {
   optInLineCount: (count) => `${count} linhas "- Merge sem proteção de branch:", precisa ser uma`,
   optInValue: (value) => `valor "${value}"; só "${MERGE_OPT_IN_VALUE}" autoriza`,
   mergeProtected: ({ pr, sha }) =>
-    `ok: a ${PROTECTED_BRANCH} exige o check ${REQUIRED_CHECK}; o GitHub recusa o merge vermelho. PR #${pr} sem ${ASSISTED_LABEL} no SHA ${sha}.\n${lockedMerge({ pr, sha })}`,
+    `ok: a ${PROTECTED_BRANCH} exige o check ${REQUIRED_CHECK}; o GitHub recusa o merge vermelho. PR #${pr} sem ${ASSISTED_LABEL} e sem a revisão por IA vermelha ou pendente no SHA ${sha}.\n${lockedMerge({ pr, sha })}`,
   prNotOpen: (state) => `recusado: o PR está ${state}, não aberto.`,
   prDraft: 'recusado: o PR é rascunho.',
   prBase: (base) => `recusado: o PR vai para ${base}, não para a ${PROTECTED_BRANCH}.`,
@@ -135,6 +138,8 @@ export const MESSAGES = {
   checksFailing: (names) => `recusado: check falhando no head do PR: ${names.join(', ')}.`,
   checksPending: (names) =>
     `recusado: check pendente no head do PR: ${names.join(', ')}. Espere a CI terminar.`,
+  checksUnread: 'recusado: não foi possível ler os checks do PR.',
+  reviewRed: `recusado: a revisão por IA (check ${REVIEW_CHECK.name}) não aprovou o PR; o merge é de um humano (contrato §3.2).`,
   requiredMissing: `recusado: o check ${REQUIRED_CHECK} não rodou no head do PR.`,
   requiredNotSuccess: (conclusion) =>
     `recusado: o check ${REQUIRED_CHECK} terminou em ${conclusion}, não em SUCCESS.`,

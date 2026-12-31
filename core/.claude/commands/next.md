@@ -149,9 +149,17 @@ escrita num arquivo de `tmp/`, a pasta de trabalho que o Git ignora, e passe com
     `git remote get-url origin`) e `Closes #<n>`. PR com prints: rode
     `node .claude/scripts/collapse-prints.mjs <pr>`, que os recolhe em "Files changed". Respondeu
     `aviso`: siga, os prints só ficam abertos no diff.
-11. **Espere a CI:** `gh pr checks <pr> --watch`. Check falhou: o `run-id` vem de
-    `gh run list --branch <branch>`; rode `gh run view <run-id> --log-failed`, corrija na mesma
-    branch e volte ao passo 7.
+11. **Espere a CI:** `gh pr checks <pr> --watch`. Ele espera todos os checks, também a revisão por
+    IA, e o código de saída não diz qual falhou. Por isso, veja depois, em qualquer caso,
+    `gh pr checks <pr> --json name,workflow,bucket`: vermelho é o `bucket` `fail` e, no
+    `review`, também o `cancel`, com que o `--watch` não acusa falha.
+    - **O check `review` do workflow `ai-review` vermelho** não é falha de CI, com ou sem relatório:
+      não corrija, não conte tentativa, não leia o log dele nem os comentários do PR, e não vá para
+      "Parar" por causa dele. Com os outros checks verdes, siga para o passo 12, que deixa o PR com o
+      dev.
+    - **Qualquer outro check vermelho**, também junto com o `review`: o `run-id` é o do workflow dele
+      em `gh run list --branch <branch>`; rode `gh run view <run-id> --log-failed`, corrija na mesma
+      branch e volte ao passo 7.
 12. **Merge** (contrato §3.2, "Merge só atrás da proteção"):
     - **Com `gate:human`:** `gh issue edit <n> --remove-label status:in-progress --add-label status:awaiting-approval`,
       comente na issue o que o dev precisa ver e **não faça merge**.
@@ -163,16 +171,20 @@ escrita num arquivo de `tmp/`, a pasta de trabalho que o Git ignora, e passe com
       `gate:human`, e o comentário diz que a demanda passou a ser assistida.
     - **Com `audit:required` e sem a auditoria ter rodado:** o mesmo que `gate:human`, e o comentário
       diz que ela não rodou e por quê.
-    - **Sem `gate:human`, sem caso fora da validação, sem auditoria pendente, com a proteção e com
-      `ci-ok` verde em `gh pr checks <pr>`:**
+    - **Com o `review` do passo 11 vermelho:** o mesmo que `gate:human`, e o comentário diz que a
+      revisão por IA pediu mudanças e que o relatório está num comentário do PR; se o dev não achar
+      relatório lá, a revisão não terminou, e o log do check diz por quê. Não abra o PR para conferir.
+      Se outro item desta lista também segura o merge, o comentário diz os dois.
+    - **Sem `gate:human`, sem caso fora da validação, sem auditoria pendente, sem `review` vermelho,
+      com a proteção e com `ci-ok` verde em `gh pr checks <pr>`:**
       `node .claude/scripts/next-check.mjs merge <pr>`, que recusa `gate:assisted` no PR e na issue
-      que ele fecha. `ok`: rode exatamente o comando que ele imprime,
+      que ele fecha, e o `review` vermelho ou pendente. `ok`: rode exatamente o comando que ele imprime,
       `gh pr merge <pr> --squash --delete-branch --match-head-commit <sha>`, e confira que a issue
       fechou. Recusou: o mesmo que `gate:human`, e o comentário traz o motivo. Check pendente,
       ausente ou vermelho impede o merge. O hook `guard.mjs` refaz a conferência antes do merge e
       recusa `--admin`.
-    - **Sem `gate:human`, sem caso fora da validação, sem auditoria pendente, sem a proteção e com o
-      opt-in do passo 0:**
+    - **Sem `gate:human`, sem caso fora da validação, sem auditoria pendente, sem `review` vermelho,
+      sem a proteção e com o opt-in do passo 0:**
       `node .claude/scripts/next-check.mjs merge <pr>`. `ok`: rode exatamente o comando que ele
       imprime, `gh pr merge <pr> --squash --delete-branch --match-head-commit <sha>`, e confira que a
       issue fechou. O hook refaz a conferência para esse SHA e pede confirmação se ela não passar.
@@ -233,7 +245,8 @@ Quando o defeito não é da issue e voltaria na próxima:
   da sessão, ou o `guard.mjs` bloqueou com o comando de instalação): nada se instala sem o dev;
 - rede, registro de pacotes ou a API do GitHub fora do ar (um só site de documentação fora do ar é
   problema da issue; nenhum domínio do `allow` abrir é a rede);
-- a CI não roda, ou falha num check sem relação com o diff (runner indisponível, serviço externo);
+- a CI não roda, ou falha num check sem relação com o diff (runner indisponível, serviço externo),
+  salvo o `review`, que segue o passo 11;
 - a sessão não tem a ferramenta `Artifact`, ou a permissão a nega, e a issue cita um design em
   `claude.ai/artifact/…`: toda issue com design pararia igual;
 - uma ferramenta falha sem mensagem de erro.
@@ -252,9 +265,9 @@ Então:
 
 - Push direto na `main`, push forçado, `--no-verify`.
 - Pegar issue com `gate:assisted`, fazer merge de PR dela ou tirar o rótulo.
-- Merge de PR com `gate:human`, com `ci-ok` vermelho, pendente ou ausente, com `--admin`, ou sem a
-  `main` exigir `ci-ok` fora do caminho conferido (opt-in do brief, `next-check.mjs merge` e
-  `--match-head-commit`).
+- Merge de PR com `gate:human`, com `ci-ok` vermelho, pendente ou ausente, com o `review` vermelho,
+  com `--admin`, ou sem a `main` exigir `ci-ok` fora do caminho conferido (opt-in do brief,
+  `next-check.mjs merge` e `--match-head-commit`).
 - Mais de uma issue na mesma sessão.
 - Desligar, pular ou afrouxar check, teste, regra de lint, `deny` ou hook.
 - Commitar segredo.

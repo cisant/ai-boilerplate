@@ -57,6 +57,12 @@ export const checkRun = ({ name, status = 'COMPLETED', conclusion = 'SUCCESS' })
   conclusion,
 });
 
+/** The check of ai-review.yml, as `gh pr view --json statusCheckRollup` names it. */
+export const reviewRun = (overrides) => ({
+  ...checkRun({ name: 'review', ...overrides }),
+  workflowName: 'ai-review',
+});
+
 export const GREEN_CHECKS = [
   checkRun({ name: 'lint' }),
   checkRun({ name: 'build', conclusion: 'SKIPPED' }),
@@ -75,6 +81,11 @@ export const pullRequestWith = (overrides = {}) => ({
   closingIssuesReferences: [{ number: 7, url: `${REPOSITORY_URL}/issues/7` }],
   statusCheckRollup: GREEN_CHECKS,
   ...overrides,
+});
+
+/** The fake gh's answer for a PR with ci-ok green and the AI review in the given state. */
+export const pullRequestReviewed = (overrides) => ({
+  FAKE_GH_PR: JSON.stringify(pullRequestWith({ statusCheckRollup: [...GREEN_CHECKS, reviewRun(overrides)] })),
 });
 
 // Unprotected main, the brief opting in, and PR #5 closing issue #7 approved by the owner

@@ -22,7 +22,8 @@ elimina essa variação e deixa claro o que é padrão e o que é decisão local
   aceite o risco. A revisão independente local (`/review`) vale desde o primeiro dia.
 - **O loop `/next` faz squash merge** quando `ci-ok` está verde, a `main` exige `ci-ok` no GitHub
   e a issue não tem `gate:human` nem `gate:assisted`. O `gh pr merge` roda sem pedir confirmação em
-  `.claude/settings.json`; o hook `guard.mjs` pede quando a `main` não exige `ci-ok`. Um projeto
+  `.claude/settings.json`; o hook `guard.mjs` pede quando o merge não está travado no SHA que
+  `next-check.mjs merge` conferiu, ou quando a conferência recusa. Um projeto
   que prefira merge sempre humano devolve `gh pr merge` para `ask`, muda o passo "Merge" do
   `/next` e registra aqui. Sem proteção de branch, o merge só existe com o opt-in do brief, no
   caminho conferido do ADR [`merge sem proteção de branch`](ADR-{{DATE}}-merge-sem-protecao-de-branch.md).
