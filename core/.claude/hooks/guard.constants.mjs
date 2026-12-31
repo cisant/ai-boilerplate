@@ -30,7 +30,7 @@ export const FORCE_PUSH_FLAGS = ['--force', '-f', '--force-with-lease', '--force
 export const PUSH_ALL_FLAGS = ['--all', '--mirror'];
 export const NO_VERIFY_FLAG = '--no-verify';
 export const ADMIN_MERGE_FLAG = '--admin';
-// The only merge the guard lets through without protection: squash, locked to the checked head
+// The only merge the guard lets through: squash, locked to the checked head
 // (ADR "merge sem proteção de branch"). Any other flag (--auto, -R, --body) leaves this path.
 export const MATCH_HEAD_FLAG = '--match-head-commit';
 export const SQUASH_FLAGS = ['--squash', '-s'];
@@ -132,8 +132,10 @@ export const MESSAGES = {
   riskyInstall:
     'pnpm install passa sem perguntar só como pnpm install --frozen-lockfile, sem mais nenhum argumento, variável ou cd na mesma linha: ele instala o que já está no lockfile. Este pode trazer pacote novo, trocar o registro ou liberar scripts (contrato §3.2). Confirme.',
   hiddenLabel: `Rótulo dentro de subshell, script ou variável: o hook não consegue conferir se é ${READY_LABEL}, que o agente nunca põe. Confirme.`,
-  mergeUnprotected: (detail) =>
-    `Merge sem a main exigir o check ci-ok no GitHub: nada impede um merge vermelho além do agente (contrato §3.2). Sem a proteção, só passa direto gh pr merge <pr> --squash --match-head-commit <sha>, com o opt-in no brief e a conferência de next-check.mjs merge. ${detail}`,
+  mergeUnlocked:
+    'Só passa sem perguntar o merge travado no SHA conferido: rode node .claude/scripts/next-check.mjs merge <pr> e use o comando que ele imprime (contrato §3.2). Outra forma não confere a revisão por IA nem o gate:assisted, que a proteção da main não cobre. Confirme.',
+  mergeRefused: (detail) =>
+    `A conferência de next-check.mjs merge não deixou este merge passar sem perguntar (contrato §3.2). ${detail}`,
   gateEdit:
     'Este arquivo é um portão do repositório (workflows, .claude, .githooks, .mcp.json ou contratos do .sdd). Confirme a mudança (contrato §2).',
   nodeMissing: ({ wanted, active, hint }) =>

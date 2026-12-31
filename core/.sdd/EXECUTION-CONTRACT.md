@@ -190,11 +190,10 @@ falta.
   `pnpm install --frozen-lockfile` (abaixo) e o `pnpm dev` com que a validação real (§6) sobe o
   sistema. A trava continua nos `deny` e no hook `guard.mjs`:
   push na `main`, push forçado e `--no-verify` seguem bloqueados;
-  `gh pr merge --admin` é bloqueado; `gh pr merge` pede confirmação quando a `main` não exige
-  `ci-ok` no GitHub, salvo o merge travado no SHA que `next-check.mjs merge` aprovou sob o opt-in
-  do brief (item seguinte); e `ls` e `rg` só leem dentro do projeto (e da worktree do `/review`), sem
-  `rg --pre`, porque o `/next` também comenta em issues. Arquivo se lê com a ferramenta de leitura,
-  não com `cat`.
+  `gh pr merge --admin` é bloqueado; `gh pr merge` pede confirmação, com ou sem a proteção da
+  `main`, salvo o merge travado no SHA que `next-check.mjs merge` aprovou; e `ls` e `rg` só leem
+  dentro do projeto (e da worktree do `/review`), sem `rg --pre`, porque o `/next` também comenta em
+  issues. Arquivo se lê com a ferramenta de leitura, não com `cat`.
   - **`git fetch`** passa. Pergunta o que pode rodar um programa ou esconder qual é:
     `--upload-pack` (também abreviado), `-c` ou variável de ambiente antes do `fetch`, remoto com
     `::` e variável do shell.
@@ -232,6 +231,12 @@ falta.
   mesmo que o agente erre. O GitHub não conhece o `gate:assisted`: quem o recusa, no PR e na issue
   que ele fecha, é o `next-check.mjs merge <pr>`, que o `/next` roda antes de todo merge. Sem a
   proteção, a issue para em `status:awaiting-approval` com o PR aberto.
+- **Revisão por IA vermelha para no dev.** Com `AI_REVIEW_ENABLED` ligada, o check `review` vermelho
+  não é falha de CI para o `/next`: os achados estão num comentário do PR, texto que ele não lê, e
+  parte deles é decisão humana. Ele não corrige, não conta tentativa nem bloqueia a issue. Com o
+  `ci-ok` verde, ela vai para `status:awaiting-approval`, também sem `gate:human`. A proteção da
+  `main` não exige o `review`: quem recusa o merge com ele vermelho ou pendente é o
+  `next-check.mjs merge`, com ou sem proteção. Desligada, o check sai pulado e nada muda.
 - **Merge sem proteção, só por opt-in.** Onde o plano do GitHub não oferece proteção nem ruleset
   (repositório privado no GitHub Free), uma pessoa pode autorizar o merge com a linha
   `- Merge sem proteção de branch: sim` no brief, lida da `main` do GitHub por

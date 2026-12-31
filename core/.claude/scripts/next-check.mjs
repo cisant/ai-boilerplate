@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Read-only checks of the autonomous mode (contract §3.2), so `/next` runs them without a prompt
 // and without a broad `gh api` permission. Exit 0: ok. Exit 1: refused, with the reason on stdout.
-//   protection    main requires ci-ok (classic protection or ruleset); the guard runs it before `gh pr merge`
+//   protection    main requires ci-ok (classic protection or ruleset)
 //   approvers     the brief on main names the approvers in its "- Aprovadores:" line
 //   identity      the account gh uses; a warning, not a refusal, when it is one of those approvers
 //   approval <n>  issue <n> has no gate:assisted, its last status:ready came from one of those
@@ -11,8 +11,8 @@
 //   comments <n>  the comments of issue <n> by those approvers; the others are only counted
 //   merge-opt-in  the brief on main lets /next merge without branch protection
 //   merge <pr> [<sha>]
-//                 no gate:assisted on PR <pr> or on an issue it closes, and main requires ci-ok, or
-//                 else: the opt-in, and the PR at head <sha> with ci-ok green, no check failing or
+//                 no gate:assisted on PR <pr> or on an issue it closes, the AI review neither red nor
+//                 running, and main requires ci-ok, or else: the opt-in, and the PR at head <sha> with ci-ok green, no check failing or
 //                 pending, no gate:human, closing one approved issue.
 //                 The guard runs it with the SHA of `gh pr merge --match-head-commit`
 import { spawnSync } from 'node:child_process';
@@ -163,7 +163,7 @@ const isMainProtected = () => {
   }
 };
 
-// GitHub refuses a red merge but knows nothing of gate:assisted.
+// GitHub refuses a red ci-ok but knows nothing of gate:assisted, and does not require the AI review.
 const checkProtectedMerge = ({ pr, sha }) => {
   const verdict = judgeProtectedPullRequest({
     pullRequest: readPullRequest({ pr, fields: PROTECTED_PR_FIELDS }),

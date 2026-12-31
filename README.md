@@ -190,7 +190,8 @@ off on purpose:
 
 - **AI review in CI** (`.github/workflows/ai-review.yml`): it puts pull request content, which is
   untrusted input, in front of an agent with a token. Turn it on with the `AI_REVIEW_ENABLED`
-  repository variable once you accept that risk. The local `/review` works from day one.
+  repository variable once you accept that risk. When it asks for changes, `/next` does not merge nor
+  try to fix them: the pull request waits for you. The local `/review` works from day one.
 - **Jobs for pieces you do not have yet** (build, image scan): the `detect` job turns each one on
   when the piece appears.
 

@@ -230,7 +230,7 @@ export const judgePrMergeFlags = (merges) =>
 /**
  * The PR and SHA of the one merge that next-check.mjs merge can check: a single
  * `gh pr merge <n> --squash --match-head-commit <full sha>`, with --delete-branch at most. Any other
- * shape (a second merge, another flag, no number) is null and goes through the protection check.
+ * shape (a second merge, another flag, no number) is null, and the guard asks.
  * @param {string[][]} merges
  * @returns {{ pr: string, sha: string } | null}
  */

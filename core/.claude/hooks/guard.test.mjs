@@ -15,6 +15,7 @@ import {
   briefWith,
   checkRun,
   fakeGhEnv,
+  pullRequestReviewed,
   pullRequestWith,
 } from '../scripts/next-check-test.constants.mjs';
 import { INSTALL_ALLOWED, INSTALL_ASKED } from './guard-install-test.constants.mjs';
@@ -282,7 +283,8 @@ describe('ls and rg stay inside the project', () => {
   });
 });
 
-// The allow rule for gh pr merge is safe only because GitHub refuses a red merge: the guard checks that.
+// The allow rule for gh pr merge is safe only because the guard lets through just the merge that
+// next-check.mjs merge approved for the SHA it is locked to.
 describe('gh pr merge (merge step of /next, contract §3.2)', () => {
   let sandbox;
 
@@ -303,20 +305,33 @@ describe('gh pr merge (merge step of /next, contract §3.2)', () => {
       }),
     );
 
-  test('defers when main requires ci-ok in classic protection', () => {
-    assert.equal(merge({ command: 'gh pr merge 5 --squash --delete-branch', answers: PROTECTED }), 'none');
-  });
+  const LOCKED = `gh pr merge 5 --squash --delete-branch --match-head-commit ${HEAD_SHA}`;
 
-  test('defers when a ruleset requires ci-ok', () => {
-    assert.equal(merge({ command: 'gh pr merge 5 --squash', answers: RULESET_PROTECTED }), 'none');
+  for (const [name, protection] of [
+    ['classic protection', PROTECTED],
+    ['a ruleset', RULESET_PROTECTED],
+  ]) {
+    const answers = { ...MERGE_READY, ...protection };
+
+    test(`with ${name}, defers a merge locked to the checked SHA`, () => {
+      assert.equal(merge({ command: LOCKED, answers }), 'none');
+    });
+
+    // ci-ok is green here: the protection alone would accept both forms
+    test(`with ${name}, asks with the AI review red, locked or not`, () => {
+      const red = { ...answers, ...pullRequestReviewed({ conclusion: 'FAILURE' }) };
+      assert.equal(merge({ command: LOCKED, answers: red }), 'ask');
+      assert.equal(merge({ command: 'gh pr merge 5 --squash --delete-branch', answers: red }), 'ask');
+    });
+  }
+
+  test('with protection, asks for a merge not locked to a SHA', () => {
+    const answers = { ...MERGE_READY, ...PROTECTED };
+    assert.equal(merge({ command: 'gh pr merge 5 --squash', answers }), 'ask');
   });
 
   test('asks when main does not require ci-ok', () => {
-    assert.equal(merge({ command: 'gh pr merge 5 --squash', answers: UNPROTECTED }), 'ask');
-  });
-
-  test('asks when the protection cannot be read', () => {
-    assert.equal(merge({ command: 'gh pr merge 5 --squash', answers: { FAKE_GH_FAIL: 'HTTP 403' } }), 'ask');
+    assert.equal(merge({ command: LOCKED, answers: UNPROTECTED }), 'ask');
   });
 
   test('blocks --admin even with protection', () => {
@@ -329,17 +344,17 @@ describe('gh pr merge (merge step of /next, contract §3.2)', () => {
 
   // The locked form is the one /next uses: next-check.mjs merge then refuses gate:assisted here too
   test('with protection, asks for a locked merge of a gate:assisted issue', () => {
-    const command = `gh pr merge 5 --squash --delete-branch --match-head-commit ${HEAD_SHA}`;
     const answers = { ...MERGE_READY, ...PROTECTED };
-    assert.equal(merge({ command, answers }), 'none');
-    assert.equal(merge({ command, answers: { ...answers, FAKE_GH_LABELS: 'gate:assisted\n' } }), 'ask');
+    assert.equal(merge({ command: LOCKED, answers }), 'none');
+    assert.equal(
+      merge({ command: LOCKED, answers: { ...answers, FAKE_GH_LABELS: 'gate:assisted\n' } }),
+      'ask',
+    );
   });
 
   // Without protection, the brief's opt-in and next-check.mjs merge are the lock (ADR "merge sem
   // proteção de branch"); the merge must be locked to the SHA that was checked.
   describe('without protection, on the opt-in of the brief', () => {
-    const LOCKED = `gh pr merge 5 --squash --delete-branch --match-head-commit ${HEAD_SHA}`;
-
     test('defers a merge locked to the checked SHA, with ci-ok green and an approved issue', () => {
       assert.equal(merge({ command: LOCKED, answers: MERGE_READY }), 'none');
     });
@@ -352,6 +367,7 @@ describe('gh pr merge (merge step of /next, contract §3.2)', () => {
     });
 
     for (const [name, overrides] of [
+      ['with the AI review red', pullRequestReviewed({ conclusion: 'FAILURE' })],
       ['without the opt-in in the brief', { FAKE_GH_BRIEF: briefWith('- Aprovadores: owner') }],
       [
         'with ci-ok red',

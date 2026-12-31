@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 
 import {
@@ -18,8 +18,11 @@ import {
   briefWith,
   checkRun,
   fakeGhEnv,
+  pullRequestReviewed,
   pullRequestWith,
+  reviewRun,
 } from './next-check-test.constants.mjs';
+import { REVIEW_CHECK } from './next-check.constants.mjs';
 import {
   classicRequiresCheck,
   formatApproverComments,
@@ -478,6 +481,46 @@ describe('judgeProtectedPullRequest', () => {
   }
 });
 
+describe('the AI review behind protection', () => {
+  const judge = (statusCheckRollup) =>
+    judgeProtectedPullRequest({ pullRequest: pullRequestWith({ statusCheckRollup }), sha: HEAD_SHA });
+
+  for (const conclusion of ['SUCCESS', 'SKIPPED']) {
+    test(`passes with the review ${conclusion}`, () => {
+      assert.equal(judge([...GREEN_CHECKS, reviewRun({ conclusion })]).ok, true);
+    });
+  }
+
+  // CANCELLED: `gh pr checks` exits 0 with it, so only this check notices a review that did not finish
+  for (const conclusion of ['FAILURE', 'CANCELLED', 'TIMED_OUT']) {
+    test(`refuses with the review ${conclusion}`, () => {
+      const verdict = judge([...GREEN_CHECKS, reviewRun({ conclusion })]);
+      assert.equal(verdict.ok, false);
+      assert.match(verdict.reason, /revisão por IA/);
+    });
+  }
+
+  test('refuses while the review runs', () => {
+    assert.match(judge([...GREEN_CHECKS, reviewRun({ status: 'IN_PROGRESS' })]).reason, /pendente.*review/);
+  });
+
+  test('refuses when the checks did not come', () => {
+    assert.match(judge(undefined).reason, /checks do PR/);
+  });
+
+  test('leaves to GitHub a check of the same name from another workflow', () => {
+    const other = { ...checkRun({ name: 'review', conclusion: 'FAILURE' }), workflowName: 'ci' };
+    assert.equal(judge([...GREEN_CHECKS, other]).ok, true);
+  });
+
+  test('names the job and the workflow as ai-review.yml does', () => {
+    const root = join(dirname(NEXT_CHECK), '..', '..');
+    const workflow = readFileSync(join(root, '.github', 'workflows', 'ai-review.yml'), 'utf8');
+    assert.match(workflow, new RegExp(`^name: ${REVIEW_CHECK.workflow}$`, 'm'));
+    assert.match(workflow, new RegExp(`^ {4}name: ${REVIEW_CHECK.name}$`, 'm'));
+  });
+});
+
 describe('next-check.mjs', () => {
   let binDir;
 
@@ -663,6 +706,7 @@ describe('next-check.mjs', () => {
     ['gate:assisted on the issue', { FAKE_GH_LABELS: 'Gate:Assisted\n' }, /#7 tem gate:assisted/],
     ['labels that cannot be read', { FAKE_GH_LABELS_FAIL: 'HTTP 403' }, /não foi possível ler os rótulos/],
     ['a PR that cannot be read', { FAKE_GH_PR: 'not json' }, /resposta inesperada/],
+    ['the AI review red', pullRequestReviewed({ conclusion: 'FAILURE' }), /revisão por IA/],
   ]) {
     test(`merge refuses ${name} even when main requires ci-ok`, () => {
       const answers = { ...MERGE_READY, ...PROTECTED, ...overrides };
@@ -695,6 +739,7 @@ describe('next-check.mjs', () => {
   });
 
   for (const [name, overrides, pattern] of [
+    ['with the AI review red', pullRequestReviewed({ conclusion: 'FAILURE' }), /falhando.*review/],
     ['without the opt-in', { FAKE_GH_BRIEF: briefWith('- Aprovadores: owner') }, /não autoriza/],
     [
       'with the opt-in set to não',

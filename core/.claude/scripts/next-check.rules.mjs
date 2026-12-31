@@ -13,6 +13,7 @@ import {
   PENDING_STATES,
   PROTECTED_BRANCH,
   REQUIRED_CHECK,
+  REVIEW_CHECK,
 } from './next-check.constants.mjs';
 
 const isObject = (value) => typeof value === 'object' && value !== null;
@@ -220,6 +221,18 @@ export function judgeChecks({ rollup, check }) {
   return { ok: true };
 }
 
+const isReviewCheck = (entry) =>
+  isObject(entry) && entry.name === REVIEW_CHECK.name && entry.workflowName === REVIEW_CHECK.workflow;
+
+/** The AI review on the PR's head: absent or skipped (it is off by default) passes, red or running refuses. */
+function judgeReviewCheck(rollup) {
+  if (!Array.isArray(rollup)) return refuse(MESSAGES.checksUnread);
+  const states = rollup.filter(isReviewCheck).map(checkState);
+  if (states.includes('failed')) return refuse(MESSAGES.reviewRed);
+  if (states.includes('pending')) return refuse(MESSAGES.checksPending([REVIEW_CHECK.name]));
+  return { ok: true };
+}
+
 const labelNames = (labels) =>
   listOf(labels).map((label) => String(isObject(label) ? label.name : label).toLowerCase());
 
@@ -266,8 +279,8 @@ export function judgePullRequest({ pullRequest, sha }) {
 }
 
 /**
- * The PR before a merge that GitHub itself guards: only gate:assisted is judged here, on the PR; the
- * caller reads the labels of each issue it closes.
+ * The PR before a merge that GitHub itself guards: only what GitHub does not enforce is judged here,
+ * gate:assisted on the PR and the AI review; the caller reads the labels of each issue it closes.
  * @param {{ pullRequest: unknown, sha: string | null }} input
  * @returns {{ ok: true, issues: string[], head: string } | { ok: false, reason: string }}
  */
@@ -281,6 +294,8 @@ export function judgeProtectedPullRequest({ pullRequest, sha }) {
   const closing = pr.closingIssuesReferences.map((issue) => (isObject(issue) ? issue : {}));
   const foreign = closing.find((issue) => !isIssueOfRepository({ issue, pullRequestUrl: pr.url }));
   if (foreign) return refuse(MESSAGES.closingOtherRepo(foreign.url));
+  const review = judgeReviewCheck(pr.statusCheckRollup);
+  if (!review.ok) return review;
   return { ok: true, issues: closing.map(({ number }) => String(number)), head };
 }
 
