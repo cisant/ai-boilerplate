@@ -8,8 +8,10 @@ import {
   ASSIGNING_BUILTINS,
   BODY_FILE_FLAGS,
   BODY_FILE_INLINE,
+  BUILT_BODY,
   CHECKED_MERGE_FLAGS,
   COMMAND_PREFIXES,
+  COMMENT_ACTIONS,
   COMMENTS_FIELD,
   COMMENTS_FLAG,
   COMMENTS_SHORT,
@@ -25,6 +27,7 @@ import {
   FORCE_PUSH_FLAGS,
   GATE_PATHS,
   GH_THREAD_COMMAND,
+  HEREDOC,
   HIDDEN_CONTEXT_PATTERN,
   HIDDEN_PUSH_PATTERN,
   ISSUE_LABEL_ACTIONS,
@@ -53,6 +56,8 @@ import {
   SHELL_EXPANSION,
   SHELL_VARIABLE,
   SQUASH_FLAGS,
+  STDIN_FILE,
+  WRAPPED_COMMENT,
   WRITE_TOOLS,
 } from './guard.constants.mjs';
 
@@ -315,28 +320,48 @@ export function judgeReadyLabel(command) {
   return isBuiltAtRunTime || isHidden ? ask(MESSAGES.hiddenLabel) : null;
 }
 
-/** The files that the `gh issue` and `gh pr` commands of a command line publish as text. */
-export const findBodyFiles = (command) =>
+const findThreadCommands = (command) =>
   splitShell(command)
     .map(stripPrefixes)
-    .filter(([program, group]) => program === 'gh' && (group === 'issue' || group === 'pr'))
-    .flatMap((words) =>
-      words.flatMap((word, index) => {
-        if (BODY_FILE_FLAGS.includes(word)) return [words[index + 1] ?? ''];
-        const inline = BODY_FILE_INLINE.exec(word);
-        return inline ? [inline[1] ?? ''] : [];
-      }),
-    );
+    .filter(([program, group]) => program === 'gh' && (group === 'issue' || group === 'pr'));
+
+const bodyFilesOf = (words) =>
+  words.flatMap((word, index) => {
+    if (BODY_FILE_FLAGS.includes(word)) return [words[index + 1] ?? ''];
+    const inline = BODY_FILE_INLINE.exec(word);
+    return inline ? [inline[1] ?? ''] : [];
+  });
+
+/** The files that the `gh issue` and `gh pr` commands of a command line publish as text. */
+export const findBodyFiles = (command) => findThreadCommands(command).flatMap(bodyFilesOf);
+
+const changesFolder = (command) =>
+  splitShell(command).some((words) => ['cd', 'pushd'].includes(stripPrefixes(words)[0] ?? ''));
 
 /**
- * The dev's answer to the AI review is never the agent's to write, inline or in a body file.
- * @param {{ command: string, bodies: string[] }} input
+ * The dev's answer to the AI review is never the agent's to write, inline or in a body file. A comment
+ * whose text cannot be read here asks.
+ * @param {{ command: string, bodies: { file: string, text: string | null }[] }} input
  */
 export function judgeDevDecision({ command, bodies }) {
   if (!GH_THREAD_COMMAND.test(command)) return null;
   // The words too: there the shell's escapes are already gone
-  const texts = [command, ...splitShell(command).flat(), ...bodies];
-  return texts.some((text) => DEV_DECISION_LINE.test(text)) ? deny(MESSAGES.devDecision) : null;
+  const texts = [command, ...splitShell(command).flat(), ...bodies.map(({ text }) => text ?? '')];
+  // NFC: a decomposed "ã" looks the same on GitHub and would not match
+  if (texts.some((text) => DEV_DECISION_LINE.test(text.normalize('NFC')))) return deny(MESSAGES.devDecision);
+
+  const comments = findThreadCommands(command).filter((words) =>
+    words.some((word) => COMMENT_ACTIONS.includes(word)),
+  );
+  const isUnreadable = (file) => {
+    if (file === STDIN_FILE) return !HEREDOC.test(command);
+    if (!isAbsolute(file) && changesFolder(command)) return true;
+    return !bodies.some((body) => body.file === file && body.text !== null);
+  };
+  const isHidden = comments.some(
+    (words) => words.some((word) => BUILT_BODY.test(word)) || bodyFilesOf(words).some(isUnreadable),
+  );
+  return isHidden || WRAPPED_COMMENT.test(command) ? ask(MESSAGES.hiddenComment) : null;
 }
 
 /**

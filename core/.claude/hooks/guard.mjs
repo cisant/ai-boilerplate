@@ -107,13 +107,13 @@ const findOutsideRead = ({ pathTokens, cwd }) => {
   );
 };
 
-// A file that cannot be read gives no text: `-` is the standard input, and gh fails on a missing one
+// A file that cannot be read gives null, and the rule asks
 const readBodies = ({ command, cwd }) =>
   findBodyFiles(command).map((file) => {
     try {
-      return readFileSync(resolve(cwd, file), 'utf8');
+      return { file, text: readFileSync(resolve(cwd, file), 'utf8') };
     } catch {
-      return '';
+      return { file, text: null };
     }
   });
 

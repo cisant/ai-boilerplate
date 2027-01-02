@@ -71,6 +71,16 @@ export const DEV_DECISION_LINE = /(^|["'=]|\\n)\s*(-b\s*)?decis[aã]o do dev\s*:
 export const GH_THREAD_COMMAND = /\bgh\s+(issue|pr)\b/;
 export const BODY_FILE_FLAGS = ['--body-file', '-F'];
 export const BODY_FILE_INLINE = /^(?:--body-file=|-F=?)(.+)$/;
+// Only a comment is read as the dev's answer: `create` and `edit` write a description
+export const COMMENT_ACTIONS = ['comment', 'review', 'close', 'reopen'];
+// A body the shell builds at run time cannot be read here. Backticks do not count: in these bodies
+// they are Markdown. Neither does `$(cat <<EOF`, whose text is in the command.
+export const BUILT_BODY = /\$(?:[A-Za-z_{]|\((?!\s*cat\s*<<))/;
+// A comment inside another command is not parsed
+export const WRAPPED_COMMENT =
+  /(?:\b(?:ba|z|da)?sh\s+-c\b|\beval\b|\bxargs\b)[\s\S]*\bgh\s+(?:issue|pr)\s+(?:comment|review|close|reopen)\b/;
+export const HEREDOC = /<</;
+export const STDIN_FILE = '-';
 
 // Issue comments reach /next only through `next-check.mjs comments`, which keeps the approvers'
 // (contract §3.2). In a session of next-loop.mjs, `gh issue view` with the comments asks.
@@ -131,6 +141,7 @@ export const MESSAGES = {
   adminMerge: 'Bloqueado: gh pr merge --admin passa por cima dos checks obrigatórios (contrato §3.2).',
   readyLabel: `Bloqueado: ${READY_LABEL} é a aprovação de um humano (contrato §3.2, "Quem aprova"). O agente não põe esse rótulo; um aprovador põe no GitHub.`,
   devDecision: `Bloqueado: a linha "${DEV_DECISION_PREFIX}" é a resposta de um humano à revisão por IA (REVIEW-CONTRACT.md, "Decisão humana"). O agente não a escreve em issue nem em PR; o dev comenta no GitHub.`,
+  hiddenComment: `Comentário montado por variável, subshell, entrada padrão ou arquivo que o hook não consegue ler: ele não tem como conferir se traz a linha "${DEV_DECISION_PREFIX}", que o agente nunca escreve. Ponha o texto no comando ou num arquivo já escrito, pelo caminho a partir da pasta atual. Confirme.`,
   issueComments:
     'Comentários de issue chegam ao /next só por node .claude/scripts/next-check.mjs comments <n>, que mostra os dos aprovadores do brief (contrato §3.2). Confirme para ler os de todos.',
   riskyFetch:
