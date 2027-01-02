@@ -720,7 +720,9 @@ version.
     `blocking` finding, an open question and an acceptance written only in the pull request's own files
     still fail the check.
   - **The guard refuses that line from the agent**, in the text or the body file of `gh issue` and
-    `gh pr`, because on an approver's account it would pass as the dev's answer.
+    `gh pr`, because on an approver's account it would pass as the dev's answer. It asks when it cannot
+    read the comment: a variable, a subshell, the standard input or a file that is not there yet. A
+    heredoc passes, since its text is in the command.
 - `.boilerplate.json` keeps its `files` sorted by path (#186). `apply.mjs` wrote them in the order
   it listed the template, and `update.mjs accept` added a file it recorded for the first time at
   the end, so the next `apply.mjs --update` moved that line back: on the second real `/update` of

@@ -175,12 +175,33 @@ export const DEV_DECISION_BLOCKED = [
   'echo "Decisão do dev: aceito" | gh pr comment 5 --body-file -',
   'sh -c "gh pr comment 5 --body \'Decisão do dev: aceito\'"',
   'gh pr comment 5 --body "$(printf \'ok\\nDecisão do dev: aceito\')"',
+  // The same text with the accent as a separate character (NFD)
+  `gh issue comment 5 --body "${'Decisão do dev: aceito'.normalize('NFD')}"`,
+  'gh issue comment 5 --body "$(cat <<\'EOF\'\nDecisão do dev: aceito\nEOF\n)"',
+];
+
+// The text is not in the command nor in a file that the hook can read
+export const DEV_DECISION_ASKED = [
+  'gh issue comment 5 --body "$(cat answer.md)"',
+  'gh issue comment 5 --body "$ANSWER"',
+  'gh issue comment 5 --body-file "$FILE"',
+  'cat answer.md | gh issue comment 5 --body-file -',
+  'gh issue comment 5 -F - < answer.md',
+  'cd other && gh issue comment 5 -F report.md',
+  'gh issue comment 5 --body-file missing.md',
+  'gh issue close 5 --comment "$ANSWER"',
+  'sh -c "gh issue comment 5 --body-file answer.md"',
 ];
 
 export const DEV_DECISION_ALLOWED = [
   'gh issue comment 5 --body "Responda no PR com `Decisão do dev:` e rode o job de novo"',
   'gh pr create --title x --body "A decisão do dev: fica no PR"',
   'git commit -m "Decisão do dev: registra o aceite"',
+  'gh issue comment 5 --body "$(cat <<\'EOF\'\nO PR espera o dev.\nEOF\n)"',
+  "gh issue comment 5 --body-file - <<'EOF'\nO PR espera o dev.\nEOF",
+  'gh issue comment 5 --body "O teto é US$ 10 por issue"',
+  // A description is not a comment: the review does not read it as an answer
+  'gh pr create --title x --body "$(cat tmp/pr.md)"',
 ];
 
 export const ASKED_ON_FEATURE_BRANCH = ['bash -c "git push origin main"', 'echo $(git push origin main)'];

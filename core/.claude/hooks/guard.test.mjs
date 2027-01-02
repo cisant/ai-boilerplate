@@ -37,6 +37,7 @@ import {
   BLOCKED_ON_MAIN,
   DEPENDENCY_ASK,
   DEV_DECISION_ALLOWED,
+  DEV_DECISION_ASKED,
   DEV_DECISION_BLOCKED,
   GIT_ENV,
   GUARD,
@@ -485,9 +486,14 @@ describe('the answer to the AI review (REVIEW-CONTRACT.md, "Decisão humana")', 
     });
   }
 
-  test('defers a body file without the answer, and one that does not exist', () => {
+  for (const command of DEV_DECISION_ASKED) {
+    test(`asks when it cannot read the comment: ${command}`, () => {
+      assert.equal(decision(command), 'ask');
+    });
+  }
+
+  test('defers a body file without the answer', () => {
     assert.equal(decision('gh pr comment 5 --body-file report.md'), 'none');
-    assert.equal(decision('gh pr comment 5 --body-file missing.md'), 'none');
   });
 
   test('is the line that the review contract tells the reviewer to look for', () => {
