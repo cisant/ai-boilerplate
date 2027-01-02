@@ -236,7 +236,11 @@ falta.
   parte deles é decisão humana. Ele não corrige, não conta tentativa nem bloqueia a issue. Com o
   `ci-ok` verde, ela vai para `status:awaiting-approval`, também sem `gate:human`. A proteção da
   `main` não exige o `review`: quem recusa o merge com ele vermelho ou pendente é o
-  `next-check.mjs merge`, com ou sem proteção. Desligada, o check sai pulado e nada muda.
+  `next-check.mjs merge`, com ou sem proteção. Desligada, o check sai pulado e nada muda. Ela só
+  começa com o `ci-ok` verde no mesmo commit. O dev responde a uma pergunta do relatório com um
+  comentário no PR que começa por `Decisão do dev:` e roda o job de novo. O agente nunca escreve essa
+  linha: na conta de um aprovador ela passaria como resposta dele, e o hook `guard.mjs` a recusa no
+  `gh`.
 - **Merge sem proteção, só por opt-in.** Onde o plano do GitHub não oferece proteção nem ruleset
   (repositório privado no GitHub Free), uma pessoa pode autorizar o merge com a linha
   `- Merge sem proteção de branch: sim` no brief, lida da `main` do GitHub por

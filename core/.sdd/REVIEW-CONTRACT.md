@@ -172,8 +172,24 @@ A resposta dele muda o veredito, então pergunte antes de publicar o relatório.
 interativa; sem ela, pergunte em mensagem e espere a resposta. Escrever "requer revisão humana" no
 relatório e seguir deixa a decisão sem dono: isso não é perguntar.
 
-**No CI não há a quem perguntar.** A decisão vai para ⚠️, com a pergunta que você faria, e o
-veredito é **MUDANÇAS NECESSÁRIAS**.
+**O que já está decidido não é pergunta.** Não vai para ⚠️ nem muda o veredito:
+
+- O merge ser do dev por causa de `gate:human` ou `gate:assisted`. Aprovar a revisão não faz o merge.
+- O tamanho do PR, quando o PR ou o `PLAN.md` diz por que não se divide (contrato de execução §5).
+- A decisão registrada na branch base: ADR, brief, design ou `PLAN.md` que já está lá.
+- A decisão escrita na issue, se `node .claude/scripts/next-check.mjs approval <issue>` responde `ok`:
+  um aprovador a aprovou e o texto não mudou depois.
+- A resposta do dev no PR: comentário de um aprovador do brief com uma linha que começa por
+  `Decisão do dev:`. Leia com `node .claude/scripts/next-check.mjs comments <pr>`, que só mostra os
+  comentários dos aprovadores. Ela vale para a pergunta que responde e para o código que existia na
+  data dela: se o ponto mudou depois, pergunte de novo. Ela não dispensa achado `blocking` de
+  segurança nem critério sem evidência.
+
+Um aceite que só aparece no próprio PR (`RECORD.md`, `PLAN.md` novo, descrição, commit) é alegação de
+quem escreveu o código, não prova: a decisão continua aberta.
+
+**No CI não há a quem perguntar.** A decisão ainda aberta vai para ⚠️, com a pergunta que você faria,
+e o veredito é **MUDANÇAS NECESSÁRIAS**. O dev responde com o comentário acima e roda o job de novo.
 
 ## Veredito: aprove só o que você mergearia
 
@@ -194,7 +210,7 @@ Ciclo `<sha do tip revisado>`
 - <critério> · <teste ou comando> · <evidência ok | sem evidência>
 
 ### ⚠️ Requer decisão humana
-- `arquivo:linha` · a decisão necessária e o que você perguntou ou decidiu. ("Nenhum" se não houver)
+- `arquivo:linha` · a decisão ainda aberta e a pergunta. ("Nenhum" se não houver)
 
 ### 🧭 Decisões desta revisão
 - **Pergunta:** <o que perguntou> → **Decisão:** <resposta> · <o que foi feito>.
@@ -215,5 +231,5 @@ Ciclo `<sha do tip revisado>`
 - comando → resultado.
 ```
 
-Ordem fixa. ✔️ e ⚠️ são obrigatórios. Inclua 🧭 só se você perguntou algo. Omita ✅, 📋 e 📚 quando
-vazios.
+Ordem fixa. ✔️ e ⚠️ são obrigatórios. Inclua 🧭 só se você perguntou algo ou usou uma
+resposta que o dev deu no PR. Omita ✅, 📋 e 📚 quando vazios.

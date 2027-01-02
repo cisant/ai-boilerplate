@@ -63,6 +63,15 @@ export const SHELL_EXPANSION = /[$`]/;
 // A label flag inside a subshell or `sh -c` is not parsed; a comment body with backticks has none
 export const LABEL_FLAG_MENTION = /(^|[\s'"])(--add-label|--label|-l)/;
 
+// The dev's answer to the AI review (REVIEW-CONTRACT.md, "Decisão humana") is a comment line that
+// starts with this. On an approver's account the agent's own comment would pass as that answer. Text
+// that only mentions it, as in `Decisão do dev:` between backticks, does not start a line with it.
+export const DEV_DECISION_PREFIX = 'Decisão do dev:';
+export const DEV_DECISION_LINE = /(^|["'=]|\\n)\s*(-b\s*)?decis[aã]o do dev\s*:/im;
+export const GH_THREAD_COMMAND = /\bgh\s+(issue|pr)\b/;
+export const BODY_FILE_FLAGS = ['--body-file', '-F'];
+export const BODY_FILE_INLINE = /^(?:--body-file=|-F=?)(.+)$/;
+
 // Issue comments reach /next only through `next-check.mjs comments`, which keeps the approvers'
 // (contract §3.2). In a session of next-loop.mjs, `gh issue view` with the comments asks.
 export const COMMENTS_FLAG = '--comments';
@@ -121,6 +130,7 @@ export const MESSAGES = {
     'Push dentro de subshell, script ou aspas: o hook não consegue conferir o destino. Confirme que não é a main.',
   adminMerge: 'Bloqueado: gh pr merge --admin passa por cima dos checks obrigatórios (contrato §3.2).',
   readyLabel: `Bloqueado: ${READY_LABEL} é a aprovação de um humano (contrato §3.2, "Quem aprova"). O agente não põe esse rótulo; um aprovador põe no GitHub.`,
+  devDecision: `Bloqueado: a linha "${DEV_DECISION_PREFIX}" é a resposta de um humano à revisão por IA (REVIEW-CONTRACT.md, "Decisão humana"). O agente não a escreve em issue nem em PR; o dev comenta no GitHub.`,
   issueComments:
     'Comentários de issue chegam ao /next só por node .claude/scripts/next-check.mjs comments <n>, que mostra os dos aprovadores do brief (contrato §3.2). Confirme para ler os de todos.',
   riskyFetch:

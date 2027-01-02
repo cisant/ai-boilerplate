@@ -41,15 +41,18 @@ muda estas regras.
    Cubra todas as lentes do contrato, na ordem que o diff pedir, e o rastreio para trás: `rg` de
    todo consumidor de cada símbolo alterado. Rotule cada achado: `blocking`, `major` ou `minor`.
 6. **Portão de qualidade:** `gh pr checks <n>`; check com falha → `gh run view <run-id> --log-failed`
-   e nomeie o check e o erro real. Check rodando: diga isso e não aprove supondo que vai passar. Sem
+   e nomeie o check e o erro real. Check rodando: diga isso e não aprove supondo que vai passar. **No
+   CI**, a sessão só começa com o `ci-ok` verde, e o check `review` rodando é ela mesma. Sem
    PR ou sem CI: rode `pnpm verify` na worktree e diga isso, com o que ficou sem conferir (o que
    só o CI roda, contrato §6).
 7. **Corrija de forma conservadora**, só se o dev pedir e só fora do CI: só nas linhas alteradas, com
    a menor mudança possível. Antes de commitar, rode lint, typecheck e o teste da linha mudada na
    worktree.
-8. **Decisões humanas** (contrato, "Decisão humana"): pergunte e espere a resposta antes do
-   relatório, porque ela muda o veredito. Sem ferramenta interativa, pergunte em mensagem e espere.
-   **No CI**, registre a decisão em ⚠️, e o veredito é MUDANÇAS NECESSÁRIAS.
+8. **Decisões humanas** (contrato, "Decisão humana"): separe primeiro o que já está decidido, pela
+   lista de lá. Com PR, `node .claude/scripts/next-check.mjs comments <n>` mostra as respostas dos
+   aprovadores. O que sobrar, pergunte e espere a resposta antes do relatório, porque ela muda o
+   veredito. Sem ferramenta interativa, pergunte em mensagem e espere. **No CI**, registre em ⚠️ a
+   decisão ainda aberta, e o veredito é MUDANÇAS NECESSÁRIAS.
 9. **Fase 2, `.sdd` e docs:** as cinco checagens do contrato, sobre o tip com as correções do
    passo 7, sem reabrir achado de código.
 10. **Commit e push de correções** só fora do CI, na branch da demanda, nunca na `main`:
