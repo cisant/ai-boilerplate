@@ -2,8 +2,8 @@
 // PreToolUse guard for Claude Code (registered in .claude/settings.json; runs for subagents too).
 // Blocks what a `deny` rule cannot express: push to main by any refspec, force push, --no-verify,
 // .env* through Bash, the wrong Node, `ls`/`rg` outside the project, `rg --pre`, an issue label
-// status:ready set by the agent, the Prisma CLI's destructive commands by any runner and the variable
-// that turns off the CLI's own agent guard. Asks before the form of an allowed read that writes or runs
+// status:ready set by the agent, the dev's answer to the AI review written by the agent, the Prisma
+// CLI's destructive commands by any runner and the variable that turns off the CLI's own agent guard. Asks before the form of an allowed read that writes or runs
 // a program (`git fetch --upload-pack`, `gh api -X POST`) and, in a session of next-loop.mjs, before
 // issue comments and any `gh api`. Asks before every `pnpm install` but the exact
 // `pnpm install --frozen-lockfile`, before an edit to the repository's own gates, and before
@@ -19,12 +19,14 @@ import { UNATTENDED_VALUE, UNATTENDED_VARIABLE } from '../scripts/next-check.con
 import { judgeInstall } from './guard-install.rules.mjs';
 import { judgeReads, judgeUnattendedReads } from './guard-reads.rules.mjs';
 import {
+  findBodyFiles,
   findCheckedMerge,
   findPushes,
   findPrMerges,
   findScopedReads,
   isInReadScope,
   judgeBashCommand,
+  judgeDevDecision,
   judgeFileTool,
   judgePrMergeFlags,
   judgePush,
@@ -105,12 +107,24 @@ const findOutsideRead = ({ pathTokens, cwd }) => {
   );
 };
 
+// A file that cannot be read gives no text: `-` is the standard input, and gh fails on a missing one
+const readBodies = ({ command, cwd }) =>
+  findBodyFiles(command).map((file) => {
+    try {
+      return readFileSync(resolve(cwd, file), 'utf8');
+    } catch {
+      return '';
+    }
+  });
+
 const judgeBash = ({ command, cwd }) => {
   // This hook runs on the shell's Node, but Bash commands run after CLAUDE_ENV_FILE, where
   // node-env.mjs put the installed compatible Node first: the same search, so the same Node.
   const node = resolveNode({ cwd, home: homedir(), env: process.env, activeVersion: process.versions.node });
   const commandVerdict = judgeBashCommand({ command, node });
   if (commandVerdict) return commandVerdict;
+  const decisionVerdict = judgeDevDecision({ command, bodies: readBodies({ command, cwd }) });
+  if (decisionVerdict) return decisionVerdict;
 
   const reads = findScopedReads(command);
   const readVerdict = judgeScopedReads({

@@ -703,6 +703,24 @@ version.
 
 ### Fixed
 
+- The AI review in CI can approve. In an applied project with `AI_REVIEW_ENABLED` on, the `review` check
+  failed in every run, also without a finding, and a check that is always red warns about nothing. Two
+  causes:
+  - **It judged a CI still running.** `ai-review.yml` and `ci.yml` start together, the review ends first,
+    and a pending check refuses the approval. The job now waits for `ci-ok` on the same commit
+    (`wait-for-ci.mjs`, up to 30 minutes, in a job of 60). With the CI red, late or unreadable, the
+    review does not run and the check fails, saying why. A `workflow_run` trigger was ruled out: it runs
+    on the default branch's commit, where `next-check.mjs` would not find `review`, and it lets a merge
+    through when that check is absent. The names in `REVIEW_CHECK` do not change.
+  - **It asked again what was already decided.** `REVIEW-CONTRACT.md` now lists what is not an open
+    question: the merge being the dev's (`gate:human`), a pull request over the size limit that says
+    why, a decision already on the base branch or in an approved and unedited issue, and the dev's
+    answer on the pull request. That answer is a comment of an approver of the brief with a line that
+    starts with `Decisão do dev:`, read with `next-check.mjs comments <pr>`; then the job is re-run. A
+    `blocking` finding, an open question and an acceptance written only in the pull request's own files
+    still fail the check.
+  - **The guard refuses that line from the agent**, in the text or the body file of `gh issue` and
+    `gh pr`, because on an approver's account it would pass as the dev's answer.
 - `.boilerplate.json` keeps its `files` sorted by path (#186). `apply.mjs` wrote them in the order
   it listed the template, and `update.mjs accept` added a file it recorded for the first time at
   the end, so the next `apply.mjs --update` moved that line back: on the second real `/update` of

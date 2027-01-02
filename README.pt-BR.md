@@ -192,7 +192,8 @@ peça de novo. Duas peças já vêm desligadas de propósito:
 
 - **Revisão por IA no CI** (`.github/workflows/ai-review.yml`). Ela põe o conteúdo do PR, que é
   entrada não confiável, diante de um agente com token. Ligue pela variável de repositório
-  `AI_REVIEW_ENABLED` quando aceitar esse risco. Quando ela pede mudanças, o `/next` não faz merge nem
+  `AI_REVIEW_ENABLED` quando aceitar esse risco. Ela começa depois do `ci-ok` verde, e você responde
+  às perguntas dela com um comentário `Decisão do dev: ...` no PR e rodando o job de novo. Quando ela pede mudanças, o `/next` não faz merge nem
   tenta corrigir: o PR espera você. O `/review` local funciona desde o primeiro dia.
 - **Jobs de peças que você ainda não tem** (build, scan de imagens). O job `detect` liga cada um
   quando a peça aparece.

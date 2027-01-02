@@ -6,12 +6,15 @@ import { COMMIT_SHA, ISSUE_NUMBER } from '../scripts/next-check.constants.mjs';
 import {
   ADMIN_MERGE_FLAG,
   ASSIGNING_BUILTINS,
+  BODY_FILE_FLAGS,
+  BODY_FILE_INLINE,
   CHECKED_MERGE_FLAGS,
   COMMAND_PREFIXES,
   COMMENTS_FIELD,
   COMMENTS_FLAG,
   COMMENTS_SHORT,
   COMMIT_NO_VERIFY_SHORT,
+  DEV_DECISION_LINE,
   ENV_ASSIGNMENT,
   ENV_EXAMPLE_PATTERN,
   ENV_FILE_IN_COMMAND,
@@ -21,6 +24,7 @@ import {
   FILE_TOOLS,
   FORCE_PUSH_FLAGS,
   GATE_PATHS,
+  GH_THREAD_COMMAND,
   HIDDEN_CONTEXT_PATTERN,
   HIDDEN_PUSH_PATTERN,
   ISSUE_LABEL_ACTIONS,
@@ -309,6 +313,30 @@ export function judgeReadyLabel(command) {
   const isBuiltAtRunTime = labels.some((label) => SHELL_EXPANSION.test(label));
   const isHidden = HIDDEN_CONTEXT_PATTERN.test(command) && LABEL_FLAG_MENTION.test(command);
   return isBuiltAtRunTime || isHidden ? ask(MESSAGES.hiddenLabel) : null;
+}
+
+/** The files that the `gh issue` and `gh pr` commands of a command line publish as text. */
+export const findBodyFiles = (command) =>
+  splitShell(command)
+    .map(stripPrefixes)
+    .filter(([program, group]) => program === 'gh' && (group === 'issue' || group === 'pr'))
+    .flatMap((words) =>
+      words.flatMap((word, index) => {
+        if (BODY_FILE_FLAGS.includes(word)) return [words[index + 1] ?? ''];
+        const inline = BODY_FILE_INLINE.exec(word);
+        return inline ? [inline[1] ?? ''] : [];
+      }),
+    );
+
+/**
+ * The dev's answer to the AI review is never the agent's to write, inline or in a body file.
+ * @param {{ command: string, bodies: string[] }} input
+ */
+export function judgeDevDecision({ command, bodies }) {
+  if (!GH_THREAD_COMMAND.test(command)) return null;
+  // The words too: there the shell's escapes are already gone
+  const texts = [command, ...splitShell(command).flat(), ...bodies];
+  return texts.some((text) => DEV_DECISION_LINE.test(text)) ? deny(MESSAGES.devDecision) : null;
 }
 
 /**
